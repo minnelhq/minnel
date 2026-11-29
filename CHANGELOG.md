@@ -10,6 +10,13 @@ versions follow SemVer.
   first names them.
 - The README's Status says Minnel is maintained and invites issues and feedback.
 
+### Fixed
+- §6 names the directories `test-writer`'s guard allows (`test/`, `tests/`, `__tests__/`,
+  `spec/` and `specs/`). It used to say `Tests/`, which the guard blocks: its match is
+  case-sensitive. §6 also says the guard covers `Write` and `Edit` but not a file written through
+  `Bash`, as `docs/plugin.md` does. It used to call `test-writer` "physically unable" to write
+  elsewhere.
+
 ## [0.9.0] - 2026-11-25
 
 ### Added
