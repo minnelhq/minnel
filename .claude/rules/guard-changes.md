@@ -21,8 +21,10 @@ For the bash and git guards, and `command-segments.awk`, which both read command
   `plugin/hooks/hooks.json`, `plugin/.claude-plugin/plugin.json` and
   `.claude-plugin/marketplace.json`
 
-For the test-directory guard: its copy in Appendix B (`docs/appendices/subagents.md`), the
-`test-writer` row in §4's roster and §6's subagent-hook paragraph.
+For the test-directory guard: Appendix B's `test-writer` definition
+(`docs/appendices/subagents.md`), the `test-writer` row in §4's roster, §6's subagent-hook
+paragraph and `docs/plugin.md`'s test-directory guard item (both list the directories),
+`plugin/README.md`'s guards bullet and the description in `plugin/hooks/hooks.json`.
 
 Then grep for the guard's stance as well as its name, since the prose often paraphrases it
 ("destructive commands", "blanket staging", "test directories").
