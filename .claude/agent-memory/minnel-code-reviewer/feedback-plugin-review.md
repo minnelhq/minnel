@@ -24,7 +24,10 @@ covers how to probe.
   "every plugin skill" wording against what a loop covers.
 - **`tests-dir-guard.sh` path escapes:** `..` mid-path, trailing `/..`, a path outside the project
   containing `tests/`, a sibling prefix (`/proj2/...` with project `/proj`). Pin them in
-  `plugin/scripts/tests/guards.sh`.
+  `plugin/scripts/tests/guards.sh`. Since f022aff (2026-11-29) each of the five allowed
+  directories has a pass case and `Tests/` a block case; mutate by dropping one glob arm or
+  lower-casing the matched path. Its prose carriers are listed in `.claude/rules/guard-changes.md`;
+  §6 named `Tests/` on main until the 0.9.1 triage branch.
 - **Git guard decisions (allow/ask/block).** A test must tell exit 0 *with* "ask" JSON from a
   plain 0. Cases: `git commit -a`/`-am`/`--all` and clusters where `a` isn't first (`-qam`),
   global options before the subcommand (`git -C dir push`, `-c k=v`, `--no-pager`), mixed-case and
