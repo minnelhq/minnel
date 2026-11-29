@@ -14,7 +14,7 @@ versions follow SemVer.
 - §6 names the directories `test-writer`'s guard allows (`test/`, `tests/`, `__tests__/`,
   `spec/` and `specs/`). It used to say `Tests/`, which the guard blocks: its match is
   case-sensitive. §6 also says the guard covers `Write` and `Edit` but not a file written through
-  `Bash`, as the plugin docs do, where it used to call `test-writer` "physically unable" to write
+  `Bash`, as `docs/plugin.md` does. It used to call `test-writer` "physically unable" to write
   elsewhere.
 
 ## [0.9.0] - 2026-11-25
