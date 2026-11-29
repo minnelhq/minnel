@@ -34,7 +34,11 @@ appendix and its plugin file is a defect class like a dangling §N.
   that a guard version has had live use, check the cache's script or `installed_plugins.json`'s
   `gitCommitSha`. This applies to me too: a merged reviewer change reaches me only after a release
   and an update.
-- **Reviewing a release cut (0.5.0 to 0.9.0, as of 2026-11-25).** The release commit touches only
+- **Reviewing a release cut (0.5.0 to 0.9.1, as of 2026-11-29).** 0.9.1 was clean: its
+  `v0.9.0..HEAD` stat had `.claude/rules/guard-changes.md`, `CLAUDE.md` and test-only
+  `plugin/scripts/tests/` changes, all internal (neither README nor CONTRIBUTING describes the
+  rule). A plain `awk 'length>100'` over `CHANGELOG.md` flags old released lines (bytes, not
+  characters); only lines in the new section matter. The release commit touches only
   `CHANGELOG.md`'s heading (0.7.0 also reordered lines: prove "order only" by diffing the two
   files' `sort`ed lines, which should differ only in the heading) and `plugin.json`'s `version`.
   A body is optional: 0.5.0 and 0.6.0 had none, 0.7.0 and 0.7.1 explain a reorder or the bump
