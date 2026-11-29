@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-11-29
+
 ### Changed
 - The opening of the README and the site's home page says what hooks and subagents are where it
   first names them.
