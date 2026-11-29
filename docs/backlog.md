@@ -13,12 +13,8 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### 0.9.1
-- Fix §6's test-directory wording — fix · value L · effort L — why now: the only open item, and a
-  patch can ship it with the README fixes already in Unreleased. §6 (`docs/methodology.md:197`)
-  says `test-writer` can't write outside `Tests/`, but the guard allows only `test/`, `tests/`,
-  `__tests__/`, `spec/` and `specs/`, and matches case. Check the other test-directory guard
-  places the guard-change rule lists while there.
+### Unscheduled
+- (none)
 
 ## Later / maybe
 - (none)
