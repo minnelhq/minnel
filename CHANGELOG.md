@@ -6,6 +6,10 @@ versions follow SemVer.
 ## [Unreleased]
 
 ### Added
+- `/minnel:doctor` checks how the plugin is installed and wired for a project: its version at each
+  scope against the latest release, install entries whose folder is gone, a `code-reviewer` agent
+  beside the plugin's, the Definition of Done and working agreement, agent memory that git
+  ignores, and `jq`. It reports each finding with its fix and changes nothing.
 - A diagram beside §10's ritual table shows when each ritual runs: per task, at session end, at
   plan end and at release.
 

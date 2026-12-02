@@ -375,4 +375,75 @@ out=$(jq -cn --arg c "$o" '{hook_event_name:"SessionStart", cwd:$c}' | CLAUDE_PR
   { echo "FAIL plan-recovery.sh  a project outside git keeps its plan when cwd is in a repository: got '$out'"; fail=1; }
 rm -rf "$pr_dir"
 
+# doctor.sh: each check against a throwaway project and home, with a stub claude on PATH that
+# prints the install list and marketplace list from files.
+dr_dir=$(mktemp -d); scripts=$PWD
+mkdir -p "$dr_dir/bin" "$dr_dir/home/.claude/agents" "$dr_dir/other" "$dr_dir/proj"
+printf '#!/bin/sh\ncase "$*" in\n  "plugin list --json") cat "$DR/list.json" ;;\n  "plugin marketplace list --json") cat "$DR/mkt.json" ;;\nesac\n' > "$dr_dir/bin/claude"
+chmod +x "$dr_dir/bin/claude"
+printf '[{"name":"minnel","source":"git","url":"https://example.com/m.git"}]\n' > "$dr_dir/mkt.json"
+entries() { # writes list.json: one argument per entry, "scope version [path]"
+  local out='[' sep='' s v p
+  for e in "$@"; do read -r s v p <<<"$e"
+    out="$out$sep{\"id\":\"minnel@minnel\",\"scope\":\"$s\",\"version\":\"$v\"${p:+,\"projectPath\":\"$p\"}}"; sep=,; done
+  printf '%s]\n' "$out" > "$dr_dir/list.json"
+}
+doctor() { # want|!unwanted label [env assignment...] — runs in $dr_dir/proj
+  local want=$1 label=$2 out rc; shift 2
+  out=$(cd "$dr_dir/proj" && env DR="$dr_dir" HOME="$dr_dir/home" PATH="$dr_dir/bin:$PATH" \
+    CLAUDE_PROJECT_DIR="$dr_dir/proj" MINNEL_LATEST_VERSION=0.12.0 "$@" sh "$scripts/doctor.sh" 2>&1); rc=$?
+  case "$want" in
+    !*) [[ "$rc" = 0 && "$out" != *"${want#!}"* ]] ;;
+    *)  [[ "$rc" = 0 && "$out" == *"$want"* ]] ;;
+  esac && echo "ok   doctor.sh  $label" || { echo "FAIL doctor.sh  $label: got rc $rc '$out'"; fail=1; }
+}
+git -C "$dr_dir/proj" init -q
+entries "user 0.9.0"
+doctor 'WARN  minnel@minnel at user scope: 0.9.0, but the latest release is 0.12.0. Run: claude plugin update minnel@minnel --scope user' 'an older user-scope install, compared as numbers'
+entries "user 0.12.0"
+doctor 'OK    minnel@minnel at user scope: 0.12.0, the latest release' 'a user-scope install at the latest release'
+doctor 'OK    minnel@minnel at user scope: 0.12.0, the latest release' 'a newer install than 0.9.1, compared as numbers' MINNEL_LATEST_VERSION=0.9.1
+entries "project 0.10.0 $dr_dir/proj"
+doctor "--scope project in $dr_dir/proj" 'an older project-scope install for this project'
+entries "user 0.12.0" "project 0.9.0 $dr_dir/other"
+doctor '!/other' 'a live entry for another project is not reported'
+entries "user 0.12.0" "project 0.9.0 $dr_dir/gone"
+doctor "names $dr_dir/gone, which no longer exists" 'a project-scope entry whose folder is gone'
+entries "project 0.12.0 $dr_dir/other"
+doctor 'SKIP  install checks: no user-scope entry and none for this project' 'no entry for this project'
+entries "user 0.12.0"
+doctor 'latest release not checked' 'a marketplace that is not on GitHub' MINNEL_LATEST_VERSION=
+doctor 'OK    agent: no code-reviewer' 'no other code-reviewer agent'
+mkdir -p "$dr_dir/proj/.claude/agents" && printf -- '---\nname: code-reviewer\n---\nx\n' > "$dr_dir/proj/.claude/agents/cr.md"
+doctor 'WARN  agent: .claude/agents/cr.md is a code-reviewer beside minnel:code-reviewer' 'a project code-reviewer agent'
+mv "$dr_dir/proj/.claude/agents/cr.md" "$dr_dir/home/.claude/agents/cr.md"
+doctor 'WARN  agent: ~/.claude/agents/cr.md is a code-reviewer' 'a user code-reviewer agent'
+rm "$dr_dir/home/.claude/agents/cr.md"
+doctor 'WARN  Definition of Done: not found' 'no Definition of Done'
+printf '# P\n\n## Definition of Done\n- x\n\n## Working agreement\n- y\n' > "$dr_dir/proj/CLAUDE.md"
+doctor 'OK    Definition of Done: a section in CLAUDE.md' 'a Definition of Done section in CLAUDE.md'
+doctor 'OK    working agreement: a section in CLAUDE.md' 'a working agreement section in CLAUDE.md'
+mkdir -p "$dr_dir/proj/.claude/rules" && printf '# DoD\n' > "$dr_dir/proj/.claude/rules/definition-of-done.md"
+printf -- '---\npaths: ["src/**"]\n---\n# WA\n' > "$dr_dir/proj/.claude/rules/working-agreement.md"
+doctor 'OK    Definition of Done: .claude/rules/definition-of-done.md' 'a Definition of Done rules file'
+doctor 'WARN  working agreement: .claude/rules/working-agreement.md has a paths: line' 'a working agreement scoped by paths:'
+printf '# WA\n\npaths: in the body is fine\n' > "$dr_dir/proj/.claude/rules/working-agreement.md"
+doctor 'OK    working agreement: .claude/rules/working-agreement.md' 'a working agreement rules file without paths:'
+rm "$dr_dir/proj/CLAUDE.md" "$dr_dir/proj/.claude/rules/working-agreement.md"
+doctor 'WARN  working agreement: not found' 'no working agreement'
+doctor 'OK    agent memory: .claude/agent-memory/ is not ignored' 'agent memory not ignored'
+printf '.claude/agent-memory/\n' > "$dr_dir/proj/.gitignore"
+doctor 'WARN  agent memory: git ignores .claude/agent-memory/' 'agent memory ignored'
+rm -rf "$dr_dir/proj/.git"
+doctor 'SKIP  agent memory: the project is not a git repository' 'a project outside git'
+doctor 'OK    jq: on PATH' 'jq on PATH'
+mkdir "$dr_dir/nojq"; for t in sh awk sed grep git cut head sort tail dirname env cat; do
+  ln -s "$(command -v "$t")" "$dr_dir/nojq/$t"; done
+out=$(cd "$dr_dir/proj" && env -i HOME="$dr_dir/home" DR="$dr_dir" PATH="$dr_dir/bin:$dr_dir/nojq" \
+  CLAUDE_PROJECT_DIR="$dr_dir/proj" "$dr_dir/nojq/sh" "$scripts/doctor.sh" 2>&1); rc=$?
+[[ "$rc" = 0 && "$out" == *"WARN  jq: not on PATH"* && "$out" == *"SKIP  install checks: they read the CLI's JSON with jq"* ]] &&
+  echo "ok   doctor.sh  no jq: warns and skips the install checks" ||
+  { echo "FAIL doctor.sh  no jq: warns and skips the install checks: got rc $rc '$out'"; fail=1; }
+rm -rf "$dr_dir"
+
 exit $fail

@@ -46,6 +46,7 @@ Then, in each project that adopts it:
 1. Run `/minnel:scaffold`. A plugin cannot ship project files, so this writes them: `CLAUDE.md`, the Definition of Done rule, `docs/plans/`, `docs/backlog.md`, `docs/design/` and `CHANGELOG.md`. First it reads what the project shows (its manifests' commands, `git log`, an existing changelog, a gitignored notes folder) and asks you in one message for its conventions, each with a proposed answer. The questions cover the commands, language and dates, commit style, changelog format, private notes, where the active-plan pointer lives, the review gate, each guard's setting and the Appendix Q `commit-msg` hook. It fills the files with your answers, writes any guard you change under `env` in `.claude/settings.json`, and installs the hook if you ask for it. It skips any file that already exists, and each write under `.claude/` asks for your approval. If the project keeps its working agreement in `.claude/rules/working-agreement.md`, the scaffold leaves the Working agreement section out of `CLAUDE.md` and skips the review-gate question.
 2. Fill in the placeholders it reports. The invariants in `CLAUDE.md` come first: the scaffold can't know them.
 3. Use the rituals as §10 describes: `/minnel:plan`, `/minnel:accept`, `/minnel:retro`, `/minnel:release`, `/minnel:wrap` and `/minnel:triage`.
+4. After installing or updating, run `/minnel:doctor` to check the install (below).
 
 Claude runs `/minnel:accept` itself before it reports a stage or change done (§10). The other rituals and `/minnel:scaffold` are user-only skills: each sets `disable-model-invocation: true`, so Claude never starts one by itself. A message that asks for one in words ("run triage") doesn't start it, and Claude may run another installed skill whose description matches instead. To have Claude run one as part of a request, name it in full after some other text, as a separate word with no punctuation attached: "run /minnel:triage", or "check the branch, then /minnel:retro". The [Claude Code skills docs](https://code.claude.com/docs/en/skills) count a skill named this way as your permission for that message. Claude can run it while it responds, if your wording asks for it. A message that starts with the name runs the skill straight away. Tested on Claude Code 2.1.330, in the CLI (2026-11-25) and the desktop app (2026-11-24).
 
@@ -54,7 +55,7 @@ The `skillOverrides` setting, which changes whether Claude sees a skill, doesn't
 - Copy the skill's folder into `.claude/skills/` and delete the `disable-model-invocation` line from its `SKILL.md`. The copy loads beside the plugin's, as `/triage` next to `/minnel:triage`. Give a copy of `plan` another name, because a project skill named `plan` replaces the built-in `/plan` in a terminal session. A copy of `retro` also needs the plugin's `scripts/config-audit.sh`: put the script in the copied folder, and change `${CLAUDE_PLUGIN_ROOT}/scripts/` to `${CLAUDE_SKILL_DIR}/` in both places the `SKILL.md` names it. The copy doesn't change when the plugin updates, so compare it with each release.
 - Fork the plugin, remove the key from the skills you want, and install the fork in place of Minnel. You then merge each upstream release yourself.
 
-The plugin keeps the key on six of its seven skills: §10 asks it of every ritual except `/minnel:accept`, and the scaffold writes project files. A project copy can loosen a skill but can't tighten one, because the plugin's version still loads beside it.
+The plugin keeps the key on six of its eight skills: §10 asks it of every ritual except `/minnel:accept`, and the scaffold writes project files. `/minnel:doctor`, like `/minnel:accept`, only reports. A project copy can loosen a skill but can't tighten one, because the plugin's version still loads beside it.
 
 What else is active once installed:
 
@@ -63,9 +64,11 @@ What else is active once installed:
 - A test-directory guard that confines `test-writer`'s edits to `test/`, `tests/`, `__tests__/`, `spec/` or `specs/`. It catches slips rather than a determined workaround: a file written through `Bash` isn't covered.
 - A plan-recovery hook (§3). At startup, on resume, after `/clear` and after a compaction it names the active plan and its current stage, with a reminder to run `/minnel:accept` before the stage is marked done, and before a compaction it asks the summary to keep them. It prints nothing when no plan is active. `MINNEL_PLAN_RECOVERY=off` turns it off, and `MINNEL_PLAN_POINTER` names the file that holds the active-plan pointer when it isn't the backlog or `CLAUDE.md`.
 
-The guards need `jq`. Without it they cannot read the tool call, and they let it through rather than block everything. The bash and git guards also need `command-segments.awk`, which ships beside them; if it goes missing, they block every `Bash` call and say why.
+- `/minnel:doctor`, which checks how the plugin is installed and wired for the project. It reports the plugin's version at each scope against the latest release tag, install entries whose folder is gone, a `code-reviewer` agent beside `minnel:code-reviewer`, whether the Definition of Done and working agreement are found (and the agreement's rules file has no `paths:` line), whether git ignores `.claude/agent-memory/`, and whether `jq` is installed. Each finding comes with its fix. It changes nothing, so Claude can run it too. The version check reads the marketplace's GitHub tags; set `MINNEL_LATEST_VERSION` to skip that lookup.
 
-The reviewer, the Definition of Done and the rituals other than `/triage` have run on this repository across its releases. The bash and git guards have run here only since it began running the plugin, and 0.4.0 rewrote their matching rules. `test-writer`, the scaffold and `/triage` ship as the appendices give them and have had less use still. Treat the guards, `test-writer`, the scaffold and `/triage` as starting points.
+The guards need `jq`. Without it they cannot read the tool call, and they let it through rather than block everything; `/minnel:doctor` says whether it is installed. The bash and git guards also need `command-segments.awk`, which ships beside them; if it goes missing, they block every `Bash` call and say why.
+
+The reviewer, the Definition of Done and the rituals other than `/triage` have run on this repository across its releases. The bash and git guards have run here only since it began running the plugin, and 0.4.0 rewrote their matching rules. `test-writer`, the scaffold and `/triage` ship as the appendices give them and have had less use still, and `/minnel:doctor` is new in 0.13.0. Treat the guards, `test-writer`, the scaffold, `/triage` and the doctor as starting points.
 
 ---
 
@@ -87,20 +90,22 @@ plugin/
 │   ├── release/SKILL.md
 │   ├── wrap/SKILL.md
 │   ├── triage/SKILL.md
+│   ├── doctor/SKILL.md      # checks the install
 │   └── scaffold/            # writes the project files
 │       ├── SKILL.md
 │       └── templates/       # includes commit-msg, the Appendix Q git hook
 ├── hooks/
 │   └── hooks.json           # Same format as settings.json hooks
-└── scripts/                 # Hook scripts, and the retro's audit
+└── scripts/                 # Hook scripts, the retro's audit and the doctor
     ├── bash-guard.sh
     ├── git-guard.sh
     ├── command-segments.awk # splits a command line for the two guards
     ├── tests-dir-guard.sh
     ├── config-audit.sh      # read-only; /retro runs it before pruning
     ├── plan-recovery.sh     # names the active plan at start and compaction
+    ├── doctor.sh            # read-only; /doctor runs it
     └── tests/
-        ├── guards.sh        # each guard, the audit and plan recovery
+        ├── guards.sh        # each guard, the audit, plan recovery and the doctor
         ├── commit-msg.sh    # the commit-msg hook in throwaway repositories
         └── all-awks.sh      # runs both under each installed awk
 ```
@@ -138,13 +143,14 @@ How this plugin maps the methodology's appendices and its `CLAUDE.md` template:
 | Project hooks + git guard (Appendix C) | `hooks/hooks.json` + `scripts/` | Hook format is identical to `settings.json` |
 | `/plan`, `/retro`, `/release`, `/wrap`, `/triage` (Appendices J, L–N, P) | `skills/<name>/SKILL.md` | `disable-model-invocation: true`, so they run only when you name them |
 | `/accept` (Appendix K) | `skills/accept/SKILL.md` | No `disable-model-invocation`: Claude runs it before it reports a stage done |
+| None: the plugin's own install check | `skills/doctor/SKILL.md` + `scripts/doctor.sh` | `/minnel:doctor`; no `disable-model-invocation`, since it only reports |
 | Plan, Definition of Done, backlog, ADR and changelog skeletons (Appendices D–H) | `skills/scaffold/` | Writes them into the project; a plugin cannot bundle `.claude/rules/` |
 | `CLAUDE.md` starter template (`templates/CLAUDE.template.md`) | `skills/scaffold/` | Writes it into the project as `CLAUDE.md` |
 | Git `commit-msg` hook (Appendix Q) | `skills/scaffold/templates/commit-msg` | A git hook, not a plugin hook: it has to sit in the project's hooks directory to run |
 | `add-importer` and similar (Appendix I) | not shipped | An illustration; project-specific procedures stay in the project's `.claude/skills/` |
 | Security checklist (Appendix O) | not shipped | A judgement list to run, not an action to automate |
 
-Each shipped artefact also appears in its appendix or in `templates/`, so the document stays readable without the plugin. This repository's consistency hook compares every pair and flags drift. Three helper scripts are the exception: Appendices B, C and L name `tests-dir-guard.sh`, `plan-recovery.sh` and `config-audit.sh` and say where they sit in the plugin, rather than reproducing them.
+Each shipped artefact also appears in its appendix or in `templates/`, so the document stays readable without the plugin. This repository's consistency hook compares every pair and flags drift. Three helper scripts are the exception: Appendices B, C and L name `tests-dir-guard.sh`, `plan-recovery.sh` and `config-audit.sh` and say where they sit in the plugin, rather than reproducing them. The doctor has no appendix at all: `/minnel:doctor` and `doctor.sh` check the plugin's own install, so they ship only with it.
 
 **One important agent caveat.** Plugin-shipped subagents support `name`, `description`, `model`, `effort`, `maxTurns`, `tools`, `disallowedTools`, `skills`, `memory`, `background`, `isolation` (only `worktree`) and a few others. For security reasons they do **not** support `hooks`, `mcpServers`, `permissionMode` or `initialPrompt` in frontmatter; those are silently ignored when an agent loads from a plugin. So the `test-writer` agent's frontmatter `PreToolUse` guard (Appendix B) will not travel inside the plugin. This plugin moves that guard to `hooks/hooks.json`. A `PreToolUse` hook receives `agent_type` (here `minnel:test-writer`) when a subagent makes the call, so `tests-dir-guard.sh` acts on that agent's edits and lets every other edit through.
 

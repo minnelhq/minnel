@@ -14,13 +14,6 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### 0.13.0
-- `/minnel:doctor`: report the plugin version at each scope against the latest release, dead
-  install entries, agents that shadow the plugin's reviewer, whether the DoD and working
-  agreement are found (and the agreement's file has no `paths:`), gitignored agent memory, and
-  whether `jq` is installed — feat · value H · effort M — why now: each of these was found by
-  hand on 2026-12-02 while moving installs to 0.10.0.
-
 ### Unscheduled
 - An optional `PostToolUse` check hook that runs a command the project declares — feat · value M
   · effort M — why now: §7's "commit at every green checkpoint, prompted by the `PostToolUse`

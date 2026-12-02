@@ -118,7 +118,7 @@ esac
 # relevant edit, so a change to either side surfaces the drift. Each plugin skill
 # must also keep disable-model-invocation: true, which the docs promise, except the
 # ones §10 lets Claude run, named in CLAUDE_RUN_SKILLS.
-CLAUDE_RUN_SKILLS=" accept "
+CLAUDE_RUN_SKILLS=" accept doctor "
 fence_part() { # file marker
   if [ "$2" = whole ]; then cat "$1"; return; fi
   awk -v m="$2" '!found { if (index($0, m)) found = 1; next }

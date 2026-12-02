@@ -1,6 +1,6 @@
 # Plan: 0.13.0   (approved 2026-12-02)
 
-**Status:** in progress — Stage 6 of 7
+**Status:** in progress — Stage 7 of 7
 
 ## Goal
 Ship the backlog's 0.13.0 and 0.14.0 items with the two small Unscheduled fixes: `/minnel:doctor`;
@@ -83,27 +83,27 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
 - Acceptance: no note in `.claude/agent-memory/minnel-code-reviewer/` is past 60 lines; the agent
   and Appendix A bodies match; validations pass.
 
-## Stage 6 — `/minnel:doctor`   [current]
-- [ ] Confirm the inputs against the installed Claude Code first: `claude plugin list --json
+## Stage 6 — `/minnel:doctor`   [done]
+- [x] Confirm the inputs against the installed Claude Code first: `claude plugin list --json
       --available` (installed version and scope per entry, the marketplace's latest) and how a
       project-scope entry names its project path
-- [ ] `plugin/scripts/doctor.sh`, POSIX sh, read-only, exits 0, root taken as `config-audit.sh`
+- [x] `plugin/scripts/doctor.sh`, POSIX sh, read-only, exits 0, root taken as `config-audit.sh`
       takes it: a `code-reviewer` agent in `.claude/agents/` or `~/.claude/agents/` that shadows
       the plugin's; the DoD and working agreement found, and the agreement's file has no `paths:`;
       `.claude/agent-memory` ignored by git; `jq` on `PATH`
-- [ ] `plugin/skills/doctor/SKILL.md` runs the script, then reads the CLI's JSON for the version
+- [x] `plugin/skills/doctor/SKILL.md` runs the script, then reads the CLI's JSON for the version
       at each scope against the latest and for project entries whose path is gone, and reports
       OK or WARN with the fix for each. No `disable-model-invocation`: it is read-only and not
       bound to a moment
-- [ ] Tests in `plugin/scripts/tests/doctor.sh` (fixture repos, a stubbed `claude` on `PATH`),
+- [x] Tests in `plugin/scripts/tests/doctor.sh` (fixture repos, a stubbed `claude` on `PATH`),
       run by `all-awks.sh`
-- [ ] `docs/plugin.md`, the plugin README and §10's skill count; CHANGELOG `Added` line; delete
+- [x] `docs/plugin.md`, the plugin README and §10's skill count; CHANGELOG `Added` line; delete
       the backlog item
 - Acceptance: all-awks passes, each case failing with its check reverted; `sh -n` is clean;
   validations pass; `zensical build --strict` is clean; one run here and one in a scratch
   repository with a shadowing agent, recorded in Deviations.
 
-## Stage 7 — review   [not started]
+## Stage 7 — review   [current]
 - [ ] `minnel:code-reviewer` on the branch diff, findings fixed, Definition of Done walked
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
 
@@ -128,6 +128,14 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   (147, 124 and 76). They became nine notes, the longest 59 lines; the total rose to 773 with the
   new headers. Facts this branch changed (Check E's exemption list, Appendix B's wiring note, the
   tests/ symlink case, `/accept`) were corrected as they moved.
+- 2026-12-02, Stage 6 — `claude plugin list --json --available` lists only plugins not installed,
+  with no version, so the latest release comes from the marketplace repository's `v*` tags
+  (`git ls-remote`), with `MINNEL_LATEST_VERSION` to skip the lookup. The script does every check,
+  the CLI's JSON included, so the skill only runs it and explains. Its cases went into `guards.sh`
+  beside the other plugin scripts' rather than a new test file; eleven mutations, one per check,
+  each failed a case. Run here, it found a project-scope entry for a removed worktree; run in a
+  scratch repository with its own `code-reviewer` agent and ignored agent memory, it warned on
+  each. Check E's exemption list gained `doctor`.
 
 ## Decisions
 - 2026-12-02 — the 0.14.0 items and the two small Unscheduled fixes ship in 0.13.0 — because the
