@@ -9,25 +9,22 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- (none — no active plan)
+- `docs/plans/release-0.14.0.md`
 
 ## Next
-
-### 0.14.0
-- Test whether `claude plugin update --scope project` run in a worktree moves that worktree's
-  entry, then correct `/minnel:doctor`'s update advice or the plugin doc — fix · value M · effort L
-  — why now: the doctor tells worktree users to run that update (`plugin/scripts/doctor.sh`), its
-  own stale-entry warning says such an update can act on another entry, and the plugin doc's
-  worktree note hedges for the same reason. The 0.14.0 cut gives a version to update to; cover a
-  desktop-app worktree session in the same pass.
-- An optional `PostToolUse` check hook that runs a command the project declares — feat · value M
-  · effort M — why now: §7's "commit at every green checkpoint, prompted by the `PostToolUse`
-  test hook" names a hook that nothing ships.
 
 ### Unscheduled
 - Name `docs/plugin.md`'s has-run paragraph among the carriers in `.claude/rules/guard-changes.md`
   — chore · value L · effort L — why now: it names the guards and is the one carrier the rule
   lacks (found reviewing the rule on 2026-12-02).
+- A `commit-msg.sh` case that checks the scaffold hook's "no subject line" message — fix · value L
+  · effort L — why now: `mutate.sh` showed that removing that branch goes unnoticed, since a later
+  check still exits 1 (2026-12-02).
+- Say how the desktop app chooses a plugin copy, in `docs/plugin.md`'s worktree paragraph and in
+  CONTRIBUTING's live-run guidance — fix · value M · effort M — why now: a 0.14.0 live run showed
+  the app passes its own account-synced copy in place of a local install of the same name, and
+  the CLI ran only one of two enabled installs named `minnel`; Stage 1's desktop tests used
+  scratch plugins with no synced copy (2026-12-02).
 
 ## Later / maybe
 - Move version-observed operational notes out of `docs/methodology.md`, into `docs/plugin.md` or

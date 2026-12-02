@@ -25,9 +25,9 @@ The guards are tripwires. They catch the slips an agent makes in passing: a blan
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write",
+        "matcher": "Write|Edit|MultiEdit",
         "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format-and-test.sh" }
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-hook.sh", "timeout": 120 }
         ]
       }
     ]
@@ -36,6 +36,8 @@ The guards are tripwires. They catch the slips an agent makes in passing: a blan
 ```
 
 Quote `$CLAUDE_PROJECT_DIR` as above, so a project path with a space still runs.
+
+The `PostToolUse` entry is the plugin's check hook, `plugin/scripts/check-hook.sh`, which this appendix doesn't reproduce; [Minnel as a plugin](../plugin.md) says what it does. It runs the command the project sets in `MINNEL_CHECK_COMMAND`, under `env` in `.claude/settings.json`, and does nothing when none is set. With the `timeout`, Claude Code stops waiting for a hung command after two minutes rather than ten, and drops its output, so Claude sees no failure. Without the plugin, copy it from this repository to `.claude/hooks/check-hook.sh`, keep it executable, wire it as above, and set the command in `env` or on the script's `CMD=` line.
 
 The plugin's plan-recovery hook (§3) is `plugin/scripts/plan-recovery.sh`, which this appendix doesn't reproduce. Without the plugin, copy it from this repository to `.claude/hooks/plan-recovery.sh`, keep it executable, and wire it on two events beside the guards:
 

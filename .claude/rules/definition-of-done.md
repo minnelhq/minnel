@@ -52,12 +52,23 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       each installed awk; CI covers mawk and gawk, so install them to check before a push, and
       report a `skip` line as unchecked, not as a pass), and `claude plugin validate plugin` and
       `claude plugin validate .` pass. Warnings are allowed only where `main` gives them too.
-      A new hook or guard script gets a paragraph in its appendix saying how to copy and wire it
-      without the plugin.
-      Each behaviour a guard, hook or plugin script (not the tests) gains, and each one a commit
-      message claims, has a `guards.sh` or `commit-msg.sh` case that fails when the behaviour is
-      removed. Leave `plugin.json`'s `version` alone outside a release commit (see the Release
-      item).
+      A new hook, guard or other plugin script gets a paragraph in its appendix saying how to
+      copy and wire it without the plugin, unless it acts only on the plugin's own install or
+      releases, as `doctor.sh` and `update-check.sh` do; `docs/plugin.md` then says it ships only
+      with the plugin.
+      Each behaviour a guard, hook or plugin script (not the tests) gains has a `guards.sh` or
+      `commit-msg.sh` case that fails when the behaviour is removed. A behaviour is what a
+      comment in the script, a doc or a commit message says it does, including a hook's matcher
+      and timeout in `hooks/hooks.json`. A defensive line nothing claims (an environment
+      setting, a fallback) needs a case, or a one-line reason in the mutant list described
+      next. The author checks each with `plugin/scripts/tests/mutate.sh` and lists the mutants,
+      their results and those reasons in the plan's Deviations (the PR description when there
+      is no plan); the reviewer adds only mutants that list leaves out.
+      A new hook, or a change to what one prints, gets one live run in a Claude Code session,
+      recorded with the Claude Code version in the plan or PR description: in the CLI, and in
+      the desktop app too when the output is meant for the user. The suites stub Claude Code, so
+      only a live run shows where the output lands.
+      Leave `plugin.json`'s `version` alone outside a release commit (see the Release item).
 - [ ] **Release (when cutting one)** — `plugin/.claude-plugin/plugin.json`'s `version` equals the
       new CHANGELOG version (ADR 0004). Installs stay on the cached copy until it changes, so a
       release that leaves it alone ships no plugin change. Raise it in the release commit, not

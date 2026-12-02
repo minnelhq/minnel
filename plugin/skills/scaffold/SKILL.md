@@ -1,6 +1,6 @@
 ---
 name: scaffold
-description: Set up the project files the methodology relies on, which a plugin cannot ship itself — CLAUDE.md, the Definition of Done rule, docs/plans/, docs/backlog.md, docs/design/ and CHANGELOG.md — filled in with the project's conventions, and optionally the guard settings and a commit-msg hook.
+description: Set up the project files the methodology relies on, which a plugin cannot ship itself — CLAUDE.md, the Definition of Done rule, docs/plans/, docs/backlog.md, docs/design/ and CHANGELOG.md — filled in with the project's conventions, and optionally the guard settings, a check command and a commit-msg hook.
 argument-hint: "[files to overwrite]"
 disable-model-invocation: true
 ---
@@ -49,7 +49,10 @@ Set up this project for the methodology, filled in with its conventions. The tem
    10. Each guard: allow, ask or block. Defaults: blanket staging block, commits allow,
        pushes ask, and block for the bash guard (forced recursive `rm`, force push,
        `DROP TABLE`, `--no-verify`).
-   11. Whether to install the `commit-msg` hook (Appendix Q), and if so whether it checks that
+   11. The check command the plugin's check hook runs after each edit, or none. It runs before
+       Claude's next step, so propose the quickest test, lint or type-check command from
+       question 2 that takes seconds; propose none when there is no such command.
+   12. Whether to install the `commit-msg` hook (Appendix Q), and if so whether it checks that
        a `feat` or `fix` commit adds a changelog line (default: no hook; with the hook, the
        check is on when the commit style has `feat` and `fix` types and the changelog has an
        unreleased heading).
@@ -71,11 +74,12 @@ Set up this project for the methodology, filled in with its conventions. The tem
    Leave every placeholder my answers don't cover, such as the invariants and the architecture
    pointer. Do not merge into a file that exists. Writing under `.claude/` asks for my approval;
    that is expected, so ask rather than work around it.
-5. Guards: for each guard I set away from its default, add its setting under `env` in
-   `.claude/settings.json`: `MINNEL_GIT_GUARD_STAGING`, `MINNEL_GIT_GUARD_COMMITS`,
-   `MINNEL_GIT_GUARD_PUSHES` or `MINNEL_BASH_GUARD`, set to `"allow"`, `"ask"` or `"block"`. If
-   the file doesn't exist, create it with only that `env` block. If it exists, show me the edit
-   and apply it once I approve; keep its other keys as they are. Write nothing for defaults.
+5. Guards and the check: for each guard I set away from its default, add its setting under `env`
+   in `.claude/settings.json`: `MINNEL_GIT_GUARD_STAGING`, `MINNEL_GIT_GUARD_COMMITS`,
+   `MINNEL_GIT_GUARD_PUSHES` or `MINNEL_BASH_GUARD`, set to `"allow"`, `"ask"` or `"block"`. If I
+   named a check command, add `MINNEL_CHECK_COMMAND` set to it. If the file doesn't exist, create
+   it with only that `env` block. If it exists, show me the edit and apply it once I approve;
+   keep its other keys as they are. Write nothing for defaults or for no check command.
 6. Hook, only if I asked for it. Choose where it goes:
    - If this repository sets no `core.hooksPath` of its own, use `.githooks/`.
    - If it sets one to a directory inside the repository that holds tracked files, and

@@ -25,10 +25,14 @@ appendix and its plugin file is a defect class like a dangling §N.
   key returns to `drop_skill_keys`, an appendix losing it would pass again. How to mutation-test:
   see [[feedback-plugin-review]].
 - **Scripts with no appendix copy.** Check E's PAIRS pairs only the three Appendix C scripts.
-  `tests-dir-guard.sh`, `config-audit.sh` and `plan-recovery.sh` have no embedded copy; Appendices
-  B, L and C say how to wire them without the plugin. `doctor.sh` is plugin-only, in
-  `docs/plugin.md` with no letter, as `/minnel:scaffold` is (0.13.0 Decisions). A new plugin
-  script: ask where a non-plugin adopter gets it, and whether the DoD's wiring rule is met.
+  `tests-dir-guard.sh`, `config-audit.sh`, `plan-recovery.sh` and `check-hook.sh` (0.14.0 branch)
+  have no embedded copy; Appendices B, L and C (C for both hooks) say how to wire them without it. `doctor.sh` is plugin-only, in
+  `docs/plugin.md` with no letter, as `/minnel:scaffold` is (0.13.0 Decisions); so is
+  `update-check.sh` (0.14.0 Decisions), though the DoD's "new hook script gets an appendix
+  paragraph" has no exception for it (flagged 2026-12-02). A new plugin script: ask where a
+  non-plugin adopter gets it, and whether the DoD's wiring rule is met. The count of these in
+  `docs/plugin.md` ("Three helper scripts…") and the docs-consistency.sh header lagged
+  check-hook.sh on the 0.14.0 branch: recount on any new script.
 - **Counts of pairs.** Prefer prose with no PAIRS count; when prose states one, count the heredoc
   rows yourself (ADR 0004's first draft miscounted).
 - **"Has run here" claims** (plugin doc "Install this plugin", ADR 0004, and the repo-setup text in

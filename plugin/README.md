@@ -16,6 +16,10 @@ methodology's artefacts so a project can adopt them without copying files by han
   allow, ask or block.
 - A plan-recovery hook that names the active plan and its current stage at session start and
   after a compaction, so the work picks up where the plan says.
+- A check hook, off until a project sets `MINNEL_CHECK_COMMAND`: after each edit it runs that
+  command, shows Claude a failure, and says when the check passes again.
+- An update notice at startup when a newer release is out. `MINNEL_UPDATE_CHECK=off` turns it
+  off.
 - Eight skills: the rituals `/minnel:plan`, `/minnel:accept`, `/minnel:retro`, `/minnel:release`,
   `/minnel:wrap` and `/minnel:triage`; `/minnel:scaffold`, which asks for the project's
   conventions and writes the project files a plugin cannot ship, filled in with them; and

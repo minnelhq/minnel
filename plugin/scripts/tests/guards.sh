@@ -2,8 +2,9 @@
 # Table-driven check of the plugin's guard scripts: feeds each a sample PreToolUse
 # payload on stdin and compares the result: 2 blocks, 0 allows, and ask means exit 0 with a
 # permissionDecision of "ask" on stdout, which prompts the user. The last sections run
-# config-audit.sh, the read-only script /retro starts from, and plan-recovery.sh, the
-# SessionStart and PreCompact hook, against throwaway projects.
+# config-audit.sh, the read-only script /retro starts from, plan-recovery.sh, the SessionStart
+# and PreCompact hook, doctor.sh and check-hook.sh, the PostToolUse check, against throwaway
+# projects.
 # Run from anywhere: plugin/scripts/tests/guards.sh. Run by another shell, it restarts under bash:
 # dash can't parse the cases' bash quoting, and on macOS bash in POSIX mode (its sh, or
 # POSIXLY_CORRECT set) expands the backslashes in the payloads' echo.
@@ -15,7 +16,8 @@ CDPATH= cd -- "$(dirname -- "$0")/.." || exit 1
 export CLAUDE_PROJECT_DIR=/proj
 # Test the defaults, not this project's settings.
 unset MINNEL_GIT_GUARD_STAGING MINNEL_GIT_GUARD_COMMITS MINNEL_GIT_GUARD_PUSHES MINNEL_BASH_GUARD
-unset MINNEL_PLAN_RECOVERY MINNEL_PLAN_POINTER
+unset MINNEL_PLAN_RECOVERY MINNEL_PLAN_POINTER MINNEL_CHECK_COMMAND
+unset MINNEL_UPDATE_CHECK MINNEL_LATEST_VERSION CLAUDE_CODE_ENTRYPOINT CLAUDE_PLUGIN_DATA
 # The throwaway repositories below ignore the caller's git config (commit signing, a global hook).
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 fail=0
@@ -408,7 +410,7 @@ doctor "--scope project in $dr_dir/proj" 'an older project-scope install for thi
 entries "user 0.12.0" "project 0.9.0 $dr_dir/other"
 doctor '!/other' 'a live entry for another project is not reported'
 entries "user 0.12.0" "project 0.9.0 $dr_dir/gone"
-doctor "names $dr_dir/gone, which no longer exists" 'a project-scope entry whose folder is gone'
+doctor "OK    a project-scope entry for minnel@minnel names $dr_dir/gone, which no longer exists. It decides nothing" 'a project-scope entry whose folder is gone, reported as deciding nothing'
 entries "project 0.12.0 $dr_dir/other"
 doctor 'SKIP  install checks: no user-scope entry and none for this project' 'no entry for this project'
 entries "user 0.12.0"
@@ -429,6 +431,16 @@ printf '# DoD\n' > "$dr_dir/wt/.claude/rules/definition-of-done.md"
 printf '# DoD\n' > "$dr_dir/unrel/.claude/rules/definition-of-done.md"
 dr_cwd=$dr_dir/wt doctor 'OK    Definition of Done: .claude/rules/definition-of-done.md' 'in a worktree, reads the worktree it runs in'
 dr_cwd=$dr_dir/unrel doctor 'WARN  Definition of Done: not found' 'cwd in an unrelated repository keeps the project as root'
+# Project scope belongs to the main checkout: in a worktree the doctor checks the main checkout's
+# entry, whose update moves what loads, and reports the worktree's own entry as deciding nothing.
+entries "project 0.10.0 $dr_dir/proj"
+dr_cwd=$dr_dir/wt doctor "0.10.0, but the latest release is 0.12.0. Run: claude plugin update minnel@minnel --scope project in $dr_dir/proj" 'in a worktree, checks the main checkout'"'"'s project-scope entry'
+entries "project 0.12.0 $dr_dir/proj" "project 0.9.0 $dr_dir/wt"
+dr_cwd=$dr_dir/wt doctor 'OK    minnel@minnel at project scope for this worktree: 0.9.0. This entry decides nothing' 'in a worktree, its own entry is reported as deciding nothing'
+dr_cwd=$dr_dir/wt doctor '!WARN  minnel@minnel' 'in a worktree, its own older entry is not a warning'
+entries "project 0.12.0 $dr_dir/proj" "local 0.9.0 $dr_dir/wt"
+dr_cwd=$dr_dir/wt doctor "--scope local in $dr_dir/wt" 'in a worktree, a local-scope entry for the worktree is checked'
+entries "user 0.12.0"
 printf '# P\n\n## Definition of Done\n- x\n\n## Working agreement\n- y\n' > "$dr_dir/proj/CLAUDE.md"
 doctor 'OK    Definition of Done: a section in CLAUDE.md' 'a Definition of Done section in CLAUDE.md'
 doctor 'OK    working agreement: a section in CLAUDE.md' 'a working agreement section in CLAUDE.md'
@@ -445,6 +457,8 @@ printf '.claude/agent-memory/\n' > "$dr_dir/proj/.gitignore"
 doctor 'WARN  agent memory: git ignores .claude/agent-memory/' 'agent memory ignored'
 rm -rf "$dr_dir/proj/.git"
 doctor 'SKIP  agent memory: the project is not a git repository' 'a project outside git'
+entries "project 0.10.0 $dr_dir/proj"
+doctor "--scope project in $dr_dir/proj" 'a project outside git: its project-scope entry is checked'
 doctor 'OK    jq: on PATH' 'jq on PATH'
 mkdir "$dr_dir/nojq"; for t in sh awk sed grep git cut head sort tail dirname env cat; do
   ln -s "$(command -v "$t")" "$dr_dir/nojq/$t"; done
@@ -454,5 +468,164 @@ out=$(cd "$dr_dir/proj" && env -i HOME="$dr_dir/home" DR="$dr_dir" PATH="$dr_dir
   echo "ok   doctor.sh  no jq: warns and skips the install checks" ||
   { echo "FAIL doctor.sh  no jq: warns and skips the install checks: got rc $rc '$out'"; fail=1; }
 rm -rf "$dr_dir"
+
+# check-hook.sh: the PostToolUse check. The test command logs the folder it ran in to $CK_LOG.
+ck_dir=$(cd -P -- "$(mktemp -d)" && pwd -P)
+mkdir -p "$ck_dir/proj/src" "$ck_dir/unrel" "$ck_dir/nogit/sub" "$ck_dir/elsewhere"
+git -C "$ck_dir/proj" init -q && git -C "$ck_dir/proj" -c user.name=t -c user.email=t@example.com \
+  commit -q --allow-empty -m init && git -C "$ck_dir/unrel" init -q
+git -C "$ck_dir/proj" worktree add -q "$ck_dir/wt" 2>/dev/null
+# mono: a repository whose project is its sub/ folder, with a worktree of its own.
+mkdir -p "$ck_dir/mono/sub/src" "$ck_dir/mono/other" && git -C "$ck_dir/mono" init -q &&
+  : > "$ck_dir/mono/sub/src/a.py" && git -C "$ck_dir/mono" add sub/src/a.py &&
+  git -C "$ck_dir/mono" -c user.name=t -c user.email=t@example.com commit -q -m init &&
+  git -C "$ck_dir/mono" worktree add -q "$ck_dir/monowt" 2>/dev/null
+export CK_LOG="$ck_dir/log"
+ck_pass='pwd -P >> "$CK_LOG"'
+ck_fail='pwd -P >> "$CK_LOG"; seq 1 20; seq 21 40 >&2; exit 3'
+ckhook() { # want-rc stdout-substring|"" stderr-substring|"" ran-in|"" file label [env assignment...]
+  # The input's cwd is the project unless CK_CWD names another folder.
+  local want=$1 wout=$2 werr=$3 wran=$4 file=$5 label=$6 out err rc ran; shift 6
+  : > "$CK_LOG"
+  out=$(jq -cn --arg f "$file" --arg c "${CK_CWD:-$ck_dir/proj}" '{tool_name:"Edit", cwd:$c, tool_input:{file_path:$f}}' |
+    env CLAUDE_PROJECT_DIR="$ck_dir/proj" "$@" ./check-hook.sh 2>"$ck_dir/err"); rc=$?
+  err=$(cat "$ck_dir/err"); ran=$(cat "$CK_LOG")
+  local good=1
+  [ "$rc" = "$want" ] || good=
+  if [ -n "$wout" ]; then [[ "$out" == *"$wout"* ]] || good=; else [ -z "$out" ] || good=; fi
+  [ -z "$werr" ] || [[ "$err" == *"$werr"* ]] || good=
+  [ "$ran" = "$wran" ] || good=
+  if [ -n "$good" ]; then echo "ok   check-hook.sh  $label"
+  else echo "FAIL check-hook.sh  $label: got rc $rc, ran in '$ran', out '$out', err '${err:0:120}'"; fail=1; fi
+}
+p=$ck_dir/proj
+ckhook 0 '' '' '' "$p/src/a.py" 'no command set: runs nothing'
+ckhook 0 '' '' "$p" "$p/src/a.py" 'a pass is silent' MINNEL_CHECK_COMMAND="$ck_pass"
+ckhook 2 '' 'Check failed (exit 3): pwd' "$p" "$p/src/a.py" 'a failure exits 2 and names the command' MINNEL_CHECK_COMMAND="$ck_fail"
+ckhook 2 '' $'\n11\n12' "$p" "$p/src/a.py" 'a failure shows the last 30 lines of output, stderr included' MINNEL_CHECK_COMMAND="$ck_fail"
+[[ "$(cat "$ck_dir/err")" != *$'\n10\n'* ]] && echo "ok   check-hook.sh  a failure leaves out earlier lines" ||
+  { echo "FAIL check-hook.sh  a failure leaves out earlier lines"; fail=1; }
+ckhook 0 '' '' '' "$p/src/a.py" 'no command set after a failure: still nothing'
+ckhook 0 'The check passes again' '' "$p" "$p/src/a.py" 'the first pass after a failure says so' MINNEL_CHECK_COMMAND="$ck_pass"
+ckhook 0 '' '' "$p" "$p/src/a.py" 'the pass after that is silent' MINNEL_CHECK_COMMAND="$ck_pass"
+ckhook 0 '' '' "$p" src/a.py 'a relative path is read against cwd' MINNEL_CHECK_COMMAND="$ck_pass"
+# The root: an edit in a worktree runs the check there, with a failure mark of its own; an edit in
+# an unrelated repository or outside any runs nothing; a project outside git runs in the project.
+ckhook 2 '' 'Check failed' "$ck_dir/wt" "$ck_dir/wt/a.py" 'an edit in a worktree runs in the worktree' MINNEL_CHECK_COMMAND="$ck_fail"
+ckhook 0 '' '' "$p" "$p/src/a.py" 'the worktree'"'"'s failure is not the main checkout'"'"'s' MINNEL_CHECK_COMMAND="$ck_pass"
+ckhook 0 'The check passes again' '' "$ck_dir/wt" "$ck_dir/wt/a.py" 'the worktree keeps its own failure mark' MINNEL_CHECK_COMMAND="$ck_pass"
+CK_CWD=$ck_dir/wt ckhook 2 '' 'Check failed' "$ck_dir/wt" a.py 'a relative path is read against cwd, not the project' MINNEL_CHECK_COMMAND="$ck_fail"
+ckhook 0 'The check passes again' '' "$ck_dir/wt" "$ck_dir/wt/a.py" 'then a pass in the worktree says so' MINNEL_CHECK_COMMAND="$ck_pass"
+m=$ck_dir/mono
+ckhook 2 '' 'Check failed' "$m/sub" "$m/sub/src/a.py" 'a project in a subfolder: runs in the subfolder' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$m/sub"
+ckhook 0 '' '' '' "$m/other/a.py" 'a project in a subfolder: an edit beside it runs nothing' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$m/sub"
+ckhook 2 '' 'Check failed' "$ck_dir/monowt/sub" "$ck_dir/monowt/sub/src/a.py" 'a project in a subfolder: a worktree runs in its subfolder' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$m/sub"
+mkdir "$ck_dir/nojq"; for t in sh git dirname cat tail seq; do ln -s "$(command -v "$t")" "$ck_dir/nojq/$t"; done
+: > "$CK_LOG"
+printf '{"cwd":"%s","tool_input":{"file_path":"%s"}}' "$p" "$p/src/a.py" | env PATH="$ck_dir/nojq" \
+  CLAUDE_PROJECT_DIR="$p" MINNEL_CHECK_COMMAND="$ck_fail" "$ck_dir/nojq/sh" ./check-hook.sh >/dev/null 2>&1; rc=$?
+[ "$rc" = 0 ] && [ ! -s "$CK_LOG" ] && echo "ok   check-hook.sh  no jq: runs nothing" ||
+  { echo "FAIL check-hook.sh  no jq: runs nothing: got rc $rc, ran in '$(cat "$CK_LOG")'"; fail=1; }
+ckhook 0 '' '' '' "$ck_dir/unrel/a.py" 'an edit in an unrelated repository runs nothing' MINNEL_CHECK_COMMAND="$ck_fail"
+ckhook 0 '' '' '' "$ck_dir/elsewhere/a.py" 'an edit outside any repository runs nothing' MINNEL_CHECK_COMMAND="$ck_fail"
+ckhook 2 '' 'Check failed' "$ck_dir/nogit" "$ck_dir/nogit/sub/a.py" 'a project outside git runs in the project' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$ck_dir/nogit"
+ckhook 0 '' '' "$ck_dir/nogit" "$ck_dir/nogit/sub/a.py" 'outside git, a pass after a failure is silent' MINNEL_CHECK_COMMAND="$ck_pass" CLAUDE_PROJECT_DIR="$ck_dir/nogit"
+ckhook 0 '' '' '' "$ck_dir/elsewhere/a.py" 'a project outside git: an edit outside it runs nothing' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$ck_dir/nogit"
+ckhook 2 '' $'"$CK_LOG"; printf \'%s\\n\' \'a b\'; false' "$p" "$p/src/a.py" 'the command is printed as text' MINNEL_CHECK_COMMAND=$'pwd -P >> "$CK_LOG"; printf \'%s\\n\' \'a b\'; false'
+rm -rf "$ck_dir"
+
+# update-check.sh: the session-start notice of a newer release, against a throwaway plugin root
+# (version 0.13.0), data folder, and a stub git that logs each call and lists v0.14.0 as latest.
+uc_dir=$(mktemp -d); mkdir -p "$uc_dir/plugin/.claude-plugin" "$uc_dir/bin" "$uc_dir/data"
+printf '{"name":"minnel","displayName":"Minnel","version":"0.13.0","repository":"https://example.invalid/m"}\n' \
+  > "$uc_dir/plugin/.claude-plugin/plugin.json"
+cat > "$uc_dir/bin/git" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$*" >> "$UC_LOG"
+sleep "${UC_GIT_SLEEP:-0}"
+[ -n "${UC_GIT_FAIL:-}" ] && exit 128
+printf 'x\trefs/tags/v0.9.0\nx\trefs/tags/v0.14.0\nx\trefs/tags/v0.10.0\n'
+EOF
+chmod +x "$uc_dir/bin/git"
+cache=$uc_dir/data/latest-release
+upd() { # want-substring|"" label [env assignment...]
+  local want=$1 label=$2 out rc; shift 2
+  out=$(env CLAUDE_PLUGIN_ROOT="$uc_dir/plugin" CLAUDE_PLUGIN_DATA="$uc_dir/data" \
+    PATH="$uc_dir/bin:$PATH" UC_LOG="$uc_dir/git.log" "$@" sh ./update-check.sh </dev/null 2>&1); rc=$?
+  if [ "$rc" = 0 ] && { { [ -z "$want" ] && [ -z "$out" ]; } || { [ -n "$want" ] && [[ "$out" == *"$want"* ]]; }; }; then
+    echo "ok   update-check.sh  $label"
+  else echo "FAIL update-check.sh  $label: want '${want:-no output}', got rc $rc '$out'"; fail=1; fi
+}
+uc_calls() { [ -f "$uc_dir/git.log" ] && wc -l < "$uc_dir/git.log" | tr -d ' ' || echo 0; }
+uc_expect() { # condition-result label
+  if [ "$1" = 0 ]; then echo "ok   update-check.sh  $2"; else echo "FAIL update-check.sh  $2"; fail=1; fi
+}
+upd '{"systemMessage":"Minnel 0.14.0 is out; this session runs 0.13.0.' 'a newer release: a notice for the user' MINNEL_LATEST_VERSION=0.14.0
+upd '/minnel:doctor gives the update command' 'the notice points to the doctor' MINNEL_LATEST_VERSION=0.14.0
+out=$(env CLAUDE_PLUGIN_ROOT="$uc_dir/plugin" MINNEL_LATEST_VERSION=0.14.0 sh ./update-check.sh </dev/null)
+[[ "$out" != *additionalContext* ]]; uc_expect $? 'outside the desktop app, nothing for Claude'
+upd '"additionalContext":"Tell the user once, at the start of your first reply: Minnel 0.14.0 is out' 'in the desktop app, Claude passes it on' MINNEL_LATEST_VERSION=0.14.0 CLAUDE_CODE_ENTRYPOINT=claude-desktop
+upd '' 'the same release: nothing' MINNEL_LATEST_VERSION=0.13.0
+upd '' 'an older release, compared as numbers: nothing' MINNEL_LATEST_VERSION=0.9.0
+upd '0.13.1 is out' 'a newer patch release' MINNEL_LATEST_VERSION=0.13.1
+upd '0.13.0.1 is out' 'a newer release with more parts than this one' MINNEL_LATEST_VERSION=0.13.0.1
+upd '' 'MINNEL_UPDATE_CHECK=off: nothing' MINNEL_LATEST_VERSION=0.14.0 MINNEL_UPDATE_CHECK=off
+out=$(env -u CLAUDE_PLUGIN_DATA CLAUDE_PLUGIN_ROOT="$uc_dir/plugin" PATH="$uc_dir/bin:$PATH" \
+  UC_LOG="$uc_dir/git.log" sh ./update-check.sh </dev/null 2>&1)
+[ -z "$out" ] && [ "$(uc_calls)" = 0 ]; uc_expect $? 'no data folder: nothing, and no lookup'
+mkdir -p "$uc_dir/norepo/.claude-plugin" && printf '{"name":"minnel","version":"0.13.0"}\n' > "$uc_dir/norepo/.claude-plugin/plugin.json"
+upd '' 'no repository in plugin.json: nothing' CLAUDE_PLUGIN_ROOT="$uc_dir/norepo"
+sleep 1; [ "$(uc_calls)" = 0 ]; uc_expect $? 'no repository in plugin.json: no lookup'
+printf '0.15.0\n' > "$cache"
+upd 'Minnel 0.15.0 is out' 'a fresh cache gives the latest release'
+sleep 1; [ "$(uc_calls)" = 0 ]; uc_expect $? 'a fresh cache: no lookup'
+printf '99.0.0 junk\n' > "$cache"
+upd '' 'a cache that holds no version number: nothing'
+# A stale cache: the hook answers from it at once, and refreshes it in the background.
+printf '0.12.0\n' > "$cache" && touch -t 202001010000 "$cache"
+start=$SECONDS
+upd '' 'a stale cache still answers, with no notice for an older release' UC_GIT_SLEEP=3
+[ $((SECONDS - start)) -le 1 ]; uc_expect $? 'the hook does not wait for the lookup'
+for _ in 1 2 3 4 5 6 7 8 9 10; do [ "$(cat "$cache")" = 0.14.0 ] && break; sleep 1; done
+[ "$(cat "$cache")" = 0.14.0 ]; uc_expect $? 'a stale cache is refreshed with the highest tag'
+grep -q '^ls-remote --tags --refs https://example.invalid/m v\*$' "$uc_dir/git.log"; uc_expect $? 'the lookup reads the repository plugin.json names'
+upd 'Minnel 0.14.0 is out' 'the next session uses the refreshed cache'
+# A failed lookup keeps the cached version and isn't retried before the next day.
+rm -f "$uc_dir/git.log"; printf '0.12.0\n' > "$cache" && touch -t 202001010000 "$cache"
+upd '' 'a failed lookup: nothing' UC_GIT_FAIL=1
+upd '' 'after a failed lookup, the next session' UC_GIT_FAIL=1
+sleep 1
+[ "$(uc_calls)" = 1 ] && [ "$(cat "$cache")" = 0.12.0 ]; uc_expect $? 'a failed lookup runs once a day and keeps the cache'
+rm -r "$uc_dir/data"; rm -f "$uc_dir/git.log"
+upd '' 'no cache yet: nothing this session'
+for _ in 1 2 3 4 5; do [ -s "$cache" ] && break; sleep 1; done
+[ "$(cat "$cache" 2>/dev/null)" = 0.14.0 ]; uc_expect $? 'no data folder yet: the lookup makes it and fills the cache'
+rm -rf "$uc_dir"
+# hooks.json: the wiring the docs describe. Each compares the whole list of entries, in every
+# event, that run the script, so wiring it into a second entry or event fails too.
+wired() { # script jq-expression-per-entry: [event, expression] for every entry, any event, that runs it
+  jq -c --arg s "/scripts/$1" \
+    "[.hooks | to_entries[] | .key as \$e | .value[] | select(any(.hooks[]; (.command // \"\") | endswith(\$s))) | [\$e, $2]]" \
+    ../hooks/hooks.json
+}
+for g in bash-guard.sh git-guard.sh; do
+  [ "$(wired "$g" .matcher)" = '[["PreToolUse","Bash"]]' ] && echo "ok   $g  hooks.json runs it before each Bash call" ||
+    { echo "FAIL $g  hooks.json runs it before each Bash call"; fail=1; }
+done
+[ "$(wired tests-dir-guard.sh .matcher)" = '[["PreToolUse","Write|Edit|MultiEdit"]]' ] &&
+  echo "ok   tests-dir-guard.sh  hooks.json runs it before each Write, Edit and MultiEdit" ||
+  { echo "FAIL tests-dir-guard.sh  hooks.json runs it before each Write, Edit and MultiEdit"; fail=1; }
+# Every hook is a command under the plugin's scripts/, its root quoted so a path with a space runs.
+jq -e '[.hooks[][] | .hooks[] | .type == "command" and ((.command // "") | startswith("\"${CLAUDE_PLUGIN_ROOT}\"/scripts/"))] | all' \
+  ../hooks/hooks.json >/dev/null && echo "ok   hooks.json  every hook runs a quoted \${CLAUDE_PLUGIN_ROOT}/scripts/ command" ||
+  { echo "FAIL hooks.json  every hook runs a quoted \${CLAUDE_PLUGIN_ROOT}/scripts/ command"; fail=1; }
+[ "$(wired plan-recovery.sh .matcher)" = '[["SessionStart","startup|resume|clear|compact|fork"],["PreCompact",null]]' ] &&
+  echo "ok   plan-recovery.sh  hooks.json runs it at each session start and before a compaction" ||
+  { echo "FAIL plan-recovery.sh  hooks.json runs it at each session start and before a compaction"; fail=1; }
+[ "$(wired update-check.sh .matcher)" = '[["SessionStart","startup"]]' ]
+uc_expect $? 'hooks.json runs it at startup only'
+[ "$(wired check-hook.sh '.matcher, (.hooks[] | .timeout)')" = '[["PostToolUse","Write|Edit|MultiEdit",120]]' ] &&
+  echo "ok   check-hook.sh  hooks.json runs it after Write, Edit and MultiEdit, with a 120-second timeout" ||
+  { echo "FAIL check-hook.sh  hooks.json runs it after Write, Edit and MultiEdit, with a 120-second timeout"; fail=1; }
 
 exit $fail
