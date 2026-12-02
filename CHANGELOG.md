@@ -12,6 +12,13 @@ versions follow SemVer.
   gitignored files also works for a folder symlinked into a worktree, where git refuses to answer
   for a path inside the link.
 
+### Changed
+- `test-writer` (Appendix B and the plugin's agent) finds the project's test command in the
+  Definition of Done or `CLAUDE.md`, and follows the existing tests' framework and layout. It
+  keeps tests off the network and deterministic unless the project allows otherwise, as the
+  reviewer checks. For a reported bug it writes the failing test first, and it reports a failure
+  instead of weakening, skipping or deleting an assertion.
+
 ## [0.11.0] - 2026-12-02
 
 ### Added

@@ -126,7 +126,7 @@ The temptation is to build a zoo. Resist it. The built-ins already cover most de
 | Subagent | Tools | Model | Why it earns its place |
 |---|---|---|---|
 | `code-reviewer` | `Read, Grep, Glob, Bash`, plus the Write and Edit that `memory` turns on | `inherit` | Told to report and not fix, so it doesn't "helpfully" rewrite while reviewing. Only the prompt holds it to that: `memory` lets it write its notes, and `Bash` can write any file. With no PR reviewer, this is your second pair of eyes; on model choice, see the note below |
-| `test-writer` | `Read, Edit, Write, Bash` | `sonnet` | Needs write access; scope it to test directories with a `PreToolUse` guard if you want belt-and-braces |
+| `test-writer` | `Read, Edit, Write, Bash, Grep, Glob` | `sonnet` | Runs the project's own test command and follows its existing tests. Keeps tests offline and deterministic, and reports a failure rather than weakening the assertion. Needs write access; scope it to test directories with a `PreToolUse` guard if you want belt-and-braces |
 | `db-reader` *(optional)* | `Bash` + `PreToolUse` validator | `haiku` | Only if you have a recurring need to run guarded read-only queries |
 
 ### Frontmatter essentials
