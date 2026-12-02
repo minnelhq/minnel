@@ -605,9 +605,20 @@ rm -rf "$uc_dir"
 # event, that run the script, so wiring it into a second entry or event fails too.
 wired() { # script jq-expression-per-entry: [event, expression] for every entry, any event, that runs it
   jq -c --arg s "/scripts/$1" \
-    "[.hooks | to_entries[] | .key as \$e | .value[] | select(any(.hooks[]; .command | endswith(\$s))) | [\$e, $2]]" \
+    "[.hooks | to_entries[] | .key as \$e | .value[] | select(any(.hooks[]; (.command // \"\") | endswith(\$s))) | [\$e, $2]]" \
     ../hooks/hooks.json
 }
+for g in bash-guard.sh git-guard.sh; do
+  [ "$(wired "$g" .matcher)" = '[["PreToolUse","Bash"]]' ] && echo "ok   $g  hooks.json runs it before each Bash call" ||
+    { echo "FAIL $g  hooks.json runs it before each Bash call"; fail=1; }
+done
+[ "$(wired tests-dir-guard.sh .matcher)" = '[["PreToolUse","Write|Edit|MultiEdit"]]' ] &&
+  echo "ok   tests-dir-guard.sh  hooks.json runs it before each Write, Edit and MultiEdit" ||
+  { echo "FAIL tests-dir-guard.sh  hooks.json runs it before each Write, Edit and MultiEdit"; fail=1; }
+# Every hook is a command under the plugin's scripts/, its root quoted so a path with a space runs.
+jq -e '[.hooks[][] | .hooks[] | .type == "command" and ((.command // "") | startswith("\"${CLAUDE_PLUGIN_ROOT}\"/scripts/"))] | all' \
+  ../hooks/hooks.json >/dev/null && echo "ok   hooks.json  every hook runs a quoted \${CLAUDE_PLUGIN_ROOT}/scripts/ command" ||
+  { echo "FAIL hooks.json  every hook runs a quoted \${CLAUDE_PLUGIN_ROOT}/scripts/ command"; fail=1; }
 [ "$(wired plan-recovery.sh .matcher)" = '[["SessionStart","startup|resume|clear|compact|fork"],["PreCompact",null]]' ] &&
   echo "ok   plan-recovery.sh  hooks.json runs it at each session start and before a compaction" ||
   { echo "FAIL plan-recovery.sh  hooks.json runs it at each session start and before a compaction"; fail=1; }

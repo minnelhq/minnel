@@ -115,7 +115,8 @@ Added after Stage 3 at the maintainer's request (see Decisions).
 ## Stage 5 — review and PR   [current]
 - [x] `minnel:code-reviewer` on the branch diff (Stages 1 to 3)
 - [x] Fix its findings
-- [x] Re-run it on the new commits as its description says, and fix its findings
+- [x] Re-run it on the new commits as its description says, and fix its findings (six runs in
+      all; the last found no Warning)
 - [ ] Definition of Done walked
 - [ ] Push `feat/release-0.14.0` and open a PR against `main` (stacked on #66 until it merges)
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
@@ -263,6 +264,13 @@ Added after Stage 3 at the maintainer's request (see Decisions).
   `Write|Edit|MultiEdit` entry; `update-check.sh` added to `PreCompact`; `|Write` added to
   plan-recovery's `SessionStart` matcher. The reviewer's own, also caught: the check hook's
   timeout changed to 60 or removed, and the update notice's matcher widened to `startup|resume`.
+- 2026-12-02, Stage 5 — the sixth review (fe5ead2) found no Critical and no Warning. Its three
+  suggestions are taken: wiring cases for bash-guard, git-guard and tests-dir-guard; one case that
+  every hook is a `command` under a quoted `${CLAUDE_PLUGIN_ROOT}/scripts/`; and `wired()` reads a
+  hook with no command as an empty string. Mutants, `hooks/hooks.json`, all caught: the `Bash`
+  matcher → `Read`; the check hook's command without its quotes; the update notice's type →
+  `prompt`. The reviewer's own, also caught: `PostToolUse` renamed to `Stop`, `PreCompact` to
+  `PostCompact`, and plan-recovery's matcher narrowed to `startup|resume|clear|compact`.
 
 ## Decisions
 - 2026-12-02 — the check command lives in `MINNEL_CHECK_COMMAND` under `env` — because the
