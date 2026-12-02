@@ -1,0 +1,70 @@
+# Plan: 0.12.0   (approved 2026-12-02)
+
+**Status:** in progress — Stage 2 of 4
+
+## Goal
+Ship the three items the backlog put under 0.12.0: a `test-writer` that earns its place, the
+plugin's scripts finding the right root in worktree sessions, and a plan-recovery hook.
+
+## Out of scope
+- `/minnel:doctor`, the paths file and the `PostToolUse` check hook: other backlog items.
+- A `PostCompact` hook.
+- Cutting 0.12.0. The maintainer cuts releases.
+
+---
+
+## Stage 1 — `test-writer` earns its place   [done]
+- [x] Rewrite the prompt in the plugin's agent and Appendix B's copy (keeping its `hooks:`
+      block): find the test command in the DoD or `CLAUDE.md`, follow the existing tests'
+      framework and layout, keep tests offline and deterministic unless the project allows
+      otherwise, write a failing test first for a reported bug, and never weaken an assertion to
+      get a pass — files: `plugin/agents/test-writer.md`, `docs/appendices/subagents.md`
+- [x] Check §4's roster row and `docs/plugin.md`'s description still match
+- [x] CHANGELOG `Changed` line
+- Acceptance: the agent's body and Appendix B's body are identical apart from the `hooks:` block;
+  `claude plugin validate plugin` and `claude plugin validate .` pass.
+
+## Stage 2 — worktree roots in the plugin's scripts, and §6   [current]
+- [ ] `tests-dir-guard.sh` takes its root from the edited file's own checkout when that checkout
+      shares its git common directory with `CLAUDE_PROJECT_DIR`, as the repository's consistency
+      hook does; without git it behaves as before — files: `plugin/scripts/tests-dir-guard.sh`
+- [ ] `config-audit.sh` takes its root from the current directory's checkout when it shares the
+      repository with `CLAUDE_PROJECT_DIR` — files: `plugin/scripts/config-audit.sh`
+- [ ] `guards.sh` cases for a worktree outside the main checkout and one under
+      `.claude/worktrees/`, an unrelated repository, and `config-audit.sh` in a worktree
+- [ ] §6 says what `CLAUDE_PROJECT_DIR` names in a worktree session and where a hook should take
+      its root from; the prose `guard-changes.md` lists follows
+- [ ] CHANGELOG `Fixed` lines
+- Acceptance: `plugin/scripts/tests/all-awks.sh` passes; `sh -n` and `bash -n` are clean; each
+  new case fails with its fix reverted.
+
+## Stage 3 — plan-recovery hook   [not started]
+- [ ] `plugin/scripts/plan-recovery.sh`: on `SessionStart` (startup, resume, clear, compact) print
+      the active plan's path and current stage; on `PreCompact` ask the summary to keep them.
+      Root from the input's `cwd`; pointer from the backlog's Now section, or `CLAUDE.md`'s
+      Active plan section, or `MINNEL_PLAN_POINTER`; `MINNEL_PLAN_RECOVERY=off` turns it off —
+      files: `plugin/scripts/plan-recovery.sh`, `plugin/hooks/hooks.json`
+- [ ] `guards.sh` cases for each pointer and stage form, the off switch, a worktree `cwd` and the
+      `PreCompact` output
+- [ ] §3's last paragraph and §6's lifecycle bullet say what the hook does and that `PreCompact`
+      can only steer the summary; the plugin's install list, READMEs and descriptions name it
+- [ ] CHANGELOG `Added` and `Fixed` lines
+- Acceptance: all-awks and both plugin validations pass; `zensical build --strict` is clean; a
+  manual check in an interactive session shows the line at startup and after `/compact`.
+
+## Stage 4 — review   [not started]
+- [ ] `minnel:code-reviewer` on the branch diff, findings fixed, Definition of Done walked
+- Acceptance: no Critical finding outstanding; every DoD item has its evidence.
+
+---
+
+## Deviations
+- 2026-12-02, Stage 1 — §4's roster row listed `test-writer`'s tools without `Grep` and
+  `Glob`, which the agent has; corrected with the row's new description.
+
+## Decisions
+- 2026-12-02 — keep `test-writer` and improve it, rather than drop it — because dropping it would
+  retire Appendix B and remove §4's example of a write-scoped agent with a guard.
+- 2026-12-02 — the plan-recovery hook injects from `SessionStart`, not `PreCompact` — because
+  Claude Code's hooks reference says `PreCompact` stdout becomes instructions for the compaction
+  summary, while `SessionStart` (matcher `compact`) adds its output to context.
