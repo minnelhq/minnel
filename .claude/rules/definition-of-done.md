@@ -28,7 +28,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       number or letter moved, every reference to it moved too.
 - [ ] **No contradiction or duplication** — new guidance does not conflict with, or silently
       restate, what another doc already says. When the change corrects a name or claim,
-      `git grep` its old wording and fix every copy, or say why one stays.
+      `git grep` its old wording and fix every copy, or say why one stays. Grep the stance as
+      well as the words, since prose paraphrases it ("user-only", "only you run").
 - [ ] **Links and paths resolve** — intra-repo references point at files that exist.
 - [ ] **Nothing personal in tracked files** — no secrets, keys, personal endpoints or
       machine-specific paths, and no pointer to the gitignored local-notes folder.
@@ -75,8 +76,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       `permissions`, and any publish or deploy step is gated as the docs say (the Pages deploy
       runs on a push to `main` or a manual run on `main`, never on a pull request; ADR 0005).
 - [ ] **`minnel:code-reviewer` subagent run on the final branch diff before merge**, with no
-      Critical findings outstanding: once per branch, not per change, and not for a trivial branch
-      (the working agreement in `.claude/rules/working-agreement.md` says what counts). Until the
+      Critical findings outstanding, as its description and the working agreement in
+      `.claude/rules/working-agreement.md` say (that file names a trivial branch). Until the
       branch is ready to merge, report this item as *pending*, not FAIL.
 - [ ] **Active plan in `docs/plans/` advanced** if one is live (stage, ticked steps, deviations).
 
