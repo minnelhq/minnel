@@ -122,6 +122,15 @@ Baseline (`wc -w`-style count per `##` section, 2026-12-02): operating principle
   separates what the docs say from what was observed. S2–S5: the example's Explore, design, WARN
   sample and review count follow their sources. S6: the CHANGELOG says each repeated fact has one
   home. S7: §2 keeps that the review runs before the last task's Accept.
+- Stage 7 — rebased onto `main` after #73 and #72 merged (9302869). The commits above keep
+  their old hashes; on `main` they are e2a46ca → 60f11b8, 1d80cda → d262344, 52147bb → f843cf2,
+  df00c02 → 50c697b and c9c382a → 0afabc6. `CHANGELOG.md` and the reviewer's `MEMORY.md`
+  conflicted with #73: Unreleased keeps both sets of entries, and the index keeps #73's
+  docs-fetch line beside this branch's concurrency line. Runs on this commit:
+  `.venv/bin/zensical build --strict` "No issues found"; the consistency hook silent on every
+  Markdown file the branch changes. The worked example's sources are now on `main`: the
+  Corrections in the archived 0.15.0 plan, and the doctor description, plugin doc and DoD step
+  from #73.
 - Stage 7 — the re-run (52147bb to df00c02), the branch's one, found no Critical or Warning and
   confirmed the thirteen fixes made in text. Its two suggestions, checked by the author: the
   worked example's paragraphs are reflowed (a word diff shows only line breaks changed); its
