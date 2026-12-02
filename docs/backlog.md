@@ -13,23 +13,26 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### Unscheduled
+### 0.15.0
 - Cut the reviewer's cost: it re-runs a check only when the author's evidence is missing or names
   another commit, re-runs after a Critical fix only, with one re-run at most otherwise (its
-  description, Appendix A, the Definition of Done and the template) — fix · value H · effort M —
+  description, Appendix A, the Definition of Done and the template) — feat · value H · effort M —
   why now: the 0.14.0 branch took six review runs, and the cut review spent 88k tokens and four
   minutes, part of it re-running suites the author had just run (2026-12-02).
-- Name `docs/plugin.md`'s has-run paragraph among the carriers in `.claude/rules/guard-changes.md`
-  — chore · value L · effort L — why now: it names the guards and is the one carrier the rule
-  lacks (found reviewing the rule on 2026-12-02).
-- A `commit-msg.sh` case that checks the scaffold hook's "no subject line" message — fix · value L
-  · effort L — why now: `mutate.sh` showed that removing that branch goes unnoticed, since a later
-  check still exits 1 (2026-12-02).
 - Say how the desktop app chooses a plugin copy, in `docs/plugin.md`'s worktree paragraph and in
-  CONTRIBUTING's live-run guidance — fix · value M · effort M — why now: a 0.14.0 live run showed
-  the app passes its own account-synced copy in place of a local install of the same name, and
-  the CLI ran only one of two enabled installs named `minnel`; Stage 1's desktop tests used
+  CONTRIBUTING's `--plugin-dir` paragraph — fix · value M · effort M — why now: a 0.14.0 live run
+  showed the app passes its own account-synced copy in place of a local install of the same name,
+  and the CLI ran only one of two enabled installs named `minnel`; Stage 1's desktop tests used
   scratch plugins with no synced copy (2026-12-02).
+
+### Unscheduled
+- A `commit-msg.sh` case that checks the scaffold hook's "no subject line" message — chore · value
+  L · effort L — why now: `mutate.sh` showed that removing that branch goes unnoticed, since a
+  later check still exits 1 (2026-12-02).
+- Name `docs/plugin.md`'s has-run paragraph in `.claude/rules/guard-changes.md`, as a carrier to
+  update when a guard is added, renamed or removed — chore · value L · effort L — why now: it names
+  the guards and is the one carrier the rule lacks, though a change to what a guard blocks leaves
+  it alone (found reviewing the rule on 2026-12-02).
 
 ## Later / maybe
 - Move version-observed operational notes out of `docs/methodology.md`, into `docs/plugin.md` or
