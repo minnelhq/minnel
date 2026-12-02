@@ -102,6 +102,10 @@ No repository edits: this stage produces the facts Stage 3 writes down.
   reports the local installs' versions, not the synced copy that runs. `uninstall` left each
   scratch plugin's cache folder; removed by hand. `installed_plugins.json`,
   `known_marketplaces.json` and `~/.claude/settings.json` match the backup.
+- 2026-12-02, after Stage 2 — the synced copy was refreshed from claude.ai's plugin settings. It
+  came back as a new plugin under an account marketplace named `minnel`, on 0.14.0; the old
+  `claude-code-methodology` entry is gone. `claude plugin list` read the old copy until a CLI
+  session started, which synced it; the desktop app's copy refreshes at its next session start.
 
 ## Decisions
 - 2026-12-02 — a recorded run counts until the files it checks change, not until any new
