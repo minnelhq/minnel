@@ -155,4 +155,15 @@ Baseline (`wc -w`-style count per `##` section, 2026-12-02): operating principle
   link-check task; it joins this branch so one review covers both.
 
 ## Corrections
-- (none)
+- 2026-12-02, release 0.15.1 — Claude called the release branch trivial, but `CHANGELOG.md` and
+  `plugin.json` sit outside the working agreement's trivial list; Claude caught it before merge.
+- 2026-12-02, release 0.15.1 — shortening the cut's entries moved one from Changed to Fixed
+  against 41a18c3's body, dropped a clause the #74 review asked for, and left a colon with no
+  answer after it; the reviewer caught all three.
+- 2026-12-02, release 0.15.1 — `.claude/rules/guard-changes.md` said the has-run paragraph in
+  `docs/plugin.md` gives "the release it arrived in" for each guard, which it doesn't; the
+  reviewer caught it.
+- 2026-12-02, release 0.15.1 — the PR record gave the reviewer's re-run range as
+  `aeb0d94..ddd8da0`, which leaves out aeb0d94; the reviewer caught it.
+- 2026-12-02, release 0.15.1 — three backlog items joined 0.15.1 after the cut, at the
+  maintainer's request, where `/release` says to fold every change in and cut once.
