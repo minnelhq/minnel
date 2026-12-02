@@ -568,6 +568,7 @@ upd '"additionalContext":"Tell the user once, at the start of your first reply: 
 upd '' 'the same release: nothing' MINNEL_LATEST_VERSION=0.13.0
 upd '' 'an older release, compared as numbers: nothing' MINNEL_LATEST_VERSION=0.9.0
 upd '0.13.1 is out' 'a newer patch release' MINNEL_LATEST_VERSION=0.13.1
+upd '0.13.0.1 is out' 'a newer release with more parts than this one' MINNEL_LATEST_VERSION=0.13.0.1
 upd '' 'MINNEL_UPDATE_CHECK=off: nothing' MINNEL_LATEST_VERSION=0.14.0 MINNEL_UPDATE_CHECK=off
 out=$(env -u CLAUDE_PLUGIN_DATA CLAUDE_PLUGIN_ROOT="$uc_dir/plugin" PATH="$uc_dir/bin:$PATH" \
   UC_LOG="$uc_dir/git.log" sh ./update-check.sh </dev/null 2>&1)
@@ -595,10 +596,16 @@ upd '' 'a failed lookup: nothing' UC_GIT_FAIL=1
 upd '' 'after a failed lookup, the next session' UC_GIT_FAIL=1
 sleep 1
 [ "$(uc_calls)" = 1 ] && [ "$(cat "$cache")" = 0.12.0 ]; uc_expect $? 'a failed lookup runs once a day and keeps the cache'
-rm -f "$cache" "$uc_dir/git.log"
+rm -r "$uc_dir/data"; rm -f "$uc_dir/git.log"
 upd '' 'no cache yet: nothing this session'
 for _ in 1 2 3 4 5; do [ -s "$cache" ] && break; sleep 1; done
-[ "$(cat "$cache" 2>/dev/null)" = 0.14.0 ]; uc_expect $? 'no cache yet: the lookup fills it'
+[ "$(cat "$cache" 2>/dev/null)" = 0.14.0 ]; uc_expect $? 'no data folder yet: the lookup makes it and fills the cache'
 rm -rf "$uc_dir"
+# hooks.json: the wiring the docs describe.
+jq -e '.hooks.SessionStart[] | select(any(.hooks[]; .command | endswith("/scripts/update-check.sh")))
+  | .matcher == "startup"' ../hooks/hooks.json >/dev/null; uc_expect $? 'hooks.json runs it at startup only'
+jq -e '.hooks.PostToolUse[] | .hooks[] | select(.command | endswith("/scripts/check-hook.sh")) | .timeout == 120' \
+  ../hooks/hooks.json >/dev/null && echo "ok   check-hook.sh  hooks.json gives it a 120-second timeout" ||
+  { echo "FAIL check-hook.sh  hooks.json gives it a 120-second timeout"; fail=1; }
 
 exit $fail
