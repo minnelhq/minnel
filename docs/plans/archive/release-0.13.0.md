@@ -1,6 +1,8 @@
 # Plan: 0.13.0   (approved 2026-12-02)
 
-**Status:** in progress — Stage 7 of 7
+**Status:** done (2026-12-02) — `/minnel:doctor` shipped, Claude runs `/accept` and corrections
+have one owner; the reviewer's re-run skip joined after review, and the diagram's GitHub check
+ran after the push.
 
 ## Goal
 Ship the backlog's 0.13.0 and 0.14.0 items with the two small Unscheduled fixes: `/minnel:doctor`;
