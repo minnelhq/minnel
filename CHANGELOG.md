@@ -9,6 +9,7 @@ versions follow SemVer.
 - `/minnel:triage` (Appendix P) recounts any figure an item's *why now* states before keeping it.
 - The plugin's test-directory guard no longer lets `test-writer` write through a `tests/` symlink
   that leads out of the repository.
+- Appendix B says how to copy and wire the test-directory guard without the plugin.
 
 ## [0.12.0] - 2026-12-02
 

@@ -1,6 +1,6 @@
 # Plan: 0.13.0   (approved 2026-12-02)
 
-**Status:** in progress — Stage 1 of 7
+**Status:** in progress — Stage 2 of 7
 
 ## Goal
 Ship the backlog's 0.13.0 and 0.14.0 items with the two small Unscheduled fixes: `/minnel:doctor`;
@@ -16,20 +16,20 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
 
 ---
 
-## Stage 1 — small fixes   [current]
-- [ ] `/minnel:triage` step 3: recount any figure a *why now* states (copies, lines, notes)
+## Stage 1 — small fixes   [done]
+- [x] `/minnel:triage` step 3: recount any figure a *why now* states (copies, lines, notes)
       against the files before keeping or writing it — files: `plugin/skills/triage/SKILL.md`,
       Appendix P
-- [ ] Appendix B says how to copy and wire `tests-dir-guard.sh` without the plugin, as Appendix C
+- [x] Appendix B says how to copy and wire `tests-dir-guard.sh` without the plugin, as Appendix C
       does for `plan-recovery.sh` — files: `docs/appendices/subagents.md`
-- [ ] `tests-dir-guard.sh` refuses a write whose target resolves, through a `tests/` symlink,
+- [x] `tests-dir-guard.sh` refuses a write whose target resolves, through a `tests/` symlink,
       outside the repository — files: `plugin/scripts/tests-dir-guard.sh`, a `guards.sh` case,
       Appendix B's prose if it describes the check
-- [ ] CHANGELOG `Fixed` lines; delete the three backlog items
+- [x] CHANGELOG `Fixed` lines; delete the three backlog items
 - Acceptance: the skill and Appendix P bodies match; all-awks passes, the symlink case failing
   with the fix reverted; `sh -n` and `bash -n` are clean; both plugin validations pass.
 
-## Stage 2 — the reviewer's re-run rule, stated once   [not started]
+## Stage 2 — the reviewer's re-run rule, stated once   [current]
 - [ ] Recount the copies first: the backlog names six (the working agreement, the template, §7,
       Appendix A, the plugin agent's description); also check Appendix E's DoD line and the
       repository's `add-section` skill

@@ -121,3 +121,5 @@ Constraints:
   is a finding: report it.
 ```
 
+Without the plugin, copy `plugin/scripts/tests-dir-guard.sh` from this repository to `.claude/hooks/tests-dir-guard.sh` and keep it executable. The `hooks:` block above wires it, so it runs only while `test-writer` does. It reads its input with `jq`, which must be installed. Claude Code runs a project agent's frontmatter hooks only after you accept the workspace trust dialog for its folder, and a `claude -p` session doesn't count as accepting it.
+

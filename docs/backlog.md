@@ -42,9 +42,6 @@ ISO YYYY-MM-DD.
   effort L — why now: this repo's reviewer holds 683 lines in 13 notes, two past 120 (124 and
   147), and "prefer extending a note" grows them with nothing to stop it: they grew 28 lines in
   the 0.12.0 review alone.
-- Appendix B says how to copy and wire `tests-dir-guard.sh` without the plugin — fix · value L ·
-  effort L — why now: Appendices C and L now say this for their scripts, and B only names the
-  plugin's path.
 
 ### Unscheduled
 - An optional `PostToolUse` check hook that runs a command the project declares — feat · value M
