@@ -6,8 +6,8 @@ versions follow SemVer.
 ## [Unreleased]
 
 ### Added
-- The plugin doc says that each git worktree gets its own project-scope install entry, and that
-  `/minnel:doctor` run there checks it.
+- The plugin doc says that a git worktree of a project that installs Minnel at project scope gets
+  its own install entry, and that `/minnel:doctor` run there checks it.
 
 ## [0.13.0] - 2026-12-02
 
