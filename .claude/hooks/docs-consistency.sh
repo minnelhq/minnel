@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # docs-consistency.sh — PostToolUse hook (matcher: Edit|Write|MultiEdit).
 #
-# Catches, at edit time, seven defect classes the code-reviewer keeps finding by
+# Catches, at edit time, eight defect classes the code-reviewer keeps finding by
 # hand in the product docs:
 #   A) dangling cross-references — a §N or "Appendix X" that points at no real
 #      heading (sections validated against methodology.md, appendices against
@@ -18,10 +18,13 @@
 #      appendix (or templates/), and the two copies must match once the intended
 #      differences in the PAIRS table are normalised away;
 #   F) a stale "Last updated" line — an edited doc whose "Last updated YYYY-MM-DD"
-#      is older than today's date (backtick-fenced code blocks skipped); and
+#      is older than today's date (backtick-fenced code blocks skipped);
 #   G) an over-long line in a hard-wrapped file — over 100 columns in CHANGELOG.md,
 #      CONTRIBUTING.md, README.md, plugin/README.md, docs/index.md, docs/backlog.md
-#      or a live plan (backtick-fenced code blocks and table rows skipped).
+#      or a live plan (backtick-fenced code blocks and table rows skipped); and
+#   H) a tracked file naming a gitignored path — a docs/... path that git ignores,
+#      or that sits in a folder git ignores. Private notes stay unnamed in tracked
+#      files, and reading the ignore rules keeps this script from naming them too.
 #
 # The edited file arrives as .tool_input.file_path in the JSON on stdin (the
 # field is identical for Edit, Write and MultiEdit). PostToolUse runs after the
@@ -30,11 +33,13 @@
 #
 # Scope: docs/**/*.md (except gitignored files and docs/plans/), README.md,
 # CONTRIBUTING.md, CHANGELOG.md, templates/*.md. Check E also runs on edits
-# under plugin/ (any file type), and only Checks E and G run there. Out: .claude/**
-# (quoted config and tool names trip the spelling list), docs/plans/ (plans and
-# meta-docs legitimately discuss references that don't resolve yet; only Check G
-# runs on a live plan),
-# LICENSE/NOTICE (intentionally American), non-Markdown.
+# under plugin/ (any file type), and only Checks E, G and H run there. Only Check H
+# runs on CLAUDE.md and the Markdown under .claude/ (rules, skills, agents and the
+# reviewer's memory notes, which the reviewer writes and which are committed): quoted
+# config and tool names there trip the spelling list. docs/plans/ gets Check H on
+# any plan and Check G on a live one, since plans and meta-docs legitimately discuss
+# references that don't resolve yet. Out: LICENSE/NOTICE (intentionally American),
+# non-Markdown outside plugin/.
 #
 # Root: CLAUDE_PROJECT_DIR, unless the edited file sits in another worktree of the same
 # repository; then that worktree. A desktop-app worktree session, or one that entered a
@@ -55,6 +60,10 @@
 # checkout has it: until then a branch that renames a paired file sees "missing" drift.
 # (6) The root switch falls back to the old skip, silently, for a file reached through a
 # symlinked path and under git older than 2.31 (no --path-format).
+# (7) Check H reads only paths with docs/ as a component (relative, ./ or ../, or
+# absolute); a path that doesn't pass through docs/, such as a link written from inside
+# docs/ as local/notes.md, is not checked. In a clone without the ignored folder, its bare
+# name isn't flagged: a folder-only ignore rule matches a missing path only below it.
 #
 # POSIX sh only (no process substitution, no arrays), so a lost exec bit that
 # routes this through /bin/sh still parses and runs rather than failing closed.
@@ -186,11 +195,47 @@ check_g() { # prints one finding per line
     { s = $0; gsub(/[\200-\277]/, "", s)
       if (length(s) > max) printf "  %d-column line, over %d — reflow the paragraph (line %d)\n", length(s), max, NR }' "$FILE"
 }
+# --- Check H: no tracked file names a gitignored path ---
+# A path counts as ignored when git ignores it or any folder above it: git refuses to
+# answer for a path beyond a symlink (as a linked notes folder in a worktree is), but
+# answers for the link itself. Fails open without git.
+ignored() { # repo-relative path
+  i_p=${1%/}
+  while :; do
+    git -C "$ROOT" check-ignore -q -- "$i_p" 2>/dev/null && return 0
+    case "$i_p" in */*) i_p=${i_p%/*} ;; *) return 1 ;; esac
+  done
+}
+check_h() {
+  h_out=""
+  command -v git >/dev/null 2>&1 || return 0
+  h_paths=$(grep -IoE '(^|[^A-Za-z0-9_-])docs/[A-Za-z0-9_./-]*[A-Za-z0-9_-]' "$FILE" 2>/dev/null |
+    sed 's|^[^d]*||' | sort -u)
+  while IFS= read -r h_p; do
+    [ -n "$h_p" ] || continue
+    ignored "$h_p" &&
+      h_out="${h_out}  gitignored path named: ${h_p} — say it in general terms, or leave it out\n"
+  done <<EOF
+$h_paths
+EOF
+}
+
 g_findings=""
 if hard_wrapped "$REL"; then
   g_out=$(check_g)
   [ -z "$g_out" ] || g_findings="${g_out}\n"
 fi
+
+case "$REL" in
+  CLAUDE.md|.claude/*.md)        # only Check H runs on Claude's instructions, rules and memory
+    command -v git >/dev/null 2>&1 && ignored "$REL" && exit 0
+    check_h
+    if [ -n "$h_out" ]; then
+      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$h_out"; } >&2
+      exit 2
+    fi
+    exit 0 ;;
+esac
 
 e_findings=""
 case "$REL" in
@@ -198,9 +243,10 @@ case "$REL" in
     if [ -d "$ROOT/plugin" ]; then check_e; e_findings=$e_out; fi ;;
 esac
 case "$REL" in
-  plugin/*)                      # only Checks E and G apply to plugin files
-    if [ -n "$e_findings$g_findings" ]; then
-      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$e_findings$g_findings"; } >&2
+  plugin/*)                      # only Checks E, G and H apply to plugin files
+    check_h
+    if [ -n "$e_findings$g_findings$h_out" ]; then
+      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$e_findings$g_findings$h_out"; } >&2
       exit 2
     fi
     exit 0 ;;
@@ -215,12 +261,13 @@ esac
 # control), keyed off git-ignore status rather than a hardcoded path. Fail open
 # to the normal scope gate if git is absent or cannot answer — never block.
 if command -v git >/dev/null 2>&1; then
-  git -C "$ROOT" check-ignore -q -- "$REL" 2>/dev/null && exit 0
+  ignored "$REL" && exit 0
 fi
 case "$REL" in
   docs/plans/*)                  # plans/meta-docs legitimately discuss refs that don't resolve yet
-    if [ -n "$g_findings" ]; then  # but live plans are hard-wrapped (Check G)
-      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$g_findings"; } >&2
+    check_h                        # but name no ignored path, and live plans are hard-wrapped (G)
+    if [ -n "$g_findings$h_out" ]; then
+      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$g_findings$h_out"; } >&2
       exit 2
     fi
     exit 0 ;;
@@ -230,7 +277,8 @@ case "$REL" in
   *) exit 0 ;;
 esac
 
-findings="$e_findings$g_findings"
+check_h
+findings="$e_findings$g_findings$h_out"
 
 # --- Check A: §N / Appendix-X cross-references resolve to real headings ---
 # Sections are defined in methodology.md; appendices live in docs/appendices/*.md.
@@ -359,7 +407,7 @@ if [ -n "$findings" ]; then
   {
     echo "docs-consistency: issues in ${REL}:"
     printf '%b' "$findings"
-    echo "Fix these, or proceed if a flag is a false positive. § refs must resolve to methodology.md sections, Appendix refs to docs/appendices/ headings, and [text](path) links to existing files; prose is British English; dates are ISO YYYY-MM-DD, and an edited doc's \"Last updated\" line is today's; appendix copies match the plugin files they ship as; hard-wrapped files stay within ${G_MAX} columns."
+    echo "Fix these, or proceed if a flag is a false positive. § refs must resolve to methodology.md sections, Appendix refs to docs/appendices/ headings, and [text](path) links to existing files; prose is British English; dates are ISO YYYY-MM-DD, and an edited doc's \"Last updated\" line is today's; appendix copies match the plugin files they ship as; hard-wrapped files stay within ${G_MAX} columns; no tracked file names a gitignored path."
   } >&2
   exit 2
 fi

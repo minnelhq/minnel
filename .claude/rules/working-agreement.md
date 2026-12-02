@@ -27,5 +27,3 @@ other, so keep them consistent.
   `.claude/agent-memory/`, or only fixes spelling, punctuation, grammar or formatting in Markdown
   prose (not headings, link targets, code fences or front matter) without changing what any line
   claims.
-- **Verify, don't assume.** Run the commands in `CLAUDE.md` to confirm a change works,
-  and check it against the Definition of Done, before reporting it done.

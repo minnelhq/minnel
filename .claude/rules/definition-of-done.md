@@ -27,7 +27,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       by the change resolves to the right target; nothing dangling or mis-lettered. When a
       number or letter moved, every reference to it moved too.
 - [ ] **No contradiction or duplication** — new guidance does not conflict with, or silently
-      restate, what another doc already says.
+      restate, what another doc already says. When the change corrects a name or claim,
+      `git grep` its old wording and fix every copy, or say why one stays.
 - [ ] **Links and paths resolve** — intra-repo references point at files that exist.
 - [ ] **Nothing personal in tracked files** — no secrets, keys, personal endpoints or
       machine-specific paths, and no pointer to the gitignored local-notes folder.
