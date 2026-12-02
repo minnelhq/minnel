@@ -1,8 +1,9 @@
 #!/bin/bash
 # Table-driven check of the plugin's guard scripts: feeds each a sample PreToolUse
 # payload on stdin and compares the result: 2 blocks, 0 allows, and ask means exit 0 with a
-# permissionDecision of "ask" on stdout, which prompts the user. The last section runs
-# config-audit.sh, the read-only script /retro starts from, against a throwaway project.
+# permissionDecision of "ask" on stdout, which prompts the user. The last sections run
+# config-audit.sh, the read-only script /retro starts from, and plan-recovery.sh, the
+# SessionStart and PreCompact hook, against throwaway projects.
 # Run from anywhere: plugin/scripts/tests/guards.sh. Run by another shell, it restarts under bash:
 # dash can't parse the cases' bash quoting, and on macOS bash in POSIX mode (its sh, or
 # POSIXLY_CORRECT set) expands the backslashes in the payloads' echo.
@@ -287,5 +288,59 @@ case "$wt_audit" in
   *) echo "FAIL config-audit.sh  reads the worktree it runs in"; fail=1 ;;
 esac
 rm -rf "$wt_dir"
+
+# plan-recovery.sh: SessionStart names the active plan and its stage; PreCompact asks the summary
+# to keep them. Each case runs against a throwaway project.
+pr_dir=$(mktemp -d)
+recover() { # expected-substring|"" event project label [env assignment]
+  local want=$1 event=$2 proj=$3 label=$4 out
+  out=$(jq -cn --arg e "$event" --arg c "$proj" '{hook_event_name:$e, cwd:$c}' |
+    env ${5:+"$5"} CLAUDE_PROJECT_DIR="$proj" ./plan-recovery.sh 2>&1); local rc=$?
+  if [ "$rc" = 0 ] && { { [ -z "$want" ] && [ -z "$out" ]; } || { [ -n "$want" ] && [[ "$out" == *"$want"* ]]; }; }; then
+    echo "ok   plan-recovery.sh  $label"
+  else echo "FAIL plan-recovery.sh  $label: want '${want:-no output}', got rc $rc '$out'"; fail=1; fi
+}
+new_proj() { mkdir -p "$pr_dir/$1/docs/plans/archive" && printf '%s\n' "$pr_dir/$1"; }
+plan_file() { # path stage-markers...
+  local f=$1; shift; printf '# Plan: x\n' > "$f"
+  local n=1; for m in "$@"; do printf '\n## Stage %s — step %s   [%s]\n- [ ] x\n' "$n" "$n" "$m" >> "$f"; n=$((n+1)); done
+}
+
+p=$(new_proj none); recover '' SessionStart "$p" 'no backlog, no CLAUDE.md: silent'
+p=$(new_proj idle); printf '## Now (this plan)\n- (none — no active plan)\n\n## Next\n- see docs/plans/other.md\n' > "$p/docs/backlog.md"
+plan_file "$p/docs/plans/other.md" current
+recover '' SessionStart "$p" 'Now names no plan: silent, even with a plan path further down'
+p=$(new_proj live); printf '## Now (this plan)\n- Release: x — plan: docs/plans/r.md\n' > "$p/docs/backlog.md"
+plan_file "$p/docs/plans/r.md" done current 'not started'
+recover 'Active plan: docs/plans/r.md, at Stage 2 — step 2 [current].' SessionStart "$p" 'names the plan and its [current] stage'
+recover 'Keep in the summary that the active plan is docs/plans/r.md, at Stage 2' PreCompact "$p" 'PreCompact asks the summary to keep them'
+recover '' SessionStart "$p" 'off switch' MINNEL_PLAN_RECOVERY=off
+p=$(new_proj nomark); printf '## Now\n- [r](plans/r.md)\n' > "$p/docs/backlog.md"
+plan_file "$p/docs/plans/r.md" done 'not started'
+recover 'Active plan: docs/plans/r.md, at Stage 2 — step 2 [not started].' SessionStart "$p" 'a link beside the backlog; first stage not done'
+p=$(new_proj alldone); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"; plan_file "$p/docs/plans/r.md" done done
+recover 'with every stage marked done' SessionStart "$p" 'every stage done'
+p=$(new_proj nostage); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"; printf '# Plan\n' > "$p/docs/plans/r.md"
+recover 'Active plan: docs/plans/r.md. Read it' SessionStart "$p" 'a plan with no stages'
+p=$(new_proj archived); printf '## Now\n- done: docs/plans/archive/r.md\n' > "$p/docs/backlog.md"; plan_file "$p/docs/plans/archive/r.md" current
+recover '' SessionStart "$p" 'an archived plan does not count'
+p=$(new_proj missing); printf '## Now\n- docs/plans/gone.md\n' > "$p/docs/backlog.md"
+recover "names docs/plans/gone.md, which doesn't exist" SessionStart "$p" 'a pointer to a missing plan'
+recover '' PreCompact "$p" 'a pointer to a missing plan, PreCompact: silent'
+p=$(new_proj claudemd); printf '# Project\n\nExample: docs/plans/example.md\n\n## Active plan\ndocs/plans/r.md\n' > "$p/CLAUDE.md"
+plan_file "$p/docs/plans/r.md" current
+recover 'Active plan: docs/plans/r.md, at Stage 1' SessionStart "$p" "CLAUDE.md's Active plan section, without a backlog"
+printf '# Backlog\n\n## Next\n- x\n' > "$p/docs/backlog.md"
+recover 'Active plan: docs/plans/r.md, at Stage 1' SessionStart "$p" "CLAUDE.md's section, when the backlog has no Now"
+p=$(new_proj custom); printf 'Live: docs/plans/r.md\n' > "$p/docs/plans/README.md"; plan_file "$p/docs/plans/r.md" current
+recover 'Active plan: docs/plans/r.md, at Stage 1' SessionStart "$p" 'MINNEL_PLAN_POINTER, a file with no heading' MINNEL_PLAN_POINTER=docs/plans/README.md
+# A worktree: the hook takes the plan from the cwd's checkout, not CLAUDE_PROJECT_DIR's.
+p=$(new_proj repo); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"; plan_file "$p/docs/plans/r.md" current 'not started'
+git -C "$p" init -q && git -C "$p" add docs && git -C "$p" -c user.name=t -c user.email=t@example.com commit -q -m init
+git -C "$p" worktree add -q "$pr_dir/wt" 2>/dev/null && plan_file "$pr_dir/wt/docs/plans/r.md" done current
+out=$(jq -cn --arg c "$pr_dir/wt" '{hook_event_name:"SessionStart", cwd:$c}' | CLAUDE_PROJECT_DIR="$p" ./plan-recovery.sh)
+[[ "$out" == *"Stage 2"* ]] && echo "ok   plan-recovery.sh  reads the plan in the cwd's worktree" ||
+  { echo "FAIL plan-recovery.sh  reads the plan in the cwd's worktree: got '$out'"; fail=1; }
+rm -rf "$pr_dir"
 
 exit $fail

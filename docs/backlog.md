@@ -14,12 +14,6 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### 0.12.0
-- Plan-recovery hook: on `SessionStart` and `PreCompact`, inject the active plan's name and
-  current stage — feat · value H · effort M — why now: §3 calls plan recovery the
-  highest-leverage habit and recommends this hook, but nothing ships it, so the habit rests on
-  the model choosing to re-read the plan.
-
 ### 0.13.0
 - `/minnel:doctor`: report the plugin version at each scope against the latest release, dead
   install entries, agents that shadow the plugin's reviewer, whether the DoD and working

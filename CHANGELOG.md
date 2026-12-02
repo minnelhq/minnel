@@ -6,6 +6,11 @@ versions follow SemVer.
 ## [Unreleased]
 
 ### Added
+- The plugin's plan-recovery hook (§3). At startup, on resume and after a compaction it names
+  the active plan and its current stage, which Claude Code adds to the context; before a
+  compaction it asks the summary to keep them. It reads the pointer from the backlog's Now
+  section or `CLAUDE.md`'s Active plan section, and prints nothing when no plan is active.
+  `MINNEL_PLAN_RECOVERY=off` turns it off, and `MINNEL_PLAN_POINTER` names another pointer file.
 - The repository's consistency hook gains Check H: it flags a tracked file that names a path
   under `docs/` that git ignores. It also runs on `CLAUDE.md` and the Markdown under `.claude/`,
   the reviewer's memory notes included, where it is the only check. The hook's skip for
@@ -27,6 +32,9 @@ versions follow SemVer.
   the main checkout.
 - §6 says what `$CLAUDE_PROJECT_DIR` names in a worktree session, and where a hook that reads the
   edited files should take its root from.
+- §3 and §6 say a `PreCompact` hook can't add context: its output steers the compaction summary.
+  A `SessionStart` hook with the `compact` matcher restores the plan instead. They used to say a
+  `PreCompact` hook could re-inject the active stage and a `PostCompact` hook confirm it.
 
 ## [0.11.0] - 2026-12-02
 

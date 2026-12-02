@@ -1,6 +1,6 @@
 # Plan: 0.12.0   (approved 2026-12-02)
 
-**Status:** in progress — Stage 3 of 4
+**Status:** in progress — Stage 4 of 4
 
 ## Goal
 Ship the three items the backlog put under 0.12.0: a `test-writer` that earns its place, the
@@ -38,21 +38,22 @@ plugin's scripts finding the right root in worktree sessions, and a plan-recover
 - Acceptance: `plugin/scripts/tests/all-awks.sh` passes; `sh -n` and `bash -n` are clean; each
   new case fails with its fix reverted.
 
-## Stage 3 — plan-recovery hook   [current]
-- [ ] `plugin/scripts/plan-recovery.sh`: on `SessionStart` (startup, resume, clear, compact) print
+## Stage 3 — plan-recovery hook   [done]
+- [x] `plugin/scripts/plan-recovery.sh`: on `SessionStart` (startup, resume, clear, compact) print
       the active plan's path and current stage; on `PreCompact` ask the summary to keep them.
       Root from the input's `cwd`; pointer from the backlog's Now section, or `CLAUDE.md`'s
       Active plan section, or `MINNEL_PLAN_POINTER`; `MINNEL_PLAN_RECOVERY=off` turns it off —
       files: `plugin/scripts/plan-recovery.sh`, `plugin/hooks/hooks.json`
-- [ ] `guards.sh` cases for each pointer and stage form, the off switch, a worktree `cwd` and the
+- [x] `guards.sh` cases for each pointer and stage form, the off switch, a worktree `cwd` and the
       `PreCompact` output
-- [ ] §3's last paragraph and §6's lifecycle bullet say what the hook does and that `PreCompact`
+- [x] §3's last paragraph and §6's lifecycle bullet say what the hook does and that `PreCompact`
       can only steer the summary; the plugin's install list, READMEs and descriptions name it
-- [ ] CHANGELOG `Added` and `Fixed` lines
+- [x] CHANGELOG `Added` and `Fixed` lines
 - Acceptance: all-awks and both plugin validations pass; `zensical build --strict` is clean; a
-  manual check in an interactive session shows the line at startup and after `/compact`.
+  manual check in an interactive session shows the line at startup and after `/compact`
+  (pending: the maintainer runs it).
 
-## Stage 4 — review   [not started]
+## Stage 4 — review   [current]
 - [ ] `minnel:code-reviewer` on the branch diff, findings fixed, Definition of Done walked
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
 

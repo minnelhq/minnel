@@ -61,6 +61,7 @@ What else is active once installed:
 - The `code-reviewer` and `test-writer` subagents, listed as `minnel:code-reviewer` and `minnel:test-writer`.
 - The Appendix C guards on every `Bash` call. `bash-guard` blocks a forced recursive `rm`, a force push, `DROP TABLE` and skipping git hooks with `--no-verify` (or `git commit -n`), and `git-guard` blocks blanket staging (`git add -A`, `git add .`, `git add -u`, `git commit -a`), lets other commits through and asks you to approve each `git push`. A project changes any of these under `env` in its `.claude/settings.json`, setting each to `"allow"`, `"ask"` or `"block"`: `MINNEL_GIT_GUARD_STAGING` for blanket staging, `MINNEL_GIT_GUARD_COMMITS` for other commits, `MINNEL_GIT_GUARD_PUSHES` for pushes, and `MINNEL_BASH_GUARD` for everything `bash-guard` catches. Any other value counts as `"block"`. Claude Code has no switch for one plugin's hooks (checked on 2.1.331), so these settings are how a project relaxes a guard without disabling the plugin. Like any `env` value, they apply once Claude Code trusts the project folder. Where nobody can answer the prompt, as in a `-p` run, an "ask" is refused. Both guards read the command as text, so they catch slips, not a command hidden in a variable, an alias or `sh -c`.
 - A test-directory guard that confines `test-writer`'s edits to `test/`, `tests/`, `__tests__/`, `spec/` or `specs/`. It catches slips rather than a determined workaround: a file written through `Bash` isn't covered.
+- A plan-recovery hook (§3). At startup, on resume and after a compaction it names the active plan and its current stage, and before a compaction it asks the summary to keep them. It prints nothing when no plan is active. `MINNEL_PLAN_RECOVERY=off` turns it off, and `MINNEL_PLAN_POINTER` names the file that holds the active-plan pointer when it isn't the backlog or `CLAUDE.md`.
 
 The guards need `jq`. Without it they cannot read the tool call, and they let it through rather than block everything. The bash and git guards also need `command-segments.awk`, which ships beside them; if it goes missing, they block every `Bash` call and say why.
 
@@ -97,8 +98,9 @@ plugin/
     ├── command-segments.awk # splits a command line for the two guards
     ├── tests-dir-guard.sh
     ├── config-audit.sh      # read-only; /retro runs it before pruning
+    ├── plan-recovery.sh     # names the active plan at start and compaction
     └── tests/
-        ├── guards.sh        # sample tool calls for each guard, and audit cases
+        ├── guards.sh        # each guard, the audit and plan recovery
         ├── commit-msg.sh    # the commit-msg hook in throwaway repositories
         └── all-awks.sh      # runs both under each installed awk
 ```

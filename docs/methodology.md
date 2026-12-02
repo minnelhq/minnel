@@ -105,7 +105,7 @@ Three things keep this working at scale:
 
 The payoff is that recovery from a compaction or a fresh session becomes "read the active plan, continue from the current stage" rather than reconstructing intent from a degraded transcript. For a solo workflow with no ticketing system, these plan files *are* your project memory; keep them in the repo so they version alongside the code they describe. When a plan is done, move it to `docs/plans/archive/` and clear the active-plan pointer: completed plans stay versioned as history without crowding the active set a cold-start session has to scan. `/wrap` (Appendix N) does this once the last stage has passed the Definition of Done, bar items pending until merge such as the review.
 
-A complementary deterministic safeguard: a `PreCompact` hook can re-inject the active stage, and a `PostCompact` hook can confirm it was reloaded, so persistence does not depend on the model choosing to re-read the file.
+A deterministic safeguard backs this up, so recovery doesn't depend on the model choosing to re-read the file. A `SessionStart` hook prints the active plan's path and current stage at startup, on resume and after a compaction (the `compact` matcher), and Claude Code adds that line to the context. A `PreCompact` hook can't add context: its output only steers the compaction summary, so it asks the summary to keep the same facts. The plugin ships both as one script. It reads the pointer from the backlog's Now section or `CLAUDE.md`'s Active plan section, and takes the current stage from the plan's `[current]` marker (Appendix D).
 
 ---
 
@@ -172,7 +172,7 @@ Hooks are where determinism lives inside the session. The model can forget; an e
 
 - **`PreToolUse` guards** — the generalised version of a path/command guard. The hook reads the tool input as JSON on stdin, inspects it, and exits `2` to block, feeding the message on stderr back to Claude. For a step you want to approve rather than forbid, it can instead ask: exit 0 with a `permissionDecision` of `"ask"` in its JSON output, and you get a permission prompt showing its reason ([hooks docs](https://code.claude.com/docs/en/hooks)). Natural matchers: `Bash` (block destructive commands, enforce read-only SQL) and `Edit|Write` (protect paths outside the working area). A guard like this catches the slips that matter, which is what makes `acceptEdits` reasonable. One that reads a command as text is a tripwire, not a sandbox: it stops an agent's slip, not a command built to get past it.
 - **`PostToolUse`** — matcher `Edit|Write`: run formatter/linter, and a quick build or targeted test. Catches breakage at the moment of edit rather than three steps later. Can run async so it does not block the turn.
-- **Session/lifecycle hooks** — `SessionStart` for environment setup; `PreCompact`/`PostCompact` to protect and reload plan context; `SubagentStop` if you want an audit log of delegated work.
+- **Session/lifecycle hooks** — `SessionStart` for environment setup, and to name the active plan and its stage after a compaction (§3); `PreCompact` to ask the compaction summary to keep them, since its output can't add context; `SubagentStop` if you want an audit log of delegated work.
 
 One tool call meets the first two tiers in turn:
 
