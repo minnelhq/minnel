@@ -20,6 +20,8 @@ versions follow SemVer.
   the project, so a user-scope install beside a project- or local-scope one needs `--scope user`.
   The plugin README says to pass `--scope` when installs exist at more than one scope.
 - The repository's consistency hook flags a line over 100 columns in `docs/worked-example.md`.
+- `/release` (Appendix M) keeps a shortened entry's category, and first reads the commits' bodies
+  and the plan's review findings for a choice they record about an entry.
 
 ## [0.15.0] - 2026-12-02
 
