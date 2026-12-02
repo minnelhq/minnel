@@ -7,18 +7,18 @@ versions follow SemVer.
 
 ### Added
 - `docs/field-notes.md`, a dated page of the Claude Code detail behind the methodology that
-  changes with its version: rule loading, Tool Search settings, worktree
-  behaviour, `.worktreeinclude`, and the steps for moving work out of a shared checkout.
+  changes with its version: rule loading, Tool Search settings, worktree behaviour,
+  `.worktreeinclude`, and the steps for moving work out of a shared checkout.
 
 ### Changed
 - `/minnel:doctor`'s description says to run it when asked which version of Minnel runs.
 - The plugin doc says which install a bare `claude plugin update` picks: the most specific scope
   installed for the project, so a user-scope install beside a project- or local-scope one needs
   `--scope user`.
-- The methodology is a fifth shorter, with the same sections and advice. Each fact is stated once,
-  and the other sections point to it. The version-dependent detail moved to the field notes, and
-  the mechanics the appendices already give (backlog grouping, release tags, changelog format)
-  are left to them.
+- The methodology is a fifth shorter, with the same sections and advice. Each repeated fact has
+  one home, and the other sections point to it. The version-dependent detail moved to the field
+  notes, and the mechanics the appendices already give (backlog grouping, release tags, changelog
+  format) are left to them.
 - The worked example traces a task a reader can follow without knowing this repository's
   internals: 0.15.0's fix to `/minnel:doctor`, which reported the local installs while the
   desktop app ran an older copy, from the bug's discovery through tests, review and the retro.

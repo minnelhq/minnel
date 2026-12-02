@@ -2,9 +2,9 @@
 - [Recurring defect patterns](feedback-recurring-defects.md) — the prose/consistency defect classes that actually show up here (incl. retiring tailored copies)
 - [Reviewing the bash hooks](feedback-hook-script-review.md) — portability, exec-bit, scope-gate and fail-open traps in `.claude/hooks/`; Checks C, D, F, G; worktree root and the symlinked local-notes folder
 - [Plan archiving convention](project-plan-archiving.md) — completed plans move to docs/plans/archive/; where it's documented and why generic docs/plans/ refs stay correct
-- [Doc-site (Zensical)](project-doc-site.md) — README/index shared quick start, site build, push-to-main deploy gating, fenced broken link, minnelhq/minnel move
+- [Doc-site (Zensical)](project-doc-site.md) — README/index shared quick start, site build, push-to-main deploy gating, fenced links unparsed, minnelhq/minnel move
 - [Doc-site rendering](project-doc-site-rendering.md) — vendored Mermaid and CDN fallback, chart direction, native redirects, external assets, checking a render offline
-- [House voice guide](project-house-voice.md) — .claude/rules/house-voice.md: 7 narrative docs (incl. CONTRIBUTING.md) plus changelog/plan notes; `*.md` path matching, voice-pass slips and the GitHub-vs-site heading-anchor trap
+- [House voice guide](project-house-voice.md) — .claude/rules/house-voice.md: 8 narrative docs (incl. CONTRIBUTING.md, field-notes.md) plus changelog/plan notes; `*.md` path matching, voice-pass slips and the GitHub-vs-site heading-anchor trap
 - [Minnel plugin and Check E](project-plugin-minnel.md) — Check E blind spots, scripts without appendix copies, release lag, who I am, plugin-cannot-ship-rules
 - [Plugin install and update](project-plugin-install.md) — version vs SHA, update scopes, install minimums, loosening user-only skills
 - [Reviewing a release cut](project-release-cut-review.md) — release commit shape, bump choice, changelog coverage, tags and Release notes

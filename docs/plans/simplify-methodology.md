@@ -111,7 +111,21 @@ Baseline (`wc -w`-style count per `##` section, 2026-12-02): operating principle
   artefacts the new one cites. Each claim was checked against them: Stage 2's three cases, the
   ten `guards.sh` cases, the mutants, the review's four Warnings and four suggestions (W1 and
   S2 are the two it describes), the re-run confirming all eight, and the two Corrections.
-- Stage 6 — runs on this commit: `.venv/bin/zensical build --strict` "No issues found"; the
+- Stage 7 — the first review (main to 52147bb) found two Critical, five Warnings and seven
+  suggestions; all fourteen applied. C1: the doctor bug was on the backlog (569b5c5 added it with
+  Stage 4); the section is retitled and says so. C2: the copy-loading results are in
+  `docs/plugin.md`, not the field notes. W1: the plan was closed with the release (f0eb976) and
+  `/wrap` added the Corrections later (#72). W2: this branch merges after #72 and #73, then
+  rebases (CHANGELOG and the reviewer's MEMORY.md conflict with #73). W3: the mutation rule is
+  this repository's DoD, per behaviour. W4: §7 keeps "while the files they check are unchanged".
+  W5: §1 keeps pruning a memory a correction contradicts. S1: the `.worktreeinclude` note
+  separates what the docs say from what was observed. S2–S5: the example's Explore, design, WARN
+  sample and review count follow their sources. S6: the CHANGELOG says each repeated fact has one
+  home. S7: §2 keeps that the review runs before the last task's Accept.
+- Stage 7 — runs on this commit: `.venv/bin/zensical build --strict` "No issues found"; the
+  consistency hook silent on `docs/worked-example.md`, `docs/methodology.md`,
+  `docs/field-notes.md`, `CHANGELOG.md` and this plan. The methodology is now 7,242 words.
+- Stage 6 — runs on 52147bb: `.venv/bin/zensical build --strict` "No issues found"; the
   consistency hook silent on `docs/worked-example.md`, `CHANGELOG.md`, this plan and the DoD.
 
 ## Decisions

@@ -46,7 +46,7 @@ Recorded 2026-11-22. The CLI's `claude -w <branch>` (or `--worktree`) creates a 
 
 ### Copying gitignored files
 
-Observed on v2.1.330 (2026-11-24). A `.worktreeinclude` at the repository root lists files in `.gitignore` syntax, and Claude Code copies each match that git ignores into every worktree it creates. The copy happens once, when the worktree is created, so a later edit in either place doesn't reach the other. Make lasting edits in the main checkout, or copy a worktree's edits back before you remove it: removing the worktree discards them.
+Recorded 2026-11-23 from the docs; the last two paragraphs observed on v2.1.330 (2026-11-24). A `.worktreeinclude` at the repository root lists files in `.gitignore` syntax, and Claude Code copies each match that git ignores into every worktree it creates. The copy happens once, when the worktree is created, so a later edit in either place doesn't reach the other. Make lasting edits in the main checkout, or copy a worktree's edits back before you remove it: removing the worktree discards them.
 
 A listed folder that is a git repository of its own isn't copied at all. Symlink it into each worktree from the main checkout instead, for example from a `SessionStart` hook. Ignore it with a pattern that has no trailing slash (`notes`, not `notes/`): a trailing slash matches only directories, so git would show the link as untracked.
 

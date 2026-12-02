@@ -26,11 +26,15 @@ and §9 and §1 keep a sentence and a link to it.
   Deliberately unsaid there: the `WorktreeCreate` bypass and no-copy-on-reuse; don't re-raise
   unless the text starts claiming otherwise. Technique: `strings -n 8 <binary> | grep -n
   worktreeinclude`, then print context with Python (BSD grep caps `{0,N}` at 255).
-- **Nested repos (2026-11-24).** The field notes say a listed folder that is its own git repository isn't
-  copied (observed on 2.1.330) and suggests symlinking it from a `SessionStart` hook. Whenever the
-  docs recommend a symlink, check the ignore rule: a pattern with a trailing slash (`notes/`) matches
-  directories only, so the link shows as untracked and can be committed; `notes` ignores it
-  (verified in a scratch repo).
+- **Nested repos (2026-11-24).** The field notes say a listed folder that is its own git
+  repository isn't copied (observed on 2.1.330) and suggest symlinking it from a `SessionStart`
+  hook. Whenever the docs recommend a symlink, check the ignore rule: a pattern with a trailing
+  slash (`notes/`) matches directories only, so the link shows as untracked and can be committed;
+  `notes` ignores it (verified in a scratch repo).
+- **Observed vs documented (2026-12-02).** Only two `.worktreeinclude` claims were observed on
+  2.1.330 (a nested repo isn't copied; an untracked file listed in `.git/info/exclude` is still
+  read). The rest came from the docs or the binary. A field-note header "Observed on v2.1.330"
+  over the whole note over-claims; check the header against these.
 
 - **Agent memory in worktrees (2026-12-01, v2.1.332).** A worktree session's `project`-scope
   memory resolves to that worktree's `.claude/agent-memory/` (this reviewer's own memory path
