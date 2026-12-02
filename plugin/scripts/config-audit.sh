@@ -18,7 +18,16 @@
 # Run it by hand or from /retro; it is not a hook, so it costs no context until asked for.
 # POSIX sh, writes nothing, and always exits 0: a missing directory or tool means less output.
 
-ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+# The root is the current directory's checkout when it shares its repository with
+# CLAUDE_PROJECT_DIR: in a worktree session Claude Code points CLAUDE_PROJECT_DIR at the main
+# checkout, and the worktree's own files are the ones to audit.
+TOP=$(git rev-parse --show-toplevel 2>/dev/null)
+ROOT="${CLAUDE_PROJECT_DIR:-${TOP:-$(pwd)}}"
+if [ -n "$TOP" ] && [ "$TOP" != "$ROOT" ]; then
+  top_common=$(git -C "$TOP" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+  root_common=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+  [ -n "$top_common" ] && [ "$top_common" = "$root_common" ] && ROOT=$TOP
+fi
 USER_DIR="${HOME:-}/.claude"
 
 list_files() { # scope dir-or-file ... — prints "scope<TAB>path" for each Markdown file

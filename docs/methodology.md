@@ -105,7 +105,7 @@ Three things keep this working at scale:
 
 The payoff is that recovery from a compaction or a fresh session becomes "read the active plan, continue from the current stage" rather than reconstructing intent from a degraded transcript. For a solo workflow with no ticketing system, these plan files *are* your project memory; keep them in the repo so they version alongside the code they describe. When a plan is done, move it to `docs/plans/archive/` and clear the active-plan pointer: completed plans stay versioned as history without crowding the active set a cold-start session has to scan. `/wrap` (Appendix N) does this once the last stage has passed the Definition of Done, bar items pending until merge such as the review.
 
-A complementary deterministic safeguard: a `PreCompact` hook can re-inject the active stage, and a `PostCompact` hook can confirm it was reloaded, so persistence does not depend on the model choosing to re-read the file.
+A deterministic safeguard backs this up, so recovery doesn't depend on the model choosing to re-read the file. A `SessionStart` hook prints the active plan's path and current stage at startup, on resume, after `/clear`, in a forked session and after a compaction (the `compact` matcher), and Claude Code adds that line to the context. A `PreCompact` hook can't add context: its output only steers the compaction summary, so it asks the summary to keep the same facts. [Minnel's plugin](plugin.md) ships both as one script (Appendix C). It reads the pointer from the backlog's Now section or `CLAUDE.md`'s Active plan section, and takes the current stage from the plan's `[current]` marker (Appendix D).
 
 ---
 
@@ -126,7 +126,7 @@ The temptation is to build a zoo. Resist it. The built-ins already cover most de
 | Subagent | Tools | Model | Why it earns its place |
 |---|---|---|---|
 | `code-reviewer` | `Read, Grep, Glob, Bash`, plus the Write and Edit that `memory` turns on | `inherit` | Told to report and not fix, so it doesn't "helpfully" rewrite while reviewing. Only the prompt holds it to that: `memory` lets it write its notes, and `Bash` can write any file. With no PR reviewer, this is your second pair of eyes; on model choice, see the note below |
-| `test-writer` | `Read, Edit, Write, Bash` | `sonnet` | Needs write access; scope it to test directories with a `PreToolUse` guard if you want belt-and-braces |
+| `test-writer` | `Read, Edit, Write, Bash, Grep, Glob` | `sonnet` | Runs the project's own test command and follows its existing tests. Keeps tests offline and deterministic, and reports a failure rather than weakening the assertion. Needs write access; scope it to test directories with a `PreToolUse` guard if you want belt-and-braces |
 | `db-reader` *(optional)* | `Bash` + `PreToolUse` validator | `haiku` | Only if you have a recurring need to run guarded read-only queries |
 
 ### Frontmatter essentials
@@ -172,7 +172,7 @@ Hooks are where determinism lives inside the session. The model can forget; an e
 
 - **`PreToolUse` guards** — the generalised version of a path/command guard. The hook reads the tool input as JSON on stdin, inspects it, and exits `2` to block, feeding the message on stderr back to Claude. For a step you want to approve rather than forbid, it can instead ask: exit 0 with a `permissionDecision` of `"ask"` in its JSON output, and you get a permission prompt showing its reason ([hooks docs](https://code.claude.com/docs/en/hooks)). Natural matchers: `Bash` (block destructive commands, enforce read-only SQL) and `Edit|Write` (protect paths outside the working area). A guard like this catches the slips that matter, which is what makes `acceptEdits` reasonable. One that reads a command as text is a tripwire, not a sandbox: it stops an agent's slip, not a command built to get past it.
 - **`PostToolUse`** — matcher `Edit|Write`: run formatter/linter, and a quick build or targeted test. Catches breakage at the moment of edit rather than three steps later. Can run async so it does not block the turn.
-- **Session/lifecycle hooks** — `SessionStart` for environment setup; `PreCompact`/`PostCompact` to protect and reload plan context; `SubagentStop` if you want an audit log of delegated work.
+- **Session/lifecycle hooks** — `SessionStart` for environment setup, and to name the active plan and its stage after a compaction (§3); `PreCompact` to ask the compaction summary to keep them, since its output can't add context; `SubagentStop` if you want an audit log of delegated work.
 
 One tool call meets the first two tiers in turn:
 
@@ -194,7 +194,7 @@ flowchart LR
   run --> check[PostToolUse check] --> result[Result to Claude]
 ```
 
-Hooks can also be scoped *inside* a subagent's frontmatter (they fire only while that agent runs and are cleaned up afterwards). This is the clean way to stop `test-writer` writing outside a test directory (`test/`, `tests/`, `__tests__/`, `spec/` or `specs/`) with `Write` or `Edit`, whatever it is asked. A file it writes through `Bash` isn't covered. Use the `$CLAUDE_PROJECT_DIR` prefix for hook script paths so they resolve regardless of working directory, and quote it (`"$CLAUDE_PROJECT_DIR"/.claude/hooks/bash-guard.sh`) so a project path with a space still runs. See Appendices B and C.
+Hooks can also be scoped *inside* a subagent's frontmatter (they fire only while that agent runs and are cleaned up afterwards). This is the clean way to stop `test-writer` writing outside a test directory (`test/`, `tests/`, `__tests__/`, `spec/` or `specs/`) with `Write` or `Edit`, whatever it is asked. A file it writes through `Bash` isn't covered. Use the `$CLAUDE_PROJECT_DIR` prefix for hook script paths so they resolve regardless of working directory, and quote it (`"$CLAUDE_PROJECT_DIR"/.claude/hooks/bash-guard.sh`) so a project path with a space still runs. In a worktree session (one the desktop app starts, or one that entered a worktree with `EnterWorktree`), `$CLAUDE_PROJECT_DIR` still names the main checkout, and Claude Code runs the main checkout's copy of each project hook. The hook input's `cwd` is the worktree. So a project hook changed on a branch runs its old version until the main checkout has the change. A hook that reads the files Claude edits should take its root from the edited file's own checkout, or from `cwd`, as Minnel's test-directory guard and plan-recovery hook do. See Appendices B and C.
 
 A Claude Code hook sees only Claude's tool calls. A convention that people follow too, such as the commit style, needs a git hook as well, because git runs it on each `git commit` in a clone where it is installed, whoever runs it. Appendix Q is a `commit-msg` hook that checks the subject against the commit style and, unless the project turns the check off, that a `feat` or `fix` commit adds its changelog line (§8). It is a tripwire like the guards: `git commit --no-verify` skips it, and CI stays the check nobody skips. The bash guard (Appendix C) blocks Claude from using `--no-verify`.
 

@@ -61,6 +61,7 @@ What else is active once installed:
 - The `code-reviewer` and `test-writer` subagents, listed as `minnel:code-reviewer` and `minnel:test-writer`.
 - The Appendix C guards on every `Bash` call. `bash-guard` blocks a forced recursive `rm`, a force push, `DROP TABLE` and skipping git hooks with `--no-verify` (or `git commit -n`), and `git-guard` blocks blanket staging (`git add -A`, `git add .`, `git add -u`, `git commit -a`), lets other commits through and asks you to approve each `git push`. A project changes any of these under `env` in its `.claude/settings.json`, setting each to `"allow"`, `"ask"` or `"block"`: `MINNEL_GIT_GUARD_STAGING` for blanket staging, `MINNEL_GIT_GUARD_COMMITS` for other commits, `MINNEL_GIT_GUARD_PUSHES` for pushes, and `MINNEL_BASH_GUARD` for everything `bash-guard` catches. Any other value counts as `"block"`. Claude Code has no switch for one plugin's hooks (checked on 2.1.331), so these settings are how a project relaxes a guard without disabling the plugin. Like any `env` value, they apply once Claude Code trusts the project folder. Where nobody can answer the prompt, as in a `-p` run, an "ask" is refused. Both guards read the command as text, so they catch slips, not a command hidden in a variable, an alias or `sh -c`.
 - A test-directory guard that confines `test-writer`'s edits to `test/`, `tests/`, `__tests__/`, `spec/` or `specs/`. It catches slips rather than a determined workaround: a file written through `Bash` isn't covered.
+- A plan-recovery hook (§3). At startup, on resume, after `/clear` and after a compaction it names the active plan and its current stage, and before a compaction it asks the summary to keep them. It prints nothing when no plan is active. `MINNEL_PLAN_RECOVERY=off` turns it off, and `MINNEL_PLAN_POINTER` names the file that holds the active-plan pointer when it isn't the backlog or `CLAUDE.md`.
 
 The guards need `jq`. Without it they cannot read the tool call, and they let it through rather than block everything. The bash and git guards also need `command-segments.awk`, which ships beside them; if it goes missing, they block every `Bash` call and say why.
 
@@ -97,8 +98,9 @@ plugin/
     ├── command-segments.awk # splits a command line for the two guards
     ├── tests-dir-guard.sh
     ├── config-audit.sh      # read-only; /retro runs it before pruning
+    ├── plan-recovery.sh     # names the active plan at start and compaction
     └── tests/
-        ├── guards.sh        # sample tool calls for each guard, and audit cases
+        ├── guards.sh        # each guard, the audit and plan recovery
         ├── commit-msg.sh    # the commit-msg hook in throwaway repositories
         └── all-awks.sh      # runs both under each installed awk
 ```
@@ -141,7 +143,7 @@ How this plugin maps the methodology's appendices and its `CLAUDE.md` template:
 | `add-importer` and similar (Appendix I) | not shipped | An illustration; project-specific procedures stay in the project's `.claude/skills/` |
 | Security checklist (Appendix O) | not shipped | A judgement list to run, not an action to automate |
 
-Each shipped artefact also appears in its appendix or in `templates/`, so the document stays readable without the plugin. This repository's consistency hook compares every pair and flags drift.
+Each shipped artefact also appears in its appendix or in `templates/`, so the document stays readable without the plugin. This repository's consistency hook compares every pair and flags drift. Three helper scripts are the exception: Appendices B, C and L name `tests-dir-guard.sh`, `plan-recovery.sh` and `config-audit.sh` and say where they sit in the plugin, rather than reproducing them.
 
 **One important agent caveat.** Plugin-shipped subagents support `name`, `description`, `model`, `effort`, `maxTurns`, `tools`, `disallowedTools`, `skills`, `memory`, `background`, `isolation` (only `worktree`) and a few others. For security reasons they do **not** support `hooks`, `mcpServers`, `permissionMode` or `initialPrompt` in frontmatter; those are silently ignored when an agent loads from a plugin. So the `test-writer` agent's frontmatter `PreToolUse` guard (Appendix B) will not travel inside the plugin. This plugin moves that guard to `hooks/hooks.json`. A `PreToolUse` hook receives `agent_type` (here `minnel:test-writer`) when a subagent makes the call, so `tests-dir-guard.sh` acts on that agent's edits and lets every other edit through.
 

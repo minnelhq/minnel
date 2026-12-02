@@ -40,6 +40,8 @@ older versions, install scopes and updates.
 - **Three guards** that catch slips such as a forced recursive `rm`, a force push or blanket
   staging. By default the git guard also asks before each `git push`. A project can set what
   the bash and git guards do to allow, ask or block.
+- **A plan-recovery hook** that names the active plan and its current stage at session start
+  and after a compaction.
 - **Two subagents**: `minnel:code-reviewer`, which reviews a branch before merge, and
   `minnel:test-writer`, which writes behaviour-driven tests.
 

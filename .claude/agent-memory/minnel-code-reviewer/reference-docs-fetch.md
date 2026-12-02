@@ -11,4 +11,10 @@ Both doc sites return Markdown when the page path ends in `.md` (worked with pla
 - Models overview: `https://platform.claude.com/docs/en/about-claude/models/overview.md`. Its "Claude API ID" row holds the current IDs (2026-11-24: `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`).
 - Claude Code's own CHANGELOG for version gates: `https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md`; find the `## 2.1.N` header above the entry. It outranks `--help` and the validator's hints.
 
+- Hooks reference: `https://code.claude.com/docs/en/hooks.md`. On 2026-12-02 it said: `PreCompact`
+  stdout becomes instructions for the compaction summary; `SessionStart` plain stdout becomes
+  context; SessionStart matchers are `startup`, `resume`, `clear`, `compact` and `fork` (`/branch`,
+  `--fork-session`); `PostCompact` has no decision control; `cwd` in the input follows `cd` and
+  `EnterWorktree` while `CLAUDE_PROJECT_DIR` stays put.
+
 Save fetched pages in the scratchpad and grep them there. Re-fetch rather than trusting the IDs above: §5's example IDs go stale with each model release.

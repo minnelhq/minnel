@@ -37,6 +37,32 @@ The guards are tripwires. They catch the slips an agent makes in passing: a blan
 
 Quote `$CLAUDE_PROJECT_DIR` as above, so a project path with a space still runs.
 
+The plugin's plan-recovery hook (§3) is `plugin/scripts/plan-recovery.sh`, which this appendix doesn't reproduce. Without the plugin, copy it from this repository to `.claude/hooks/plan-recovery.sh`, keep it executable, and wire it on two events beside the guards:
+
+`.claude/settings.json` (excerpt)
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/plan-recovery.sh" }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/plan-recovery.sh" }
+        ]
+      }
+    ]
+  }
+}
+```
+
 `.claude/hooks/bash-guard.sh` — block a forced recursive delete, a force push, `DROP TABLE` and skipping git hooks with `--no-verify`
 
 ```bash
