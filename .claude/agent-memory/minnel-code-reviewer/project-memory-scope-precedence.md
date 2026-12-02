@@ -21,6 +21,8 @@ with `paths`, on Read/Write/Edit of a match; user `~/.claude/rules/` load before
 neither overrides. **Not stated by the docs:** that a user rule without `paths` loads at launch.
 It does in practice: the user's `~/.claude/rules/*.md` files were in this reviewer's initial
 context on 2026-11-23. Any prose asserting it rests on observation, not the cited page.
+Since 2026-12-02 that observed detail sits in `docs/field-notes.md` ("User rules with a paths
+list"), and §1's table row links to it; keep the two in step.
 
 **How to apply:**
 - A `.claude/rules/` file without `paths` costs as much as `CLAUDE.md`. Any prose that says

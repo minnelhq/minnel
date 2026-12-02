@@ -44,6 +44,7 @@ theme:
 nav:
   - Home: index.md
   - Methodology: methodology.md
+  - Field notes: field-notes.md
   - Worked example: worked-example.md
   - Appendices:
       - Overview: appendices/README.md

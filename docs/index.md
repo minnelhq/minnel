@@ -27,6 +27,7 @@ updates.
 ## Read more
 
 - [The methodology](methodology.md): what each piece is for, and why.
+- [Field notes](field-notes.md): Claude Code detail that changes with its version, dated.
 - [Worked example](worked-example.md): one real task traced end to end.
 - [Appendices](appendices/README.md): the drop-in artefacts, for adopting Minnel without the
   plugin.
