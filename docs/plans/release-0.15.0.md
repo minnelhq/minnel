@@ -1,6 +1,6 @@
 # Plan: 0.15.0   (approved 2026-12-02)
 
-**Status:** Stages 1 and 2 done; Stage 3 next.
+**Status:** Stages 1 to 3 done; Stage 4 next.
 
 ## Goal
 Ship the backlog's three 0.15.0 items. First, cut what a review costs: the reviewer accepts the
@@ -55,17 +55,17 @@ No repository edits: this stage produces the facts Stage 3 writes down.
 - Acceptance: each case records what ran, with the Claude Code and app versions, in Deviations;
   Minnel's entries match the backup.
 
-## Stage 3 — write down how a copy is chosen   [current]
-- [ ] `docs/plugin.md`'s worktree paragraph: which copy the desktop app and the CLI load when two
+## Stage 3 — write down how a copy is chosen   [done]
+- [x] `docs/plugin.md`'s worktree paragraph: which copy the desktop app and the CLI load when two
       share a name, as tested fact with the versions
-- [ ] CONTRIBUTING's `--plugin-dir` paragraph: what to do so the edited copy is the one that runs
+- [x] CONTRIBUTING's `--plugin-dir` paragraph: what to do so the edited copy is the one that runs
       (Case B's answer), and how to run a live check in the desktop app (rename the copy if
       Case C holds)
-- [ ] `git grep` the paragraph's claims for other copies (the DoD's live-run sentence included)
-- [ ] CHANGELOG `Fixed` line; delete the backlog item
+- [x] `git grep` the paragraph's claims for other copies (the DoD's live-run sentence included)
+- [x] CHANGELOG `Fixed` line; delete the backlog item
 - Acceptance: the consistency hook is silent; `zensical build --strict` is clean.
 
-## Stage 4 — doctor reports the copy that runs   [ ]
+## Stage 4 — doctor reports the copy that runs   [current]
 - [ ] `doctor.sh`: report the version of the copy it runs from (`$PLUGIN_ROOT`'s `plugin.json`),
       and WARN when it differs from the local installs', naming an account-synced copy in the
       desktop app as the likely cause and the fix (refresh it in claude.ai's plugin settings,
@@ -126,6 +126,13 @@ No repository edits: this stage produces the facts Stage 3 writes down.
   log reads `Using remote` at its start, 21:02:58; the synced manifest, rewritten at 21:02:52,
   lists the 20:00:14Z copy, whose `plugin.json` reads 0.14.0). A new session start fetched it.
   The doctor finding is now Stage 4, at the maintainer's request; review moves to Stage 5.
+
+- 2026-12-02, Stage 3 — runs on the Stage 3 working tree over 569b5c5: the consistency hook was
+  silent on each touched file; `zensical build --strict` found no issues. The new paragraph sits
+  after `docs/plugin.md`'s worktree paragraph, which now points to it, rather than inside it: the
+  worktree paragraph's own claims (tested on scratch plugins) still hold where no synced copy
+  exists. The DoD's live-run sentence points to CONTRIBUTING. `git grep` found one other copy of
+  the old stance, `doctor.sh`'s comments and worktree message, which Stage 4 corrects.
 
 ## Decisions
 - 2026-12-02 — a recorded run counts until the files it checks change, not until any new

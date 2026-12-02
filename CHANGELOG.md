@@ -15,6 +15,9 @@ versions follow SemVer.
 - The reviewer (Appendix A) removes scratch folders in a way the bash guard allows.
 - `/release` (Appendix M) no longer drops a change when it shortens an entry, and titles the
   GitHub Release.
+- The plugin doc says which copy loads when two share a name: in the desktop app a copy synced
+  from your claude.ai account wins over a local install, so `claude plugin update` doesn't change
+  what the app runs. In the CLI the local install wins.
 
 ## [0.14.0] - 2026-12-02
 

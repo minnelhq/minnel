@@ -67,7 +67,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       A new hook, or a change to what one prints, gets one live run in a Claude Code session,
       recorded with the Claude Code version in the plan or PR description: in the CLI, and in
       the desktop app too when the output is meant for the user. The suites stub Claude Code, so
-      only a live run shows where the output lands.
+      only a live run shows where the output lands. `CONTRIBUTING.md` says how to make the edited
+      copy the one that runs, in each app.
       Leave `plugin.json`'s `version` alone outside a release commit (see the Release item).
 - [ ] **Release (when cutting one)** — `plugin/.claude-plugin/plugin.json`'s `version` equals the
       new CHANGELOG version (ADR 0004). Installs stay on the cached copy until it changes, so a

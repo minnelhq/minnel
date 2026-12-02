@@ -14,11 +14,6 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### 0.15.0
-- Say how the desktop app chooses a plugin copy, in `docs/plugin.md`'s worktree paragraph and in
-  CONTRIBUTING's `--plugin-dir` paragraph — fix · value M · effort M — why now: a 0.14.0 live run
-  showed the app passes its own account-synced copy in place of a local install of the same name,
-  and the CLI ran only one of two enabled installs named `minnel`; Stage 1's desktop tests used
-  scratch plugins with no synced copy (2026-12-02).
 - `/minnel:doctor` reports the version of the copy that runs, and warns when it differs from the
   local installs' — fix · value M · effort M — why now: in the desktop app it reported the local
   installs at 0.14.0 while the session ran the account-synced copy at 0.13.0, and `doctor.sh`'s
