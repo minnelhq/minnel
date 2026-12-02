@@ -1,6 +1,6 @@
 # Plan: 0.15.0   (approved 2026-12-02)
 
-**Status:** Stage 1 done; Stage 2 next.
+**Status:** Stages 1 and 2 done; Stage 3 next.
 
 ## Goal
 Ship the backlog's two 0.15.0 items. First, cut what a review costs: the reviewer accepts the
@@ -39,22 +39,22 @@ install in the CLI) and write it into the plugin doc and CONTRIBUTING. A minor r
   silent on each touched file; all-awks passes; both `claude plugin validate` runs pass;
   `zensical build --strict` is clean.
 
-## Stage 2 — test how a plugin copy is chosen   [current]
+## Stage 2 — test how a plugin copy is chosen   [done]
 No repository edits: this stage produces the facts Stage 3 writes down.
-- [ ] Ask `claude-code-guide` what the docs say on same-named plugins, `--plugin-dir` and
+- [x] Ask `claude-code-guide` what the docs say on same-named plugins, `--plugin-dir` and
       account-synced plugins; record what they say and don't
-- [ ] Back up `~/.claude/plugins/installed_plugins.json`. Two scratch copies of one plugin, each
+- [x] Back up `~/.claude/plugins/installed_plugins.json`. Two scratch copies of one plugin, each
       with a `SessionStart` hook printing its own marker, from local `directory` marketplaces
-- [ ] Case A (CLI): both installed and enabled under one name. Which hooks run?
-- [ ] Case B (CLI): one installed, the other passed with `--plugin-dir`. Which runs? (This is
+- [x] Case A (CLI): both installed and enabled under one name. Which hooks run?
+- [x] Case B (CLI): one installed, the other passed with `--plugin-dir`. Which runs? (This is
       CONTRIBUTING's advice for trying an edit in this repo, where `minnel@minnel` is enabled.)
-- [ ] Case C (desktop app): a local install of `minnel` beside the account-synced copy. Confirm
+- [x] Case C (desktop app): a local install of `minnel` beside the account-synced copy. Confirm
       from the app's log which one loads, and that a renamed copy sidesteps it
-- [ ] Remove the scratch entries, marketplaces and folders; diff the file against the backup
+- [x] Remove the scratch entries, marketplaces and folders; diff the file against the backup
 - Acceptance: each case records what ran, with the Claude Code and app versions, in Deviations;
   Minnel's entries match the backup.
 
-## Stage 3 — write down how a copy is chosen   [ ]
+## Stage 3 — write down how a copy is chosen   [current]
 - [ ] `docs/plugin.md`'s worktree paragraph: which copy the desktop app and the CLI load when two
       share a name, as tested fact with the versions
 - [ ] CONTRIBUTING's `--plugin-dir` paragraph: what to do so the edited copy is the one that runs
@@ -79,6 +79,29 @@ No repository edits: this stage produces the facts Stage 3 writes down.
   touched file. The pointers in §7, the working agreement, the template pair, `add-section` and
   the DoD review item still read right, so they are unchanged. No mutants: the stage changes no
   script.
+- 2026-12-02, Stage 2 — the docs (`plugins/loading.md` on code.claude.com, read the same day):
+  of two enabled plugins with one name, one copy's hooks run, the one "Claude Code loads first",
+  which they don't define; a `--plugin-dir` copy replaces an installed one of the same name
+  (changelog 2.1.74); a copy synced from claude.ai loses to a local one. They don't name the
+  desktop app's local Code sessions.
+- 2026-12-02, Stage 2 — Case A, CLI 2.1.334, two scratch copies of `dup` from two directory
+  marketplaces, both enabled at project scope: the copy listed first in `enabledPlugins` ran,
+  its `SessionStart` hook and its skill alike; swapping the two keys swapped the result.
+  `claude plugin list` showed both as enabled.
+- 2026-12-02, Stage 2 — Case B: a third copy passed with `--plugin-dir` ran in place of the
+  installed copy, hook and skill, with one or both installed copies enabled.
+- 2026-12-02, Stage 2 — Case C, desktop app 18.19841.1: its log reads `Plugin "minnel@minnel"
+  exists in both remote and local. Using remote.` at every session start since 2026-11-25. This
+  session runs the account-synced Minnel 0.13.0 (an `account_marketplace` entry under the
+  marketplace's old name, last synced 2026-12-02T12:39Z) while the user and project installs
+  are on 0.14.0, so the app matches by plugin name across marketplaces and prefers the synced
+  copy, the reverse of the CLI. In the same repository the CLI lists `minnel@synced` as disabled
+  and loads the local installs. The renamed-copy check was not re-run: the 0.14.0 plan's live
+  run of `minnel-dev` showed a renamed copy loads beside the synced one.
+- 2026-12-02, Stage 2 — not in scope, found on the way: in the desktop app `/minnel:doctor`
+  reports the local installs' versions, not the synced copy that runs. `uninstall` left each
+  scratch plugin's cache folder; removed by hand. `installed_plugins.json`,
+  `known_marketplaces.json` and `~/.claude/settings.json` match the backup.
 
 ## Decisions
 - 2026-12-02 — a recorded run counts until the files it checks change, not until any new
