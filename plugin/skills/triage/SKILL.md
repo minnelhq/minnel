@@ -18,8 +18,10 @@ Triage the backlog in `docs/backlog.md`. Draft only: do not edit files until I a
    another; an item the active plan covers is in progress, not stale. Propose deleting a
    shipped item, with an Unreleased line for its user-facing outcome if the changelog
    lacks one; rewriting or parking a stale one; and merging duplicates.
-3. Re-tag what has changed (type, value, effort, why now). Propose an order for Next:
-   value against effort, with an item that others depend on ahead of them.
+3. Re-tag what has changed (type, value, effort, why now). Before keeping or writing a
+   why now that states a figure (copies, lines, notes), recount it against the files and
+   say what you counted. Propose an order for Next: value against effort, with an item
+   that others depend on ahead of them.
 4. Propose a grouping for Next under a heading for each release (`### <version>`): the
    items due in the next release or the one after, earliest release first, and the rest
    under `### Unscheduled`. Keep step 3's order within each group, and leave Later

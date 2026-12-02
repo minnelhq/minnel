@@ -5,6 +5,9 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- `/minnel:triage` (Appendix P) recounts any figure an item's *why now* states before keeping it.
+
 ## [0.12.0] - 2026-12-02
 
 ### Added

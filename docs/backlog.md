@@ -30,10 +30,6 @@ ISO YYYY-MM-DD.
 - State the reviewer's re-run rule once, shorter, and point to it — debt · value M · effort L —
   why now: six copies (the working agreement, the template pair, §7, Appendix A and the plugin
   agent's description) can drift, and applying the rule took judgement on each re-run.
-- `/minnel:triage` recounts any figure a why now states before keeping or writing it (step 3,
-  plugin skill and Appendix P) — fix · value L · effort L — why now: both triages for 0.12.0
-  wrote wrong counts into backlog items (nine copies of the re-run rule for six, three observed
-  notes for four), and the review corrected two more.
 - Give the "corrected twice" question one owner: `/wrap` records the session's corrections in
   the plan without proposing fixes, and `/retro` reads them across every session of the plan,
   then proposes fixes and prunes. Then draw the rituals' four cadences (task, session, plan,
