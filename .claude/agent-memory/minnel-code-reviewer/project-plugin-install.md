@@ -27,7 +27,8 @@ plugin's skills; these are the checked facts to hold them against.
   - Unverified gap: a *fresh* install clones `main` at HEAD, so it can get unreleased plugin
     commits under the old version label.
 - **Loosening user-only skills (plugin doc "Install this plugin", as of 2026-11-25).** Since the
-  0.13.0 branch, `/minnel:accept` is Claude-run and the other six skills keep the key. Facts to
+  0.13.0 branch, `/minnel:accept` and `/minnel:doctor` are Claude-run and the other six skills
+  keep the key. Facts to
   check any prose against (skills docs fetched 2026-11-25): `${CLAUDE_PLUGIN_ROOT}` is substituted
   *only in plugin skills*, so a project copy of `retro` (which runs
   `${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh`) breaks; `scaffold` uses `${CLAUDE_SKILL_DIR}`
