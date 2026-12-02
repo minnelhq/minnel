@@ -3,12 +3,13 @@
 **Status:** Stages 1 and 2 done; Stage 3 next.
 
 ## Goal
-Ship the backlog's two 0.15.0 items. First, cut what a review costs: the reviewer accepts the
+Ship the backlog's three 0.15.0 items. First, cut what a review costs: the reviewer accepts the
 author's recorded command runs instead of re-running them, and re-runs on a branch are capped.
 Second, find by test how Claude Code picks between two plugins of the same name (an
 account-synced copy against a local install in the desktop app; `--plugin-dir` against an enabled
-install in the CLI) and write it into the plugin doc and CONTRIBUTING. A minor release: one
-`feat`, one `fix`, plus the three `fix` lines already under Unreleased.
+install in the CLI) and write it into the plugin doc and CONTRIBUTING. Third, make
+`/minnel:doctor` report the copy that runs, not only the local installs. A minor release: one
+`feat`, two `fix`, plus the three `fix` lines already under Unreleased.
 
 ## Out of scope
 - The Unscheduled items and everything under Later.
@@ -64,7 +65,21 @@ No repository edits: this stage produces the facts Stage 3 writes down.
 - [ ] CHANGELOG `Fixed` line; delete the backlog item
 - Acceptance: the consistency hook is silent; `zensical build --strict` is clean.
 
-## Stage 4 — review and PR   [ ]
+## Stage 4 — doctor reports the copy that runs   [ ]
+- [ ] `doctor.sh`: report the version of the copy it runs from (`$PLUGIN_ROOT`'s `plugin.json`),
+      and WARN when it differs from the local installs', naming an account-synced copy in the
+      desktop app as the likely cause and the fix (refresh it in claude.ai's plugin settings,
+      then start a new session)
+- [ ] Correct the comments that say a desktop-app session loads the user-scope version (lines
+      77–78 and the worktree entry's message), with Stage 2's Case C
+- [ ] `guards.sh` cases: the running copy matches the installs; it differs; mutants listed in
+      Deviations
+- [ ] The skill's description, `docs/plugin.md`'s doctor paragraph, and Stage 3's text if it
+      names doctor; CHANGELOG `Fixed` line; delete the backlog item
+- Acceptance: all-awks passes; both `claude plugin validate` runs pass; a live run of
+  `/minnel:doctor` in the desktop app and in the CLI, recorded with versions in Deviations.
+
+## Stage 5 — review and PR   [ ]
 - [ ] `minnel:code-reviewer` on the branch diff (the installed 0.14.x description governs its
       re-runs), findings fixed, Definition of Done walked
 - [ ] Push `feat/release-0.15.0` and open a PR against `main`
@@ -106,6 +121,11 @@ No repository edits: this stage produces the facts Stage 3 writes down.
   came back as a new plugin under an account marketplace named `minnel`, on 0.14.0; the old
   `claude-code-methodology` entry is gone. `claude plugin list` read the old copy until a CLI
   session started, which synced it; the desktop app's copy refreshes at its next session start.
+
+- 2026-12-02, before Stage 3 — this desktop session loaded the synced copy at 0.14.0 (the app's
+  log reads `Using remote` at its start, 21:02:58; the synced manifest, rewritten at 21:02:52,
+  lists the 20:00:14Z copy, whose `plugin.json` reads 0.14.0). A new session start fetched it.
+  The doctor finding is now Stage 4, at the maintainer's request; review moves to Stage 5.
 
 ## Decisions
 - 2026-12-02 — a recorded run counts until the files it checks change, not until any new
