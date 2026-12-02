@@ -10,6 +10,8 @@ versions follow SemVer.
   before the section existed still collects them.
 - The reviewer (Appendix A) removes its scratch folders with `chmod -R u+w` then `rm -r`, which
   the bash guard allows.
+- `/release` (Appendix M) keeps a clause for each `feat` and `fix` commit when it shortens an
+  entry, and titles the GitHub Release with the tag.
 
 ## [0.14.0] - 2026-12-02
 

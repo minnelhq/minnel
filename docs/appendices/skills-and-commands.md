@@ -161,7 +161,9 @@ and propose the closing steps at the end instead.
    or `.claude/rules/`, else `~/.claude/CLAUDE.md` or `~/.claude/rules/` (the template
    labels them `Commit style:` and `Changelog:`). Where none names one, use its default:
    Conventional Commits for commits, Keep a Changelog for the changelog.
-2. Summarise only the user-facing changes, one concise line each.
+2. Summarise only the user-facing changes, one concise line each. When you shorten an
+   entry already under the unreleased section, keep a clause for each `feat` and `fix`
+   commit since the last tag that it covered.
 3. Sort them into the changelog format's categories. For Keep a Changelog: Added,
    Changed, Deprecated, Removed, Fixed, Security. Omit empty categories. With
    Conventional Commits, a commit's type suggests its category (`feat` → Added,
@@ -201,7 +203,8 @@ make it again. Use the tag format the conventions name, if they name one. Where 
 host publishes releases, publish one from the pushed tag with the version's changelog
 section as its notes. On GitHub a single newline in release notes shows as a line break,
 so first join each entry onto one line in the notes file. Then run
-`gh release create v<version> --verify-tag --notes-file <file holding that section>`.
+`gh release create v<version> --verify-tag --title v<version> --notes-file <file holding
+that section>`.
 Pushing the tag and publishing the release change shared state, so run both only with
 my go-ahead.
 ```
