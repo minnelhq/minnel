@@ -2,9 +2,10 @@
 # /minnel:doctor's checks (docs/plugin.md): reports how the plugin is installed and wired for the
 # current project, one line per check, as OK, WARN or SKIP, with the fix for each WARN.
 #
-# Checks: the plugin's version at user scope and at this project's project and local scopes,
-# against the latest release tag on the marketplace's GitHub repository; project or local install
-# entries whose folder no longer exists; a code-reviewer agent in .claude/agents/ or
+# Checks: the plugin's version at user scope, at the main checkout's project scope and at this
+# checkout's local scope, against the latest release tag on the marketplace's GitHub repository;
+# a worktree's own project-scope entry and entries whose folder no longer exists, both reported
+# as deciding nothing; a code-reviewer agent in .claude/agents/ or
 # ~/.claude/agents/ beside the plugin's; whether the Definition of Done and the working agreement
 # are found, and the agreement's rules file has no paths: line; whether git ignores
 # .claude/agent-memory/; whether jq is on PATH.
@@ -73,17 +74,31 @@ else
       sed -n 's|.*refs/tags/v\([0-9][0-9.]*\)$|\1|p' | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)
   fi
   ROOT_P=$(cd -P -- "$ROOT" 2>/dev/null && pwd -P)   # an entry may name the root through a symlink
+  # Project scope belongs to the main checkout: worktree sessions load its version (the desktop
+  # app's load the user-scope version when there is one), and a project-scope update or uninstall
+  # acts on its entry wherever it runs. A worktree's own entry decides nothing.
+  MAIN=$(git -C "$ROOT" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
+  MAIN_P=$([ -n "$MAIN" ] && cd -P -- "$MAIN" 2>/dev/null && pwd -P)
+  MAIN_P=${MAIN_P:-$ROOT_P}
   here=0
   while IFS=$TAB read -r id scope version path; do
     [ -n "$id" ] || continue
     if [ "$scope" != user ]; then
       if [ ! -d "$path" ]; then
-        warn "a $scope-scope entry for $id names $path, which no longer exists. The CLI can't drop" \
-          "it, and a $scope-scope update or uninstall run in the repository can act on it instead of" \
-          "the live entry. Back up ~/.claude/plugins/installed_plugins.json and delete the entry by hand."
+        ok "a $scope-scope entry for $id names $path, which no longer exists. It decides nothing;" \
+          "to tidy it away, back up ~/.claude/plugins/installed_plugins.json and delete the entry by" \
+          "hand, since the CLI can't."
         continue
       fi
-      [ "$(cd -P -- "$path" 2>/dev/null && pwd -P)" = "$ROOT_P" ] || continue
+      path_p=$(cd -P -- "$path" 2>/dev/null && pwd -P)
+      if [ "$scope" = project ] && [ "$path_p" = "$ROOT_P" ] && [ "$ROOT_P" != "$MAIN_P" ]; then
+        ok "$id at project scope for this worktree: $version. This entry decides nothing, and the" \
+          "CLI doesn't update it: sessions here load the main checkout's version, or the user-scope" \
+          "one in a desktop-app worktree session when there is one."
+        continue
+      fi
+      if [ "$scope" = project ]; then want=$MAIN_P; else want=$ROOT_P; fi
+      [ "$path_p" = "$want" ] || continue
     fi
     here=1
     at="$id at $scope scope"

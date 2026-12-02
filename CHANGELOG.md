@@ -6,8 +6,14 @@ versions follow SemVer.
 ## [Unreleased]
 
 ### Added
-- The plugin doc says that a git worktree of a project that installs Minnel at project scope gets
-  its own install entry, and that `/minnel:doctor` run there checks it.
+- The plugin doc says which version a git worktree session loads when a project installs Minnel
+  at project scope (the main checkout's, or in the desktop app the user-scope one when there is
+  one), which update moves it, and that a worktree's own install entry decides nothing.
+
+### Fixed
+- `/minnel:doctor` run in a worktree checks the main checkout's project-scope entry, which
+  decides what loads, instead of the worktree's own. It reports a worktree's own entry and one
+  whose folder is gone as deciding nothing, no longer saying an update can act on a stale entry.
 
 ## [0.13.0] - 2026-12-02
 

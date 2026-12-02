@@ -1,6 +1,6 @@
 # Plan: 0.14.0   (approved 2026-12-02)
 
-**Status:** Stage 2 in progress; Stage 1 done.
+**Status:** Stage 3 in progress; Stages 1 and 2 done.
 
 ## Goal
 Ship the backlog's two 0.14.0 items. First, find by test what `claude plugin update --scope
@@ -41,19 +41,19 @@ No repository edits: this stage produces the facts Stage 2 writes down.
 - Acceptance: each case records the entries (scope, version, project path) before and after,
   with the Claude Code version; Minnel's entries match the backup; findings go in Deviations.
 
-## Stage 2 — correct the update advice   [current]
-- [ ] Rewrite `doctor.sh`'s behind-the-latest advice (lines 93-94) to the command that moves the
+## Stage 2 — correct the update advice   [done]
+- [x] Rewrite `doctor.sh`'s behind-the-latest advice (lines 93-94) to the command that moves the
       entry it reports, run where it must run; correct the stale-entry warning (lines 81-83) if
       Case C contradicts it — files: `plugin/scripts/doctor.sh`, its `guards.sh` cases
-- [ ] Rewrite `docs/plugin.md`'s worktree paragraph as tested fact, CLI and desktop app, with the
+- [x] Rewrite `docs/plugin.md`'s worktree paragraph as tested fact, CLI and desktop app, with the
       version; drop the hedge; check the update paragraph above the steps and `/minnel:doctor`'s
       item still agree — files: `docs/plugin.md`, `plugin/skills/doctor/SKILL.md` if it repeats it
-- [ ] `git grep` the old advice ("can act on", "--scope project in") and fix every copy
-- [ ] CHANGELOG `Fixed` line; delete the backlog item
+- [x] `git grep` the old advice ("can act on", "--scope project in") and fix every copy
+- [x] CHANGELOG `Fixed` line; delete the backlog item
 - Acceptance: all-awks passes, with a doctor case failing when the advice reverts; `sh -n` is
   clean; both plugin validations pass; `zensical build --strict` is clean.
 
-## Stage 3 — the `PostToolUse` check hook   [ ]
+## Stage 3 — the `PostToolUse` check hook   [current]
 - [ ] `plugin/scripts/check-hook.sh`, POSIX sh. It reads the command from `MINNEL_CHECK_COMMAND`
       (set under `env` in `.claude/settings.json`, as the guards' settings are) and does nothing
       when it is unset. It runs the command with `sh -c` in the root:
@@ -124,6 +124,13 @@ No repository edits: this stage produces the facts Stage 2 writes down.
     own entry instead of the main checkout's.
   - Clean-up: the scratch installs and marketplaces were removed with the CLI, the cache folders
     deleted, and `installed_plugins.json` and `known_marketplaces.json` match their backups.
+- 2026-12-02, Stage 2 — the advice's wording stays ("--scope project in <path>"); what changed is
+  which entry it names. Project-scope entries are matched against the main checkout (the first
+  `git worktree list` entry), so in a worktree the advice names the main checkout's path, where
+  the command works as it does anywhere in the repository. A worktree's own entry and a stale one
+  are OK lines that say they decide nothing, since neither affects what loads. Local scope still
+  matches the current checkout: local-scope installs in worktrees weren't tested. Five mutations
+  each failed a case; all-awks ran 290 cases under awk, mawk and gawk.
 
 ## Decisions
 - 2026-12-02 — the check command lives in `MINNEL_CHECK_COMMAND` under `env` — because the

@@ -408,7 +408,7 @@ doctor "--scope project in $dr_dir/proj" 'an older project-scope install for thi
 entries "user 0.12.0" "project 0.9.0 $dr_dir/other"
 doctor '!/other' 'a live entry for another project is not reported'
 entries "user 0.12.0" "project 0.9.0 $dr_dir/gone"
-doctor "names $dr_dir/gone, which no longer exists" 'a project-scope entry whose folder is gone'
+doctor "OK    a project-scope entry for minnel@minnel names $dr_dir/gone, which no longer exists. It decides nothing" 'a project-scope entry whose folder is gone, reported as deciding nothing'
 entries "project 0.12.0 $dr_dir/other"
 doctor 'SKIP  install checks: no user-scope entry and none for this project' 'no entry for this project'
 entries "user 0.12.0"
@@ -429,6 +429,14 @@ printf '# DoD\n' > "$dr_dir/wt/.claude/rules/definition-of-done.md"
 printf '# DoD\n' > "$dr_dir/unrel/.claude/rules/definition-of-done.md"
 dr_cwd=$dr_dir/wt doctor 'OK    Definition of Done: .claude/rules/definition-of-done.md' 'in a worktree, reads the worktree it runs in'
 dr_cwd=$dr_dir/unrel doctor 'WARN  Definition of Done: not found' 'cwd in an unrelated repository keeps the project as root'
+# Project scope belongs to the main checkout: in a worktree the doctor checks the main checkout's
+# entry, whose update moves what loads, and reports the worktree's own entry as deciding nothing.
+entries "project 0.10.0 $dr_dir/proj"
+dr_cwd=$dr_dir/wt doctor "0.10.0, but the latest release is 0.12.0. Run: claude plugin update minnel@minnel --scope project in $dr_dir/proj" 'in a worktree, checks the main checkout'"'"'s project-scope entry'
+entries "project 0.12.0 $dr_dir/proj" "project 0.9.0 $dr_dir/wt"
+dr_cwd=$dr_dir/wt doctor 'OK    minnel@minnel at project scope for this worktree: 0.9.0. This entry decides nothing' 'in a worktree, its own entry is reported as deciding nothing'
+dr_cwd=$dr_dir/wt doctor '!WARN  minnel@minnel' 'in a worktree, its own older entry is not a warning'
+entries "user 0.12.0"
 printf '# P\n\n## Definition of Done\n- x\n\n## Working agreement\n- y\n' > "$dr_dir/proj/CLAUDE.md"
 doctor 'OK    Definition of Done: a section in CLAUDE.md' 'a Definition of Done section in CLAUDE.md'
 doctor 'OK    working agreement: a section in CLAUDE.md' 'a working agreement section in CLAUDE.md'

@@ -14,12 +14,6 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### 0.14.0
-- Test whether `claude plugin update --scope project` run in a worktree moves that worktree's
-  entry, then correct `/minnel:doctor`'s update advice or the plugin doc — fix · value M · effort L
-  — why now: the doctor tells worktree users to run that update (`plugin/scripts/doctor.sh`), its
-  own stale-entry warning says such an update can act on another entry, and the plugin doc's
-  worktree note hedges for the same reason. The 0.14.0 cut gives a version to update to; cover a
-  desktop-app worktree session in the same pass.
 - An optional `PostToolUse` check hook that runs a command the project declares — feat · value M
   · effort M — why now: §7's "commit at every green checkpoint, prompted by the `PostToolUse`
   test hook" names a hook that nothing ships.
