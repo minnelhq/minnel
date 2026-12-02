@@ -15,6 +15,10 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### Unscheduled
+- Skip the reviewer's re-run when the new commits would count as a trivial branch on their own,
+  or only apply its own suggested wording — fix · value M · effort L — why now: on the 0.13.0
+  branch the rule called for a re-run after a plan-only note (c6cbfb2) and after a fix that took
+  the reviewer's wording verbatim (f2df6a2).
 - An optional `PostToolUse` check hook that runs a command the project declares — feat · value M
   · effort M — why now: §7's "commit at every green checkpoint, prompted by the `PostToolUse`
   test hook" names a hook that nothing ships.
