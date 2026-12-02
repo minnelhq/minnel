@@ -9,8 +9,7 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- Release 0.12.0: `test-writer`, worktree roots and the plan-recovery hook — plan:
-  docs/plans/release-0.12.0.md
+- (none — no active plan)
 
 ## Next
 
@@ -20,22 +19,28 @@ ISO YYYY-MM-DD.
   agreement are found (and the agreement's file has no `paths:`), gitignored agent memory, and
   whether `jq` is installed — feat · value H · effort M — why now: each of these was found by
   hand on 2026-12-02 while moving installs to 0.10.0.
-- Fold `/accept` into what already runs: the plan-recovery line asks for the stage's acceptance
-  criteria to be checked before the stage is marked done, the DoD rule asks for per-item
-  evidence, `/accept` becomes an optional explicit audit, and §2 stops saying the agent won't
-  check for you — feat · value M · effort L — why now: the DoD rule and the reviewer already do
-  most of `/accept`'s work, so it falls out of use, and its two distinct checks (per-item
-  evidence, the stage's acceptance criteria) go with it.
+- Let Claude run `/accept`: drop `disable-model-invocation` from it (plugin skill and Appendix K),
+  give it a description saying to run it before a stage or change is reported done, and have the
+  plan-recovery line ask for it before the stage is marked done. §10's "who drives" test becomes
+  side effects and timing, the other six rituals stay user-only, and `docs/plugin.md`'s
+  user-only paragraph and table follow — feat · value M · effort L — why now: as a user-only
+  skill it falls out of use, and its two distinct checks (per-item evidence, the stage's
+  acceptance criteria) go with it; it is read-only, and the plan's state shows when it is due.
 - State the reviewer's re-run rule once, shorter, and point to it — debt · value M · effort L —
   why now: six copies (the working agreement, the template pair, §7, Appendix A and the plugin
   agent's description) can drift, and applying the rule took judgement on each re-run.
+
+- `/minnel:triage` recounts any figure a why now states before keeping or writing it (step 3,
+  plugin skill and Appendix P) — fix · value L · effort L — why now: both triages for 0.12.0
+  wrote wrong counts into backlog items (nine copies of the re-run rule for six, three observed
+  notes for four), and the review corrected two more.
 
 ### 0.14.0
 - Give the "corrected twice" question one owner: `/wrap` records the session's corrections in
   the plan without proposing fixes, and `/retro` reads them across every session of the plan,
   then proposes fixes and prunes. Then draw the rituals' four cadences (task, session, plan,
-  release) as a Mermaid diagram beside §10's ritual table, showing `/accept` as the 0.13.0 fold
-  leaves it — feat · value M · effort M — why now: both rituals ask the question, often back to
+  release) as a Mermaid diagram beside §10's ritual table, showing `/accept` as Claude-run after
+  0.13.0 — feat · value M · effort M — why now: both rituals ask the question, often back to
   back when a plan ends with the session, yet `/wrap` leaves its answer in chat and `/retro` sees
   only its own session's transcript (Appendices L and N, §9); and no diagram places `/wrap` or
   `/release` in the loop.
