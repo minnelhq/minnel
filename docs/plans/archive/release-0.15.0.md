@@ -1,6 +1,8 @@
 # Plan: 0.15.0   (approved 2026-12-02)
 
-**Status:** Stages 1 to 4 done; Stage 5 next.
+**Status:** done (2026-12-02) — reviewer re-runs are capped and cite recorded runs, the docs say
+which plugin copy loads when two share a name, and the doctor reports the copy that runs. The
+doctor item joined after Stage 2.
 
 ## Goal
 Ship the backlog's three 0.15.0 items. First, cut what a review costs: the reviewer accepts the
@@ -79,10 +81,10 @@ No repository edits: this stage produces the facts Stage 3 writes down.
 - Acceptance: all-awks passes; both `claude plugin validate` runs pass; a live run of
   `/minnel:doctor` in the desktop app and in the CLI, recorded with versions in Deviations.
 
-## Stage 5 — review and PR   [current]
+## Stage 5 — review and PR   [done]
 - [x] `minnel:code-reviewer` on the branch diff (the installed 0.14.x description governs its
       re-runs), findings fixed, Definition of Done walked
-- [ ] Push `feat/release-0.15.0` and open a PR against `main`
+- [x] Push `feat/release-0.15.0` and open a PR against `main` (merged as #70)
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
 
 ---
