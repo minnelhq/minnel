@@ -388,9 +388,9 @@ entries() { # writes list.json: one argument per entry, "scope version [path]"
     out="$out$sep{\"id\":\"minnel@minnel\",\"scope\":\"$s\",\"version\":\"$v\"${p:+,\"projectPath\":\"$p\"}}"; sep=,; done
   printf '%s]\n' "$out" > "$dr_dir/list.json"
 }
-doctor() { # want|!unwanted label [env assignment...] — runs in $dr_dir/proj
+doctor() { # want|!unwanted label [env assignment...] — runs in $dr_cwd, else $dr_dir/proj
   local want=$1 label=$2 out rc; shift 2
-  out=$(cd "$dr_dir/proj" && env DR="$dr_dir" HOME="$dr_dir/home" PATH="$dr_dir/bin:$PATH" \
+  out=$(cd "${dr_cwd:-$dr_dir/proj}" && env DR="$dr_dir" HOME="$dr_dir/home" PATH="$dr_dir/bin:$PATH" \
     CLAUDE_PROJECT_DIR="$dr_dir/proj" MINNEL_LATEST_VERSION=0.12.0 "$@" sh "$scripts/doctor.sh" 2>&1); rc=$?
   case "$want" in
     !*) [[ "$rc" = 0 && "$out" != *"${want#!}"* ]] ;;
@@ -420,6 +420,15 @@ mv "$dr_dir/proj/.claude/agents/cr.md" "$dr_dir/home/.claude/agents/cr.md"
 doctor 'WARN  agent: ~/.claude/agents/cr.md is a code-reviewer' 'a user code-reviewer agent'
 rm "$dr_dir/home/.claude/agents/cr.md"
 doctor 'WARN  Definition of Done: not found' 'no Definition of Done'
+# The root: a worktree of the project reads the worktree's files; cwd in an unrelated repository
+# keeps the project's.
+git -C "$dr_dir/proj" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m init
+git -C "$dr_dir/proj" worktree add -q "$dr_dir/wt" 2>/dev/null
+mkdir -p "$dr_dir/wt/.claude/rules" "$dr_dir/unrel/.claude/rules" && git -C "$dr_dir/unrel" init -q
+printf '# DoD\n' > "$dr_dir/wt/.claude/rules/definition-of-done.md"
+printf '# DoD\n' > "$dr_dir/unrel/.claude/rules/definition-of-done.md"
+dr_cwd=$dr_dir/wt doctor 'OK    Definition of Done: .claude/rules/definition-of-done.md' 'in a worktree, reads the worktree it runs in'
+dr_cwd=$dr_dir/unrel doctor 'WARN  Definition of Done: not found' 'cwd in an unrelated repository keeps the project as root'
 printf '# P\n\n## Definition of Done\n- x\n\n## Working agreement\n- y\n' > "$dr_dir/proj/CLAUDE.md"
 doctor 'OK    Definition of Done: a section in CLAUDE.md' 'a Definition of Done section in CLAUDE.md'
 doctor 'OK    working agreement: a section in CLAUDE.md' 'a working agreement section in CLAUDE.md'
