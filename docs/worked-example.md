@@ -6,8 +6,8 @@
 
 This is one real task traced through the core loop (§2), with the artefacts it left behind. It
 comes from Minnel's 0.15.0 release, so its subject is Minnel's own plugin, but its shape is
-ordinary: a script reported the wrong thing, someone noticed by accident, and the fix went in
-with tests and a review. Read it as a retrospective, not a tutorial.
+ordinary: a script reported the wrong thing, someone noticed by accident, and the fix went in with
+tests and a review. Read it as a retrospective, not a tutorial.
 
 ## The task
 
@@ -16,20 +16,21 @@ entries, and whether the project's files are wired up. It reported every install
 version while the session ran an older one.
 
 The doctor never looked at the copy that was running. The Claude desktop app can install a plugin
-from your claude.ai account, and when that copy and a local install share a name, the app runs
-the account's copy. Updating the local install changes nothing the app runs, so the doctor said
-all was well while the session ran stale code. Claude made the same mistake during the release:
-asked which version the session ran, it read the local installs and answered wrongly.
+from your claude.ai account, and when that copy and a local install share a name, the app runs the
+account's copy. Updating the local install changes nothing the app runs, so the doctor said all
+was well while the session ran stale code. Claude made the same mistake during the release: asked
+which version the session ran, it read the local installs and answered wrongly.
 
 ## Found on the way
 
 The bug wasn't on the [backlog](https://github.com/minnelhq/minnel/blob/main/docs/backlog.md) when
-it surfaced. The [0.15.0 plan](https://github.com/minnelhq/minnel/blob/main/docs/plans/archive/release-0.15.0.md)
-was testing something else, which copy Claude Code loads when two share a name, and its notes
-record the bug as "not in scope, found on the way". The maintainer added it to the backlog under
-0.15.0 and to the active plan as a new stage, and the plan's Deviations say so. Because the plan lives in a file (§3), its
-scope can change mid-flight without anyone losing their place: the next session reads the new
-stage from the file.
+it surfaced. The [0.15.0
+plan](https://github.com/minnelhq/minnel/blob/main/docs/plans/archive/release-0.15.0.md) was
+testing something else, which copy Claude Code loads when two share a name, and its notes record
+the bug as "not in scope, found on the way". The maintainer added it to the backlog under 0.15.0
+and to the active plan as a new stage, and the plan's Deviations say so. Because the plan lives in
+a file (§3), its scope can change mid-flight without anyone losing their place: the next session
+reads the new stage from the file.
 
 ## Explore: test, don't assume
 
@@ -42,18 +43,18 @@ startup hook that printed a marker, and in the desktop app from its log:
 - In the desktop app, the log read `exists in both remote and local. Using remote.`: the synced
   copy won, the reverse of what the docs led one to expect.
 
-Each result went into the plan with the Claude Code and app versions it was seen on. The
-results now sit in [the plugin doc](plugin.md#install-this-plugin).
+Each result went into the plan with the Claude Code and app versions it was seen on. The results
+now sit in [the plugin doc](plugin.md#install-this-plugin).
 
 ## Plan: the question that shaped it
 
-How can a script tell which copy is running? Nothing Claude Code lists says which copy the
-desktop app chose: the CLI listed the synced copy as disabled while the app ran it. But the
-doctor's script ships inside the plugin, so the copy running it *is* the copy that runs: it can
-read its own manifest. The stage's steps followed from that. Report the running copy's version,
-warn when no install has it, and name the likely cause and its fix. Its acceptance criteria said
-what done would look like: the plugin's test suites pass, and a live run in the CLI and in the
-desktop app is recorded with versions.
+How can a script tell which copy is running? Nothing Claude Code lists says which copy the desktop
+app chose: the CLI listed the synced copy as disabled while the app ran it. But the doctor's
+script ships inside the plugin, so the copy running it *is* the copy that runs: it can read its
+own manifest. The stage's steps followed from that. Report the running copy's version, warn when
+no install has it, and name the likely cause and its fix. Its acceptance criteria said what done
+would look like: the plugin's test suites pass, and a live run in the CLI and in the desktop app
+is recorded with versions.
 
 ## Execute
 
@@ -74,23 +75,22 @@ WARN  running copy: minnel 0.11.0, from …, but the installs above are at 0.12.
       refresh it in claude.ai's plugin settings, then start a new session. …
 ```
 
-Ten test cases pin the behaviour: a match, a mismatch, two installs at different versions,
-another project's install that shouldn't count, and more. This repository's Definition of Done
-also asks that each new behaviour have a test that fails when it is removed. So each new line was
-broken in turn with the repository's
-mutation script, every one was caught, and the plan lists them. Live runs in the CLI and the
-desktop app showed the output where the user sees it.
+Ten test cases pin the behaviour: a match, a mismatch, two installs at different versions, another
+project's install that shouldn't count, and more. This repository's Definition of Done also asks
+that each new behaviour have a test that fails when it is removed. So each new line was broken in
+turn with the repository's mutation script, every one was caught, and the plan lists them. Live
+runs in the CLI and the desktop app showed the output where the user sees it.
 
 ## Review and Accept
 
 Then the `code-reviewer` subagent (§4) read the branch's final diff (§7). On the whole 0.15.0
 branch it found nothing Critical, four Warnings and four suggestions; two of them touched this
-change. One suggestion was a missing test: no case put a
-synced copy in the install list, and a broken version of the filter that decides which installs
-count survived the suite. The case was added, and it now catches that break. One Warning was
-about evidence, not code: the plan recorded the test runs without the commit they ran on, so the
-reviewer had to run the suites again before trusting them. The plan now names the commit for each
-run, which lets a reviewer cite the record instead.
+change. One suggestion was a missing test: no case put a synced copy in the install list, and a
+broken version of the filter that decides which installs count survived the suite. The case was
+added, and it now catches that break. One Warning was about evidence, not code: the plan recorded
+the test runs without the commit they ran on, so the reviewer had to run the suites again before
+trusting them. The plan now names the commit for each run, which lets a reviewer cite the record
+instead.
 
 The fixes got one re-run of the reviewer, which confirmed all eight. Each Definition of Done item
 was checked against its evidence before the stage was called done, and the branch merged as

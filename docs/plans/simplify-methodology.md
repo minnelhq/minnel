@@ -1,6 +1,6 @@
 # Plan: simplify the methodology   (approved 2026-12-02)
 
-**Status:** Stage 7 of 7 — review and PR.
+**Status:** Stage 7 of 7 — review and PR; the PR is open, merging after #72 and #73.
 
 ## Goal
 Cut `docs/methodology.md` from 8,977 words to about 6,000 without renumbering §1–§11 or changing
@@ -81,7 +81,7 @@ Baseline (`wc -w`-style count per `##` section, 2026-12-02): operating principle
   builds.
 
 ## Stage 7 — review and PR   [current]
-- [ ] Record the checks; run `minnel:code-reviewer`; open the PR
+- [x] Record the checks; run `minnel:code-reviewer`; open the PR
 - Acceptance: every Definition of Done item passes or is pending until merge.
 
 ## Deviations
@@ -122,7 +122,11 @@ Baseline (`wc -w`-style count per `##` section, 2026-12-02): operating principle
   separates what the docs say from what was observed. S2–S5: the example's Explore, design, WARN
   sample and review count follow their sources. S6: the CHANGELOG says each repeated fact has one
   home. S7: §2 keeps that the review runs before the last task's Accept.
-- Stage 7 — runs on this commit: `.venv/bin/zensical build --strict` "No issues found"; the
+- Stage 7 — the re-run (52147bb to df00c02), the branch's one, found no Critical or Warning and
+  confirmed the thirteen fixes made in text. Its two suggestions, checked by the author: the
+  worked example's paragraphs are reflowed (a word diff shows only line breaks changed); its
+  `/wrap` sentence stays, since this session ran `/minnel:wrap`, which wrote #72's Corrections.
+- Stage 7 — runs on df00c02: `.venv/bin/zensical build --strict` "No issues found"; the
   consistency hook silent on `docs/worked-example.md`, `docs/methodology.md`,
   `docs/field-notes.md`, `CHANGELOG.md` and this plan. The methodology is now 7,242 words.
 - Stage 6 — runs on 52147bb: `.venv/bin/zensical build --strict` "No issues found"; the
