@@ -21,7 +21,10 @@ and [[feedback-plugin-scripts-review]] for which lines to mutate.
   that `select`s one entry passes when a second, wrong entry precedes it (wiring update-check.sh
   into plan-recovery's entry too survived). Mutate each new matcher, not only the one the plan
   lists: the check hook's `Write|Edit|MultiEdit` survived on 2026-12-02. A multi-line OLD works
-  when built in a script with a `NL` variable.
+  when built in a script with a `NL` variable. Since fe5ead2 `wired()` lists [event, expr] over
+  every event and covers plan-recovery, update-check and check-hook only: a moved event, a dropped
+  PreCompact and a narrowed matcher are caught; the guards' `Bash` matcher, an unquoted
+  `${CLAUDE_PLUGIN_ROOT}` and `"type": "prompt"` survived (select is by `endswith` on `.command`).
 - **Probing mutate.sh:** build a stub plugin (`scripts/tests/guards.sh` that logs the copy's
   target and exits by a grep) and run mutate.sh from it under sh, dash, bash and each awk; it
   passed backslashes, `&`, `%`, newlines and >9 pairs on 2026-12-02. Traps found then: `status`
