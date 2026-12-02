@@ -92,9 +92,10 @@ else
       fi
       path_p=$(cd -P -- "$path" 2>/dev/null && pwd -P)
       if [ "$scope" = project ] && [ "$path_p" = "$ROOT_P" ] && [ "$ROOT_P" != "$MAIN_P" ]; then
-        ok "$id at project scope for this worktree: $version. This entry decides nothing, and the" \
-          "CLI doesn't update it: sessions here load the main checkout's version, or the user-scope" \
-          "one in a desktop-app worktree session when there is one."
+        ok "$id at project scope for this worktree: $version. This entry decides nothing, and" \
+          "neither a project-scope nor a user-scope update moves it: sessions here load the main" \
+          "checkout's version, or the user-scope one in a desktop-app worktree session when there" \
+          "is one."
         continue
       fi
       if [ "$scope" = project ]; then want=$MAIN_P; else want=$ROOT_P; fi

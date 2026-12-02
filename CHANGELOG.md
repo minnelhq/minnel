@@ -8,8 +8,9 @@ versions follow SemVer.
 ### Added
 - An optional `PostToolUse` check hook in the plugin (Appendix C): set `MINNEL_CHECK_COMMAND` to
   a quick test, lint or type check, and after each edit it runs that command in the edited
-  file's checkout, shows Claude a failure, and says when the check passes again, a point to
-  commit at (§7). `/minnel:scaffold` asks for the command.
+  file's checkout (in the project's folder there, when the project is a subfolder of its
+  repository), shows Claude a failure, and says when the check passes again, a point to commit
+  at (§7). It stops a command after two minutes. `/minnel:scaffold` asks for the command.
 - The plugin says at startup when a newer release is out than the one the session loaded, and
   points to `/minnel:doctor` for the update command. It looks up the latest release in the
   background at most once a day, so session start doesn't wait; `MINNEL_UPDATE_CHECK=off` turns

@@ -12,7 +12,8 @@
 #
 # The command runs with sh -c in the edited file's checkout when that shares its repository with
 # CLAUDE_PROJECT_DIR: in a worktree session CLAUDE_PROJECT_DIR names the main checkout, whose files
-# aren't the ones edited. An edit outside the project's repository runs nothing. In a project that
+# aren't the ones edited. A project in a subfolder of its repository runs in that subfolder, and an
+# edit outside it, or outside the project's repository, runs nothing. In a project that
 # isn't a git repository, an edit under the project folder runs the command there.
 # The failure mark is a file in the checkout's own git directory (git rev-parse --git-path), so each
 # worktree keeps its own; outside git there is no mark, and every pass is silent.
@@ -22,6 +23,8 @@
 
 CMD=${MINNEL_CHECK_COMMAND:-}
 [ -n "$CMD" ] || exit 0
+# Without jq it can't tell which file was edited, so it runs nothing rather than guess.
+command -v jq >/dev/null 2>&1 || exit 0
 
 INPUT=$(cat)
 FILE=$(printf '%s\n' "$INPUT" | jq -r '.tool_input.file_path // empty' 2>/dev/null)
@@ -41,7 +44,15 @@ if [ -n "$PROJECT_COMMON" ]; then
   # Use the edited file's checkout only when it is a checkout of the project's repository.
   TOP=$(git -C "$DIR" rev-parse --show-toplevel 2>/dev/null)
   [ -n "$TOP" ] && [ "$(common "$TOP")" = "$PROJECT_COMMON" ] || exit 0
-  ROOT=$TOP
+  # A project in a subfolder of its repository runs in that subfolder of the edited checkout,
+  # and an edit outside the subfolder runs nothing.
+  PREFIX=$(git -C "$PROJECT" rev-parse --show-prefix 2>/dev/null)
+  ROOT=$TOP${PREFIX:+/${PREFIX%/}}
+  if [ -n "$PREFIX" ]; then
+    ROOT_P=$(cd -P -- "$ROOT" 2>/dev/null && pwd -P) || exit 0
+    DIR_P=$(cd -P -- "$DIR" 2>/dev/null && pwd -P) || exit 0
+    case "$DIR_P/" in "$ROOT_P"/*) ;; *) exit 0 ;; esac
+  fi
 else
   PROJECT_P=$(cd -P -- "$PROJECT" 2>/dev/null && pwd -P) || exit 0
   DIR_P=$(cd -P -- "$DIR" 2>/dev/null && pwd -P) || exit 0

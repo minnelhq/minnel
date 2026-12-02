@@ -438,6 +438,8 @@ dr_cwd=$dr_dir/wt doctor "0.10.0, but the latest release is 0.12.0. Run: claude 
 entries "project 0.12.0 $dr_dir/proj" "project 0.9.0 $dr_dir/wt"
 dr_cwd=$dr_dir/wt doctor 'OK    minnel@minnel at project scope for this worktree: 0.9.0. This entry decides nothing' 'in a worktree, its own entry is reported as deciding nothing'
 dr_cwd=$dr_dir/wt doctor '!WARN  minnel@minnel' 'in a worktree, its own older entry is not a warning'
+entries "project 0.12.0 $dr_dir/proj" "local 0.9.0 $dr_dir/wt"
+dr_cwd=$dr_dir/wt doctor "--scope local in $dr_dir/wt" 'in a worktree, a local-scope entry for the worktree is checked'
 entries "user 0.12.0"
 printf '# P\n\n## Definition of Done\n- x\n\n## Working agreement\n- y\n' > "$dr_dir/proj/CLAUDE.md"
 doctor 'OK    Definition of Done: a section in CLAUDE.md' 'a Definition of Done section in CLAUDE.md'
@@ -455,6 +457,8 @@ printf '.claude/agent-memory/\n' > "$dr_dir/proj/.gitignore"
 doctor 'WARN  agent memory: git ignores .claude/agent-memory/' 'agent memory ignored'
 rm -rf "$dr_dir/proj/.git"
 doctor 'SKIP  agent memory: the project is not a git repository' 'a project outside git'
+entries "project 0.10.0 $dr_dir/proj"
+doctor "--scope project in $dr_dir/proj" 'a project outside git: its project-scope entry is checked'
 doctor 'OK    jq: on PATH' 'jq on PATH'
 mkdir "$dr_dir/nojq"; for t in sh awk sed grep git cut head sort tail dirname env cat; do
   ln -s "$(command -v "$t")" "$dr_dir/nojq/$t"; done
@@ -471,13 +475,19 @@ mkdir -p "$ck_dir/proj/src" "$ck_dir/unrel" "$ck_dir/nogit/sub" "$ck_dir/elsewhe
 git -C "$ck_dir/proj" init -q && git -C "$ck_dir/proj" -c user.name=t -c user.email=t@example.com \
   commit -q --allow-empty -m init && git -C "$ck_dir/unrel" init -q
 git -C "$ck_dir/proj" worktree add -q "$ck_dir/wt" 2>/dev/null
+# mono: a repository whose project is its sub/ folder, with a worktree of its own.
+mkdir -p "$ck_dir/mono/sub/src" "$ck_dir/mono/other" && git -C "$ck_dir/mono" init -q &&
+  : > "$ck_dir/mono/sub/src/a.py" && git -C "$ck_dir/mono" add sub/src/a.py &&
+  git -C "$ck_dir/mono" -c user.name=t -c user.email=t@example.com commit -q -m init &&
+  git -C "$ck_dir/mono" worktree add -q "$ck_dir/monowt" 2>/dev/null
 export CK_LOG="$ck_dir/log"
 ck_pass='pwd -P >> "$CK_LOG"'
-ck_fail='pwd -P >> "$CK_LOG"; seq 1 40; exit 3'
+ck_fail='pwd -P >> "$CK_LOG"; seq 1 20; seq 21 40 >&2; exit 3'
 ckhook() { # want-rc stdout-substring|"" stderr-substring|"" ran-in|"" file label [env assignment...]
+  # The input's cwd is the project unless CK_CWD names another folder.
   local want=$1 wout=$2 werr=$3 wran=$4 file=$5 label=$6 out err rc ran; shift 6
   : > "$CK_LOG"
-  out=$(jq -cn --arg f "$file" --arg c "$ck_dir/proj" '{tool_name:"Edit", cwd:$c, tool_input:{file_path:$f}}' |
+  out=$(jq -cn --arg f "$file" --arg c "${CK_CWD:-$ck_dir/proj}" '{tool_name:"Edit", cwd:$c, tool_input:{file_path:$f}}' |
     env CLAUDE_PROJECT_DIR="$ck_dir/proj" "$@" ./check-hook.sh 2>"$ck_dir/err"); rc=$?
   err=$(cat "$ck_dir/err"); ran=$(cat "$CK_LOG")
   local good=1
@@ -492,7 +502,7 @@ p=$ck_dir/proj
 ckhook 0 '' '' '' "$p/src/a.py" 'no command set: runs nothing'
 ckhook 0 '' '' "$p" "$p/src/a.py" 'a pass is silent' MINNEL_CHECK_COMMAND="$ck_pass"
 ckhook 2 '' 'Check failed (exit 3): pwd' "$p" "$p/src/a.py" 'a failure exits 2 and names the command' MINNEL_CHECK_COMMAND="$ck_fail"
-ckhook 2 '' $'\n11\n12' "$p" "$p/src/a.py" 'a failure shows the last 30 lines of output' MINNEL_CHECK_COMMAND="$ck_fail"
+ckhook 2 '' $'\n11\n12' "$p" "$p/src/a.py" 'a failure shows the last 30 lines of output, stderr included' MINNEL_CHECK_COMMAND="$ck_fail"
 [[ "$(cat "$ck_dir/err")" != *$'\n10\n'* ]] && echo "ok   check-hook.sh  a failure leaves out earlier lines" ||
   { echo "FAIL check-hook.sh  a failure leaves out earlier lines"; fail=1; }
 ckhook 0 '' '' '' "$p/src/a.py" 'no command set after a failure: still nothing'
@@ -504,6 +514,18 @@ ckhook 0 '' '' "$p" src/a.py 'a relative path is read against cwd' MINNEL_CHECK_
 ckhook 2 '' 'Check failed' "$ck_dir/wt" "$ck_dir/wt/a.py" 'an edit in a worktree runs in the worktree' MINNEL_CHECK_COMMAND="$ck_fail"
 ckhook 0 '' '' "$p" "$p/src/a.py" 'the worktree'"'"'s failure is not the main checkout'"'"'s' MINNEL_CHECK_COMMAND="$ck_pass"
 ckhook 0 'The check passes again' '' "$ck_dir/wt" "$ck_dir/wt/a.py" 'the worktree keeps its own failure mark' MINNEL_CHECK_COMMAND="$ck_pass"
+CK_CWD=$ck_dir/wt ckhook 2 '' 'Check failed' "$ck_dir/wt" a.py 'a relative path is read against cwd, not the project' MINNEL_CHECK_COMMAND="$ck_fail"
+ckhook 0 'The check passes again' '' "$ck_dir/wt" "$ck_dir/wt/a.py" 'then a pass in the worktree says so' MINNEL_CHECK_COMMAND="$ck_pass"
+m=$ck_dir/mono
+ckhook 2 '' 'Check failed' "$m/sub" "$m/sub/src/a.py" 'a project in a subfolder: runs in the subfolder' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$m/sub"
+ckhook 0 '' '' '' "$m/other/a.py" 'a project in a subfolder: an edit beside it runs nothing' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$m/sub"
+ckhook 2 '' 'Check failed' "$ck_dir/monowt/sub" "$ck_dir/monowt/sub/src/a.py" 'a project in a subfolder: a worktree runs in its subfolder' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$m/sub"
+mkdir "$ck_dir/nojq"; for t in sh git dirname cat tail seq; do ln -s "$(command -v "$t")" "$ck_dir/nojq/$t"; done
+: > "$CK_LOG"
+printf '{"cwd":"%s","tool_input":{"file_path":"%s"}}' "$p" "$p/src/a.py" | env PATH="$ck_dir/nojq" \
+  CLAUDE_PROJECT_DIR="$p" MINNEL_CHECK_COMMAND="$ck_fail" "$ck_dir/nojq/sh" ./check-hook.sh >/dev/null 2>&1; rc=$?
+[ "$rc" = 0 ] && [ ! -s "$CK_LOG" ] && echo "ok   check-hook.sh  no jq: runs nothing" ||
+  { echo "FAIL check-hook.sh  no jq: runs nothing: got rc $rc, ran in '$(cat "$CK_LOG")'"; fail=1; }
 ckhook 0 '' '' '' "$ck_dir/unrel/a.py" 'an edit in an unrelated repository runs nothing' MINNEL_CHECK_COMMAND="$ck_fail"
 ckhook 0 '' '' '' "$ck_dir/elsewhere/a.py" 'an edit outside any repository runs nothing' MINNEL_CHECK_COMMAND="$ck_fail"
 ckhook 2 '' 'Check failed' "$ck_dir/nogit" "$ck_dir/nogit/sub/a.py" 'a project outside git runs in the project' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$ck_dir/nogit"

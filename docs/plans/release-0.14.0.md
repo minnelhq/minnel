@@ -114,7 +114,8 @@ Added after Stage 3 at the maintainer's request (see Decisions).
 
 ## Stage 5 — review and PR   [current]
 - [x] `minnel:code-reviewer` on the branch diff (Stages 1 to 3)
-- [ ] Fix its findings; re-run it on the new commits as its description says
+- [x] Fix its findings
+- [ ] Re-run it on the new commits as its description says
 - [ ] Definition of Done walked
 - [ ] Push `feat/release-0.14.0` and open a PR against `main` (stacked on #66 until it merges)
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
@@ -136,10 +137,11 @@ Added after Stage 3 at the maintainer's request (see Decisions).
   - What a worktree session loads: in the CLI, the main checkout's project-scope version (main
     checkout 0.3.0, user scope 0.2.0, the worktree's entry 0.1.0: it loaded 0.3.0). In a desktop
     worktree session, the user-scope version when there is one (main checkout 0.5.0, user scope
-    and the worktree's entry 0.2.0: it loaded 0.2.0; with user scope raised to 0.5.0 and the
-    worktree's entry left on 0.2.0, `/reload-plugins` gave 0.5.0), else the main checkout's (a
-    new desktop worktree with no user-scope install loaded the main checkout's 0.6.0). A
-    worktree's own entry decides nothing in either.
+    and the worktree's entry 0.2.0: it loaded 0.2.0; with user scope raised to 0.5.0 by
+    `claude plugin update --scope user`, which left the worktree's entry on 0.2.0,
+    `/reload-plugins` gave 0.5.0), else the main checkout's (a new desktop worktree with no
+    user-scope install loaded the main checkout's 0.6.0). A worktree's own entry decides nothing
+    in either.
   - `claude plugin update <id> --scope project` moves the main checkout's entry and no other, run
     in the main checkout, a CLI worktree or a desktop worktree, with or without a worktree entry,
     and with a stale entry for a removed worktree first in the list. `uninstall --scope project`
@@ -180,6 +182,17 @@ Added after Stage 3 at the maintainer's request (see Decisions).
   `MINNEL_LATEST_VERSION=0.99.0` showed the notice, and a `-p` session's background lookup wrote
   0.13.0 to the real data folder. Offline, the cached version still shows, so the step's "offline
   it says nothing" became "the last version found stands" in the docs.
+- 2026-12-02, Stage 5 — the review of Stages 1 to 3 found no Critical. Fixed: the check hook
+  now runs in the project's subfolder when the project is one, and skips edits outside it (W1);
+  cases now tell `cwd` from the project and check the command's stderr reaches the tail (W2), and
+  pin the doctor's non-git fallback and a worktree's local-scope entry (W3); the user-scope update
+  that raised the desktop test's user scope is recorded, and "no update moves it" narrowed to the
+  two scopes tested (W4). Taken from the suggestions: the check hook exits without jq (S1), a
+  120-second `timeout` (S2), §6's `async` wording (S5), Appendix C links to the plugin doc rather
+  than restating it (S6), and its matcher matches the plugin's (S7). Left as they are: parallel
+  edits run the check side by side in one checkout (S3), and an edit through a symlinked folder
+  runs the check where the link points (S4). Seven mutations of the fixes each fail a case; 339
+  cases under each awk.
 
 ## Decisions
 - 2026-12-02 — the check command lives in `MINNEL_CHECK_COMMAND` under `env` — because the
