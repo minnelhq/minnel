@@ -34,7 +34,7 @@ ISO YYYY-MM-DD.
 
 ## Later / maybe
 - Move version-observed operational notes out of `docs/methodology.md`, into `docs/plugin.md` or
-  a dated field-notes page — debt — the doc is 8,466 words and holds four "(observed, v2.1.x)"
+  a dated field-notes page — debt — the doc is about 8,700 words and holds four "(observed, v2.1.x)"
   notes, which go stale faster than the principles around them; its longest paragraph is 270
   words.
 - A paths file (for example `.claude/minnel.json`) naming the DoD, backlog, plans folder,

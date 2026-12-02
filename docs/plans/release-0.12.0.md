@@ -71,6 +71,9 @@ plugin's scripts finding the right root in worktree sessions, and a plan-recover
   caller's git config; Appendix C says how to copy and wire the hook. Also taken: the `fork`
   matcher, skipping a `README.md` pointer, rejecting a raw `..` before git resolves it, wording
   in §3 and §6, and two backlog figures from the triage.
+- 2026-12-02, re-review — the hook still took a `cwd` checkout when the project wasn't a git
+  repository; that arm is gone, with a case. Also: dead `..` patterns cut from the guard,
+  Appendix C's snippet shown as a `settings.json` excerpt, §3 names a forked session.
 
 ## Decisions
 - 2026-12-02 — keep `test-writer` and improve it, rather than drop it — because dropping it would
