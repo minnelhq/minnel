@@ -37,9 +37,9 @@ case "/$FILE/" in
     ;;
 esac
 
-# Outside the project, or climbing out of a directory with "..": never a test file.
+# Outside the project: never a test file. (A ".." was rejected above.)
 case "$REL" in
-  /*|../*|*/../*|*/..|..) REL="" ;;
+  /*) REL="" ;;
 esac
 # Allowed when any directory in the path is a test directory.
 case "/$REL" in

@@ -33,8 +33,8 @@ TOP=""
 [ -n "$CWD" ] && TOP=$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null)
 if [ -n "$TOP" ] && [ "$TOP" != "$ROOT" ]; then
   ROOT_COMMON=$(common "$ROOT")
-  # Use the cwd's checkout when it is a worktree of the project, or the project isn't a repo.
-  if [ -z "$ROOT_COMMON" ] || [ "$(common "$TOP")" = "$ROOT_COMMON" ]; then ROOT=$TOP; fi
+  # Use the cwd's checkout only when it is a worktree of the project's repository.
+  if [ -n "$ROOT_COMMON" ] && [ "$(common "$TOP")" = "$ROOT_COMMON" ]; then ROOT=$TOP; fi
 fi
 
 # pointer FILE WHOLE: prints the first plan path in the file's Now or Active plan section, or

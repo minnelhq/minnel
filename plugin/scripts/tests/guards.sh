@@ -360,6 +360,10 @@ git -C "$o" init -q
 out=$(jq -cn --arg c "$o" '{hook_event_name:"SessionStart", cwd:$c}' | CLAUDE_PROJECT_DIR="$p" ./plan-recovery.sh)
 [[ "$out" == *"docs/plans/r.md"* ]] && echo "ok   plan-recovery.sh  a cwd in another repository keeps the project's plan" ||
   { echo "FAIL plan-recovery.sh  a cwd in another repository keeps the project's plan: got '$out'"; fail=1; }
+n=$(new_proj norepo); printf '## Now\n- docs/plans/n.md\n' > "$n/docs/backlog.md"; plan_file "$n/docs/plans/n.md" current
+out=$(jq -cn --arg c "$o" '{hook_event_name:"SessionStart", cwd:$c}' | CLAUDE_PROJECT_DIR="$n" ./plan-recovery.sh)
+[[ "$out" == *"docs/plans/n.md"* ]] && echo "ok   plan-recovery.sh  a project outside git keeps its plan when cwd is in a repository" ||
+  { echo "FAIL plan-recovery.sh  a project outside git keeps its plan when cwd is in a repository: got '$out'"; fail=1; }
 rm -rf "$pr_dir"
 
 exit $fail
