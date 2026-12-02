@@ -11,16 +11,15 @@ versions follow SemVer.
 - `docs/field-notes.md`: dated notes on the Claude Code behaviour that changes with its version.
 
 ### Changed
-- The methodology is a fifth shorter, with the same sections and advice. Version-dependent detail
-  moved to the field notes.
+- The methodology is a fifth shorter, with the same sections and advice: each repeated fact has
+  one home, and version-dependent detail moved to the field notes.
 - The worked example traces 0.15.0's `/minnel:doctor` fix, a task you can follow without knowing
-  this repository.
+  this repository's internals.
 - `/minnel:doctor`'s description says to run it when asked which version of Minnel runs.
+- The plugin doc says a bare `claude plugin update` picks the most specific scope installed for
+  the project, so a user-scope install beside a project- or local-scope one needs `--scope user`.
+  The plugin README says to pass `--scope` when installs exist at more than one scope.
 - The repository's consistency hook flags a line over 100 columns in `docs/worked-example.md`.
-
-### Fixed
-- The plugin doc says which install a bare `claude plugin update` picks: with a project- or
-  local-scope install, reaching the user-scope one needs `--scope user`.
 
 ## [0.15.0] - 2026-12-02
 
