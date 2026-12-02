@@ -103,8 +103,8 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   validations pass; `zensical build --strict` is clean; one run here and one in a scratch
   repository with a shadowing agent, recorded in Deviations.
 
-## Stage 7 — review   [current]
-- [ ] `minnel:code-reviewer` on the branch diff, findings fixed, Definition of Done walked
+## Stage 7 — review   [done]
+- [x] `minnel:code-reviewer` on the branch diff, findings fixed, Definition of Done walked
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
 
 ---
@@ -146,6 +146,9 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   plan's entries as a record, `/accept`'s description skips trivial changes, §3 lists the
   Corrections section, and two formatting fixes. Not taken: rewording the diagram's `/accept`
   node, and reading `CLAUDE_CONFIG_DIR` in the doctor.
+- 2026-12-02, Stage 7 — the re-run on the fix commits (about three minutes) closed the Critical
+  and the three Warnings. Its one Suggestion, taken: the changelog and the skeleton comment said
+  `/retro` prunes settled corrections unconditionally, though it now prunes only an active plan's.
 
 ## Decisions
 - 2026-12-02 — the 0.14.0 items and the two small Unscheduled fixes ship in 0.13.0 — because the

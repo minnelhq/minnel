@@ -16,7 +16,7 @@ versions follow SemVer.
 ### Changed
 - `/wrap` (Appendix N) records the session's corrections in the plan's new Corrections section
   (Appendix D) without proposing fixes. `/retro` (Appendix L) reads them across the plan's
-  sessions, proposes the fixes and prunes the entries they settle.
+  sessions, proposes the fixes and, in a plan still active, prunes the entries they settle.
 - The reviewer (Appendix A) splits or trims a memory note that passes about 60 lines, as §1 now
   says, so extending notes no longer grows them without limit.
 - Claude runs `/accept` (Appendix K) before it reports a stage or change done, and the plugin's
