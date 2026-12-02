@@ -21,9 +21,8 @@ ISO YYYY-MM-DD.
   whether `jq` is installed — feat · value H · effort M — why now: each of these was found by
   hand on 2026-12-02 while moving installs to 0.10.0.
 - State the reviewer's re-run rule once, shorter, and point to it — debt · value M · effort L —
-  why now: nine files carry a copy (the working agreement, the DoD, the template and its scaffold
-  copy, the scaffold's DoD, the skeletons appendix, §7, Appendix A and the plugin agent), they can
-  drift, and applying the rule took judgement on each re-run.
+  why now: six copies (the working agreement, the template pair, §7, Appendix A and the plugin
+  agent's description) can drift, and applying the rule took judgement on each re-run.
 - Cap the reviewer's memory notes: split or trim a note past about 60 lines — feat · value M ·
   effort L — why now: this repo's reviewer holds 655 lines in 13 notes, two past 110, and
   "prefer extending a note" grows them with nothing to stop it.
@@ -35,7 +34,7 @@ ISO YYYY-MM-DD.
 
 ## Later / maybe
 - Move version-observed operational notes out of `docs/methodology.md`, into `docs/plugin.md` or
-  a dated field-notes page — debt — the doc is 8,466 words and holds three "(observed, v2.1.x)"
+  a dated field-notes page — debt — the doc is 8,466 words and holds four "(observed, v2.1.x)"
   notes, which go stale faster than the principles around them; its longest paragraph is 270
   words.
 - A paths file (for example `.claude/minnel.json`) naming the DoD, backlog, plans folder,

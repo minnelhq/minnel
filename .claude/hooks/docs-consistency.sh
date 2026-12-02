@@ -15,8 +15,9 @@
 #      and, on a "Last updated" line, a dotted date or a month and year are
 #      flagged (fenced code blocks skipped, as for C);
 #   E) appendix–plugin drift — each artefact the plugin ships also appears in an
-#      appendix (or templates/), and the two copies must match once the intended
-#      differences in the PAIRS table are normalised away;
+#      appendix (or templates/), apart from three helper scripts the appendices only
+#      name (tests-dir-guard.sh, plan-recovery.sh, config-audit.sh), and the two copies
+#      must match once the intended differences in the PAIRS table are normalised away;
 #   F) a stale "Last updated" line — an edited doc whose "Last updated YYYY-MM-DD"
 #      is older than today's date (backtick-fenced code blocks skipped);
 #   G) an over-long line in a hard-wrapped file — over 100 columns in CHANGELOG.md,

@@ -64,6 +64,14 @@ plugin's scripts finding the right root in worktree sessions, and a plan-recover
   `Glob`, which the agent has; corrected with the row's new description. Its backlog line was
   deleted with Stage 2's.
 
+- 2026-12-02, review — no Critical findings. Fixed its five Warnings: the plan-recovery hook
+  prints plan text with `printf` (a `\c` in a stage heading cut the line under `echo`), takes
+  its root from `cwd` only when that checkout shares the project's repository, and has a case
+  for `[current]` after an earlier unstarted stage; the git fixtures in `guards.sh` ignore the
+  caller's git config; Appendix C says how to copy and wire the hook. Also taken: the `fork`
+  matcher, skipping a `README.md` pointer, rejecting a raw `..` before git resolves it, wording
+  in §3 and §6, and two backlog figures from the triage.
+
 ## Decisions
 - 2026-12-02 — keep `test-writer` and improve it, rather than drop it — because dropping it would
   retire Appendix B and remove §4's example of a write-scoped agent with a guard.

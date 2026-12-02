@@ -6,10 +6,11 @@ versions follow SemVer.
 ## [Unreleased]
 
 ### Added
-- The plugin's plan-recovery hook (§3). At startup, on resume and after a compaction it names
-  the active plan and its current stage, which Claude Code adds to the context; before a
-  compaction it asks the summary to keep them. It reads the pointer from the backlog's Now
-  section or `CLAUDE.md`'s Active plan section, and prints nothing when no plan is active.
+- The plugin's plan-recovery hook (§3). At startup, on resume, after `/clear` and after a
+  compaction it names the active plan and its current stage, which Claude Code adds to the
+  context; before a compaction it asks the summary to keep them. It reads the pointer from the
+  backlog's Now section or `CLAUDE.md`'s Active plan section, and prints nothing when no plan is
+  active. Without the plugin, Appendix C says how to copy and wire it.
   `MINNEL_PLAN_RECOVERY=off` turns it off, and `MINNEL_PLAN_POINTER` names another pointer file.
 - The repository's consistency hook gains Check H: it flags a tracked file that names a path
   under `docs/` that git ignores. It also runs on `CLAUDE.md` and the Markdown under `.claude/`,
