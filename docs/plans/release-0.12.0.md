@@ -51,7 +51,7 @@ plugin's scripts finding the right root in worktree sessions, and a plan-recover
 - [x] CHANGELOG `Added` and `Fixed` lines
 - Acceptance: all-awks and both plugin validations pass; `zensical build --strict` is clean; a
   manual check in an interactive session shows the line at startup and after `/compact`
-  (pending: the maintainer runs it).
+  (checked 2026-12-02, headless: see Deviations).
 
 ## Stage 4 — review   [current]
 - [x] `minnel:code-reviewer` on the branch diff, findings fixed, Definition of Done walked
@@ -74,6 +74,11 @@ plugin's scripts finding the right root in worktree sessions, and a plan-recover
 - 2026-12-02, re-review — the hook still took a `cwd` checkout when the project wasn't a git
   repository; that arm is gone, with a case. Also: dead `..` patterns cut from the guard,
   Appendix C's snippet shown as a `settings.json` excerpt, §3 names a forked session.
+- 2026-12-02, Stage 3 — the live check ran headless, not interactive: `claude -p` with
+  `--plugin-dir plugin` and no tools, on Claude Code 2.1.332. At startup the hook's line reached
+  the context and the model quoted it without reading a file. `/compact` on the resumed session
+  ran `PreCompact:manual` (in the hooks debug log) and `SessionStart:compact`, and the compaction
+  summary named the plan; asked again after it, the model gave the plan and stage from both.
 
 ## Decisions
 - 2026-12-02 — keep `test-writer` and improve it, rather than drop it — because dropping it would
