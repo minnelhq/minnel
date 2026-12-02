@@ -200,3 +200,10 @@ No repository edits: this stage produces the facts Stage 3 writes down.
 - 2026-12-02 — the one-re-run cap covers Warning fixes and new work together; a Critical fix
   stays outside it — because a Critical is the case a second look exists for. The risk is new
   work after the cap going unreviewed; the author then checks it against the DoD.
+
+## Corrections
+- 2026-12-02 — asked which Minnel version the session ran, Claude read the local installs, not
+  the account-synced copy the desktop app runs; a peer session's handover pointed it out.
+- 2026-12-02 — after the release, Claude said a plain `claude plugin update minnel@minnel` would
+  update the user-scope install; inside the project it updated the project-scope one, so the
+  `--scope project` command given next did nothing and a third run was needed.
