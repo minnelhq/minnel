@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-02
+
 ### Added
 - §1 and the template's working agreement (as `/minnel:scaffold` writes it) say to commit the
   reviewer's memory notes on the branch. A session in a worktree writes them to that worktree,

@@ -34,7 +34,12 @@ appendix and its plugin file is a defect class like a dangling §N.
   that a guard version has had live use, check the cache's script or `installed_plugins.json`'s
   `gitCommitSha`. This applies to me too: a merged reviewer change reaches me only after a release
   and an update.
-- **Reviewing a release cut (0.5.0 to 0.9.1, as of 2026-11-29).** 0.9.1 was clean: its
+- **Reviewing a release cut (0.5.0 to 0.10.0, as of 2026-12-02).** 0.10.0 was clean too: two
+  `feat` commits made it minor, and a `feat` that alters existing behaviour (the reviewer's
+  checks) sat under *Changed*, which is right: `/release` says a type only *suggests* the
+  category. The `/release` step 6 private-backlog check: in a worktree the local-notes folder is a
+  symlink, so `git check-ignore -q <folder>/x` fails ("beyond a symbolic link"); test the bare
+  folder name instead. 0.9.1 was clean: its
   `v0.9.0..HEAD` stat had `.claude/rules/guard-changes.md`, `CLAUDE.md` and test-only
   `plugin/scripts/tests/` changes, all internal (neither README nor CONTRIBUTING describes the
   rule). A plain `awk 'length>100'` over `CHANGELOG.md` flags old released lines (bytes, not
