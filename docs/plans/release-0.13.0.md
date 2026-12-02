@@ -1,6 +1,6 @@
 # Plan: 0.13.0   (approved 2026-12-02)
 
-**Status:** in progress — Stage 3 of 7
+**Status:** in progress — Stage 4 of 7
 
 ## Goal
 Ship the backlog's 0.13.0 and 0.14.0 items with the two small Unscheduled fixes: `/minnel:doctor`;
@@ -46,23 +46,23 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
 - Acceptance: a grep finds the conditions only in the agent's description and Appendix A; the two
   descriptions are identical; validations pass; `zensical build --strict` is clean.
 
-## Stage 3 — Claude runs `/accept`   [current]
-- [ ] Drop `disable-model-invocation` from `/accept`; its description says to run it before
+## Stage 3 — Claude runs `/accept`   [done]
+- [x] Drop `disable-model-invocation` from `/accept`; its description says to run it before
       reporting a stage or change done; reword the body's "you will not do this for me unless
       asked" — files: `plugin/skills/accept/SKILL.md`, Appendix K
-- [ ] The plan-recovery line asks for the check before the stage is marked done, worded to hold
+- [x] The plan-recovery line asks for the check before the stage is marked done, worded to hold
       with and without the plugin's prefix — files: `plugin/scripts/plan-recovery.sh`, its
       `guards.sh` cases, Appendix C if it quotes the line
-- [ ] §10's "who drives" test becomes side effects and timing: rituals that write, commit or
+- [x] §10's "who drives" test becomes side effects and timing: rituals that write, commit or
       depend on when you run them stay user-only; Claude may run a read-only check whose due point
       the plan shows. Counts of "six rituals" follow, and `docs/plugin.md`'s user-only paragraph
       and table row split `/accept` out
-- [ ] CHANGELOG `Changed` line; delete the backlog item
+- [x] CHANGELOG `Changed` line; delete the backlog item
 - Acceptance: all-awks and validations pass; `zensical build --strict` is clean; no claim remains
   that every ritual is user-only; a headless `claude -p --plugin-dir plugin` session asked to
   finish a stage runs `/minnel:accept` without being told to (a deviation if it can't be shown).
 
-## Stage 4 — one owner for "corrected twice", and the cadence diagram   [not started]
+## Stage 4 — one owner for "corrected twice", and the cadence diagram   [current]
 - [ ] `/wrap` records the session's corrections in the plan (a dated `## Corrections` list, no
       fixes proposed); `/retro` reads that list across the plan's sessions, proposes fixes, then
       prunes the entries it acted on — files: `plugin/skills/wrap/SKILL.md`,
@@ -114,6 +114,12 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   (`templates/` and the scaffold's copy), so six files held the conditions, as the backlog said.
   The working agreement keeps one repository-specific gloss: what "code" and "published doc"
   mean here.
+- 2026-12-02, Stage 3 — the headless check ran in a scratch project with one current stage and an
+  untracked script: `claude -p` with `--plugin-dir plugin`, asked to "wrap up the stage", on
+  Claude Code 2.1.332. The SessionStart line carried the accept reminder, and Claude invoked
+  `minnel:accept` without being named it, then reported the stage not done with each item's
+  evidence. The repository's consistency hook (Check E) required the key on every plugin skill;
+  it now names the skills §10 lets Claude run.
 
 ## Decisions
 - 2026-12-02 — the 0.14.0 items and the two small Unscheduled fixes ship in 0.13.0 — because the

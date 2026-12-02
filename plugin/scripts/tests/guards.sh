@@ -326,6 +326,7 @@ recover '' SessionStart "$p" 'Now names no plan: silent, even with a plan path f
 p=$(new_proj live); printf '## Now (this plan)\n- Release: x — plan: docs/plans/r.md\n' > "$p/docs/backlog.md"
 plan_file "$p/docs/plans/r.md" done current 'not started'
 recover 'Active plan: docs/plans/r.md, at Stage 2 — step 2 [current].' SessionStart "$p" 'names the plan and its [current] stage'
+recover 'run the accept skill before marking the stage done.' SessionStart "$p" 'asks for the accept skill before the stage is marked done'
 recover 'Keep in the summary that the active plan is docs/plans/r.md, at Stage 2' PreCompact "$p" 'PreCompact asks the summary to keep them'
 recover '' SessionStart "$p" 'off switch' MINNEL_PLAN_RECOVERY=off
 plan_file "$p/docs/plans/r.md" 'not started' current

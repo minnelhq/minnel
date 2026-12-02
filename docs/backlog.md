@@ -20,13 +20,6 @@ ISO YYYY-MM-DD.
   agreement are found (and the agreement's file has no `paths:`), gitignored agent memory, and
   whether `jq` is installed — feat · value H · effort M — why now: each of these was found by
   hand on 2026-12-02 while moving installs to 0.10.0.
-- Let Claude run `/accept`: drop `disable-model-invocation` from it (plugin skill and Appendix K),
-  give it a description saying to run it before a stage or change is reported done, and have the
-  plan-recovery line ask for it before the stage is marked done. §10's "who drives" test becomes
-  side effects and timing, the other six rituals stay user-only, and `docs/plugin.md`'s
-  user-only paragraph and table follow — feat · value M · effort L — why now: as a user-only
-  skill it falls out of use, and its two distinct checks (per-item evidence, the stage's
-  acceptance criteria) go with it; it is read-only, and the plan's state shows when it is due.
 - Give the "corrected twice" question one owner: `/wrap` records the session's corrections in
   the plan without proposing fixes, and `/retro` reads them across every session of the plan,
   then proposes fixes and prunes. Then draw the rituals' four cadences (task, session, plan,

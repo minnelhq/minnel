@@ -70,12 +70,11 @@ The plugin ships this as the `accept` skill, `plugin/skills/accept/SKILL.md`.
 
 ```markdown
 ---
-description: Run the Definition of Done against the current diff before calling a change complete.
-disable-model-invocation: true
+description: Check the current diff against the Definition of Done and the active plan stage's acceptance criteria. Run it before reporting a stage or change done.
 ---
 
 Check the current change against the Definition of Done. Do not declare it done until
-every item is verified — you will not do this for me unless asked, so I am asking.
+every item is verified. This check only reports: fix what it finds as a separate step.
 
 1. Run `git diff` (and `git status`) to see exactly what changed.
 2. Walk the Definition of Done in `.claude/rules/definition-of-done.md` item by item.
@@ -85,9 +84,9 @@ every item is verified — you will not do this for me unless asked, so I am ask
 3. Confirm the current stage's acceptance criteria in the active plan (docs/plans/) are met.
 4. If anything FAILS or cannot be verified, stop and report it plainly. Do not work
    around it or soften the wording; list exactly what remains.
-5. Only when every item passes, or is pending until merge, report the change ready —
-   and remind me to advance the plan status (Appendix D) and draft any user-facing
-   line into CHANGELOG Unreleased (Appendix H).
+5. Only when every item passes, or is pending until merge, report the change ready,
+   and say whether the plan status (Appendix D) still needs advancing and a user-facing
+   line still needs drafting into CHANGELOG Unreleased (Appendix H).
 ```
 
 ## Appendix L — `/retro` command
