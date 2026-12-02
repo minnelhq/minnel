@@ -236,7 +236,17 @@ Added after Stage 3 at the maintainer's request (see Decisions).
     sets both for plugin hooks; the fallbacks serve a run by hand); `check-hook.sh`'s
     `"") FILE="$BASE/." ;;` → `"") exit 0 ;;` (a `Write`, `Edit` or `MultiEdit` payload always
     has `file_path`).
-  W4, a live run of the update notice itself in the desktop app, is settled below.
+- 2026-12-02, Stage 5 — W4: the update notice ran live in the desktop app (7.37095.0, which runs
+  Claude Code 2.1.331), from a copy of this branch's `plugin/` in a scratch directory marketplace
+  with `MINNEL_LATEST_VERSION=0.99.0` under the scratch project's `env`. The first reply opened
+  with "Minnel 0.99.0 is out; this session runs 0.13.0", and a log line added to the scratch copy
+  showed the hook saw `CLAUDE_CODE_ENTRYPOINT=claude-desktop`. The first attempt ran the released
+  0.13.0 instead: the app's log said the plugin "exists in both remote and local. Using remote.",
+  so the desktop app passes its own managed copy of a plugin, synced to the account, in place of
+  a local install of the same name. The scratch copy was renamed `minnel-dev` for the run, which
+  is why its notice named `/minnel-dev:doctor`. In the CLI, two enabled installs named `minnel`
+  ran only one's hooks; the scratch project disabled `minnel@minnel` to get past it. The scratch
+  marketplace, install, cache and folders were removed afterwards.
 
 ## Decisions
 - 2026-12-02 — the check command lives in `MINNEL_CHECK_COMMAND` under `env` — because the
