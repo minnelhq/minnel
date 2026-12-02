@@ -50,4 +50,5 @@ Split from [[feedback-plugin-review]] on 2026-12-02.
 **Why:** these scripts read files and tool input in shells whose `echo` and parsing differ, and
 their defects showed only under execution.
 **How to apply:** any diff touching `plugin/scripts/plan-recovery.sh`, `config-audit.sh`,
-`guards.sh` or `all-awks.sh`.
+`doctor.sh`, `guards.sh` or `all-awks.sh`. Authors get the root-switch cases from
+`.claude/rules/plugin-scripts.md` (since df41403); check a new root switch against it.

@@ -11,9 +11,11 @@ Split from [[project-plugin-minnel]] on 2026-12-02.
 wrong commit) reach every installer.
 
 **How to apply:**
-- **Shape (0.5.0 to 0.10.0, as of 2026-12-02).** The release commit touches only `CHANGELOG.md`'s
+- **Shape (0.5.0 to 0.12.0).** The release commit touches only `CHANGELOG.md`'s
   heading (0.7.0 also reordered lines: prove "order only" by diffing the two files' `sort`ed
-  lines, which should differ only in the heading) and `plugin.json`'s `version`. A body is
+  lines, which should differ only in the heading) and `plugin.json`'s `version`. 0.13.0 (77959d4)
+  also shortened every entry to one line of outcome in the cut: diff old and new entry by entry
+  for a dropped qualifier ([[feedback-recurring-defects]] item 15). A body is
   optional: 0.5.0 and 0.6.0 had none, 0.7.0 and 0.7.1 explain a reorder or the bump choice; check
   any body's reason against the plugin diff since the last tag. The marketplace entry carries no
   version, and no other tracked file names the current one (`git grep -nE '0\.[0-9]+\.[0-9]+'`).

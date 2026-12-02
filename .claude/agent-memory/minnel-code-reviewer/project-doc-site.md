@@ -44,7 +44,7 @@ review doesn't cover.
   entries keep the old path as records. Flag a live doc that still names it. Checked 2026-11-25:
   the old Pages host 404s, old web and git URLs 301 to the new repo (existing marketplace entries
   with the old source still refresh), and the `github-pages` environment kept its `main` branch
-  policy. Released plugin copies (0.7.0 and earlier) link the old Pages host until a release.
+  policy. Released plugin copies (0.7.0 and earlier) link the old Pages host; 0.8.0 onwards don't.
 - **CI.** Deploy and upload are gated on `refs/heads/main` and push or dispatch; the `pages`
   concurrency group is workflow-level for those runs, as in GitHub's Pages starter. Keep it that
   way: a job-level group orders deploys by build-finish time. Least-privilege `permissions`,
