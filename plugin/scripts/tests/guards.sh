@@ -193,6 +193,24 @@ check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /tmp/tests/a.py)"   
 check 0 tests-dir-guard.sh "$(write_call '' /proj/src/a.py)"                             'main session, src/'
 check 0 tests-dir-guard.sh "$(write_call minnel:code-reviewer /proj/src/a.py)"      'other agent, src/'
 
+# Worktrees: Claude Code runs the hook from the main checkout with CLAUDE_PROJECT_DIR set to it,
+# and test-writer edits files in a worktree that may sit outside the main checkout.
+wt_dir=$(mktemp -d) && mkdir -p "$wt_dir/main/tests" "$wt_dir/other/tests"
+git -C "$wt_dir/main" init -q && git -C "$wt_dir/main" -c user.name=t -c user.email=t@example.com \
+  commit -q --allow-empty -m init && git -C "$wt_dir/other" init -q
+git -C "$wt_dir/main" worktree add -q "$wt_dir/outside" 2>/dev/null
+git -C "$wt_dir/main" worktree add -q "$wt_dir/main/.claude/worktrees/w" 2>/dev/null
+mkdir -p "$wt_dir/outside/src" "$wt_dir/outside/tests"
+in_main="CLAUDE_PROJECT_DIR=$wt_dir/main"
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/outside/tests/a.py")" 'test-writer, tests/ in a worktree outside the main checkout' "$in_main"
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/outside/new/tests/a.py")" 'test-writer, a new tests/ in a worktree' "$in_main"
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/outside/src/a.py")" 'test-writer, src/ in a worktree outside the main checkout' "$in_main"
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/outside/tests/../src/a.py")" 'test-writer, tests/../src/ in a worktree' "$in_main"
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/.claude/worktrees/w/tests/a.py")" 'test-writer, tests/ in .claude/worktrees/' "$in_main"
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/.claude/worktrees/w/src/a.py")" 'test-writer, src/ in .claude/worktrees/' "$in_main"
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/tests/a.py")" 'test-writer, tests/ in the main checkout' "$in_main"
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/other/tests/a.py")" 'test-writer, tests/ in another repository' "$in_main"
+
 # With POSIXLY_CORRECT set, macOS bash's echo expands the payload's \n and \t, the JSON stops
 # parsing and a guard reading it with echo lets the call through. The guards read it with printf.
 check 2 bash-guard.sh "$(bash_call $'cd x\nrm -rf build')" 'rm -rf on a second line, POSIXLY_CORRECT set' POSIXLY_CORRECT=1
@@ -258,5 +276,16 @@ case "$empty_rc:$empty_out" in
   *) echo "FAIL config-audit.sh  no files: got $empty_rc"; fail=1 ;;
 esac
 rm -r "$audit_dir"
+
+# config-audit.sh from a worktree: CLAUDE_PROJECT_DIR names the main checkout, and the
+# worktree's own rules are the ones to read.
+mkdir -p "$wt_dir/outside/.claude/rules"
+printf '%s\n' 'Gone: `docs/worktree-gone.md`' > "$wt_dir/outside/.claude/rules/wt.md"
+wt_audit=$(cd "$wt_dir/outside" && CLAUDE_PROJECT_DIR="$wt_dir/main" HOME="$wt_dir/none" sh "$OLDPWD/config-audit.sh" 2>&1)
+case "$wt_audit" in
+  *"wt.md:1: docs/worktree-gone.md"*) echo "ok   config-audit.sh  reads the worktree it runs in" ;;
+  *) echo "FAIL config-audit.sh  reads the worktree it runs in"; fail=1 ;;
+esac
+rm -rf "$wt_dir"
 
 exit $fail

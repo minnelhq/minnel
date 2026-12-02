@@ -11,7 +11,23 @@ esac
 
 FILE=$(printf '%s\n' "$INPUT" | jq -r '.tool_input.file_path // empty')
 [ -z "$FILE" ] && exit 0
-REL=${FILE#"${CLAUDE_PROJECT_DIR:-$PWD}"/}
+PROJ=${CLAUDE_PROJECT_DIR:-$PWD}
+REL=${FILE#"$PROJ"/}
+
+# In a worktree session (the desktop app's, or after EnterWorktree) Claude Code runs this from
+# the main checkout with CLAUDE_PROJECT_DIR set to it, so a file in a worktree elsewhere would
+# look outside the project. When the file's own checkout shares its repository with
+# CLAUDE_PROJECT_DIR, take the path relative to that checkout instead. Git reports the nearest
+# existing directory's place in its checkout, so a new test directory works too.
+DIR=$(dirname -- "$FILE")
+while [ ! -d "$DIR" ] && [ "$DIR" != / ] && [ "$DIR" != . ]; do DIR=$(dirname -- "$DIR"); done
+FILE_COMMON=$(git -C "$DIR" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+PROJ_COMMON=$(git -C "$PROJ" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+if [ -n "$FILE_COMMON" ] && [ "$FILE_COMMON" = "$PROJ_COMMON" ] &&
+   PREFIX=$(git -C "$DIR" rev-parse --show-prefix 2>/dev/null); then
+  REST=${FILE#"$DIR"}
+  REL=$PREFIX${REST#/}
+fi
 
 # Outside the project, or climbing out of a directory with "..": never a test file.
 case "$REL" in

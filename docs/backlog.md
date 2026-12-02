@@ -15,16 +15,6 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### 0.12.0
-- Make `test-writer` earn its place or drop it — debt · value M · effort L — why now: its prompt
-  is generic, it doesn't read the DoD's test command, and nothing tells it to keep tests offline
-  and deterministic, which the reviewer now checks. Decide before the worktree fix below:
-  dropping it takes `tests-dir-guard.sh` with it.
-- The plugin's `tests-dir-guard.sh` and `config-audit.sh`, and §6's guidance on hook paths, in
-  worktree sessions — fix · value M · effort M — why now: Claude Code runs project hooks from the
-  main checkout with `CLAUDE_PROJECT_DIR` set to it in a desktop-app or `EnterWorktree` session,
-  so the guard blocks `test-writer` in a worktree outside the main checkout, `config-audit.sh`
-  audits the main checkout's config instead of the worktree's, and the docs don't warn adopters.
-  The repository's consistency hook already handles this case (0.11.0).
 - Plan-recovery hook: on `SessionStart` and `PreCompact`, inject the active plan's name and
   current stage — feat · value H · effort M — why now: §3 calls plan recovery the
   highest-leverage habit and recommends this hook, but nothing ships it, so the habit rests on

@@ -1,6 +1,6 @@
 # Plan: 0.12.0   (approved 2026-12-02)
 
-**Status:** in progress — Stage 2 of 4
+**Status:** in progress — Stage 3 of 4
 
 ## Goal
 Ship the three items the backlog put under 0.12.0: a `test-writer` that earns its place, the
@@ -24,21 +24,21 @@ plugin's scripts finding the right root in worktree sessions, and a plan-recover
 - Acceptance: the agent's body and Appendix B's body are identical apart from the `hooks:` block;
   `claude plugin validate plugin` and `claude plugin validate .` pass.
 
-## Stage 2 — worktree roots in the plugin's scripts, and §6   [current]
-- [ ] `tests-dir-guard.sh` takes its root from the edited file's own checkout when that checkout
+## Stage 2 — worktree roots in the plugin's scripts, and §6   [done]
+- [x] `tests-dir-guard.sh` takes its root from the edited file's own checkout when that checkout
       shares its git common directory with `CLAUDE_PROJECT_DIR`, as the repository's consistency
       hook does; without git it behaves as before — files: `plugin/scripts/tests-dir-guard.sh`
-- [ ] `config-audit.sh` takes its root from the current directory's checkout when it shares the
+- [x] `config-audit.sh` takes its root from the current directory's checkout when it shares the
       repository with `CLAUDE_PROJECT_DIR` — files: `plugin/scripts/config-audit.sh`
-- [ ] `guards.sh` cases for a worktree outside the main checkout and one under
+- [x] `guards.sh` cases for a worktree outside the main checkout and one under
       `.claude/worktrees/`, an unrelated repository, and `config-audit.sh` in a worktree
-- [ ] §6 says what `CLAUDE_PROJECT_DIR` names in a worktree session and where a hook should take
+- [x] §6 says what `CLAUDE_PROJECT_DIR` names in a worktree session and where a hook should take
       its root from; the prose `guard-changes.md` lists follows
-- [ ] CHANGELOG `Fixed` lines
+- [x] CHANGELOG `Fixed` lines
 - Acceptance: `plugin/scripts/tests/all-awks.sh` passes; `sh -n` and `bash -n` are clean; each
   new case fails with its fix reverted.
 
-## Stage 3 — plan-recovery hook   [not started]
+## Stage 3 — plan-recovery hook   [current]
 - [ ] `plugin/scripts/plan-recovery.sh`: on `SessionStart` (startup, resume, clear, compact) print
       the active plan's path and current stage; on `PreCompact` ask the summary to keep them.
       Root from the input's `cwd`; pointer from the backlog's Now section, or `CLAUDE.md`'s
@@ -60,7 +60,8 @@ plugin's scripts finding the right root in worktree sessions, and a plan-recover
 
 ## Deviations
 - 2026-12-02, Stage 1 — §4's roster row listed `test-writer`'s tools without `Grep` and
-  `Glob`, which the agent has; corrected with the row's new description.
+  `Glob`, which the agent has; corrected with the row's new description. Its backlog line was
+  deleted with Stage 2's.
 
 ## Decisions
 - 2026-12-02 — keep `test-writer` and improve it, rather than drop it — because dropping it would

@@ -19,6 +19,15 @@ versions follow SemVer.
   reviewer checks. For a reported bug it writes the failing test first, and it reports a failure
   instead of weakening, skipping or deleting an assertion.
 
+### Fixed
+- The plugin's test-directory guard lets `test-writer` write tests in a worktree outside the main
+  checkout. In a desktop-app worktree session, or after `EnterWorktree`, Claude Code points
+  `CLAUDE_PROJECT_DIR` at the main checkout, and the guard used to treat every file in such a
+  worktree as outside the project. The retro's audit script reads the worktree it runs in, not
+  the main checkout.
+- §6 says what `$CLAUDE_PROJECT_DIR` names in a worktree session, and where a hook that reads the
+  edited files should take its root from.
+
 ## [0.11.0] - 2026-12-02
 
 ### Added
