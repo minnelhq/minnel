@@ -9,7 +9,7 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- `docs/plans/simplify-methodology.md`
+- (none — no active plan)
 
 ## Next
 

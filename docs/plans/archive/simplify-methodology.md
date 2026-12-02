@@ -1,6 +1,9 @@
 # Plan: simplify the methodology   (approved 2026-12-02)
 
-**Status:** Stage 7 of 7 — review and PR; the PR is open, merging after #72 and #73.
+**Status:** done (2026-12-02) — the methodology is 7,242 words, from 8,977 (prose about 6,000;
+the whole-file target of 6,000 was missed), version-dependent detail is in
+`docs/field-notes.md`, and the worked example traces 0.15.0's doctor fix. Stage 6 joined
+mid-plan. Merged as #74.
 
 ## Goal
 Cut `docs/methodology.md` from 8,977 words to about 6,000 without renumbering §1–§11 or changing
@@ -80,7 +83,7 @@ Baseline (`wc -w`-style count per `##` section, 2026-12-02): operating principle
 - Acceptance: each claim matches the artefact it cites; the consistency hook is silent; the site
   builds.
 
-## Stage 7 — review and PR   [current]
+## Stage 7 — review and PR   [done]
 - [x] Record the checks; run `minnel:code-reviewer`; open the PR
 - Acceptance: every Definition of Done item passes or is pending until merge.
 
@@ -140,6 +143,7 @@ Baseline (`wc -w`-style count per `##` section, 2026-12-02): operating principle
   `docs/field-notes.md`, `CHANGELOG.md` and this plan. The methodology is now 7,242 words.
 - Stage 6 — runs on 52147bb: `.venv/bin/zensical build --strict` "No issues found"; the
   consistency hook silent on `docs/worked-example.md`, `CHANGELOG.md`, this plan and the DoD.
+- Stage 7 — merged as #74 (e6210cd) after #72 and #73.
 
 ## Decisions
 - 2026-12-02: trim in place rather than split the document or only tighten its prose; about 230
@@ -151,4 +155,4 @@ Baseline (`wc -w`-style count per `##` section, 2026-12-02): operating principle
   link-check task; it joins this branch so one review covers both.
 
 ## Corrections
-- (none yet)
+- (none)
