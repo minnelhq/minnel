@@ -31,6 +31,8 @@ versions follow SemVer.
 - The plugin's test-directory guard no longer lets `test-writer` write through a `tests/` symlink
   that leads out of the repository.
 - Appendix B says how to copy and wire the test-directory guard without the plugin.
+- The plugin doc's list of pieces to treat as starting points no longer includes `/triage`, which
+  has run here several times, or the bash and git guards, which have run here since 0.4.0.
 
 ## [0.12.0] - 2026-12-02
 

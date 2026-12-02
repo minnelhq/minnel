@@ -67,7 +67,7 @@ What else is active once installed:
 
 The guards need `jq`. Without it they cannot read the tool call, and they let it through rather than block everything; `/minnel:doctor` says whether it is installed. The bash and git guards also need `command-segments.awk`, which ships beside them; if it goes missing, they block every `Bash` call and say why.
 
-The reviewer, the Definition of Done and the rituals other than `/triage` have run on this repository across its releases. The bash and git guards have run here only since it began running the plugin, and 0.4.0 rewrote their matching rules. `test-writer`, the scaffold and `/triage` ship as the appendices give them and have had less use still, and `/minnel:doctor` is new in 0.13.0. Treat the guards, `test-writer`, the scaffold, `/triage` and the doctor as starting points.
+The reviewer, the Definition of Done and the rituals have run on this repository across its releases, `/triage` several times. The bash and git guards have run here since 0.4.0, when it began running the plugin. `test-writer` and the scaffold ship as the appendices give them and have had less use, and `/minnel:doctor` is new in 0.13.0. Treat `test-writer`, the scaffold and the doctor as starting points.
 
 ---
 

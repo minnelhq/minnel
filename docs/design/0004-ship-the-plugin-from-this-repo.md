@@ -93,7 +93,8 @@ Ship the plugin, **Minnel**, from this repository.
   have had in this repo, so they go against the "Recommended sequencing" advice in the packaging
   doc. The doc says which pieces have had less use. (Amended: the guards have run here since this
   repo began running the plugin, but 0.4.0, the release that first ships them in the plugin,
-  rewrote their matching rules, so they stay on this list.)
+  rewrote their matching rules, so they stay on this list. Amended 2026-12-02: they have run here
+  through every release from 0.4.0 to 0.12.0, so they left it.)
 - (Amended: a consequence noting that §10 still recommended commands for rituals, with a note on the
   backlog, was dropped once §10 said the plugin ships them as skills.)
 
