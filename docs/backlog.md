@@ -9,8 +9,7 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- Release 0.13.0: `/minnel:doctor`, Claude-run `/accept`, the corrections owner and small
-  fixes — plan: docs/plans/release-0.13.0.md
+- (none — no active plan)
 
 ## Next
 

@@ -1,6 +1,6 @@
 {
   "name": "minnel",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "displayName": "Minnel",
   "description": "A file-first Claude Code operating model: a code reviewer, git and destructive-command guards, a plan-recovery hook, the plan/accept/retro/release/wrap/triage rituals, a scaffold for the project files they rely on, and a doctor that checks the install.",
   "author": {
