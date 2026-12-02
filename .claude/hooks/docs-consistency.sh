@@ -34,11 +34,12 @@
 # Scope: docs/**/*.md (except gitignored files and docs/plans/), README.md,
 # CONTRIBUTING.md, CHANGELOG.md, templates/*.md. Check E also runs on edits
 # under plugin/ (any file type), and only Checks E, G and H run there. Only Check H
-# runs on the reviewer's memory notes (.claude/agent-memory/**/*.md), which it
-# writes itself and which are committed. Out: the rest of .claude/** (quoted config
-# and tool names trip the spelling list), docs/plans/ (plans and meta-docs
-# legitimately discuss references that don't resolve yet; only Checks G and H run
-# on a plan), LICENSE/NOTICE (intentionally American), non-Markdown.
+# runs on CLAUDE.md and the Markdown under .claude/ (rules, skills, agents and the
+# reviewer's memory notes, which the reviewer writes and which are committed): quoted
+# config and tool names there trip the spelling list. docs/plans/ gets Check H on
+# any plan and Check G on a live one, since plans and meta-docs legitimately discuss
+# references that don't resolve yet. Out: LICENSE/NOTICE (intentionally American),
+# non-Markdown outside plugin/.
 #
 # Root: CLAUDE_PROJECT_DIR, unless the edited file sits in another worktree of the same
 # repository; then that worktree. A desktop-app worktree session, or one that entered a
@@ -59,8 +60,10 @@
 # checkout has it: until then a branch that renames a paired file sees "missing" drift.
 # (6) The root switch falls back to the old skip, silently, for a file reached through a
 # symlinked path and under git older than 2.31 (no --path-format).
-# (7) Check H reads only paths written from the repository root as docs/...; a
-# relative link such as ../x/notes.md is not checked.
+# (7) Check H reads only paths with docs/ as a component (relative, ./ or ../, or
+# absolute); a path that doesn't pass through docs/, such as a link written from inside
+# docs/ as local/notes.md, is not checked. In a clone without the ignored folder, its bare
+# name isn't flagged: a folder-only ignore rule matches a missing path only below it.
 #
 # POSIX sh only (no process substitution, no arrays), so a lost exec bit that
 # routes this through /bin/sh still parses and runs rather than failing closed.
@@ -206,7 +209,7 @@ ignored() { # repo-relative path
 check_h() {
   h_out=""
   command -v git >/dev/null 2>&1 || return 0
-  h_paths=$(grep -oE '(^|[^A-Za-z0-9_./-])docs/[A-Za-z0-9_./-]*[A-Za-z0-9_-]' "$FILE" 2>/dev/null |
+  h_paths=$(grep -IoE '(^|[^A-Za-z0-9_-])docs/[A-Za-z0-9_./-]*[A-Za-z0-9_-]' "$FILE" 2>/dev/null |
     sed 's|^[^d]*||' | sort -u)
   while IFS= read -r h_p; do
     [ -n "$h_p" ] || continue
@@ -224,7 +227,8 @@ if hard_wrapped "$REL"; then
 fi
 
 case "$REL" in
-  .claude/agent-memory/*.md)     # only Check H runs on the reviewer's memory notes
+  CLAUDE.md|.claude/*.md)        # only Check H runs on Claude's instructions, rules and memory
+    command -v git >/dev/null 2>&1 && ignored "$REL" && exit 0
     check_h
     if [ -n "$h_out" ]; then
       { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$h_out"; } >&2

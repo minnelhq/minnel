@@ -42,7 +42,7 @@ stale count ("sixteen") or range ("A–Q"), so those are on you.
 3. **Add a `CHANGELOG.md` `[Unreleased]` line** if the change is user-facing (most are).
 4. **Run the consistency hook** on every edited *in-scope* Markdown file (`docs/` except
    gitignored files and `docs/plans/`, plus `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`,
-   `templates/`; it no-ops on `.claude/`) — confirms no dangling reference:
+   `templates/`; its doc checks skip `.claude/`) — confirms no dangling reference:
    ```bash
    printf '{"tool_input":{"file_path":"%s"}}' "$PWD/<file>" \
      | CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/docs-consistency.sh; echo "exit=$?"
