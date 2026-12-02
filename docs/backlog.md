@@ -14,10 +14,6 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### Unscheduled
-- Add `docs/worked-example.md` to Check G's hard-wrapped list in
-  `.claude/hooks/docs-consistency.sh` — chore · value L · effort L — why now: the file wraps at
-  100 columns but Check G skips it, and the review of #74 found lines left unwrapped after an edit
-  there, a slip the reviewer's memory records as recurring (2026-12-02).
 - A `commit-msg.sh` case that checks the scaffold hook's "no subject line" message — chore · value
   L · effort L — why now: `mutate.sh` showed that removing that branch goes unnoticed, since a
   later check still exits 1 (2026-12-02).

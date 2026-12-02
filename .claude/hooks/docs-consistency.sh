@@ -20,8 +20,9 @@
 #   F) a stale "Last updated" line — an edited doc whose "Last updated YYYY-MM-DD"
 #      is older than today's date (backtick-fenced code blocks skipped);
 #   G) an over-long line in a hard-wrapped file — over 100 columns in CHANGELOG.md,
-#      CONTRIBUTING.md, README.md, plugin/README.md, docs/index.md, docs/backlog.md
-#      or a live plan (backtick-fenced code blocks and table rows skipped); and
+#      CONTRIBUTING.md, README.md, plugin/README.md, docs/index.md,
+#      docs/worked-example.md, docs/backlog.md or a live plan (backtick-fenced code
+#      blocks and table rows skipped); and
 #   H) a tracked file naming a gitignored path — a docs/... path that git ignores,
 #      or that sits in a folder git ignores. Private notes stay unnamed in tracked
 #      files, and reading the ignore rules keeps this script from naming them too.
@@ -189,7 +190,7 @@ G_MAX=100
 hard_wrapped() { # rel path
   case "$1" in
     docs/plans/archive/*) return 1 ;;
-    CHANGELOG.md|CONTRIBUTING.md|README.md|plugin/README.md|docs/index.md|docs/backlog.md|docs/plans/*.md) return 0 ;;
+    CHANGELOG.md|CONTRIBUTING.md|README.md|plugin/README.md|docs/index.md|docs/worked-example.md|docs/backlog.md|docs/plans/*.md) return 0 ;;
   esac
   return 1
 }

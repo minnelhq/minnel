@@ -16,6 +16,7 @@ versions follow SemVer.
 - The worked example traces 0.15.0's `/minnel:doctor` fix, a task you can follow without knowing
   this repository.
 - `/minnel:doctor`'s description says to run it when asked which version of Minnel runs.
+- The repository's consistency hook flags a line over 100 columns in `docs/worked-example.md`.
 
 ### Fixed
 - The plugin doc says which install a bare `claude plugin update` picks: with a project- or
