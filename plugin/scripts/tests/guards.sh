@@ -17,6 +17,7 @@ export CLAUDE_PROJECT_DIR=/proj
 # Test the defaults, not this project's settings.
 unset MINNEL_GIT_GUARD_STAGING MINNEL_GIT_GUARD_COMMITS MINNEL_GIT_GUARD_PUSHES MINNEL_BASH_GUARD
 unset MINNEL_PLAN_RECOVERY MINNEL_PLAN_POINTER MINNEL_CHECK_COMMAND
+unset MINNEL_UPDATE_CHECK MINNEL_LATEST_VERSION CLAUDE_CODE_ENTRYPOINT CLAUDE_PLUGIN_DATA
 # The throwaway repositories below ignore the caller's git config (commit signing, a global hook).
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 fail=0
@@ -510,5 +511,70 @@ ckhook 0 '' '' "$ck_dir/nogit" "$ck_dir/nogit/sub/a.py" 'outside git, a pass aft
 ckhook 0 '' '' '' "$ck_dir/elsewhere/a.py" 'a project outside git: an edit outside it runs nothing' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$ck_dir/nogit"
 ckhook 2 '' $'"$CK_LOG"; printf \'%s\\n\' \'a b\'; false' "$p" "$p/src/a.py" 'the command is printed as text' MINNEL_CHECK_COMMAND=$'pwd -P >> "$CK_LOG"; printf \'%s\\n\' \'a b\'; false'
 rm -rf "$ck_dir"
+
+# update-check.sh: the session-start notice of a newer release, against a throwaway plugin root
+# (version 0.13.0), data folder, and a stub git that logs each call and lists v0.14.0 as latest.
+uc_dir=$(mktemp -d); mkdir -p "$uc_dir/plugin/.claude-plugin" "$uc_dir/bin" "$uc_dir/data"
+printf '{"name":"minnel","displayName":"Minnel","version":"0.13.0","repository":"https://example.invalid/m"}\n' \
+  > "$uc_dir/plugin/.claude-plugin/plugin.json"
+cat > "$uc_dir/bin/git" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$*" >> "$UC_LOG"
+sleep "${UC_GIT_SLEEP:-0}"
+[ -n "${UC_GIT_FAIL:-}" ] && exit 128
+printf 'x\trefs/tags/v0.9.0\nx\trefs/tags/v0.14.0\nx\trefs/tags/v0.10.0\n'
+EOF
+chmod +x "$uc_dir/bin/git"
+cache=$uc_dir/data/latest-release
+upd() { # want-substring|"" label [env assignment...]
+  local want=$1 label=$2 out rc; shift 2
+  out=$(env CLAUDE_PLUGIN_ROOT="$uc_dir/plugin" CLAUDE_PLUGIN_DATA="$uc_dir/data" \
+    PATH="$uc_dir/bin:$PATH" UC_LOG="$uc_dir/git.log" "$@" sh ./update-check.sh </dev/null 2>&1); rc=$?
+  if [ "$rc" = 0 ] && { { [ -z "$want" ] && [ -z "$out" ]; } || { [ -n "$want" ] && [[ "$out" == *"$want"* ]]; }; }; then
+    echo "ok   update-check.sh  $label"
+  else echo "FAIL update-check.sh  $label: want '${want:-no output}', got rc $rc '$out'"; fail=1; fi
+}
+uc_calls() { [ -f "$uc_dir/git.log" ] && wc -l < "$uc_dir/git.log" | tr -d ' ' || echo 0; }
+uc_expect() { # condition-result label
+  if [ "$1" = 0 ]; then echo "ok   update-check.sh  $2"; else echo "FAIL update-check.sh  $2"; fail=1; fi
+}
+upd '{"systemMessage":"Minnel 0.14.0 is out; this session runs 0.13.0.' 'a newer release: a notice for the user' MINNEL_LATEST_VERSION=0.14.0
+upd '/minnel:doctor gives the update command' 'the notice points to the doctor' MINNEL_LATEST_VERSION=0.14.0
+out=$(env CLAUDE_PLUGIN_ROOT="$uc_dir/plugin" MINNEL_LATEST_VERSION=0.14.0 sh ./update-check.sh </dev/null)
+[[ "$out" != *additionalContext* ]]; uc_expect $? 'outside the desktop app, nothing for Claude'
+upd '"additionalContext":"Tell the user once, at the start of your first reply: Minnel 0.14.0 is out' 'in the desktop app, Claude passes it on' MINNEL_LATEST_VERSION=0.14.0 CLAUDE_CODE_ENTRYPOINT=claude-desktop
+upd '' 'the same release: nothing' MINNEL_LATEST_VERSION=0.13.0
+upd '' 'an older release, compared as numbers: nothing' MINNEL_LATEST_VERSION=0.9.0
+upd '0.13.1 is out' 'a newer patch release' MINNEL_LATEST_VERSION=0.13.1
+upd '' 'MINNEL_UPDATE_CHECK=off: nothing' MINNEL_LATEST_VERSION=0.14.0 MINNEL_UPDATE_CHECK=off
+out=$(env -u CLAUDE_PLUGIN_DATA CLAUDE_PLUGIN_ROOT="$uc_dir/plugin" PATH="$uc_dir/bin:$PATH" \
+  UC_LOG="$uc_dir/git.log" sh ./update-check.sh </dev/null 2>&1)
+[ -z "$out" ] && [ "$(uc_calls)" = 0 ]; uc_expect $? 'no data folder: nothing, and no lookup'
+mkdir -p "$uc_dir/norepo/.claude-plugin" && printf '{"name":"minnel","version":"0.13.0"}\n' > "$uc_dir/norepo/.claude-plugin/plugin.json"
+upd '' 'no repository in plugin.json: nothing' CLAUDE_PLUGIN_ROOT="$uc_dir/norepo"
+sleep 1; [ "$(uc_calls)" = 0 ]; uc_expect $? 'no repository in plugin.json: no lookup'
+printf '0.15.0\n' > "$cache"
+upd 'Minnel 0.15.0 is out' 'a fresh cache gives the latest release'
+[ "$(uc_calls)" = 0 ]; uc_expect $? 'a fresh cache: no lookup'
+# A stale cache: the hook answers from it at once, and refreshes it in the background.
+printf '0.12.0\n' > "$cache" && touch -t 202001010000 "$cache"
+start=$SECONDS
+upd '' 'a stale cache still answers, with no notice for an older release' UC_GIT_SLEEP=3
+[ $((SECONDS - start)) -le 1 ]; uc_expect $? 'the hook does not wait for the lookup'
+for _ in 1 2 3 4 5 6 7 8 9 10; do [ "$(cat "$cache")" = 0.14.0 ] && break; sleep 1; done
+[ "$(cat "$cache")" = 0.14.0 ]; uc_expect $? 'a stale cache is refreshed with the highest tag'
+grep -q '^ls-remote --tags --refs https://example.invalid/m v\*$' "$uc_dir/git.log"; uc_expect $? 'the lookup reads the repository plugin.json names'
+upd 'Minnel 0.14.0 is out' 'the next session uses the refreshed cache'
+# A failed lookup keeps the cached version and isn't retried before the next day.
+rm -f "$uc_dir/git.log"; printf '0.12.0\n' > "$cache" && touch -t 202001010000 "$cache"
+upd '' 'a failed lookup: nothing' UC_GIT_FAIL=1
+upd '' 'after a failed lookup, the next session' UC_GIT_FAIL=1
+sleep 1
+[ "$(uc_calls)" = 1 ] && [ "$(cat "$cache")" = 0.12.0 ]; uc_expect $? 'a failed lookup runs once a day and keeps the cache'
+rm -f "$cache" "$uc_dir/git.log"
+upd '' 'no cache yet: nothing this session'
+for _ in 1 2 3 4 5; do [ -s "$cache" ] && break; sleep 1; done
+[ "$(cat "$cache" 2>/dev/null)" = 0.14.0 ]; uc_expect $? 'no cache yet: the lookup fills it'
+rm -rf "$uc_dir"
 
 exit $fail

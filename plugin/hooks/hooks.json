@@ -1,5 +1,5 @@
 {
-  "description": "Guards from the methodology: destructive commands, skipped git hooks, blanket staging and unreviewed pushes (Appendix C), and test-writer's test-directory scope (Appendix B). A plan-recovery hook names the active plan and its current stage at session start and after compaction (§3). An optional check hook runs the project's MINNEL_CHECK_COMMAND after each edit and reports a failure to Claude (§6).",
+  "description": "Guards from the methodology: destructive commands, skipped git hooks, blanket staging and unreviewed pushes (Appendix C), and test-writer's test-directory scope (Appendix B). A plan-recovery hook names the active plan and its current stage at session start and after compaction (§3). An optional check hook runs the project's MINNEL_CHECK_COMMAND after each edit and reports a failure to Claude (§6). An update notice at session start says when a newer release is out.",
   "hooks": {
     "PreToolUse": [
       {
@@ -29,6 +29,12 @@
         "matcher": "startup|resume|clear|compact|fork",
         "hooks": [
           { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/plan-recovery.sh" }
+        ]
+      },
+      {
+        "matcher": "startup",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/update-check.sh" }
         ]
       }
     ],

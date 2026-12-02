@@ -10,6 +10,11 @@ versions follow SemVer.
   a quick test, lint or type check, and after each edit it runs that command in the edited
   file's checkout, shows Claude a failure, and says when the check passes again, a point to
   commit at (§7). `/minnel:scaffold` asks for the command.
+- The plugin says at startup when a newer release is out than the one the session loaded, and
+  points to `/minnel:doctor` for the update command. It looks up the latest release in the
+  background at most once a day, so session start doesn't wait; `MINNEL_UPDATE_CHECK=off` turns
+  it off. The plugin's manifest now declares `github.com`, which this lookup and the doctor's
+  version check reach.
 - The plugin doc says which version a git worktree session loads when a project installs Minnel
   at project scope (the main checkout's, or in the desktop app the user-scope one when there is
   one), which update moves it, and that a worktree's own install entry decides nothing.

@@ -1,13 +1,14 @@
 # Plan: 0.14.0   (approved 2026-12-02)
 
-**Status:** Stage 4 in progress; Stages 1 to 3 done.
+**Status:** Stage 5 in progress; Stages 1 to 4 done; the review of Stages 1 to 3 is in.
 
 ## Goal
 Ship the backlog's two 0.14.0 items. First, find by test what `claude plugin update --scope
 project` does in a git worktree, from the CLI and from a desktop-app worktree session, and correct
 `/minnel:doctor`'s update advice and the plugin doc's worktree paragraph to match. Second, ship an
 optional `PostToolUse` check hook that runs a command the project declares, so §7's "prompted by
-the `PostToolUse` test hook" names something Minnel provides. A minor release: one `feat`, one
+the `PostToolUse` test hook" names something Minnel provides. Third, added after Stage 3: a
+notice at session start when a newer Minnel release is out. A minor release: two `feat`, one
 `fix`.
 
 ## Out of scope
@@ -88,8 +89,33 @@ No repository edits: this stage produces the facts Stage 2 writes down.
   project with a failing check shows Claude the failure, then the green line after a fix
   (recorded in Deviations).
 
-## Stage 4 — review and PR   [current]
-- [ ] `minnel:code-reviewer` on the branch diff, findings fixed, Definition of Done walked
+## Stage 4 — an update notice at session start   [done]
+Added after Stage 3 at the maintainer's request (see Decisions).
+- [x] Confirm where a `SessionStart` hook's output reaches the user: CLI and desktop app
+- [x] `plugin/scripts/update-check.sh`, POSIX sh, on `SessionStart` (startup): compares the
+      loaded copy's `plugin.json` version with the latest `v*` tag of its `repository`, read from
+      a cache in `${CLAUDE_PLUGIN_DATA}`. A cache older than a day is refreshed in the
+      background with `git ls-remote`, so session start never waits on the network; offline, or
+      without jq or a data folder, it says nothing. When a newer release exists, a
+      `systemMessage` names it and points to `/minnel:doctor` for the update commands; in the
+      desktop app, which doesn't show that, `additionalContext` asks Claude to pass it on once.
+      `MINNEL_UPDATE_CHECK=off` turns it off; `MINNEL_LATEST_VERSION` skips the lookup, as in
+      the doctor
+- [x] Wire it in `hooks.json`; declare `github.com` in `plugin.json`'s `network.hosts`, which
+      the doctor's lookup already needed
+- [x] `guards.sh` cases: off; newer, same and older versions compared as numbers; the desktop
+      context; a fresh cache used without a lookup; a stale cache refreshed in the background
+      without the hook waiting; no data folder
+- [x] `docs/plugin.md` (what's active, the update section, the tree, the has-run paragraph),
+      both READMEs, the manifests' descriptions; CHANGELOG `Added` line
+- Acceptance: all-awks passes, each behaviour's case failing with it removed; `sh -n` is clean;
+  validations pass; `zensical build --strict` is clean; a live session with a raised latest
+  version shows the notice.
+
+## Stage 5 — review and PR   [current]
+- [x] `minnel:code-reviewer` on the branch diff (Stages 1 to 3)
+- [ ] Fix its findings; re-run it on the new commits as its description says
+- [ ] Definition of Done walked
 - [ ] Push `feat/release-0.14.0` and open a PR against `main` (stacked on #66 until it merges)
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
 
@@ -141,6 +167,19 @@ No repository edits: this stage produces the facts Stage 2 writes down.
   session's own scratchpad, outside the project, and the hook rightly ran nothing.
   `docs/appendices/README.md` still says the plugin ships "the Appendix C guards": true, and it
   didn't name the plan-recovery hook either, so it stays.
+- 2026-12-02, Stage 4 — where a `SessionStart` hook's output lands (Claude Code 2.1.334): the CLI
+  shows a `systemMessage` to the user ("SessionStart:startup says: …"); the desktop app (7.37095.0)
+  shows nothing, but its `additionalContext` reaches Claude. Hooks see `CLAUDE_CODE_ENTRYPOINT` as
+  `cli` (interactive), `sdk-cli` (`-p`) and `claude-desktop`, so the script adds the context only
+  for the desktop app. The first version backgrounded a whole `&&` list, which held the hook's
+  output open until the lookup ended; the "doesn't wait" case caught it, and only the redirected
+  subshell goes to the background now. Thirteen mutations: twelve fail a case, one of them only
+  after a no-repository case was added; dropping `+ 0` in the version comparison survives because
+  it is equivalent (awk compares split fields as numbers). jq isn't checked separately: without it
+  the version reads empty and the script exits. Live runs: a CLI session with
+  `MINNEL_LATEST_VERSION=0.99.0` showed the notice, and a `-p` session's background lookup wrote
+  0.13.0 to the real data folder. Offline, the cached version still shows, so the step's "offline
+  it says nothing" became "the last version found stands" in the docs.
 
 ## Decisions
 - 2026-12-02 — the check command lives in `MINNEL_CHECK_COMMAND` under `env` — because the
@@ -148,3 +187,11 @@ No repository edits: this stage produces the facts Stage 2 writes down.
 - 2026-12-02 — the check hook reports a pass only after a failure — because a line on every
   passing edit would nudge a commit after each one and fill the context; §7 asks for a commit at
   a green checkpoint, which is the return to green.
+- 2026-12-02 — an update notice at session start joins 0.14.0 as Stage 4, after the review of
+  Stages 1 to 3 had started — because the maintainer asked for it in this release. The review
+  then re-runs on the new commits.
+- 2026-12-02 — the update notice is plugin-only, with no appendix paragraph — because it checks
+  the plugin's own version, as `/minnel:doctor` does.
+- 2026-12-02 — the notice compares the loaded copy's own version, not the install entries —
+  because Stage 1 showed which entry loads differs between the CLI and the desktop app, and the
+  loaded copy's `plugin.json` is right in both.
