@@ -1,6 +1,6 @@
 ---
 name: project-release-cut-review
-description: What to check when reviewing a release cut (0.5.0 to 0.14.0) — the release commit's shape, bump choice, changelog coverage, tags and GitHub Release notes
+description: What to check when reviewing a release cut (0.5.0 to 0.15.0) — the release commit's shape, bump choice, changelog coverage, tags and GitHub Release notes
 metadata:
   type: project
 ---
@@ -17,7 +17,10 @@ wrong commit) reach every installer.
   also shortened every entry to one line of outcome in the cut: diff old and new entry by entry
   for a dropped qualifier ([[feedback-recurring-defects]] item 15). 0.14.0 (6c74848) did the
   same and dropped a second fix folded into one entry (doctor's stale-entry WARN became OK);
-  check each `fix` commit since the last tag still has a clause. Contributor tooling
+  check each `fix` commit since the last tag still has a clause. 0.15.0 (be5b0fd) kept every
+  clause, but merging two sentences re-pointed "after that" at the wrong antecedent and dropped
+  "always gets one": reread each merged sentence for antecedents. Its run record has no plan to
+  live in (closed before the cut), so it belongs in the PR description. Contributor tooling
   (`mutate.sh`) left out on the maintainer's call; `network.hosts` is declaration-only, so
   leaving it out is fine. A body is
   optional: 0.5.0 and 0.6.0 had none, 0.7.0 and 0.7.1 explain a reorder or the bump choice; check
