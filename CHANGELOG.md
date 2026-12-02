@@ -5,29 +5,22 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-02
+
 ### Added
-- An optional `PostToolUse` check hook in the plugin (Appendix C): set `MINNEL_CHECK_COMMAND` to
-  a quick test, lint or type check, and after each edit it runs that command in the edited
-  file's checkout (in the project's folder there, when the project is a subfolder of its
-  repository), shows Claude a failure, and says when the check passes again, a point to commit
-  at (§7). After two minutes Claude Code stops waiting for the command, and Claude sees no
-  failure. `/minnel:scaffold` asks for the command.
-- The plugin says at startup when a release newer than the one the session loaded is out, and
-  points to `/minnel:doctor` for the update command. It looks up the latest release in the
-  background at most once a day, so session start doesn't wait; `MINNEL_UPDATE_CHECK=off` turns
-  it off. The plugin's manifest now declares `github.com`, which this lookup and the doctor's
-  version check reach.
-- The plugin doc says which version a git worktree session loads when a project installs Minnel
-  at project scope (the main checkout's, or in the desktop app the user-scope one when there is
-  one), which update moves it, and that a worktree's own install entry decides nothing.
-- A mutation runner in the plugin's tests, `plugin/scripts/tests/mutate.sh`: it replaces a fixed
-  string in a copy of the plugin, runs the suite that covers the file, and reports whether a case
-  noticed.
+- An optional check hook (Appendix C). Set `MINNEL_CHECK_COMMAND` to a quick test, lint or type
+  check, and after each edit it runs that command in the edited file's checkout and shows Claude
+  a failure. It says when the check passes again, a point to commit at (§7). `/minnel:scaffold`
+  asks for the command.
+- The plugin says at startup when a newer release is out and points to `/minnel:doctor`. It
+  looks in the background at most once a day; `MINNEL_UPDATE_CHECK=off` turns it off.
+- The plugin doc says which install a git worktree session loads when Minnel is installed at
+  project scope, and which update moves it.
 
 ### Fixed
-- `/minnel:doctor` run in a worktree checks the main checkout's project-scope entry, which
-  decides what loads, instead of the worktree's own. It reports a worktree's own entry and one
-  whose folder is gone as deciding nothing, no longer saying an update can act on a stale entry.
+- `/minnel:doctor` in a worktree checks the main checkout's project-scope entry, which decides
+  what loads. It reports the worktree's own entry, and one whose folder is gone, as deciding
+  nothing.
 
 ## [0.13.0] - 2026-12-02
 
