@@ -157,9 +157,12 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   test-directory guard dropped from the list without a word, and one Suggestion, a pronoun that
   read as 0.4.0; f2df6a2 fixed both with the reviewer's wording.
 - 2026-12-02, Stage 7 — the backlog item that came out of that, skipping a re-run when the new
-  commits would count as a trivial branch on their own or a Warning fix takes the reviewer's
-  wording verbatim, joined this release at the maintainer's request: one clause in the
-  reviewer's description and Appendix A, and the changelog's re-run line.
+  commits would count as a trivial branch on their own or a Warning fix to prose takes the
+  reviewer's wording verbatim, joined this release at the maintainer's request: two sentences in
+  the reviewer's description and Appendix A, and the changelog's re-run line. Its scoped review
+  (about two minutes) found two Warnings: the first draft let a trivial-looking Critical fix skip
+  its re-run, and let a verbatim code fix skip one too. Both took the reviewer's wording, with its
+  two Suggestions (the changelog's pronoun, a Decision for the grown scope).
 
 ## Decisions
 - 2026-12-02 — the 0.14.0 items and the two small Unscheduled fixes ship in 0.13.0 — because the
@@ -173,3 +176,5 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   `installed_plugins.json` — because that file's format is internal to Claude Code.
 - 2026-12-02 — no reviewer re-run after f2df6a2 — because it applied the reviewer's own wording
   to one paragraph; the maintainer's call.
+- 2026-12-02 — a third Unscheduled item, the re-run skip, ships in 0.13.0 as a fifth `feat`, so
+  the Goal's scope grew after review — because the maintainer asked for it once it was logged.
