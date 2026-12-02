@@ -20,10 +20,6 @@ ISO YYYY-MM-DD.
   agreement are found (and the agreement's file has no `paths:`), gitignored agent memory, and
   whether `jq` is installed — feat · value H · effort M — why now: each of these was found by
   hand on 2026-12-02 while moving installs to 0.10.0.
-- Cap the reviewer's memory notes: split or trim a note past about 60 lines — feat · value M ·
-  effort L — why now: this repo's reviewer holds 683 lines in 13 notes, two past 120 (124 and
-  147), and "prefer extending a note" grows them with nothing to stop it: they grew 28 lines in
-  the 0.12.0 review alone.
 
 ### Unscheduled
 - An optional `PostToolUse` check hook that runs a command the project declares — feat · value M

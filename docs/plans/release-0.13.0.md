@@ -1,6 +1,6 @@
 # Plan: 0.13.0   (approved 2026-12-02)
 
-**Status:** in progress — Stage 5 of 7
+**Status:** in progress — Stage 6 of 7
 
 ## Goal
 Ship the backlog's 0.13.0 and 0.14.0 items with the two small Unscheduled fixes: `/minnel:doctor`;
@@ -74,16 +74,16 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   clean; the diagram checked on the built site, then on GitHub at desktop width and 375 px once
   the branch is pushed.
 
-## Stage 5 — cap the reviewer's memory notes   [current]
-- [ ] The reviewer's memory guidance: split or trim a note past about 60 lines, beside "prefer
+## Stage 5 — cap the reviewer's memory notes   [done]
+- [x] The reviewer's memory guidance: split or trim a note past about 60 lines, beside "prefer
       extending a note" — files: `plugin/agents/code-reviewer.md`, Appendix A (bodies match), and
       §1 or §7 where memory hygiene is described
-- [ ] Apply it to this repository's reviewer notes (recount first), keeping every rule a note holds
-- [ ] CHANGELOG `Changed` line; delete the backlog item
+- [x] Apply it to this repository's reviewer notes (recount first), keeping every rule a note holds
+- [x] CHANGELOG `Changed` line; delete the backlog item
 - Acceptance: no note in `.claude/agent-memory/minnel-code-reviewer/` is past 60 lines; the agent
   and Appendix A bodies match; validations pass.
 
-## Stage 6 — `/minnel:doctor`   [not started]
+## Stage 6 — `/minnel:doctor`   [current]
 - [ ] Confirm the inputs against the installed Claude Code first: `claude plugin list --json
       --available` (installed version and scope per entry, the marketplace's latest) and how a
       project-scope entry names its project path
@@ -124,6 +124,10 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   site the arrows crossed the subgraph titles; the diagram now names the cadences on its edges.
   Checked on the built site (Mermaid 12.3.0) at 375 px and 1280 px. The GitHub check waits for a
   push. Also fixed: §2's Accept row still said Claude won't check the Definition of Done.
+- 2026-12-02, Stage 5 — the recount matched the backlog: 683 lines in 13 files, three past 60
+  (147, 124 and 76). They became nine notes, the longest 59 lines; the total rose to 773 with the
+  new headers. Facts this branch changed (Check E's exemption list, Appendix B's wiring note, the
+  tests/ symlink case, `/accept`) were corrected as they moved.
 
 ## Decisions
 - 2026-12-02 — the 0.14.0 items and the two small Unscheduled fixes ship in 0.13.0 — because the
