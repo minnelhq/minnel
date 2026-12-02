@@ -51,6 +51,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       each installed awk; CI covers mawk and gawk, so install them to check before a push, and
       report a `skip` line as unchecked, not as a pass), and `claude plugin validate plugin` and
       `claude plugin validate .` pass. Warnings are allowed only where `main` gives them too.
+      A new hook or guard script gets a paragraph in its appendix saying how to copy and wire it
+      without the plugin.
       Each behaviour a guard, hook or plugin script (not the tests) gains, and each one a commit
       message claims, has a `guards.sh` or `commit-msg.sh` case that fails when the behaviour is
       removed. Leave `plugin.json`'s `version` alone outside a release commit (see the Release
@@ -65,7 +67,10 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
 - [ ] **Hook and guard scripts safe (when touched)** — no unquoted expansions and no injection via
       tool input; paths inside the plugin use `${CLAUDE_PLUGIN_ROOT}` and hook commands
       `$CLAUDE_PROJECT_DIR`, each quoted (`"$CLAUDE_PROJECT_DIR"/...`) so a path with a space
-      still runs.
+      still runs. A script that takes its root from the input's `cwd` or an edited file's
+      checkout uses it only when it shares `$CLAUDE_PROJECT_DIR`'s `--git-common-dir`, and
+      `guards.sh` has cases for a worktree, an unrelated repository and a project that isn't one.
+      Tool input, and text read from a file, is printed with `printf '%s\n'`, never `echo`.
 - [ ] **CI workflows (when touched)** — `.github/workflows/*.yml` grant least-privilege
       `permissions`, and any publish or deploy step is gated as the docs say (the Pages deploy
       runs on a push to `main` or a manual run on `main`, never on a pull request; ADR 0005).
