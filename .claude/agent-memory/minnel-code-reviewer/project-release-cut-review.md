@@ -15,7 +15,11 @@ wrong commit) reach every installer.
   heading (0.7.0 also reordered lines: prove "order only" by diffing the two files' `sort`ed
   lines, which should differ only in the heading) and `plugin.json`'s `version`. 0.13.0 (77959d4)
   also shortened every entry to one line of outcome in the cut: diff old and new entry by entry
-  for a dropped qualifier ([[feedback-recurring-defects]] item 15). A body is
+  for a dropped qualifier ([[feedback-recurring-defects]] item 15). 0.14.0 (b743a7d) did the
+  same and dropped a second fix folded into one entry (doctor's stale-entry WARN became OK);
+  check each `fix` commit since the last tag still has a clause. Contributor tooling
+  (`mutate.sh`) left out on the maintainer's call; `network.hosts` is declaration-only, so
+  leaving it out is fine. A body is
   optional: 0.5.0 and 0.6.0 had none, 0.7.0 and 0.7.1 explain a reorder or the bump choice; check
   any body's reason against the plugin diff since the last tag. The marketplace entry carries no
   version, and no other tracked file names the current one (`git grep -nE '0\.[0-9]+\.[0-9]+'`).

@@ -1,6 +1,8 @@
 # Plan: 0.14.0   (approved 2026-12-02)
 
-**Status:** Stage 5 in progress; Stages 1 to 4 done; the review of Stages 1 to 3 is in.
+**Status:** done (2026-12-02) — the doctor's worktree advice is fixed, and the check hook and the
+update notice shipped. The update notice joined after Stage 3, and the Definition of Done's
+Plugin item was tightened during review.
 
 ## Goal
 Ship the backlog's two 0.14.0 items. First, find by test what `claude plugin update --scope
@@ -112,13 +114,14 @@ Added after Stage 3 at the maintainer's request (see Decisions).
   validations pass; `zensical build --strict` is clean; a live session with a raised latest
   version shows the notice.
 
-## Stage 5 — review and PR   [current]
+## Stage 5 — review and PR   [done]
 - [x] `minnel:code-reviewer` on the branch diff (Stages 1 to 3)
 - [x] Fix its findings
 - [x] Re-run it on the new commits as its description says, and fix its findings (six runs in
       all; the last found no Warning)
 - [x] Definition of Done walked (348 cases under three awks, both validations, zensical, `sh -n`)
-- [ ] Push `feat/release-0.14.0` and open a PR against `main` (stacked on #66 until it merges)
+- [x] Push `feat/release-0.14.0` and open a PR against `main` (stacked on #66 until it merges;
+      merged as #67)
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
 
 ---
