@@ -29,5 +29,15 @@ First checked 2026-11-22 (PR #9); re-verify before relying on it.
   directories only, so the link shows as untracked and can be committed; `notes` ignores it
   (verified in a scratch repo).
 
+- **Agent memory in worktrees (2026-12-01, v2.1.332).** A worktree session's `project`-scope
+  memory resolves to that worktree's `.claude/agent-memory/` (this reviewer's own memory path
+  showed it), so uncommitted notes go with the worktree. Guidance added in §1's "Treat the memory
+  directory" paragraph and the template pair's "Review before merge" bullet (after the
+  `<Keep one>` placeholder). `local` scope (`.claude/agent-memory-local/`, per the sub-agents
+  docs) is also in the checkout and can't be committed. Declined deliberately on 2026-12-01:
+  mentioning `local` scope, and adding the rule to this repo's own `CLAUDE.md`. Re-raise only if
+  the text starts claiming `project` notes are the only ones at risk, or this repo's CLAUDE.md
+  gains a memory-commit rule of its own.
+
 **Why:** these were the defects found on the first reviews of the shared-checkout guidance.
 **How to apply:** when §9 or §11 are edited again, check these points first.
