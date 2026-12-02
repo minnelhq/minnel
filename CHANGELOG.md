@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-02
+
 ### Added
 - A project can keep its working agreement in `.claude/rules/working-agreement.md` instead of
   `CLAUDE.md` (§1). The `code-reviewer` and the Definition of Done (Appendices A and E) refer to
