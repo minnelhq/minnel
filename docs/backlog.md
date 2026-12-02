@@ -9,7 +9,8 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- (none — no active plan)
+- Release 0.13.0: `/minnel:doctor`, Claude-run `/accept`, the corrections owner and small
+  fixes — plan: docs/plans/release-0.13.0.md
 
 ## Next
 
@@ -29,13 +30,10 @@ ISO YYYY-MM-DD.
 - State the reviewer's re-run rule once, shorter, and point to it — debt · value M · effort L —
   why now: six copies (the working agreement, the template pair, §7, Appendix A and the plugin
   agent's description) can drift, and applying the rule took judgement on each re-run.
-
 - `/minnel:triage` recounts any figure a why now states before keeping or writing it (step 3,
   plugin skill and Appendix P) — fix · value L · effort L — why now: both triages for 0.12.0
   wrote wrong counts into backlog items (nine copies of the re-run rule for six, three observed
   notes for four), and the review corrected two more.
-
-### 0.14.0
 - Give the "corrected twice" question one owner: `/wrap` records the session's corrections in
   the plan without proposing fixes, and `/retro` reads them across every session of the plan,
   then proposes fixes and prunes. Then draw the rituals' four cadences (task, session, plan,
@@ -48,17 +46,17 @@ ISO YYYY-MM-DD.
   effort L — why now: this repo's reviewer holds 683 lines in 13 notes, two past 120 (124 and
   147), and "prefer extending a note" grows them with nothing to stop it: they grew 28 lines in
   the 0.12.0 review alone.
-
-### Unscheduled
-- An optional `PostToolUse` check hook that runs a command the project declares — feat · value M
-  · effort M — why now: §7's "commit at every green checkpoint, prompted by the `PostToolUse`
-  test hook" names a hook that nothing ships.
 - Appendix B says how to copy and wire `tests-dir-guard.sh` without the plugin — fix · value L ·
   effort L — why now: Appendices C and L now say this for their scripts, and B only names the
   plugin's path.
 - The test-directory guard allows a `tests/` symlink that points outside the repository — fix ·
   value L · effort L — why now: found in the 0.12.0 review; the guard is a tripwire for slips,
   not a security boundary, so it ranks low.
+
+### Unscheduled
+- An optional `PostToolUse` check hook that runs a command the project declares — feat · value M
+  · effort M — why now: §7's "commit at every green checkpoint, prompted by the `PostToolUse`
+  test hook" names a hook that nothing ships.
 
 ## Later / maybe
 - Move version-observed operational notes out of `docs/methodology.md`, into `docs/plugin.md` or
