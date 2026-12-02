@@ -9,7 +9,7 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- (none — no active plan)
+- `docs/plans/simplify-methodology.md`
 
 ## Next
 
@@ -23,10 +23,6 @@ ISO YYYY-MM-DD.
   it alone (found reviewing the rule on 2026-12-02).
 
 ## Later / maybe
-- Move version-observed operational notes out of `docs/methodology.md`, into `docs/plugin.md` or
-  a dated field-notes page — debt — the doc is about 8,900 words and holds four "(observed, v2.1.x)"
-  notes, which go stale faster than the principles around them; its longest paragraph is 270
-  words.
 - A paths file (for example `.claude/minnel.json`) naming the DoD, backlog, plans folder,
   active-plan pointer and changelog, read by the rituals and hooks — feat — they find these from
   fixed paths or from prose today; the plan-recovery hook already finds the pointer three ways

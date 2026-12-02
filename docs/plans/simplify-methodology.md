@@ -1,0 +1,100 @@
+# Plan: simplify the methodology   (approved 2026-12-02)
+
+**Status:** Stage 5 of 5 — carriers, records, review.
+
+## Goal
+Cut `docs/methodology.md` from 8,977 words to about 6,000 without renumbering §1–§11 or changing
+their headings. Each repeated fact keeps one home, and any other mention becomes a clause with a
+`§N` or appendix pointer. Version-observed Claude Code behaviour moves to a new dated page,
+`docs/field-notes.md`. No prose paragraph runs past 200 words.
+
+## Out of scope
+- Renumbering or retitling sections, and splitting the document in two.
+- Rewriting the appendices, beyond moving in a fact that exists only in the methodology.
+- Changing what any section recommends.
+
+---
+
+## Stage 1 — persist and map   [done]
+- [x] Write this plan; point the backlog's Now at it
+- [x] Record the baseline word count per section (below)
+- [x] Map each repeated fact to its home (below)
+- Acceptance: the map covers each repetition the review found; the backlog names this file.
+
+Baseline (`wc -w`-style count per `##` section, 2026-12-02): operating principle 195, §1 1,437,
+§2 461, §3 592, §4 578, §5 282, §6 681, §7 380, §8 1,366, §9 1,025, §10 940, §11 943; total
+8,977. Longest prose paragraph: 270 words (§8, "Order the backlog Now, Next, Later…").
+
+| Fact | Home | Others become a pointer |
+|---|---|---|
+| Guards: what they block, tripwire not sandbox | §6 | §9's git-guard bullet; §11 keeps hooks as an attack vector and folder trust |
+| Review subagent, re-runs, recorded runs | §7, short; mechanics in Appendices A and E | §2's table row and paragraph, §10 |
+| Memory hygiene | §1 | §7's "living spec" bullet |
+| Retro | §8 | §2, §7, §10 |
+| `/wrap` and session close-out | §9 | §3, §8, §10 |
+| `bypassPermissions` | §5 | §11 |
+| Ritual list | §10's table and diagram | §10's "Codify the rituals" list and the spine paragraph |
+| Backlog grouping, release mechanics | Appendices F, M, P | §8 keeps Now–Next–Later and promising only Next |
+| Changelog mechanics | Appendices H, M, Q | §8 keeps curated-not-generated and the three records |
+| Plan-recovery hook detail | Appendix C | §3 keeps one sentence |
+
+## Stage 2 — one home per fact   [done]
+- [x] Apply the map; keep each section's claim
+- Acceptance: each row's non-home mentions are a clause and a pointer; nothing a reader needs
+  exists only in a cut sentence (list cut sentences and where each now lives in Deviations).
+
+## Stage 3 — field notes   [done]
+- [x] Create `docs/field-notes.md`: a "Last updated" subtitle, notes grouped by the § they
+      support, each dated with the Claude Code version it was observed on
+- [x] Move in: §1's user-rule loading, Tool Search settings and agent memory in a worktree; §5's
+      aliases and model IDs; §6's worktree hook paths; §9's desktop Worktree option,
+      `.worktreeinclude` notes and shared-checkout recovery; §10's positional arguments
+- [x] Link each § to its notes; add the page to `mkdocs.yml`'s nav, the house-voice scope,
+      `docs/index.md` and `README.md` where they list the docs
+- Acceptance: `grep -c '(observed' docs/methodology.md` is 0; the site builds with the page in
+  its nav.
+
+## Stage 4 — tighten prose   [done]
+- [x] Every prose paragraph under 200 words; §1's table cells a clause each
+- Acceptance: an awk pass over prose paragraphs finds none over 200 words; the total is about
+  6,000.
+
+## Stage 5 — carriers, records, review   [current]
+- [x] `git grep` each moved or cut claim by its words and its stance; retarget references,
+      `.claude/rules/guard-changes.md` among them
+- [x] Update the reviewer notes that cite moved text
+- [x] "Last updated" dates; CHANGELOG Unreleased; delete the backlog's Later item on moving the
+      version-observed notes
+- [ ] Record the checks; run `minnel:code-reviewer`; open the PR
+- Acceptance: every Definition of Done item passes or is pending until merge.
+
+## Deviations
+- Stage 2: the cuts left the methodology at 8,172 words. Cut sentences and where each fact now
+  lives: §2's review grain and retro cadence (§7, §8); §3's pointer and recovery-hook detail
+  (`docs/plugin.md`'s plan-recovery item, Appendix C); §7's re-run and recorded-run mechanics
+  (Appendices A and E); §8's release grouping, tag and changelog mechanics (Appendices F, H, M, P,
+  Q) and `/doctor prompt-audit` (Appendix L); §9's git-guard detail (§6, `docs/plugin.md`); §10's
+  ritual list and spine paragraph (§10's table and diagram); §11's guard list and
+  `bypassPermissions` (§5, §6).
+- Stage 3: §10's positional arguments (`$0`, `$1`) were cut, not moved: they are documented
+  syntax, not version-dependent behaviour. §9 keeps a sentence and a link for each moved note; the
+  CLI's `-w` flag went with the desktop default to "Worktree defaults".
+- Stage 4: the total is 7,220 words, not about 6,000. The 6,000 estimate was set against the
+  whole-file count; prose is now 5,964 words, and tables (1,037) and diagrams (211) make up the
+  rest. Cutting further would drop claims. Per section: operating principle 207, §1 1,084, §2
+  407, §3 398, §4 556, §5 244, §6 604, §7 292, §8 970, §9 712, §10 805, §11 844. Longest prose
+  paragraph: 169 words (§10, "Skills vs commands").
+- Recorded runs, on this commit's tree: `.venv/bin/zensical build --strict` "No issues found";
+  the consistency hook silent on every edited Markdown file; `grep -c '(observed'
+  docs/methodology.md` 0; every `field-notes.md#…` anchor the methodology links exists in the
+  built page. The field-notes page checked in the browser pane at desktop width and 375 px.
+  `plugin/` is untouched, so all-awks and the plugin validations don't apply.
+
+## Decisions
+- 2026-12-02: trim in place rather than split the document or only tighten its prose; about 230
+  `§N` references point into §1–§11.
+- 2026-12-02: operational detail goes to a new field-notes page, not `docs/plugin.md` (most of it
+  is about Claude Code, not the plugin) or the appendices (it would scatter).
+
+## Corrections
+- (none yet)
