@@ -14,9 +14,6 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### Unscheduled
-- A `commit-msg.sh` case that checks the scaffold hook's "no subject line" message — chore · value
-  L · effort L — why now: `mutate.sh` showed that removing that branch goes unnoticed, since a
-  later check still exits 1 (2026-12-02).
 - Name `docs/plugin.md`'s has-run paragraph in `.claude/rules/guard-changes.md`, as a carrier to
   update when a guard is added, renamed or removed — chore · value L · effort L — why now: it names
   the guards and is the one carrier the rule lacks, though a change to what a guard blocks leaves
