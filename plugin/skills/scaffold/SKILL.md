@@ -29,7 +29,9 @@ Set up this project for the methodology, filled in with its conventions. The tem
    - whether this repository sets `core.hooksPath` (`git config --local core.hooksPath`), and
      whether a global one is set; whether a `commit-msg` hook is already active
      (`git rev-parse --git-path hooks/commit-msg` gives its path); and whether
-     `.claude/settings.json` exists.
+     `.claude/settings.json` exists;
+   - whether `.claude/rules/working-agreement.md` exists, which means the project keeps its
+     working agreement there.
 3. Ask me once, in one message: a numbered list, each question with its proposed answer, so I
    can accept them all or change some. Propose what step 2 found, else the default given here.
    1. The project's name, and one or two sentences on what it is and for whom.
@@ -42,7 +44,8 @@ Set up this project for the methodology, filled in with its conventions. The tem
    7. A private-notes path, gitignored, that Claude reads but never commits; or none.
    8. Where the active-plan pointer lives (default: the backlog's Now section).
    9. The review gate: no second reviewer, or a human review after the subagent's; and which
-      branches count as trivial and skip review, if any.
+      branches count as trivial and skip review, if any. Skip this question when the working
+      agreement is in `.claude/rules/working-agreement.md`.
    10. Each guard: allow, ask or block. Defaults: blanket staging block, commits allow,
        pushes ask, and block for the bash guard (forced recursive `rm`, force push,
        `DROP TABLE`, `--no-verify`).
@@ -54,7 +57,10 @@ Set up this project for the methodology, filled in with its conventions. The tem
    - `CLAUDE.md`: the name and description, the Commands block, the Conventions lines
      (language, spelling, tone and date format on the first; commit style; changelog; the
      private-notes path, or delete that line), the Active plan line to keep, the review
-     sentence to keep, and the trivial branches (or delete that placeholder).
+     sentence to keep, and the trivial branches (or delete that placeholder). When the working
+     agreement is in `.claude/rules/working-agreement.md`, leave out the template's
+     `## Working agreement` section, review sentence and trivial branches included, so the
+     project keeps one copy.
    - The Definition of Done: the build, test and lint commands. Delete an item whose command I
      said the project has none of.
    - `docs/backlog.md`: replace the example items with `- (none — no active plan)` under Now
@@ -91,6 +97,7 @@ Set up this project for the methodology, filled in with its conventions. The tem
    `git config core.hooksPath .githooks` to run, and say that for this repository it replaces
    `.git/hooks` and any global hooks path, so hooks from either need moving into `.githooks/`.
 7. Report, file by file, what you wrote, what you skipped, and the placeholders I still need to
-   fill, the invariants first.
+   fill, the invariants first. If you left the Working agreement section out of `CLAUDE.md`,
+   say so and name `.claude/rules/working-agreement.md` as the reason.
 
 Do not stage or commit anything.

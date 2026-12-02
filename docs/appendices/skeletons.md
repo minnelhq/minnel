@@ -80,8 +80,8 @@ until you have checked each one and can say which command or evidence confirms i
 - [ ] Tests pass, including new tests for the changed behaviour (`<test command>`).
 - [ ] `minnel:code-reviewer` subagent (`code-reviewer` if you copied Appendix A) run on the
       final branch diff before merge, with no Critical findings outstanding; skipped for a
-      trivial branch if the working agreement in CLAUDE.md names what counts. Until the branch
-      is ready to merge, report this item as *pending*, not FAIL.
+      trivial branch if the project's working agreement names what counts. Until the branch is
+      ready to merge, report this item as *pending*, not FAIL.
 - [ ] No new lint/format violations (`<lint command>`).
 - [ ] Project invariants in CLAUDE.md still hold.
 - [ ] Active plan in `docs/plans/` updated: current stage advanced, items ticked or deviations recorded.
