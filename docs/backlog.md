@@ -13,11 +13,6 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### 0.14.0
-- An optional `PostToolUse` check hook that runs a command the project declares — feat · value M
-  · effort M — why now: §7's "commit at every green checkpoint, prompted by the `PostToolUse`
-  test hook" names a hook that nothing ships.
-
 ### Unscheduled
 - Name `docs/plugin.md`'s has-run paragraph among the carriers in `.claude/rules/guard-changes.md`
   — chore · value L · effort L — why now: it names the guards and is the one carrier the rule

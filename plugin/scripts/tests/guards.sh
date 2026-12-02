@@ -2,8 +2,9 @@
 # Table-driven check of the plugin's guard scripts: feeds each a sample PreToolUse
 # payload on stdin and compares the result: 2 blocks, 0 allows, and ask means exit 0 with a
 # permissionDecision of "ask" on stdout, which prompts the user. The last sections run
-# config-audit.sh, the read-only script /retro starts from, and plan-recovery.sh, the
-# SessionStart and PreCompact hook, against throwaway projects.
+# config-audit.sh, the read-only script /retro starts from, plan-recovery.sh, the SessionStart
+# and PreCompact hook, doctor.sh and check-hook.sh, the PostToolUse check, against throwaway
+# projects.
 # Run from anywhere: plugin/scripts/tests/guards.sh. Run by another shell, it restarts under bash:
 # dash can't parse the cases' bash quoting, and on macOS bash in POSIX mode (its sh, or
 # POSIXLY_CORRECT set) expands the backslashes in the payloads' echo.
@@ -15,7 +16,7 @@ CDPATH= cd -- "$(dirname -- "$0")/.." || exit 1
 export CLAUDE_PROJECT_DIR=/proj
 # Test the defaults, not this project's settings.
 unset MINNEL_GIT_GUARD_STAGING MINNEL_GIT_GUARD_COMMITS MINNEL_GIT_GUARD_PUSHES MINNEL_BASH_GUARD
-unset MINNEL_PLAN_RECOVERY MINNEL_PLAN_POINTER
+unset MINNEL_PLAN_RECOVERY MINNEL_PLAN_POINTER MINNEL_CHECK_COMMAND
 # The throwaway repositories below ignore the caller's git config (commit signing, a global hook).
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 fail=0
@@ -462,5 +463,52 @@ out=$(cd "$dr_dir/proj" && env -i HOME="$dr_dir/home" DR="$dr_dir" PATH="$dr_dir
   echo "ok   doctor.sh  no jq: warns and skips the install checks" ||
   { echo "FAIL doctor.sh  no jq: warns and skips the install checks: got rc $rc '$out'"; fail=1; }
 rm -rf "$dr_dir"
+
+# check-hook.sh: the PostToolUse check. The test command logs the folder it ran in to $CK_LOG.
+ck_dir=$(cd -P -- "$(mktemp -d)" && pwd -P)
+mkdir -p "$ck_dir/proj/src" "$ck_dir/unrel" "$ck_dir/nogit/sub" "$ck_dir/elsewhere"
+git -C "$ck_dir/proj" init -q && git -C "$ck_dir/proj" -c user.name=t -c user.email=t@example.com \
+  commit -q --allow-empty -m init && git -C "$ck_dir/unrel" init -q
+git -C "$ck_dir/proj" worktree add -q "$ck_dir/wt" 2>/dev/null
+export CK_LOG="$ck_dir/log"
+ck_pass='pwd -P >> "$CK_LOG"'
+ck_fail='pwd -P >> "$CK_LOG"; seq 1 40; exit 3'
+ckhook() { # want-rc stdout-substring|"" stderr-substring|"" ran-in|"" file label [env assignment...]
+  local want=$1 wout=$2 werr=$3 wran=$4 file=$5 label=$6 out err rc ran; shift 6
+  : > "$CK_LOG"
+  out=$(jq -cn --arg f "$file" --arg c "$ck_dir/proj" '{tool_name:"Edit", cwd:$c, tool_input:{file_path:$f}}' |
+    env CLAUDE_PROJECT_DIR="$ck_dir/proj" "$@" ./check-hook.sh 2>"$ck_dir/err"); rc=$?
+  err=$(cat "$ck_dir/err"); ran=$(cat "$CK_LOG")
+  local good=1
+  [ "$rc" = "$want" ] || good=
+  if [ -n "$wout" ]; then [[ "$out" == *"$wout"* ]] || good=; else [ -z "$out" ] || good=; fi
+  [ -z "$werr" ] || [[ "$err" == *"$werr"* ]] || good=
+  [ "$ran" = "$wran" ] || good=
+  if [ -n "$good" ]; then echo "ok   check-hook.sh  $label"
+  else echo "FAIL check-hook.sh  $label: got rc $rc, ran in '$ran', out '$out', err '${err:0:120}'"; fail=1; fi
+}
+p=$ck_dir/proj
+ckhook 0 '' '' '' "$p/src/a.py" 'no command set: runs nothing'
+ckhook 0 '' '' "$p" "$p/src/a.py" 'a pass is silent' MINNEL_CHECK_COMMAND="$ck_pass"
+ckhook 2 '' 'Check failed (exit 3): pwd' "$p" "$p/src/a.py" 'a failure exits 2 and names the command' MINNEL_CHECK_COMMAND="$ck_fail"
+ckhook 2 '' $'\n11\n12' "$p" "$p/src/a.py" 'a failure shows the last 30 lines of output' MINNEL_CHECK_COMMAND="$ck_fail"
+[[ "$(cat "$ck_dir/err")" != *$'\n10\n'* ]] && echo "ok   check-hook.sh  a failure leaves out earlier lines" ||
+  { echo "FAIL check-hook.sh  a failure leaves out earlier lines"; fail=1; }
+ckhook 0 '' '' '' "$p/src/a.py" 'no command set after a failure: still nothing'
+ckhook 0 'The check passes again' '' "$p" "$p/src/a.py" 'the first pass after a failure says so' MINNEL_CHECK_COMMAND="$ck_pass"
+ckhook 0 '' '' "$p" "$p/src/a.py" 'the pass after that is silent' MINNEL_CHECK_COMMAND="$ck_pass"
+ckhook 0 '' '' "$p" src/a.py 'a relative path is read against cwd' MINNEL_CHECK_COMMAND="$ck_pass"
+# The root: an edit in a worktree runs the check there, with a failure mark of its own; an edit in
+# an unrelated repository or outside any runs nothing; a project outside git runs in the project.
+ckhook 2 '' 'Check failed' "$ck_dir/wt" "$ck_dir/wt/a.py" 'an edit in a worktree runs in the worktree' MINNEL_CHECK_COMMAND="$ck_fail"
+ckhook 0 '' '' "$p" "$p/src/a.py" 'the worktree'"'"'s failure is not the main checkout'"'"'s' MINNEL_CHECK_COMMAND="$ck_pass"
+ckhook 0 'The check passes again' '' "$ck_dir/wt" "$ck_dir/wt/a.py" 'the worktree keeps its own failure mark' MINNEL_CHECK_COMMAND="$ck_pass"
+ckhook 0 '' '' '' "$ck_dir/unrel/a.py" 'an edit in an unrelated repository runs nothing' MINNEL_CHECK_COMMAND="$ck_fail"
+ckhook 0 '' '' '' "$ck_dir/elsewhere/a.py" 'an edit outside any repository runs nothing' MINNEL_CHECK_COMMAND="$ck_fail"
+ckhook 2 '' 'Check failed' "$ck_dir/nogit" "$ck_dir/nogit/sub/a.py" 'a project outside git runs in the project' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$ck_dir/nogit"
+ckhook 0 '' '' "$ck_dir/nogit" "$ck_dir/nogit/sub/a.py" 'outside git, a pass after a failure is silent' MINNEL_CHECK_COMMAND="$ck_pass" CLAUDE_PROJECT_DIR="$ck_dir/nogit"
+ckhook 0 '' '' '' "$ck_dir/elsewhere/a.py" 'a project outside git: an edit outside it runs nothing' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$ck_dir/nogit"
+ckhook 2 '' $'"$CK_LOG"; printf \'%s\\n\' \'a b\'; false' "$p" "$p/src/a.py" 'the command is printed as text' MINNEL_CHECK_COMMAND=$'pwd -P >> "$CK_LOG"; printf \'%s\\n\' \'a b\'; false'
+rm -rf "$ck_dir"
 
 exit $fail

@@ -1,6 +1,6 @@
 # Plan: 0.14.0   (approved 2026-12-02)
 
-**Status:** Stage 3 in progress; Stages 1 and 2 done.
+**Status:** Stage 4 in progress; Stages 1 to 3 done.
 
 ## Goal
 Ship the backlog's two 0.14.0 items. First, find by test what `claude plugin update --scope
@@ -53,8 +53,8 @@ No repository edits: this stage produces the facts Stage 2 writes down.
 - Acceptance: all-awks passes, with a doctor case failing when the advice reverts; `sh -n` is
   clean; both plugin validations pass; `zensical build --strict` is clean.
 
-## Stage 3 — the `PostToolUse` check hook   [current]
-- [ ] `plugin/scripts/check-hook.sh`, POSIX sh. It reads the command from `MINNEL_CHECK_COMMAND`
+## Stage 3 — the `PostToolUse` check hook   [done]
+- [x] `plugin/scripts/check-hook.sh`, POSIX sh. It reads the command from `MINNEL_CHECK_COMMAND`
       (set under `env` in `.claude/settings.json`, as the guards' settings are) and does nothing
       when it is unset. It runs the command with `sh -c` in the root:
       - the edited file's checkout when it shares `$CLAUDE_PROJECT_DIR`'s `--git-common-dir`
@@ -68,27 +68,27 @@ No repository edits: this stage produces the facts Stage 2 writes down.
         worktrees keep their own; outside git there is no mark and passes are silent
       - synchronous, so the result arrives with the edit; the docs say to keep the command quick
         (an async hook's result arrives a turn late and can't report beside the edit)
-- [ ] Wire it in `plugin/hooks/hooks.json` under `PostToolUse`, matcher `Write|Edit|MultiEdit`
+- [x] Wire it in `plugin/hooks/hooks.json` under `PostToolUse`, matcher `Write|Edit|MultiEdit`
       as the test-directory guard's; update the file's description
-- [ ] `guards.sh` cases: unset does nothing; a pass is silent; a failure exits 2 with the
+- [x] `guards.sh` cases: unset does nothing; a pass is silent; a failure exits 2 with the
       output's tail; the pass after a failure reports once; a worktree runs in the worktree; an
       edit in an unrelated repository runs nothing; a project outside git runs in the project
-- [ ] Appendix C: a paragraph on copying and wiring it without the plugin, as for
+- [x] Appendix C: a paragraph on copying and wiring it without the plugin, as for
       `plan-recovery.sh`; the settings excerpt's `format-and-test.sh` becomes this hook
-- [ ] Prose: §6's `PostToolUse` tier and §7's green-checkpoint line name the hook and what
+- [x] Prose: §6's `PostToolUse` tier and §7's green-checkpoint line name the hook and what
       prompts the commit; `docs/plugin.md`'s "What else is active" list, settings and tree; the
       has-run paragraph (new in 0.14.0, a starting point); `plugin/README.md`; the descriptions in
       `plugin.json` and `marketplace.json` if they list the hooks
-- [ ] `/minnel:scaffold` offers the test command it found as the check command and writes
+- [x] `/minnel:scaffold` offers the test command it found as the check command and writes
       `MINNEL_CHECK_COMMAND` under `env` on a yes — files: `plugin/skills/scaffold/SKILL.md`
-- [ ] CHANGELOG `Added` line; delete the backlog item
+- [x] CHANGELOG `Added` line; delete the backlog item
 - Acceptance: all-awks passes, each behaviour's case failing with it removed (the root switch's
   three mutations as `.claude/rules/plugin-scripts.md` says); `sh -n` is clean; validations pass;
   `zensical build --strict` is clean; a live `claude -p --plugin-dir plugin` run in a scratch
   project with a failing check shows Claude the failure, then the green line after a fix
   (recorded in Deviations).
 
-## Stage 4 — review and PR   [ ]
+## Stage 4 — review and PR   [current]
 - [ ] `minnel:code-reviewer` on the branch diff, findings fixed, Definition of Done walked
 - [ ] Push `feat/release-0.14.0` and open a PR against `main` (stacked on #66 until it merges)
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
@@ -131,6 +131,16 @@ No repository edits: this stage produces the facts Stage 2 writes down.
   are OK lines that say they decide nothing, since neither affects what loads. Local scope still
   matches the current checkout: local-scope installs in worktrees weren't tested. Five mutations
   each failed a case; all-awks ran 290 cases under awk, mawk and gawk.
+- 2026-12-02, Stage 3 — 18 `guards.sh` cases; eleven mutations of `check-hook.sh` (the root
+  switch's three among them) each failed one. The first set of cases let the early exit for an
+  unset command go; a case for removing the setting after a failure now catches it. The live run
+  (`claude -p --plugin-dir plugin`, 2.1.332, a scratch project with the command under `env`):
+  a write that failed the check reached Claude as "Check failed (exit 1)" with the command's
+  output and left the mark; the next write that passed got the "passes again" line. So the
+  project's `env` reaches plugin hooks in a `-p` session. A first attempt wrote the file in the
+  session's own scratchpad, outside the project, and the hook rightly ran nothing.
+  `docs/appendices/README.md` still says the plugin ships "the Appendix C guards": true, and it
+  didn't name the plan-recovery hook either, so it stays.
 
 ## Decisions
 - 2026-12-02 — the check command lives in `MINNEL_CHECK_COMMAND` under `env` — because the

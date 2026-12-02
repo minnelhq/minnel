@@ -6,6 +6,10 @@ versions follow SemVer.
 ## [Unreleased]
 
 ### Added
+- An optional `PostToolUse` check hook in the plugin (Appendix C): set `MINNEL_CHECK_COMMAND` to
+  a quick test, lint or type check, and after each edit it runs that command in the edited
+  file's checkout, shows Claude a failure, and says when the check passes again, a point to
+  commit at (§7). `/minnel:scaffold` asks for the command.
 - The plugin doc says which version a git worktree session loads when a project installs Minnel
   at project scope (the main checkout's, or in the desktop app the user-scope one when there is
   one), which update moves it, and that a worktree's own install entry decides nothing.

@@ -27,7 +27,7 @@ The guards are tripwires. They catch the slips an agent makes in passing: a blan
       {
         "matcher": "Edit|Write",
         "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format-and-test.sh" }
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-hook.sh" }
         ]
       }
     ]
@@ -36,6 +36,8 @@ The guards are tripwires. They catch the slips an agent makes in passing: a blan
 ```
 
 Quote `$CLAUDE_PROJECT_DIR` as above, so a project path with a space still runs.
+
+The `PostToolUse` entry is the plugin's check hook, `plugin/scripts/check-hook.sh`, which this appendix doesn't reproduce. After each `Write` or `Edit` it runs the command the project sets in `MINNEL_CHECK_COMMAND`, under `env` in `.claude/settings.json`: a targeted test, a lint or a type check. It runs the command in the edited file's checkout, so a worktree session checks the worktree. When the command fails, Claude sees it beside the edit with the last 30 lines of output. The first pass after a failure tells Claude the check is green again, a point to commit at (§7). With no command set, the hook does nothing. It runs before Claude's next step, so keep the command to seconds. Without the plugin, copy it from this repository to `.claude/hooks/check-hook.sh`, keep it executable, wire it as above, and set the command in `env` or on the script's `CMD=` line.
 
 The plugin's plan-recovery hook (§3) is `plugin/scripts/plan-recovery.sh`, which this appendix doesn't reproduce. Without the plugin, copy it from this repository to `.claude/hooks/plan-recovery.sh`, keep it executable, and wire it on two events beside the guards:
 
