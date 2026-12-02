@@ -5,6 +5,17 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- §1 and the template's working agreement (as `/minnel:scaffold` writes it) say to commit the
+  reviewer's memory notes on the branch. A session in a worktree writes them to that worktree,
+  and notes left uncommitted are lost when the worktree is removed.
+
+### Changed
+- The `code-reviewer` (Appendix A and the plugin's agent) sizes its review to the change's
+  blast radius and quotes the invariant it flags. It checks that tests stay off the network and
+  are deterministic unless the project allows otherwise, and that a claim that something can't
+  happen names what prevents it. Each finding gives its file:line where it has one.
+
 ## [0.9.1] - 2026-11-29
 
 ### Changed

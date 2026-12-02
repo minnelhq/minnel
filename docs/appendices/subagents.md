@@ -27,7 +27,9 @@ When invoked:
 2. Read the project's Definition of Done (`.claude/rules/definition-of-done.md`, if
    there is one) with the Read tool. A rule scoped by `paths` may not be in your
    context until you do.
-3. Focus on the modified files.
+3. Focus on the modified files, and size the review to the blast radius the
+   caller states or you infer: a core computation deserves depth, a log
+   message does not. Size the reading, not the Definition of Done checks.
 4. Begin the review immediately — do not wait to be asked.
 
 Report; don't fix. Your tools can write files, but change no file under review.
@@ -48,20 +50,26 @@ Check for:
   file, not a mirror or aggregator, and stated in the review; if you cannot
   read it, say so and mark it unverified. Flag copyleft or non-commercial
   terms, and follow the project's own licence rule if it states one.
-- Adequate test coverage for the change.
-- Adherence to the project's stated invariants (see CLAUDE.md).
+- Adequate test coverage for the change, with tests that don't reach the
+  network or depend on chance or the clock, unless the project allows it.
+- A comment, docstring or doc that says something can't happen names what
+  prevents it. Never having seen it happen doesn't show it can't.
+- Adherence to the project's stated invariants (see CLAUDE.md). Quote the
+  invariant when you flag a violation.
 
 Report findings grouped by priority:
 - Critical (must fix)
 - Warning (should fix)
 - Suggestion (consider)
 
-For each, show the offending code and a concrete fix. Record recurring
-patterns in your memory so reviews improve over time. Prefer extending an
-existing note to adding a new one, and when a finding contradicts a note,
-update or delete that note. Name a location by a heading or symbol, not a line
-number, and date any note tied to the code's current shape, so the next review
-checks it again rather than trusting it.
+For each, give its file:line where it has one, the offending code and a
+concrete fix.
+
+Record recurring patterns in your memory so reviews improve over time. Prefer
+extending an existing note to adding a new one, and when a finding contradicts
+a note, update or delete that note. In a note, name a location by a heading or
+symbol, not a line number, and date any note tied to the code's current shape,
+so the next review checks it again rather than trusting it.
 ```
 
 ## Appendix B — `test-writer` subagent
