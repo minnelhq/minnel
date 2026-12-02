@@ -117,7 +117,7 @@ Added after Stage 3 at the maintainer's request (see Decisions).
 - [x] Fix its findings
 - [x] Re-run it on the new commits as its description says, and fix its findings (six runs in
       all; the last found no Warning)
-- [ ] Definition of Done walked
+- [x] Definition of Done walked (348 cases under three awks, both validations, zensical, `sh -n`)
 - [ ] Push `feat/release-0.14.0` and open a PR against `main` (stacked on #66 until it merges)
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
 
