@@ -577,7 +577,9 @@ upd '' 'no repository in plugin.json: nothing' CLAUDE_PLUGIN_ROOT="$uc_dir/norep
 sleep 1; [ "$(uc_calls)" = 0 ]; uc_expect $? 'no repository in plugin.json: no lookup'
 printf '0.15.0\n' > "$cache"
 upd 'Minnel 0.15.0 is out' 'a fresh cache gives the latest release'
-[ "$(uc_calls)" = 0 ]; uc_expect $? 'a fresh cache: no lookup'
+sleep 1; [ "$(uc_calls)" = 0 ]; uc_expect $? 'a fresh cache: no lookup'
+printf '99.0.0 junk\n' > "$cache"
+upd '' 'a cache that holds no version number: nothing'
 # A stale cache: the hook answers from it at once, and refreshes it in the background.
 printf '0.12.0\n' > "$cache" && touch -t 202001010000 "$cache"
 start=$SECONDS

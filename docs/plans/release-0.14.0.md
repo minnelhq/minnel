@@ -115,7 +115,7 @@ Added after Stage 3 at the maintainer's request (see Decisions).
 ## Stage 5 — review and PR   [current]
 - [x] `minnel:code-reviewer` on the branch diff (Stages 1 to 3)
 - [x] Fix its findings
-- [ ] Re-run it on the new commits as its description says
+- [x] Re-run it on the new commits as its description says, and fix its findings
 - [ ] Definition of Done walked
 - [ ] Push `feat/release-0.14.0` and open a PR against `main` (stacked on #66 until it merges)
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
@@ -193,6 +193,15 @@ Added after Stage 3 at the maintainer's request (see Decisions).
   edits run the check side by side in one checkout (S3), and an edit through a symlinked folder
   runs the check where the link points (S4). Seven mutations of the fixes each fail a case; 339
   cases under each awk.
+- 2026-12-02, Stage 5 — the second review (0789833 and ff8a873) found no Critical. W1: the plugin
+  doc and the consistency hook's header now count four helper scripts the appendices only name.
+  W2, the update notice's missing appendix paragraph, is settled in the Definition of Done itself
+  (next commit). Taken from the suggestions: the timeout wording says only what the hooks reference
+  supports, that Claude Code stops waiting and drops the output (S1); the fresh-cache case waits
+  for a background lookup (S2); a junk-cache case pins the cache's version check (S3); the plugin
+  doc says which repository's tags the notice reads (S4); and the changelog wording (S5). Left: a
+  `credential.helper` guard on the lookups, moot while the repository is public, and the cosmetic
+  `v` a `MINNEL_LATEST_VERSION=v0.14.0` keeps. 340 cases under each awk.
 
 ## Decisions
 - 2026-12-02 — the check command lives in `MINNEL_CHECK_COMMAND` under `env` — because the
