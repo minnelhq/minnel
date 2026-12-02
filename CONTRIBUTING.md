@@ -49,8 +49,8 @@ claude plugin validate .
 
 When a script gains a behaviour, check that a case notices its removal. The mutation runner
 replaces a fixed string in a copy of the plugin and runs the suite on the copy; "survived" means
-no case failed. List the mutants and their results in the plan's Deviations, or in the PR
-description when there is no plan:
+no case failed. List the mutants and their results, with a one-line reason for each survivor you
+keep, in the plan's Deviations, or in the PR description when there is no plan:
 
 ```sh
 plugin/scripts/tests/mutate.sh scripts/check-hook.sh 'command -v jq >/dev/null 2>&1 || exit 0' ''

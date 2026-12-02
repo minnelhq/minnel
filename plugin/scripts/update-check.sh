@@ -11,9 +11,9 @@
 # it says nothing.
 #
 # When a newer release is out it prints a systemMessage, which the CLI shows the user. The
-# desktop app doesn't show one (seen on Claude Code 2.1.334, desktop app 7.37095.0), so when
-# CLAUDE_CODE_ENTRYPOINT is claude-desktop it also gives Claude additionalContext asking it to
-# pass the notice on.
+# desktop app doesn't show one (seen on desktop app 7.37095.0, which runs Claude Code 2.1.331),
+# so when CLAUDE_CODE_ENTRYPOINT is claude-desktop it also gives Claude additionalContext asking
+# it to pass the notice on.
 #
 # Settings: MINNEL_UPDATE_CHECK=off turns it off. MINNEL_LATEST_VERSION names the latest release
 # and skips the lookup, as in doctor.sh.

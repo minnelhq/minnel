@@ -601,11 +601,16 @@ upd '' 'no cache yet: nothing this session'
 for _ in 1 2 3 4 5; do [ -s "$cache" ] && break; sleep 1; done
 [ "$(cat "$cache" 2>/dev/null)" = 0.14.0 ]; uc_expect $? 'no data folder yet: the lookup makes it and fills the cache'
 rm -rf "$uc_dir"
-# hooks.json: the wiring the docs describe.
-jq -e '.hooks.SessionStart[] | select(any(.hooks[]; .command | endswith("/scripts/update-check.sh")))
-  | .matcher == "startup"' ../hooks/hooks.json >/dev/null; uc_expect $? 'hooks.json runs it at startup only'
-jq -e '.hooks.PostToolUse[] | .hooks[] | select(.command | endswith("/scripts/check-hook.sh")) | .timeout == 120' \
-  ../hooks/hooks.json >/dev/null && echo "ok   check-hook.sh  hooks.json gives it a 120-second timeout" ||
-  { echo "FAIL check-hook.sh  hooks.json gives it a 120-second timeout"; fail=1; }
+# hooks.json: the wiring the docs describe. Each compares the whole list of entries that run the
+# script, so wiring it into a second entry fails too.
+wired() { # event script jq-expression-per-entry: the list of that expression over every entry
+  jq -c --arg e "$1" --arg s "/scripts/$2" "[.hooks[\$e][] | select(any(.hooks[]; .command | endswith(\$s))) | $3]" \
+    ../hooks/hooks.json
+}
+[ "$(wired SessionStart update-check.sh .matcher)" = '["startup"]' ]
+uc_expect $? 'hooks.json runs it at startup only'
+[ "$(wired PostToolUse check-hook.sh '[.matcher, (.hooks[] | .timeout)]')" = '[["Write|Edit|MultiEdit",120]]' ] &&
+  echo "ok   check-hook.sh  hooks.json runs it after Write, Edit and MultiEdit, with a 120-second timeout" ||
+  { echo "FAIL check-hook.sh  hooks.json runs it after Write, Edit and MultiEdit, with a 120-second timeout"; fail=1; }
 
 exit $fail

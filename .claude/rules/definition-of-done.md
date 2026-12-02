@@ -60,10 +60,10 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       `commit-msg.sh` case that fails when the behaviour is removed. A behaviour is what a
       comment in the script, a doc or a commit message says it does, including a hook's matcher
       and timeout in `hooks/hooks.json`. A defensive line nothing claims (an environment
-      setting, a fallback) needs a case or a one-line reason in the list below. The author
-      checks each with `plugin/scripts/tests/mutate.sh` and lists the mutants, their results and
-      those reasons in the plan's Deviations (the PR description when there is no plan); the
-      reviewer adds only mutants that list leaves out.
+      setting, a fallback) needs a case, or a one-line reason in the mutant list described
+      next. The author checks each with `plugin/scripts/tests/mutate.sh` and lists the mutants,
+      their results and those reasons in the plan's Deviations (the PR description when there
+      is no plan); the reviewer adds only mutants that list leaves out.
       A new hook, or a change to what one prints, gets one live run in a Claude Code session,
       recorded with the Claude Code version in the plan or PR description: in the CLI, and in
       the desktop app too when the output is meant for the user. The suites stub Claude Code, so

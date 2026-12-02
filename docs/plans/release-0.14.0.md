@@ -169,19 +169,20 @@ Added after Stage 3 at the maintainer's request (see Decisions).
   session's own scratchpad, outside the project, and the hook rightly ran nothing.
   `docs/appendices/README.md` still says the plugin ships "the Appendix C guards": true, and it
   didn't name the plan-recovery hook either, so it stays.
-- 2026-12-02, Stage 4 — where a `SessionStart` hook's output lands (Claude Code 2.1.334): the CLI
-  shows a `systemMessage` to the user ("SessionStart:startup says: …"); the desktop app (7.37095.0)
-  shows nothing, but its `additionalContext` reaches Claude. Hooks see `CLAUDE_CODE_ENTRYPOINT` as
-  `cli` (interactive), `sdk-cli` (`-p`) and `claude-desktop`, so the script adds the context only
-  for the desktop app. The first version backgrounded a whole `&&` list, which held the hook's
-  output open until the lookup ended; the "doesn't wait" case caught it, and only the redirected
-  subshell goes to the background now. Thirteen mutations: twelve fail a case, one of them only
-  after a no-repository case was added; dropping `+ 0` in the version comparison survives because
-  it is equivalent (awk compares split fields as numbers). jq isn't checked separately: without it
-  the version reads empty and the script exits. Live runs: a CLI session with
-  `MINNEL_LATEST_VERSION=0.99.0` showed the notice, and a `-p` session's background lookup wrote
-  0.13.0 to the real data folder. Offline, the cached version still shows, so the step's "offline
-  it says nothing" became "the last version found stands" in the docs.
+- 2026-12-02, Stage 4 — where a `SessionStart` hook's output lands: the CLI (Claude Code 2.1.334)
+  shows a `systemMessage` to the user ("SessionStart:startup says: …"); the desktop app (7.37095.0,
+  which runs Claude Code 2.1.331) shows nothing, but its `additionalContext` reaches Claude.
+  Hooks see `CLAUDE_CODE_ENTRYPOINT` as `cli` (interactive), `sdk-cli` (`-p`) and
+  `claude-desktop`, so the script adds the context only for the desktop app. The first version
+  backgrounded a whole `&&` list, which held the hook's output open until the lookup ended; the
+  "doesn't wait" case caught it, and only the redirected subshell goes to the background now.
+  Thirteen mutations: twelve fail a case, one of them only after a no-repository case was added;
+  dropping `+ 0` in the version comparison survives because it is equivalent (awk compares split
+  fields as numbers). jq isn't checked separately: without it the version reads empty and the
+  script exits. Live runs: a CLI session with `MINNEL_LATEST_VERSION=0.99.0` showed the notice,
+  and a `-p` session's background lookup wrote 0.13.0 to the real data folder. Offline, the
+  cached version still shows, so the step's "offline it says nothing" became "the last version
+  found stands" in the docs.
 - 2026-12-02, Stage 5 — the review of Stages 1 to 3 found no Critical. Fixed: the check hook
   now runs in the project's subfolder when the project is one, and skips edits outside it (W1);
   cases now tell `cwd` from the project and check the command's stderr reaches the tail (W2), and
@@ -247,6 +248,14 @@ Added after Stage 3 at the maintainer's request (see Decisions).
   is why its notice named `/minnel-dev:doctor`. In the CLI, two enabled installs named `minnel`
   ran only one's hooks; the scratch project disabled `minnel@minnel` to get past it. The scratch
   marketplace, install, cache and folders were removed afterwards.
+- 2026-12-02, Stage 5 — the fourth review (b81f2a2 to 56fdd2f) found no Critical. W1 and S1: the
+  `hooks.json` cases now compare the whole list of entries that run each script, so the check
+  hook's matcher is pinned too. Mutants, `hooks/hooks.json`: the check hook's matcher
+  `Write|Edit|MultiEdit` → `Write`, caught; `update-check.sh` added to plan-recovery's entry as
+  well, caught. W2: the desktop observations name the app's Claude Code 2.1.331, not the CLI's
+  2.1.334, in `update-check.sh`, the plugin doc and the Stage 4 entry. S2 to S4: the consistency
+  hook's Check E header says what it compares, and the DoD and CONTRIBUTING say where a
+  survivor's reason goes. S6 is a backlog item. S5, an unwrapped commit body, stays.
 
 ## Decisions
 - 2026-12-02 — the check command lives in `MINNEL_CHECK_COMMAND` under `env` — because the

@@ -20,6 +20,11 @@ ISO YYYY-MM-DD.
 - A `commit-msg.sh` case that checks the scaffold hook's "no subject line" message — fix · value L
   · effort L — why now: `mutate.sh` showed that removing that branch goes unnoticed, since a later
   check still exits 1 (2026-12-02).
+- Say how the desktop app chooses a plugin copy, in `docs/plugin.md`'s worktree paragraph and in
+  CONTRIBUTING's live-run guidance — fix · value M · effort M — why now: a 0.14.0 live run showed
+  the app passes its own account-synced copy in place of a local install of the same name, and
+  the CLI ran only one of two enabled installs named `minnel`; Stage 1's desktop tests used
+  scratch plugins with no synced copy (2026-12-02).
 
 ## Later / maybe
 - Move version-observed operational notes out of `docs/methodology.md`, into `docs/plugin.md` or
