@@ -24,7 +24,9 @@ versions follow SemVer.
   timing; the other rituals stay yours to start. The repository's consistency hook expects
   `disable-model-invocation` on every plugin skill except `/accept` and `/minnel:doctor`.
 - The reviewer's re-run rule lives in its description (Appendix A). §7, the template and the
-  working agreement point to it rather than repeating the conditions.
+  working agreement point to it rather than repeating the conditions. It skips a re-run when the
+  new commits would count as a trivial branch on their own, or when a Warning fix takes its
+  suggested wording verbatim.
 
 ### Fixed
 - `/minnel:triage` (Appendix P) recounts any figure an item's *why now* states before keeping it.

@@ -11,7 +11,7 @@ The plugin ships this as `plugin/agents/code-reviewer.md`.
 ```markdown
 ---
 name: code-reviewer
-description: Expert code review specialist. Run once on the final branch diff before merging to the main branch, except on a branch the project's working agreement names as trivial. Re-run it on the new commits only, and only after a Critical fix, a Warning fix that changes code or published docs, or commits that aren't fixes for its findings or the reviewer's memory. Reports findings and leaves the fixes to the caller.
+description: Expert code review specialist. Run once on the final branch diff before merging to the main branch, except on a branch the project's working agreement names as trivial. Re-run it on the new commits only, and only after a Critical fix, a Warning fix that changes code or published docs, or commits that aren't fixes for its findings or the reviewer's memory. Skip the re-run when those commits would count as a trivial branch on their own, or when a Warning fix takes its suggested wording verbatim. Reports findings and leaves the fixes to the caller.
 tools: Read, Grep, Glob, Bash
 model: inherit
 memory: project

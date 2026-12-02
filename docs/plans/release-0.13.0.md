@@ -156,6 +156,10 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   0.4.0 (a1cce77). A review scoped to that commit (about 75 seconds) found one Warning, the
   test-directory guard dropped from the list without a word, and one Suggestion, a pronoun that
   read as 0.4.0; f2df6a2 fixed both with the reviewer's wording.
+- 2026-12-02, Stage 7 — the backlog item that came out of that, skipping a re-run when the new
+  commits would count as a trivial branch on their own or a Warning fix takes the reviewer's
+  wording verbatim, joined this release at the maintainer's request: one clause in the
+  reviewer's description and Appendix A, and the changelog's re-run line.
 
 ## Decisions
 - 2026-12-02 — the 0.14.0 items and the two small Unscheduled fixes ship in 0.13.0 — because the
