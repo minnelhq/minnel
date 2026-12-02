@@ -17,6 +17,9 @@ ISO YYYY-MM-DD.
 - Name `docs/plugin.md`'s has-run paragraph among the carriers in `.claude/rules/guard-changes.md`
   — chore · value L · effort L — why now: it names the guards and is the one carrier the rule
   lacks (found reviewing the rule on 2026-12-02).
+- A `commit-msg.sh` case that checks the scaffold hook's "no subject line" message — fix · value L
+  · effort L — why now: `mutate.sh` showed that removing that branch goes unnoticed, since a later
+  check still exits 1 (2026-12-02).
 
 ## Later / maybe
 - Move version-observed operational notes out of `docs/methodology.md`, into `docs/plugin.md` or

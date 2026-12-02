@@ -16,7 +16,8 @@
 #      flagged (fenced code blocks skipped, as for C);
 #   E) appendix–plugin drift — each artefact the plugin ships also appears in an
 #      appendix (or templates/), apart from four helper scripts the appendices only
-#      name (tests-dir-guard.sh, plan-recovery.sh, check-hook.sh, config-audit.sh), and the two copies
+#      name (tests-dir-guard.sh, plan-recovery.sh, check-hook.sh, config-audit.sh), the
+#      plugin-only doctor.sh and update-check.sh, and the tests, and the two copies
 #      must match once the intended differences in the PAIRS table are normalised away;
 #   F) a stale "Last updated" line — an edited doc whose "Last updated YYYY-MM-DD"
 #      is older than today's date (backtick-fenced code blocks skipped);

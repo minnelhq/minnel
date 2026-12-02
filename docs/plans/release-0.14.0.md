@@ -213,6 +213,30 @@ Added after Stage 3 at the maintainer's request (see Decisions).
   3), the update notice in the CLI (Stage 4). The desktop app loads the installed release rather
   than this branch, so the notice's desktop path was checked with a probe hook printing the same
   JSON (Stage 4): the app showed nothing of `systemMessage` and Claude received the context.
+- 2026-12-02, Stage 5 — the third review (673d5fe, 5f856dc) found no Critical. `mutate.sh` now
+  builds every mutant from one copy taken at the start, so an edit during a run can't reach a
+  mutant (W1); it rejects a FILE outside `plugin/` and strips a leading `./` (S1), avoids zsh's
+  read-only `status` (S2), and says it has no time limit (S3). The DoD's Plugin item names
+  `doctor.sh` and `update-check.sh` as scripts, counts a comment in the script and a hook's
+  `hooks.json` matcher and timeout as claims, and says where a reason goes (S5); CONTRIBUTING
+  gives the PR-description fallback (S6); the consistency hook's header lists the plugin-only
+  scripts and the tests (S7); the commit-msg gap is in the backlog (W5). Mutants under the new
+  rule, OLD → NEW in the file named (Stages 2 to 4 predate it and record counts only, W2):
+  - `update-check.sh`: `k = n > m ? n : m` → `k = m`, caught by a new case (a release with more
+    parts); `if mkdir -p "$DATA" 2>/dev/null && touch` → `if touch`, caught once the "no cache
+    yet" case starts with no data folder.
+  - `hooks/hooks.json`: `"matcher": "startup",` → `"matcher": "startup|resume|clear|compact",`
+    and the check hook's `"timeout": 120` removed, each caught by a new jq case on `hooks.json`.
+  - From the second review, through `mutate.sh`: `update-check.sh`'s version check on the cached
+    line (`sed -n '1s/…/\1/p'` → `sed -n 1p`), caught by the junk-cache case.
+  - Survivors, with their reasons (W3): `update-check.sh`'s `GIT_TERMINAL_PROMPT=0` removed
+    (stops a credential prompt on the terminal if the repository ever turns private; testing it
+    needs a terminal); `PLUGIN_ROOT=${CLAUDE_PLUGIN_ROOT:-…}` → `$CLAUDE_PLUGIN_ROOT`, and
+    `check-hook.sh`'s `PROJECT=${CLAUDE_PROJECT_DIR:-…}` → `$CLAUDE_PROJECT_DIR` (Claude Code
+    sets both for plugin hooks; the fallbacks serve a run by hand); `check-hook.sh`'s
+    `"") FILE="$BASE/." ;;` → `"") exit 0 ;;` (a `Write`, `Edit` or `MultiEdit` payload always
+    has `file_path`).
+  W4, a live run of the update notice itself in the desktop app, is settled below.
 
 ## Decisions
 - 2026-12-02 — the check command lives in `MINNEL_CHECK_COMMAND` under `env` — because the
