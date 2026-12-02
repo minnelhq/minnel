@@ -256,6 +256,13 @@ Added after Stage 3 at the maintainer's request (see Decisions).
   2.1.334, in `update-check.sh`, the plugin doc and the Stage 4 entry. S2 to S4: the consistency
   hook's Check E header says what it compares, and the DoD and CONTRIBUTING say where a
   survivor's reason goes. S6 is a backlog item. S5, an unwrapped commit body, stays.
+- 2026-12-02, Stage 5 — the fifth review (7df2981) found no Critical. W1: the `hooks.json` cases
+  read one event, so a script wired into a second event went unnoticed; they now list every
+  entry in every event, with the event's name. S1: plan-recovery's wiring gets the same case.
+  Mutants, `hooks/hooks.json`, all caught: `check-hook.sh` added to the `PreToolUse`
+  `Write|Edit|MultiEdit` entry; `update-check.sh` added to `PreCompact`; `|Write` added to
+  plan-recovery's `SessionStart` matcher. The reviewer's own, also caught: the check hook's
+  timeout changed to 60 or removed, and the update notice's matcher widened to `startup|resume`.
 
 ## Decisions
 - 2026-12-02 — the check command lives in `MINNEL_CHECK_COMMAND` under `env` — because the
