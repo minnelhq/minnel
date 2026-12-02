@@ -20,6 +20,9 @@ versions follow SemVer.
 - The plugin doc says which version a git worktree session loads when a project installs Minnel
   at project scope (the main checkout's, or in the desktop app the user-scope one when there is
   one), which update moves it, and that a worktree's own install entry decides nothing.
+- A mutation runner in the plugin's tests, `plugin/scripts/tests/mutate.sh`: it replaces a fixed
+  string in a copy of the plugin, runs the suite that covers the file, and reports whether a case
+  noticed.
 
 ### Fixed
 - `/minnel:doctor` run in a worktree checks the main checkout's project-scope entry, which
