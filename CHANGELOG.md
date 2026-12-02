@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-02
+
 ### Added
 - A plan-recovery hook in the plugin (§3). It names the active plan and its current stage when a
   session starts or resumes and after a compaction, and stays silent when no plan is active.
