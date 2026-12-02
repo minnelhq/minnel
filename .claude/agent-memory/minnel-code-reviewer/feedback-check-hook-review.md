@@ -24,10 +24,16 @@ Split from [[feedback-plugin-scripts-review]] on 2026-12-02 (feat/release-0.14.0
   project entry and a gone folder are OK lines. On review, deleting the `MAIN_P` fallback and
   matching local scope against `MAIN_P` both survived: no project-scope case in a non-git project,
   no local-scope case in a worktree.
-- **Subfolder-project class.** `doctor.sh`, `config-audit.sh`, `plan-recovery.sh` and
-  `check-hook.sh` all switch ROOT to `--show-toplevel`, so a session started in a repo subfolder
-  (`CLAUDE_PROJECT_DIR` = the subfolder) reads or runs at the repo root. Only
-  `tests-dir-guard.sh` uses `--show-prefix`. Probe any new root switch with a `mono/sub` project.
+- **Fixed in ff8a873** (re-review 2026-12-02): check-hook now appends the project's
+  `--show-prefix` to the edited checkout's toplevel and skips edits outside it; exits without jq;
+  `timeout: 120` in hooks.json. Mutations (drop prefix, drop the subfolder scope, drop the jq
+  check, the two doctor ones above) each fail a case. Open: Claude Code's docs say a timed-out
+  hook is cancelled and its output discarded, not whether the `sh -c` child dies, so "stops a
+  command after two minutes" was unverified.
+- **Subfolder-project class.** `doctor.sh`, `config-audit.sh` and `plan-recovery.sh` still
+  switch ROOT to `--show-toplevel`, so a session started in a repo subfolder
+  (`CLAUDE_PROJECT_DIR` = the subfolder) reads at the repo root. `tests-dir-guard.sh` and (since
+  ff8a873) `check-hook.sh` use `--show-prefix`. Probe any new root switch with a `mono/sub` project.
 
 **Why:** the check hook runs arbitrary project commands on every edit, so where it runs matters
 more than for the read-only scripts; these gaps only showed under execution.
