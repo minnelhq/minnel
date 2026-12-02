@@ -30,15 +30,19 @@ covers how to probe.
   §6 named `Tests/` on main until the 0.9.1 triage branch. Worktree shape (feat/release-0.12.0,
   2026-12-02): it walks up to the nearest existing dir, compares `--git-common-dir` with
   `CLAUDE_PROJECT_DIR`'s and rebuilds REL from `git -C "$DIR" rev-parse --show-prefix`. Git
-  resolves `..` physically, so the `*/../*` rejection no longer sees an existing-dir `..`: with
-  `src/link -> ../tests/deep`, `src/link/../x.py` passes (main blocked it). Probe that shape.
+  resolves `..` physically, so since 7e1f2b6 a raw `..` in the given path is rejected before git
+  runs (the `src/link/../x.py` symlink case is pinned); the later REL `..` arms are dead code. Not
+  covered: a symlink from `tests/` to outside the repo (textual REL, allowed, as on main).
 - **Plugin hooks beyond the guards.** `plan-recovery.sh` (SessionStart + PreCompact, from
   feat/release-0.12.0, 2026-12-02). Probes that found defects: a stage heading with `\c`/`\n`
   (it `echo`es file text; macOS `/bin/sh` and dash expand it), `cwd` inside an unrelated git repo
   (root taken from cwd with no common-dir check, unlike the guard and config-audit), a pointer
   line naming `docs/plans/README.md`, a plan whose `[current]` stage follows a `[not started]`
   one (the suite's fixtures never told `[current]` from "first not done"). Run the hook against
-  this repo's own backlog as a smoke test.
+  this repo's own backlog as a smoke test. All four fixed in 7e1f2b6, each pinned (mutation-
+  checked). Its root rule: cwd's checkout only when it shares the project's `--git-common-dir`,
+  but also whenever the project dir isn't a repo, so a non-repo project plus a `cd` into another
+  repo still reads that repo's plan (untested arm, flagged 2026-12-02); the guard has no such arm.
 - **Git guard decisions (allow/ask/block).** A test must tell exit 0 *with* "ask" JSON from a
   plain 0. Cases: `git commit -a`/`-am`/`--all` and clusters where `a` isn't first (`-qam`),
   global options before the subcommand (`git -C dir push`, `-c k=v`, `--no-pager`), mixed-case and
@@ -62,10 +66,9 @@ covers how to probe.
 - **`commit-msg.sh` isolation (since f41f2a0, 2026-11-25).** It exports `GIT_CONFIG_GLOBAL=/dev/null`
   and `GIT_CONFIG_NOSYSTEM=1`, so probe a hostile config through `HOME=<dir>` with a `.gitconfig`
   (`core.commentChar = ";"` failed main's comment-lines case and passes since), not through
-  `GIT_CONFIG_GLOBAL`, which the script overrides. `guards.sh` does not isolate: its worktree
-  fixtures (from 2026-12-02) commit under the caller's config, and `GIT_CONFIG_GLOBAL` with
-  `commit.gpgsign=true` and `gpg.program=false` failed the plan-recovery worktree case. Rerun the
-  suite that way whenever it gains a `git commit`.
+  `GIT_CONFIG_GLOBAL`, which the script overrides. `guards.sh` isolates the same way since 7e1f2b6
+  (2026-12-02); its fixtures pass identity with `-c user.name/email`. Still rerun it with
+  `HOME=<dir>` holding `commit.gpgsign=true`, `gpg.program=false` whenever it gains a `git commit`.
 - **The segmenter (`plugin/scripts/command-segments.awk`).** Both guards match on its output, so a
   shape it mis-splits is a silent miss. Probe with `printf '%s\n' "$cmd" | awk -f …` from a scratch
   script built with the Write tool (spell `git` via a variable), and compare against `main`'s
