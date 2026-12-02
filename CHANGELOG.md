@@ -5,6 +5,14 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- `/minnel:doctor`'s description names the question it answers best: which version of Minnel
+  runs.
+
+### Fixed
+- The plugin doc says which install a bare `claude plugin update` picks: inside a project with a
+  project-scope install, that one, so the user-scope install needs `--scope user`.
+
 ## [0.15.0] - 2026-12-02
 
 ### Changed
