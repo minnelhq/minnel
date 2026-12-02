@@ -227,7 +227,9 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
    - Decisions: log any made this session in the plan, or propose an ADR if significant.
    - Corrections: add anything I had to correct this session to the plan's Corrections
      section, one dated line each, without proposing a fix: /retro reads them across the
-     plan's sessions. With no active plan, list them in your closing message instead.
+     plan's sessions. If the plan has no Corrections section, add one after its Decisions,
+     as Appendix D's skeleton does. With no active plan, list them in your closing message
+     instead.
 2. Plan close-out: if the active plan's last stage is finished and every Definition of
    Done item passes, or is pending until merge (such as the review), close the plan.
    - Set its Status line to `**Status:** done (YYYY-MM-DD) — <outcome>`: today's date and

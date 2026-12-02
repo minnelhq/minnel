@@ -5,6 +5,10 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- `/wrap` (Appendix N) adds a Corrections section to a plan that lacks one, so a plan written
+  before the section existed still collects them.
+
 ## [0.14.0] - 2026-12-02
 
 ### Added
