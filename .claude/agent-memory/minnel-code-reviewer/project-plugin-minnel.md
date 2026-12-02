@@ -25,8 +25,8 @@ appendix and its plugin file is a defect class like a dangling §N.
   key returns to `drop_skill_keys`, an appendix losing it would pass again. How to mutation-test:
   see [[feedback-plugin-review]].
 - **Scripts with no appendix copy.** Check E's PAIRS pairs only the three Appendix C scripts.
-  `tests-dir-guard.sh`, `config-audit.sh` and `plan-recovery.sh` have no embedded copy; Appendices
-  B, L and C say how to wire them without the plugin. `doctor.sh` is plugin-only, in
+  `tests-dir-guard.sh`, `config-audit.sh`, `plan-recovery.sh` and `check-hook.sh` (0.14.0 branch)
+  have no embedded copy; Appendices B, L and C (C for both hooks) say how to wire them without it. `doctor.sh` is plugin-only, in
   `docs/plugin.md` with no letter, as `/minnel:scaffold` is (0.13.0 Decisions). A new plugin
   script: ask where a non-plugin adopter gets it, and whether the DoD's wiring rule is met.
 - **Counts of pairs.** Prefer prose with no PAIRS count; when prose states one, count the heredoc
