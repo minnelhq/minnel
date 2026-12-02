@@ -22,12 +22,19 @@ plugin's skills; these are the checked facts to hold them against.
     2.1.281); each worktree path has its own project-scope entry. The new version loads next
     session or after `/reload-plugins`.
   - Auto-update is off by default for a third-party marketplace.
+  - Worktree entries (caller's test, 2.1.332, 2026-12-02): a CLI session in a `git worktree add`
+    worktree writes its own project entry when the main checkout has a project-scope install.
+    Untested: desktop-app worktrees (docs: they read config from the main checkout's root), and
+    whether `update --scope project` run in a worktree moves that worktree's entry; doctor.sh's
+    own stale-entry WARN says a project-scope update "can act on" another entry. Hold
+    `docs/plugin.md`'s worktree paragraph and doctor's fix line against both.
   - Minimums (Claude Code CHANGELOG): in-session `/plugin install <p> --marketplace <src>` 2.1.275;
     shell `claude plugin install --marketplace` 2.1.292.
   - Unverified gap: a *fresh* install clones `main` at HEAD, so it can get unreleased plugin
     commits under the old version label.
 - **Loosening user-only skills (plugin doc "Install this plugin", as of 2026-11-25).** Since the
-  0.13.0 branch, `/minnel:accept` is Claude-run and the other six skills keep the key. Facts to
+  0.13.0 branch, `/minnel:accept` and `/minnel:doctor` are Claude-run and the other six skills
+  keep the key. Facts to
   check any prose against (skills docs fetched 2026-11-25): `${CLAUDE_PLUGIN_ROOT}` is substituted
   *only in plugin skills*, so a project copy of `retro` (which runs
   `${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh`) breaks; `scaffold` uses `${CLAUDE_SKILL_DIR}`

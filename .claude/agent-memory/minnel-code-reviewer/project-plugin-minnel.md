@@ -26,9 +26,9 @@ appendix and its plugin file is a defect class like a dangling §N.
   see [[feedback-plugin-review]].
 - **Scripts with no appendix copy.** Check E's PAIRS pairs only the three Appendix C scripts.
   `tests-dir-guard.sh`, `config-audit.sh` and `plan-recovery.sh` have no embedded copy; Appendices
-  B, L and C say how to copy and wire them without the plugin (B since the 0.13.0 branch). A new
-  plugin script: ask where a non-plugin adopter gets it, and whether the DoD's wiring paragraph
-  rule is met.
+  B, L and C say how to wire them without the plugin. `doctor.sh` is plugin-only, in
+  `docs/plugin.md` with no letter, as `/minnel:scaffold` is (0.13.0 Decisions). A new plugin
+  script: ask where a non-plugin adopter gets it, and whether the DoD's wiring rule is met.
 - **Counts of pairs.** Prefer prose with no PAIRS count; when prose states one, count the heredoc
   rows yourself (ADR 0004's first draft miscounted).
 - **"Has run here" claims** (plugin doc "Install this plugin", ADR 0004, and the repo-setup text in

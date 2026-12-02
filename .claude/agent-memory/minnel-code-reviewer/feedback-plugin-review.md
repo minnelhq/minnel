@@ -17,7 +17,8 @@ for the Appendix Q hook in [[feedback-commit-msg-review]].
   mutate one side, and pipe a synthetic payload into the hook under `dash` with
   `CLAUDE_PROJECT_DIR` set to the copy; expect exit 2. Cases: an extra frontmatter key on the
   plugin side, a body line on either side, a key added after B's `hooks:` block, a blank line
-  inside that block (must stay 0), a skill losing `disable-model-invocation: true`.
+  inside that block (must stay 0), a skill outside `CLAUDE_RUN_SKILLS` losing
+  `disable-model-invocation: true`.
 - **Normalisers should be one-sided and deny-list shaped.** One that keeps only allow-listed
   fields, or runs on both sides, hides drift. Ask which side a new one runs on and what it would
   hide. The plugin-side settings normaliser is marker-bounded: code between the markers is
