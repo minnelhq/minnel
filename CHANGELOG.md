@@ -6,36 +6,22 @@ versions follow SemVer.
 ## [Unreleased]
 
 ### Added
-- The plugin's plan-recovery hook (§3). At startup, on resume, after `/clear` and after a
-  compaction it names the active plan and its current stage, which Claude Code adds to the
-  context; before a compaction it asks the summary to keep them. It reads the pointer from the
-  backlog's Now section or `CLAUDE.md`'s Active plan section, and prints nothing when no plan is
-  active. Without the plugin, Appendix C says how to copy and wire it.
-  `MINNEL_PLAN_RECOVERY=off` turns it off, and `MINNEL_PLAN_POINTER` names another pointer file.
-- The repository's consistency hook gains Check H: it flags a tracked file that names a path
-  under `docs/` that git ignores. It also runs on `CLAUDE.md` and the Markdown under `.claude/`,
-  the reviewer's memory notes included, where it is the only check. The hook's skip for
-  gitignored files also works for a folder symlinked into a worktree, where git refuses to answer
-  for a path inside the link.
+- A plan-recovery hook in the plugin (§3). It names the active plan and its current stage when a
+  session starts or resumes and after a compaction, and stays silent when no plan is active.
+  Appendix C shows how to wire it without the plugin.
+- Check H in the repository's consistency hook flags a tracked file, `CLAUDE.md` and the Markdown
+  under `.claude/` included, that names a gitignored path under `docs/`.
 
 ### Changed
-- `test-writer` (Appendix B and the plugin's agent) finds the project's test command in the
-  Definition of Done or `CLAUDE.md`, and follows the existing tests' framework and layout. It
-  keeps tests off the network and deterministic unless the project allows otherwise, as the
-  reviewer checks. For a reported bug it writes the failing test first, and it reports a failure
-  instead of weakening, skipping or deleting an assertion.
+- `test-writer` (Appendix B) runs the project's own test command, follows its existing tests,
+  keeps tests offline and deterministic, and reports a failing assertion instead of weakening it.
 
 ### Fixed
-- The plugin's test-directory guard lets `test-writer` write tests in a worktree outside the main
-  checkout. In a desktop-app worktree session, or after `EnterWorktree`, Claude Code points
-  `CLAUDE_PROJECT_DIR` at the main checkout, and the guard used to treat every file in such a
-  worktree as outside the project. The retro's audit script reads the worktree it runs in, not
-  the main checkout.
-- §6 says what `$CLAUDE_PROJECT_DIR` names in a worktree session, and where a hook that reads the
-  edited files should take its root from.
-- §3 and §6 say a `PreCompact` hook can't add context: its output steers the compaction summary.
-  A `SessionStart` hook with the `compact` matcher restores the plan instead. They used to say a
-  `PreCompact` hook could re-inject the active stage and a `PostCompact` hook confirm it.
+- In a worktree session, the plugin's test-directory guard no longer blocks `test-writer` in a
+  worktree outside the main checkout, and the retro's audit script reads the worktree it runs in.
+  §6 says what `$CLAUDE_PROJECT_DIR` names there.
+- §3 and §6 no longer say a `PreCompact` hook can re-inject plan context: its output only steers
+  the compaction summary.
 
 ## [0.11.0] - 2026-12-02
 
