@@ -22,8 +22,9 @@ Always `git fetch`, compare `git rev-parse main origin/main`, and diff `origin/m
 
 **Greps against a commit.** Run `git grep -nE '<pattern>' <sha> -- <pathspecs>` in the real worktree rather than committing the extraction: the Minnel git guard blocks `git add -A` even in a scratch repo, and a blocked command runs none of its parts, so a `mktemp -d` in the same command never happens (seen 2026-11-24).
 
-**Scratch extraction.** The Minnel bash guard runs in review sessions and blocks `rm -rf`, so don't
-clear a scratch dir; extract into a fresh `mktemp -d "$SCRATCH/x.XXXX"` each time. The site build needs the main checkout's
+**Scratch extraction.** The Minnel bash guard runs in review sessions and blocks `rm -rf`, so never
+remove a scratch dir (recurred 2026-12-02, chore/retro-0.13.0: a cleanup `rm -rf` was blocked);
+extract into a fresh `mktemp -d "$SCRATCH/x.XXXX"` each time. The site build needs the main checkout's
 `.venv` (worktrees have none): `<main>/.venv/bin/zensical build --strict --clean` run from the
 extracted copy (seen 2026-11-24).
 
@@ -31,8 +32,8 @@ extracted copy (seen 2026-11-24).
 `tar`/`sed`/loops, or even one naming a `*-guard.sh` path, is refused as "too complex to verify".
 Run `git archive -o <scratch>/head.tar HEAD plugin` alone, then put probes in a script written with
 the Write tool and run `bash <script>`. The sandbox pins `TMPDIR`, so `env TMPDIR=… mktemp -d`
-still writes to `/var/folders/…/T/`: look there for leaked temp dirs, and remove the ones your
-probes made.
+still writes to `/var/folders/…/T/`: look there for leaked temp dirs, and list the ones your
+probes made in the report rather than removing them.
 
 **How to apply:** never switch the checkout back yourself (it belongs to the other session); say
 in the report that it moved. Run the site build and hook tests against the extracted copy.
