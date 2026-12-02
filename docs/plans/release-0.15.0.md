@@ -1,0 +1,83 @@
+# Plan: 0.15.0   (approved 2026-12-02)
+
+**Status:** Stage 1 not started.
+
+## Goal
+Ship the backlog's two 0.15.0 items. First, cut what a review costs: the reviewer accepts the
+author's recorded command runs instead of re-running them, and re-runs on a branch are capped.
+Second, find by test how Claude Code picks between two plugins of the same name (an
+account-synced copy against a local install in the desktop app; `--plugin-dir` against an enabled
+install in the CLI) and write it into the plugin doc and CONTRIBUTING. A minor release: one
+`feat`, one `fix`, plus the three `fix` lines already under Unreleased.
+
+## Out of scope
+- The Unscheduled items and everything under Later.
+- Measuring the saving. The 0.15.0 retro compares review runs and time against 0.14.0's six.
+- Changing `/accept` to write its evidence to a file.
+- Cutting 0.15.0. The maintainer cuts releases.
+
+---
+
+## Stage 1 — the reviewer's cost   [current]
+- [ ] Description (Appendix A and `plugin/agents/code-reviewer.md`, identical; Check E compares
+      them): a Critical fix always gets a re-run on the new commits; Warning fixes that change
+      code or published docs, and commits that aren't fixes, get one re-run at most between
+      them on the branch; the trivial-branch and verbatim-wording skips stay. After the cap, the
+      author checks fixes against their findings
+- [ ] Body, the Definition of Done bullet: run a command an item names only when the author's
+      recorded run is missing, or the files that command checks changed after the commit the
+      record names (`git diff <commit> HEAD -- <paths>`); otherwise cite the record
+- [ ] This repo's DoD: the author records each command run (suite, validation, build) with its
+      commit in the plan's Deviations, or the PR description when there is no plan, beside the
+      mutant list it already records there
+- [ ] Re-read the pointers for agreement, changing only what now misreads: §7's review bullet,
+      the working agreement, the template pair (`templates/CLAUDE.template.md` and the
+      scaffold's copy), `.claude/skills/add-section`, the DoD review item
+- [ ] Update the reviewer's memory note on review-cadence carriers to the new shape
+- [ ] CHANGELOG `Changed` line; delete the backlog item
+- Acceptance: `git grep "Run the commands an item names"` finds no copy; the consistency hook is
+  silent on each touched file; all-awks passes; both `claude plugin validate` runs pass;
+  `zensical build --strict` is clean.
+
+## Stage 2 — test how a plugin copy is chosen   [ ]
+No repository edits: this stage produces the facts Stage 3 writes down.
+- [ ] Ask `claude-code-guide` what the docs say on same-named plugins, `--plugin-dir` and
+      account-synced plugins; record what they say and don't
+- [ ] Back up `~/.claude/plugins/installed_plugins.json`. Two scratch copies of one plugin, each
+      with a `SessionStart` hook printing its own marker, from local `directory` marketplaces
+- [ ] Case A (CLI): both installed and enabled under one name. Which hooks run?
+- [ ] Case B (CLI): one installed, the other passed with `--plugin-dir`. Which runs? (This is
+      CONTRIBUTING's advice for trying an edit in this repo, where `minnel@minnel` is enabled.)
+- [ ] Case C (desktop app): a local install of `minnel` beside the account-synced copy. Confirm
+      from the app's log which one loads, and that a renamed copy sidesteps it
+- [ ] Remove the scratch entries, marketplaces and folders; diff the file against the backup
+- Acceptance: each case records what ran, with the Claude Code and app versions, in Deviations;
+  Minnel's entries match the backup.
+
+## Stage 3 — write down how a copy is chosen   [ ]
+- [ ] `docs/plugin.md`'s worktree paragraph: which copy the desktop app and the CLI load when two
+      share a name, as tested fact with the versions
+- [ ] CONTRIBUTING's `--plugin-dir` paragraph: what to do so the edited copy is the one that runs
+      (Case B's answer), and how to run a live check in the desktop app (rename the copy if
+      Case C holds)
+- [ ] `git grep` the paragraph's claims for other copies (the DoD's live-run sentence included)
+- [ ] CHANGELOG `Fixed` line; delete the backlog item
+- Acceptance: the consistency hook is silent; `zensical build --strict` is clean.
+
+## Stage 4 — review and PR   [ ]
+- [ ] `minnel:code-reviewer` on the branch diff (the installed 0.14.x description governs its
+      re-runs), findings fixed, Definition of Done walked
+- [ ] Push `feat/release-0.15.0` and open a PR against `main`
+- Acceptance: no Critical finding outstanding; every DoD item has its evidence.
+
+---
+
+## Deviations
+
+## Decisions
+- 2026-12-02 — a recorded run counts until the files it checks change, not until any new
+  commit — because a prose fix after the suite ran shouldn't send the reviewer back through
+  the suites, which is where the 0.14.0 review spent its time.
+- 2026-12-02 — the one-re-run cap covers Warning fixes and new work together; a Critical fix
+  stays outside it — because a Critical is the case a second look exists for. The risk is new
+  work after the cap going unreviewed; the author then checks it against the DoD.
