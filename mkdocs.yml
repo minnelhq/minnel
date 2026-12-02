@@ -44,6 +44,7 @@ theme:
 nav:
   - Home: index.md
   - Methodology: methodology.md
+  - Field notes: field-notes.md
   - Worked example: worked-example.md
   - Appendices:
       - Overview: appendices/README.md
@@ -76,5 +77,4 @@ markdown_extensions:
 
 # Link checking: Zensical warns by default on a link to a missing page or anchor, and CI runs
 # `zensical build --strict`, which fails the build on any warning (ADR 0003). A plain local
-# `zensical serve` or `build` only warns. The one illustrative dangling link in
-# docs/worked-example.md sits inside a code fence, so it is never parsed.
+# `zensical serve` or `build` only warns. A link inside a code fence is never parsed.

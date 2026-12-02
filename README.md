@@ -62,6 +62,7 @@ at a time as they earn their place.
 ## Read more
 
 - [The methodology](docs/methodology.md): what each piece is for, and why.
+- [Field notes](docs/field-notes.md): Claude Code detail that changes with its version, dated.
 - [Worked example](docs/worked-example.md): one real task traced end to end.
 - [Minnel as a plugin](docs/plugin.md): installing, updating and packaging your own.
 

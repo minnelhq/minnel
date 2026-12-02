@@ -36,8 +36,8 @@ review doesn't cover.
   git-ignore). Build with the main checkout's `.venv/bin/zensical build --strict --clean`.
 - The DoD's `paths:` must cover any new site, build or CI config file, and agree with the
   site-build item's trigger list.
-- `docs/worked-example.md` keeps a dangling link (`does/not/exist.md`) inside a code fence on
-  purpose; outside a fence `--strict` fails.
+- A link inside a code fence isn't parsed; outside one, a dangling link fails `--strict`. The
+  worked example's fenced `does/not/exist.md` went with its 2026-12-02 rewrite.
 - Files outside `docs_dir` (the template, the changelog, `.claude/` files) are linked by absolute
   GitHub blob URLs at `minnelhq/minnel`. The repo moved there from
   `tcrossland/claude-code-methodology` on 2026-11-25; ADRs, archived plans and released changelog
