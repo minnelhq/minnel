@@ -39,8 +39,10 @@ Split from [[feedback-plugin-review]] on 2026-12-02.
   2.1.332; the stub only covers a non-GitHub marketplace, so the `git ls-remote` path is untested.
   Since the 0.15.0 branch it compares the running copy's `plugin.json` version with the deciding
   installs. A real `claude plugin list --json` (2.1.334, 2026-12-02) also lists the account-synced
-  copy as id `minnel@synced`, `scope: "synced"`; the jq scope filter keeps it out, but no case
-  holds such an entry, so dropping the filter survived `mutate.sh`. Probe a synced entry.
+  copy as id `minnel@synced`, `scope: "synced"`; the jq scope filter keeps it out. Since 47b6f05
+  a `guards.sh` case holds such an entry and the filter mutant is caught, but only by the
+  `!synced-scope entry` assertion: the entry has no `projectPath`, so the gone-folder branch
+  skips it with or without the filter, and the WARN case beside it pins nothing extra.
 - **Shells and `echo` (2026-11-24).** `guards.sh` is bash-only and re-execs under bash when run by
   dash or a POSIX-mode bash. Probe it under `sh`, `dash`, `zsh`, `bash --posix`, and
   `POSIXLY_CORRECT=1` (bash re-enters POSIX mode from that variable). On macOS the POSIX-mode bash

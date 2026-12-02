@@ -172,10 +172,24 @@ No repository edits: this stage produces the facts Stage 3 writes down.
   marketplace name and the doubled hooks. The plan's "account marketplace named `minnel`" stands:
   the synced manifest's `marketplaceName` is `minnel`, though the CLI lists the copy as
   `minnel@synced`.
-- 2026-12-02, Stage 5 — runs on the fixes' tree (its commit is the next on the branch): all-awks
+- 2026-12-02, Stage 5 — runs on 47b6f05's tree (run before the commit): all-awks
   passed (360 cases under awk 20200816, mawk 1.3.4 and gawk 5.4.2); both `claude plugin
   validate` runs passed; `zensical build --strict` found no issues; the consistency hook was
   silent on each touched file.
+
+- 2026-12-02, Stage 5 — the re-run (b935999 to 47b6f05), the branch's one under the cap, found
+  no Critical and confirmed all eight fixes. W1: the adopter DoD (both copies) records each
+  command "this list names", since the lint item follows the review item. S1: the two copies and
+  §7 say which commit a pre-commit run cites, and that the record counts while the files a
+  command checks are unchanged. S2: the plugin doc's and plugin README's update notes apply only
+  when Minnel is synced. S3: CONTRIBUTING drops the unobserved "startup messages appear twice".
+  S4: the CHANGELOG says "the last re-run"; the record above names 47b6f05, and the DoD lets a
+  record committed with its tree say "this commit". The line-440 `guards.sh` case stays: it adds
+  no coverage of the scope filter, but it states the running-copy result with a synced entry.
+  The author checked these fixes against the findings, as the cap leaves them.
+- 2026-12-02, Stage 5 — runs on this commit: all-awks passed (360 cases under awk 20200816,
+  mawk 1.3.4 and gawk 5.4.2); both `claude plugin validate` runs passed; `zensical build
+  --strict` found no issues; the consistency hook was silent on each touched file.
 
 ## Decisions
 - 2026-12-02 — a recorded run counts until the files it checks change, not until any new

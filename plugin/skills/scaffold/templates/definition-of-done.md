@@ -9,9 +9,10 @@ until you have checked each one and can say which command or evidence confirms i
       final branch diff before merge, with no Critical findings outstanding; skipped for a
       trivial branch if the project's working agreement names what counts. Until the branch is
       ready to merge, report this item as *pending*, not FAIL. Before it runs, record each
-      command above that you ran, with its result and the commit it ran on, in the plan's
-      Deviations or the PR description; the reviewer cites that record rather than run the
-      command again.
+      command this list names that you ran, with its result and the commit it ran on (for a
+      run made before committing, the commit that holds that tree), in the plan's Deviations
+      or the PR description. While the files a command checks are unchanged, the reviewer
+      cites that record rather than run the command again.
 - [ ] No new lint/format violations (`<lint command>`).
 - [ ] Project invariants in CLAUDE.md still hold.
 - [ ] Active plan in `docs/plans/` updated: current stage advanced, items ticked or deviations recorded.

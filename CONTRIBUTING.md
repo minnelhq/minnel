@@ -30,8 +30,8 @@ app chooses). For a live run there, copy `plugin/` to a scratch folder and chang
 folder whose `.claude-plugin/marketplace.json` lists the copy under a marketplace name other than
 `minnel`, added with `claude plugin marketplace add <folder>`, then
 `claude plugin install minnel-dev@<marketplace name>`. It loads beside the synced copy, with its
-skills under the new name, and both copies' hooks run: each `Bash` call meets both sets of guards,
-and startup messages appear twice. Remove the install, marketplace and folder afterwards.
+skills under the new name, and both copies' hooks run: each `Bash` call meets both sets of
+guards. Remove the install, marketplace and folder afterwards.
 
 The Markdown has no build or test step. The `PostToolUse`
 [consistency hook](.claude/hooks/docs-consistency.sh), a script Claude Code runs after each edit,
