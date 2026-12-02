@@ -202,6 +202,17 @@ Added after Stage 3 at the maintainer's request (see Decisions).
   doc says which repository's tags the notice reads (S4); and the changelog wording (S5). Left: a
   `credential.helper` guard on the lookups, moot while the repository is public, and the cosmetic
   `v` a `MINNEL_LATEST_VERSION=v0.14.0` keeps. 340 cases under each awk.
+- 2026-12-02, Stage 5 — the Definition of Done's Plugin item changed on this branch, which also
+  settles the second review's W2. `plugin/scripts/tests/mutate.sh` runs a fixed-string mutant
+  against a copy of the plugin: on `check-hook.sh`'s jq exit it reported "caught" (about 40 s with
+  the unchanged run first), on `update-check.sh`'s `GIT_TERMINAL_PROMPT=0` "survived", and an OLD
+  that appears twice is refused before any suite runs. A mutant of the scaffold's `commit-msg`
+  hook ran `commit-msg.sh` (about 10 s) and survived: no case checks the "no subject line"
+  message, since a later check still exits 1. That gap predates this branch and is left for the
+  backlog. The new live-run rule on this branch: the check hook ran live in a `-p` session (Stage
+  3), the update notice in the CLI (Stage 4). The desktop app loads the installed release rather
+  than this branch, so the notice's desktop path was checked with a probe hook printing the same
+  JSON (Stage 4): the app showed nothing of `systemMessage` and Claude received the context.
 
 ## Decisions
 - 2026-12-02 — the check command lives in `MINNEL_CHECK_COMMAND` under `env` — because the
@@ -214,6 +225,12 @@ Added after Stage 3 at the maintainer's request (see Decisions).
   then re-runs on the new commits.
 - 2026-12-02 — the update notice is plugin-only, with no appendix paragraph — because it checks
   the plugin's own version, as `/minnel:doctor` does.
+- 2026-12-02 — the Definition of Done's Plugin item changes on this branch, at the maintainer's
+  request: plugin-only scripts are exempt from the appendix paragraph, a behaviour is what a
+  header, doc or commit message claims, mutants are checked with a shared runner and listed once,
+  and a new hook gets a live run — because 0.13.0 and 0.14.0 each settled the exemption by a plan
+  decision, the author and the reviewer ran the same mutants twice, and only a live run found
+  where a `SessionStart` hook's output lands.
 - 2026-12-02 — the notice compares the loaded copy's own version, not the install entries —
   because Stage 1 showed which entry loads differs between the CLI and the desktop app, and the
   loaded copy's `plugin.json` is right in both.

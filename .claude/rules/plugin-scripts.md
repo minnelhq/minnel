@@ -13,5 +13,6 @@ repository, and a project that isn't one. The review found this missing twice, i
 
 - Copy the `--git-common-dir` comparison from `config-audit.sh`, `plan-recovery.sh` or
   `doctor.sh` rather than writing a new one.
-- Check each mutation fails at least one case: removing the switch must fail the worktree case,
-  and making it unconditional must fail the unrelated-repository and not-a-repo cases.
+- Check each mutation fails at least one case with `plugin/scripts/tests/mutate.sh`: removing the
+  switch must fail the worktree case, and making it unconditional must fail the
+  unrelated-repository and not-a-repo cases.
