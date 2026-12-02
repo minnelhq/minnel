@@ -5,6 +5,13 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- A project can keep its working agreement in `.claude/rules/working-agreement.md` instead of
+  `CLAUDE.md` (§1). The `code-reviewer` and the Definition of Done (Appendices A and E) refer to
+  "the project's working agreement" wherever it lives, and `/minnel:scaffold` leaves the
+  section out of `CLAUDE.md` when the rules file exists. The template's agreement points at the
+  invariants and commands "in `CLAUDE.md`", not "above", so it reads the same in either place.
+
 ### Fixed
 - The template's review bullet and the Definition of Done skeleton (Appendix E), and
   `/minnel:scaffold`'s copies of both, name `minnel:code-reviewer` first. They used to lead with

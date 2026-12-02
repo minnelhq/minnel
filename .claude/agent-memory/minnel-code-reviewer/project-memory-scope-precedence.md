@@ -1,6 +1,6 @@
 ---
 name: project-memory-scope-precedence
-description: The §1 context table loading column and "No automatic precedence between scopes" note — what they claim, how verified, and the traps (user rules, rules without paths, "project rules" ambiguity)
+description: The §1 context table loading column and "No automatic precedence between scopes" note — what they claim, how verified, and the traps (user rules, rules without paths, "project rules" ambiguity), plus where a project may keep its working agreement
 metadata:
   type: project
 ---
@@ -30,8 +30,23 @@ context on 2026-11-23. Any prose asserting it rests on observation, not the cite
 - "Project rules" is ambiguous in §1: the table's second row is literally "Project rules +
   invariants" (`CLAUDE.md`), but prose also uses it for `.claude/rules/`. Flag it where it matters.
 - The working-agreement wording ("apply alongside these; neither scope automatically overrides
-  the other, so keep them consistent") lives in `CLAUDE.md`, `templates/CLAUDE.template.md` and
-  the scaffold's template copy (Check E pair). Grep `apply alongside` to catch a stranded copy,
+  the other, so keep them consistent") lives in this repo's `.claude/rules/working-agreement.md`
+  (moved from `CLAUDE.md` 2026-12-02), `templates/CLAUDE.template.md` and the scaffold's template
+  copy (Check E pair). This repo's copy named only `~/.claude/CLAUDE.md` as of 2026-12-02. Grep `apply alongside` to catch a stranded copy,
   and check each names both `~/.claude/CLAUDE.md` and `~/.claude/rules/`, as §1 does.
+- Since 2026-12-02 (branch feat/working-agreement-in-rules) §1's "Keep a Working agreement"
+  paragraph lets a project keep it in `.claude/rules/working-agreement.md` (no `paths`; line 190
+  of code.claude.com/docs/en/memory.md, re-checked 2026-12-02, says such rules load at launch
+  "with the same priority as `.claude/CLAUDE.md`"). Shipped text says "the project's working
+  agreement"; `git grep -n -i "agreement in"` finds any copy still assuming `CLAUDE.md`. The
+  template's agreement says "an invariant in `CLAUDE.md`" and "the commands in `CLAUDE.md`", so
+  it reads right in either place; a reintroduced "above" is a finding.
+- Same branch: this repo's own agreement moved to `.claude/rules/working-agreement.md` (no
+  `paths`; an HTML comment says why). Observed on CLI v2.1.332 with `claude -p --tools ""`: a
+  fresh session has it in context at launch, and the block HTML comment is stripped before
+  injection. The DoD review item and `add-section` step 5 point at the rules file. Grep
+  `working agreement in` and `agreement (` to catch a pointer still saying `CLAUDE.md`. Rituals
+  (`triage`, `wrap`) say the active-plan pointer lives "where `CLAUDE.md` says": still true,
+  since the Active plan section stays in `CLAUDE.md`.
 
 See [[feedback-recurring-defects]] item 9.
