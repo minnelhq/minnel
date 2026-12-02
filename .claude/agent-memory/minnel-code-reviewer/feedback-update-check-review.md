@@ -25,6 +25,9 @@ adds `additionalContext` (the desktop app doesn't show `systemMessage`).
 - **Docs facts (hooks/plugins reference, 2026-12-02):** `CLAUDE_PLUGIN_DATA` is exported to hook
   commands and survives updates; `network.hosts` "doesn't allow or block any host" (declaration
   only); command hooks run in their own session with no controlling terminal.
+- **Version claims:** the desktop app bundles its own Claude Code, listed as a folder name under
+  `~/Library/Application Support/Claude/claude-code/` (2.1.331 for app 7.37095.0, 2026-12-02);
+  `claude --version` gives the CLI's. A desktop observation stamped with the CLI's version is wrong.
 - The developer's session is the desktop app, so a hand run prints `additionalContext` unless
   `CLAUDE_CODE_ENTRYPOINT` is unset; guards.sh unsets it.
 
