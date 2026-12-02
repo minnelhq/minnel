@@ -75,7 +75,9 @@ other, so keep them consistent.
   changes code or published docs, or when the branch gains commits beyond fixes for its
   findings and the reviewer's memory, pointing it at the new commits; check any other
   fix against its finding yourself. <Keep one: "There is no second reviewer; this is
-  it." or "The subagent runs before the human review.">
+  it." or "The subagent runs before the human review."> Commit the reviewer's memory
+  notes (`.claude/agent-memory/`) on the branch: in a worktree, uncommitted notes are
+  lost when the worktree is removed.
   <Optional: name the trivial branches that skip review, e.g. typo-only prose
   fixes; delete if none do.>
 - **Verify, don't assume.** Run the commands above to confirm a change works, and check
