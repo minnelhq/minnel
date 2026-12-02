@@ -1,6 +1,6 @@
 # Plan: 0.13.0   (approved 2026-12-02)
 
-**Status:** in progress — Stage 2 of 7
+**Status:** in progress — Stage 3 of 7
 
 ## Goal
 Ship the backlog's 0.13.0 and 0.14.0 items with the two small Unscheduled fixes: `/minnel:doctor`;
@@ -29,24 +29,24 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
 - Acceptance: the skill and Appendix P bodies match; all-awks passes, the symlink case failing
   with the fix reverted; `sh -n` and `bash -n` are clean; both plugin validations pass.
 
-## Stage 2 — the reviewer's re-run rule, stated once   [current]
-- [ ] Recount the copies first: the backlog names six (the working agreement, the template, §7,
+## Stage 2 — the reviewer's re-run rule, stated once   [done]
+- [x] Recount the copies first: the backlog names six (the working agreement, the template, §7,
       Appendix A, the plugin agent's description); also check Appendix E's DoD line and the
       repository's `add-section` skill
-- [ ] The rule's home is the `code-reviewer` agent's `description` (plugin agent and Appendix A,
+- [x] The rule's home is the `code-reviewer` agent's `description` (plugin agent and Appendix A,
       identical), shortened to one sentence: run once on the final branch diff before merge;
       re-run on the new commits only after a Critical fix, a Warning fix to code or published
       docs, or commits that aren't fixes for its findings
-- [ ] Elsewhere, one clause pointing to it: §7 keeps the why (the only second reader, trivial
+- [x] Elsewhere, one clause pointing to it: §7 keeps the why (the only second reader, trivial
       branches named in advance) and drops the conditions; the template and this repository's
       working agreement say to re-run it as its description says — files:
       `docs/methodology.md`, `templates/CLAUDE.template.md`, `docs/appendices/subagents.md`,
       `plugin/agents/code-reviewer.md`, `.claude/rules/working-agreement.md`, any other copy
-- [ ] CHANGELOG `Changed` line; delete the backlog item
+- [x] CHANGELOG `Changed` line; delete the backlog item
 - Acceptance: a grep finds the conditions only in the agent's description and Appendix A; the two
   descriptions are identical; validations pass; `zensical build --strict` is clean.
 
-## Stage 3 — Claude runs `/accept`   [not started]
+## Stage 3 — Claude runs `/accept`   [current]
 - [ ] Drop `disable-model-invocation` from `/accept`; its description says to run it before
       reporting a stage or change done; reword the body's "you will not do this for me unless
       asked" — files: `plugin/skills/accept/SKILL.md`, Appendix K
@@ -110,6 +110,10 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
 ---
 
 ## Deviations
+- 2026-12-02, Stage 2 — the recount found the template pair as two identical files
+  (`templates/` and the scaffold's copy), so six files held the conditions, as the backlog said.
+  The working agreement keeps one repository-specific gloss: what "code" and "published doc"
+  mean here.
 
 ## Decisions
 - 2026-12-02 — the 0.14.0 items and the two small Unscheduled fixes ship in 0.13.0 — because the

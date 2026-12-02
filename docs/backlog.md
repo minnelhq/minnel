@@ -27,9 +27,6 @@ ISO YYYY-MM-DD.
   user-only paragraph and table follow — feat · value M · effort L — why now: as a user-only
   skill it falls out of use, and its two distinct checks (per-item evidence, the stage's
   acceptance criteria) go with it; it is read-only, and the plan's state shows when it is due.
-- State the reviewer's re-run rule once, shorter, and point to it — debt · value M · effort L —
-  why now: six copies (the working agreement, the template pair, §7, Appendix A and the plugin
-  agent's description) can drift, and applying the rule took judgement on each re-run.
 - Give the "corrected twice" question one owner: `/wrap` records the session's corrections in
   the plan without proposing fixes, and `/retro` reads them across every session of the plan,
   then proposes fixes and prunes. Then draw the rituals' four cadences (task, session, plan,

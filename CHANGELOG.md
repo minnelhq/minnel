@@ -5,6 +5,10 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- The reviewer's re-run rule lives in its description (Appendix A). §7, the template and the
+  working agreement point to it rather than repeating the conditions.
+
 ### Fixed
 - `/minnel:triage` (Appendix P) recounts any figure an item's *why now* states before keeping it.
 - The plugin's test-directory guard no longer lets `test-writer` write through a `tests/` symlink
