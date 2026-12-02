@@ -8,6 +8,8 @@ versions follow SemVer.
 ### Changed
 - `/wrap` (Appendix N) adds a Corrections section to a plan that lacks one, so a plan written
   before the section existed still collects them.
+- The reviewer (Appendix A) removes its scratch folders with `chmod -R u+w` then `rm -r`, which
+  the bash guard allows.
 
 ## [0.14.0] - 2026-12-02
 
