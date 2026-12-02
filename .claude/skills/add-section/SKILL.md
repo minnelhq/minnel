@@ -48,8 +48,8 @@ stale count ("sixteen") or range ("A–Q"), so those are on you.
      | CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/docs-consistency.sh; echo "exit=$?"
    ```
 5. **Run the `minnel:code-reviewer` subagent** on the branch diff before merge, as the working
-   agreement in `CLAUDE.md` says, and fix any Critical or Warning. Re-run it only where that
-   agreement says to; check any other fix against its finding yourself.
+   agreement (`.claude/rules/working-agreement.md`) says, and fix any Critical or Warning. Re-run
+   it only where that agreement says to; check any other fix against its finding yourself.
 
 ## Out of scope
 

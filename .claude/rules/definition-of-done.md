@@ -70,8 +70,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       runs on a push to `main` or a manual run on `main`, never on a pull request; ADR 0005).
 - [ ] **`minnel:code-reviewer` subagent run on the final branch diff before merge**, with no
       Critical findings outstanding: once per branch, not per change, and not for a trivial branch
-      (the working agreement in `CLAUDE.md` says what counts). Until the branch is ready to merge,
-      report this item as *pending*, not FAIL.
+      (the working agreement in `.claude/rules/working-agreement.md` says what counts). Until the
+      branch is ready to merge, report this item as *pending*, not FAIL.
 - [ ] **Active plan in `docs/plans/` advanced** if one is live (stage, ticked steps, deviations).
 
 If any item cannot be met, stop and say so rather than working around it.
