@@ -20,6 +20,11 @@ ISO YYYY-MM-DD.
   agreement are found (and the agreement's file has no `paths:`), gitignored agent memory, and
   whether `jq` is installed — feat · value H · effort M — why now: each of these was found by
   hand on 2026-12-02 while moving installs to 0.10.0.
+- Give the "corrected twice" question one owner: `/wrap` records the session's corrections in
+  the plan without proposing fixes, and `/retro` reads them across every session of the plan,
+  then proposes fixes and prunes — fix · value M · effort M — why now: both rituals ask the
+  question, often back to back when a plan ends with the session, yet `/wrap` leaves its answer
+  in chat and `/retro` sees only its own session's transcript (Appendices L and N, §9).
 - State the reviewer's re-run rule once, shorter, and point to it — debt · value M · effort L —
   why now: six copies (the working agreement, the template pair, §7, Appendix A and the plugin
   agent's description) can drift, and applying the rule took judgement on each re-run.
