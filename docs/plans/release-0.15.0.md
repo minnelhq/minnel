@@ -1,6 +1,6 @@
 # Plan: 0.15.0   (approved 2026-12-02)
 
-**Status:** Stage 1 not started.
+**Status:** Stage 1 done; Stage 2 next.
 
 ## Goal
 Ship the backlog's two 0.15.0 items. First, cut what a review costs: the reviewer accepts the
@@ -18,28 +18,28 @@ install in the CLI) and write it into the plugin doc and CONTRIBUTING. A minor r
 
 ---
 
-## Stage 1 — the reviewer's cost   [current]
-- [ ] Description (Appendix A and `plugin/agents/code-reviewer.md`, identical; Check E compares
+## Stage 1 — the reviewer's cost   [done]
+- [x] Description (Appendix A and `plugin/agents/code-reviewer.md`, identical; Check E compares
       them): a Critical fix always gets a re-run on the new commits; Warning fixes that change
       code or published docs, and commits that aren't fixes, get one re-run at most between
       them on the branch; the trivial-branch and verbatim-wording skips stay. After the cap, the
       author checks fixes against their findings
-- [ ] Body, the Definition of Done bullet: run a command an item names only when the author's
+- [x] Body, the Definition of Done bullet: run a command an item names only when the author's
       recorded run is missing, or the files that command checks changed after the commit the
       record names (`git diff <commit> HEAD -- <paths>`); otherwise cite the record
-- [ ] This repo's DoD: the author records each command run (suite, validation, build) with its
+- [x] This repo's DoD: the author records each command run (suite, validation, build) with its
       commit in the plan's Deviations, or the PR description when there is no plan, beside the
       mutant list it already records there
-- [ ] Re-read the pointers for agreement, changing only what now misreads: §7's review bullet,
+- [x] Re-read the pointers for agreement, changing only what now misreads: §7's review bullet,
       the working agreement, the template pair (`templates/CLAUDE.template.md` and the
       scaffold's copy), `.claude/skills/add-section`, the DoD review item
-- [ ] Update the reviewer's memory note on review-cadence carriers to the new shape
-- [ ] CHANGELOG `Changed` line; delete the backlog item
+- [x] Update the reviewer's memory note on review-cadence carriers to the new shape
+- [x] CHANGELOG `Changed` line; delete the backlog item
 - Acceptance: `git grep "Run the commands an item names"` finds no copy; the consistency hook is
   silent on each touched file; all-awks passes; both `claude plugin validate` runs pass;
   `zensical build --strict` is clean.
 
-## Stage 2 — test how a plugin copy is chosen   [ ]
+## Stage 2 — test how a plugin copy is chosen   [current]
 No repository edits: this stage produces the facts Stage 3 writes down.
 - [ ] Ask `claude-code-guide` what the docs say on same-named plugins, `--plugin-dir` and
       account-synced plugins; record what they say and don't
@@ -73,6 +73,12 @@ No repository edits: this stage produces the facts Stage 3 writes down.
 ---
 
 ## Deviations
+- 2026-12-02, Stage 1 — runs on 5687a94: all-awks passed (348 cases under awk 20200816, mawk
+  1.3.4 and gawk 5.4.2, 77 seconds); `claude plugin validate plugin` and `claude plugin validate
+  .` passed; `zensical build --strict` found no issues; the consistency hook was silent on each
+  touched file. The pointers in §7, the working agreement, the template pair, `add-section` and
+  the DoD review item still read right, so they are unchanged. No mutants: the stage changes no
+  script.
 
 ## Decisions
 - 2026-12-02 — a recorded run counts until the files it checks change, not until any new
