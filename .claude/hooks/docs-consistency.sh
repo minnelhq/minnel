@@ -36,6 +36,11 @@
 # runs on a live plan),
 # LICENSE/NOTICE (intentionally American), non-Markdown.
 #
+# Root: CLAUDE_PROJECT_DIR, unless the edited file sits in another worktree of the same
+# repository; then that worktree. A desktop-app worktree session, or one that entered a
+# worktree with EnterWorktree, points CLAUDE_PROJECT_DIR at the main checkout, and the edits it
+# checks are in the worktree.
+#
 # Known limitations: (1) runs per-file — a single batch that adds "## 11." to
 # methodology.md *and* a §11 reference elsewhere may flag the reference until
 # methodology.md's own edit lands; a re-edit clears it. (2) Check A matches the
@@ -45,6 +50,11 @@
 # links (anything with a colon), and links inside fenced code blocks are not checked.
 # (4) Check E compares only the artefact itself: the prose the scaffold wraps around
 # the D and G skeletons, and Appendix H's example versions, are never compared.
+# (5) In a desktop-app or EnterWorktree session Claude Code runs the main checkout's copy of
+# this script, so a change to it, and to its PAIRS table, takes effect only once the main
+# checkout has it: until then a branch that renames a paired file sees "missing" drift.
+# (6) The root switch falls back to the old skip, silently, for a file reached through a
+# symlinked path and under git older than 2.31 (no --path-format).
 #
 # POSIX sh only (no process substitution, no arrays), so a lost exec bit that
 # routes this through /bin/sh still parses and runs rather than failing closed.
@@ -60,6 +70,22 @@ INPUT=$(cat)
 FILE=$(printf '%s' "$INPUT" | jq -r '.tool_input.file_path // empty')
 [ -n "$FILE" ] || exit 0
 [ -f "$FILE" ] || exit 0
+
+# Check the edited file against its own checkout when that checkout is a worktree of the same
+# repository. In a worktree session started from the desktop app, or after EnterWorktree,
+# Claude Code runs this hook from the main checkout and sets CLAUDE_PROJECT_DIR to it, so
+# without this every file in .claude/worktrees/<name>/ would look like it sits under .claude/
+# and be skipped.
+FILE_ROOT=$(git -C "$(dirname "$FILE")" rev-parse --show-toplevel 2>/dev/null) || FILE_ROOT=""
+if [ -n "$FILE_ROOT" ] && [ "$FILE_ROOT" != "$ROOT" ]; then
+  case "$FILE" in
+    "$FILE_ROOT"/*)
+      FILE_COMMON=$(git -C "$FILE_ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+      ROOT_COMMON=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+      [ -n "$FILE_COMMON" ] && [ "$FILE_COMMON" = "$ROOT_COMMON" ] && ROOT="$FILE_ROOT"
+      ;;
+  esac
+fi
 
 # Path relative to repo root, for scope matching.
 case "$FILE" in

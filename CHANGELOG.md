@@ -5,6 +5,19 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- The template's review bullet and the Definition of Done skeleton (Appendix E), and
+  `/minnel:scaffold`'s copies of both, name `minnel:code-reviewer` first. They used to lead with
+  the bare `code-reviewer`, which runs a user- or project-level agent of that name instead of the
+  plugin's wherever one exists.
+- §11 credits the guards' default settings, and the go-ahead a release's tag and published
+  release wait for, with keeping you at the irreversible steps. It used to say the working
+  agreement puts pushes, releases and external sends behind your approval, which the agreement
+  never said.
+- The repository's consistency hook checks edits made in a worktree when Claude Code runs it from
+  the main checkout (a desktop-app worktree session, or one that entered a worktree with
+  `EnterWorktree`). It used to skip every such file.
+
 ## [0.10.0] - 2026-12-02
 
 ### Added

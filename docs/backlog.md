@@ -13,18 +13,6 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### 0.11.0
-- Find out why the consistency hook's output didn't reach a worktree session — fix · value H ·
-  effort L — why now: on 2026-12-01 it flagged template drift and a stale date when run by hand,
-  while the session that made the edits saw nothing, so the repo's main automatic check may be
-  silent in worktree sessions.
-- Correct §11's claim that the working agreement puts pushes, releases and external sends behind
-  your approval — fix · value M · effort L — why now: the git guard asks before pushes; the
-  template's agreement says nothing about any of the three.
-- Name `minnel:code-reviewer` in full in the template pair's review bullet — fix · value M ·
-  effort L — why now: a bare `code-reviewer` resolves to a user- or project-level agent of that
-  name wherever an adopter has one, so the plugin's reviewer never runs.
-
 ### Unscheduled
 - Plan-recovery hook: on `SessionStart` and `PreCompact`, inject the active plan's name and
   current stage — feat · value H · effort M — why now: §3 calls plan recovery the
@@ -48,6 +36,15 @@ ISO YYYY-MM-DD.
 - An optional `PostToolUse` check hook that runs a command the project declares — feat · value M
   · effort M — why now: §7's "commit at every green checkpoint, prompted by the `PostToolUse`
   test hook" names a hook that nothing ships.
+- The plugin's `tests-dir-guard.sh` and `config-audit.sh`, and §6's guidance on hook paths, in
+  worktree sessions — fix · value M · effort M — why now: Claude Code runs project hooks from the
+  main checkout with `CLAUDE_PROJECT_DIR` set to it in a desktop-app or `EnterWorktree` session,
+  so the guard blocks `test-writer` in a worktree outside the main checkout, `config-audit.sh`
+  audits the main checkout's config instead of the worktree's, and the docs don't warn adopters.
+- The repository's consistency hook checks a gitignored folder that is symlinked into a worktree
+  when the worktree is the root (a `claude --worktree` session) — fix · value L · effort L — why
+  now: `git check-ignore` refuses a path beyond a symlink, so the skip fails; trying each
+  ancestor of the path fixes it.
 - Make `test-writer` earn its place or drop it — debt · value M · effort L — why now: its prompt
   is generic, it doesn't read the DoD's test command, and nothing tells it to keep tests offline
   and deterministic, which the reviewer now checks.
