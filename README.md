@@ -45,8 +45,9 @@ older versions, install scopes and updates.
   and after a compaction.
 - **An optional check hook** that runs a quick command the project names after each edit,
   shows Claude a failure, and says when the check passes again: a point to commit at.
-- **A doctor**, `/minnel:doctor`, that checks the install: the plugin's version at each scope,
-  stale install entries, a competing reviewer, and the files and tools the rest relies on.
+- **A doctor**, `/minnel:doctor`, that checks the install: the plugin's version at each scope and
+  in the copy that runs, stale install entries, a competing reviewer, and the files and tools the
+  rest relies on.
 - **An update notice** at startup when a newer release is out, pointing to the doctor for the
   update command.
 - **Two subagents**: `minnel:code-reviewer`, which reviews a branch before merge, and

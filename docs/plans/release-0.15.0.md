@@ -1,6 +1,6 @@
 # Plan: 0.15.0   (approved 2026-12-02)
 
-**Status:** Stages 1 to 3 done; Stage 4 next.
+**Status:** Stages 1 to 4 done; Stage 5 next.
 
 ## Goal
 Ship the backlog's three 0.15.0 items. First, cut what a review costs: the reviewer accepts the
@@ -65,21 +65,21 @@ No repository edits: this stage produces the facts Stage 3 writes down.
 - [x] CHANGELOG `Fixed` line; delete the backlog item
 - Acceptance: the consistency hook is silent; `zensical build --strict` is clean.
 
-## Stage 4 — doctor reports the copy that runs   [current]
-- [ ] `doctor.sh`: report the version of the copy it runs from (`$PLUGIN_ROOT`'s `plugin.json`),
+## Stage 4 — doctor reports the copy that runs   [done]
+- [x] `doctor.sh`: report the version of the copy it runs from (`$PLUGIN_ROOT`'s `plugin.json`),
       and WARN when it differs from the local installs', naming an account-synced copy in the
       desktop app as the likely cause and the fix (refresh it in claude.ai's plugin settings,
       then start a new session)
-- [ ] Correct the comments that say a desktop-app session loads the user-scope version (lines
+- [x] Correct the comments that say a desktop-app session loads the user-scope version (lines
       77–78 and the worktree entry's message), with Stage 2's Case C
-- [ ] `guards.sh` cases: the running copy matches the installs; it differs; mutants listed in
+- [x] `guards.sh` cases: the running copy matches the installs; it differs; mutants listed in
       Deviations
-- [ ] The skill's description, `docs/plugin.md`'s doctor paragraph, and Stage 3's text if it
+- [x] The skill's description, `docs/plugin.md`'s doctor paragraph, and Stage 3's text if it
       names doctor; CHANGELOG `Fixed` line; delete the backlog item
 - Acceptance: all-awks passes; both `claude plugin validate` runs pass; a live run of
   `/minnel:doctor` in the desktop app and in the CLI, recorded with versions in Deviations.
 
-## Stage 5 — review and PR   [ ]
+## Stage 5 — review and PR   [current]
 - [ ] `minnel:code-reviewer` on the branch diff (the installed 0.14.x description governs its
       re-runs), findings fixed, Definition of Done walked
 - [ ] Push `feat/release-0.15.0` and open a PR against `main`
@@ -127,12 +127,37 @@ No repository edits: this stage produces the facts Stage 3 writes down.
   lists the 20:00:14Z copy, whose `plugin.json` reads 0.14.0). A new session start fetched it.
   The doctor finding is now Stage 4, at the maintainer's request; review moves to Stage 5.
 
-- 2026-12-02, Stage 3 — runs on the Stage 3 working tree over 569b5c5: the consistency hook was
+- 2026-12-02, Stage 3 — runs on 5cef458's tree (run before the commit): the consistency hook was
   silent on each touched file; `zensical build --strict` found no issues. The new paragraph sits
   after `docs/plugin.md`'s worktree paragraph, which now points to it, rather than inside it: the
   worktree paragraph's own claims (tested on scratch plugins) still hold where no synced copy
   exists. The DoD's live-run sentence points to CONTRIBUTING. `git grep` found one other copy of
   the old stance, `doctor.sh`'s comments and worktree message, which Stage 4 corrects.
+
+- 2026-12-02, Stage 4 — runs on the working tree over 5cef458: all-awks passed (358 cases under
+  awk 20200816, mawk 1.3.4 and gawk 5.4.2, 80 seconds); `claude plugin validate plugin` and
+  `claude plugin validate .` passed; `zensical build --strict` found no issues; the consistency
+  hook was silent on each touched file. The check counts only the installs that decide what loads,
+  so another project's entry, a gone folder and a worktree's own entry don't hide a mismatch.
+  README's doctor bullet changed too; Stage 3's text names the doctor only in the worktree
+  paragraph, which still reads right.
+- 2026-12-02, Stage 4 — mutants, `scripts/doctor.sh`, all caught: the version read emptied; the
+  append to `installed` removed; its de-duplication broken; the running version's match broken;
+  each half of the list's `sed` join removed; the append moved before the deciding-entry tests;
+  the worktree message's synced-copy clause removed; `installed=` initialisation removed (a case
+  sets `installed` in the environment); the SKIP for a copy with no version made OK.
+- 2026-12-02, Stage 4 — CLI live run, Claude Code 2.1.334, `claude --plugin-dir <scratch copy at
+  0.0.1> -p "/minnel:doctor"` in this repository: the WARN named the copy, its folder and the
+  installs at 0.14.0, and Claude read the folder as a `--plugin-dir` copy. The same run's update
+  notice said 0.13.0 was the latest release: its cache refreshes once a day, as documented.
+- 2026-12-02, Stage 4 — desktop live run, app 18.19841.1 (Claude Code 2.1.334): this branch's
+  `plugin/` renamed `minnel-dev`, installed at user scope from a scratch directory marketplace,
+  as CONTRIBUTING describes. In a new session `/minnel-dev:doctor` printed `OK    running copy:
+  minnel-dev 0.14.0, an installed version` in its reply, between the install line and the agent
+  check. Its install was the copy that ran, so the run shows OK; the WARN's text is pinned by the
+  cases and the CLI run. The install, marketplace and cache folder were removed afterwards;
+  `installed_plugins.json`, `known_marketplaces.json` and `~/.claude/settings.json` match the
+  backup.
 
 ## Decisions
 - 2026-12-02 — a recorded run counts until the files it checks change, not until any new

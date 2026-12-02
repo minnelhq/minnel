@@ -18,6 +18,9 @@ versions follow SemVer.
 - The plugin doc says which copy loads when two share a name: in the desktop app a copy synced
   from your claude.ai account wins over a local install, so `claude plugin update` doesn't change
   what the app runs. In the CLI the local install wins.
+- `/minnel:doctor` reports the version of the copy that runs and warns when no install has it,
+  as when the desktop app runs a copy synced from your claude.ai account. Before, it reported only
+  the local installs.
 
 ## [0.14.0] - 2026-12-02
 

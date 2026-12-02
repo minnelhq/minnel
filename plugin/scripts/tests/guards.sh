@@ -415,6 +415,28 @@ entries "project 0.12.0 $dr_dir/other"
 doctor 'SKIP  install checks: no user-scope entry and none for this project' 'no entry for this project'
 entries "user 0.12.0"
 doctor 'latest release not checked' 'a marketplace that is not on GitHub' MINNEL_LATEST_VERSION=
+# The running copy: the copy doctor.sh belongs to, compared with the installs that decide what
+# loads. CLAUDE_PLUGIN_ROOT points at a throwaway copy whose version each case sets.
+copy_at() { mkdir -p "$dr_dir/copy/.claude-plugin"
+  printf '{\n  "name": "minnel",\n  "version": "%s"\n}\n' "$1" > "$dr_dir/copy/.claude-plugin/plugin.json"; }
+CP="CLAUDE_PLUGIN_ROOT=$dr_dir/copy"
+copy_at 0.12.0
+doctor 'OK    running copy: minnel 0.12.0, an installed version' 'a running copy at the installed version' "$CP"
+entries "user 0.12.0" "project 0.12.0 $dr_dir/proj"
+copy_at 0.11.0
+doctor "WARN  running copy: minnel 0.11.0, from $dr_dir/copy, but the installs above are at 0.12.0. In the desktop app a copy synced from your claude.ai account runs in place of local installs" 'a running copy behind the installs, each version named once' "$CP"
+entries "user 0.12.0" "project 0.10.0 $dr_dir/proj"
+doctor 'but the installs above are at 0.12.0, 0.10.0. In' 'a running copy behind two installs at different versions' "$CP"
+copy_at 0.10.0
+doctor 'OK    running copy: minnel 0.10.0, an installed version' 'a running copy at one of two installed versions' "$CP"
+entries "user 0.12.0" "project 0.10.0 $dr_dir/other"
+doctor 'WARN  running copy: minnel 0.10.0' 'another project'"'"'s entry is not an install that loads here' "$CP"
+entries "project 0.12.0 $dr_dir/other"
+doctor "OK    running copy: minnel 0.10.0, from $dr_dir/copy" 'a running copy with no install for this project' "$CP"
+doctor "OK    running copy: minnel 0.10.0, from $dr_dir/copy" 'an installed variable in the environment is ignored' "$CP" installed=0.9.0
+rm "$dr_dir/copy/.claude-plugin/plugin.json"
+doctor "SKIP  running copy: no version in $dr_dir/copy/.claude-plugin/plugin.json" 'a running copy with no version' "$CP"
+entries "user 0.12.0"
 doctor 'OK    agent: no code-reviewer' 'no other code-reviewer agent'
 mkdir -p "$dr_dir/proj/.claude/agents" && printf -- '---\nname: code-reviewer\n---\nx\n' > "$dr_dir/proj/.claude/agents/cr.md"
 doctor 'WARN  agent: .claude/agents/cr.md is a code-reviewer beside minnel:code-reviewer' 'a project code-reviewer agent'
@@ -438,6 +460,9 @@ dr_cwd=$dr_dir/wt doctor "0.10.0, but the latest release is 0.12.0. Run: claude 
 entries "project 0.12.0 $dr_dir/proj" "project 0.9.0 $dr_dir/wt"
 dr_cwd=$dr_dir/wt doctor 'OK    minnel@minnel at project scope for this worktree: 0.9.0. This entry decides nothing' 'in a worktree, its own entry is reported as deciding nothing'
 dr_cwd=$dr_dir/wt doctor '!WARN  minnel@minnel' 'in a worktree, its own older entry is not a warning'
+copy_at 0.9.0
+dr_cwd=$dr_dir/wt doctor 'WARN  running copy: minnel 0.9.0' 'in a worktree, its own entry is not an install that loads' "$CP"
+dr_cwd=$dr_dir/wt doctor 'unless a copy synced from your claude.ai account loads instead' 'in a worktree, its own entry names the synced copy as an exception' "$CP"
 entries "project 0.12.0 $dr_dir/proj" "local 0.9.0 $dr_dir/wt"
 dr_cwd=$dr_dir/wt doctor "--scope local in $dr_dir/wt" 'in a worktree, a local-scope entry for the worktree is checked'
 entries "user 0.12.0"

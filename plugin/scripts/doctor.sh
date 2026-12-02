@@ -8,7 +8,9 @@
 # as deciding nothing; a code-reviewer agent in .claude/agents/ or
 # ~/.claude/agents/ beside the plugin's; whether the Definition of Done and the working agreement
 # are found, and the agreement's rules file has no paths: line; whether git ignores
-# .claude/agent-memory/; whether jq is on PATH.
+# .claude/agent-memory/; whether jq is on PATH; the running copy's version against those installs,
+# since a copy synced from the claude.ai account (desktop app) or --plugin-dir (CLI) can run in
+# their place.
 #
 # The install checks read `claude plugin list --json` and `claude plugin marketplace list --json`
 # with jq, and the latest tag with `git ls-remote`. MINNEL_LATEST_VERSION skips that network
@@ -29,6 +31,9 @@ PLUGIN_ROOT=${CLAUDE_PLUGIN_ROOT:-${HERE%/scripts}}
 NAME=$(sed -n 's/^[[:space:]]*"name":[[:space:]]*"\([^"]*\)".*/\1/p' \
   "$PLUGIN_ROOT/.claude-plugin/plugin.json" 2>/dev/null | head -n 1)
 NAME=${NAME:-minnel}
+# The running copy is the one this script belongs to, whichever install or synced copy that is.
+RUNNING=$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' \
+  "$PLUGIN_ROOT/.claude-plugin/plugin.json" 2>/dev/null | head -n 1)
 
 ok()   { printf 'OK    %s\n' "$*"; }
 warn() { printf 'WARN  %s\n' "$*"; }
@@ -51,6 +56,7 @@ show() { # absolute path -> as printed: relative to the project, or ~/ for the u
 }
 
 HAVE_JQ=
+installed=   # the versions of the installs that decide what loads, space-separated
 command -v jq >/dev/null 2>&1 && HAVE_JQ=1
 
 # --- Installs: version at each scope, and entries whose folder is gone ---
@@ -76,7 +82,9 @@ else
   ROOT_P=$(cd -P -- "$ROOT" 2>/dev/null && pwd -P)   # an entry may name the root through a symlink
   # Project scope belongs to the main checkout: worktree sessions load its version (the desktop
   # app's load the user-scope version when there is one), and a project-scope update or uninstall
-  # acts on its entry wherever it runs. A worktree's own entry decides nothing.
+  # acts on its entry wherever it runs. A worktree's own entry decides nothing. In the desktop app
+  # a copy synced from the claude.ai account loads in place of all of these; the running-copy
+  # check below catches that.
   MAIN=$(git -C "$ROOT" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
   MAIN_P=$([ -n "$MAIN" ] && cd -P -- "$MAIN" 2>/dev/null && pwd -P)
   MAIN_P=${MAIN_P:-$ROOT_P}
@@ -95,13 +103,15 @@ else
         ok "$id at project scope for this worktree: $version. This entry decides nothing, and" \
           "neither a project-scope nor a user-scope update moves it: sessions here load the main" \
           "checkout's version, or the user-scope one in a desktop-app worktree session when there" \
-          "is one."
+          "is one, unless a copy synced from your claude.ai account loads instead (see the" \
+          "running copy below)."
         continue
       fi
       if [ "$scope" = project ]; then want=$MAIN_P; else want=$ROOT_P; fi
       [ "$path_p" = "$want" ] || continue
     fi
     here=1
+    case " $installed " in *" $version "*) ;; *) installed="$installed $version" ;; esac
     at="$id at $scope scope"
     if [ -z "$LATEST" ]; then
       ok "$at: $version (latest release not checked: offline, or not a GitHub marketplace)"
@@ -116,6 +126,25 @@ $ENTRIES
 EOF
   [ "$here" = 1 ] ||
     skip "install checks: no user-scope entry and none for this project; the plugin may be loaded another way, such as --plugin-dir"
+fi
+
+# --- The running copy: its version against the installs that should load ---
+# In the desktop app a copy synced from the claude.ai account runs in place of every local
+# install of the same name, and a --plugin-dir copy does in the CLI, so an update can leave the
+# running copy behind.
+if [ -z "$RUNNING" ]; then
+  skip "running copy: no version in $(show "$PLUGIN_ROOT")/.claude-plugin/plugin.json"
+elif [ -z "$installed" ]; then
+  ok "running copy: $NAME $RUNNING, from $(show "$PLUGIN_ROOT")"
+else
+  case " $installed " in
+    *" $RUNNING "*) ok "running copy: $NAME $RUNNING, an installed version" ;;
+    *) warn "running copy: $NAME $RUNNING, from $(show "$PLUGIN_ROOT"), but the installs above" \
+         "are at$(printf '%s' "$installed" | sed 's/ /, /g; s/^,//'). In the desktop app a copy" \
+         "synced from your claude.ai account runs in place of local installs: refresh it in" \
+         "claude.ai's plugin settings, then start a new session. In the CLI a --plugin-dir copy" \
+         "runs in their place." ;;
+  esac
 fi
 
 # --- Agents beside the plugin's reviewer ---

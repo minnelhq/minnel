@@ -13,12 +13,6 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### 0.15.0
-- `/minnel:doctor` reports the version of the copy that runs, and warns when it differs from the
-  local installs' — fix · value M · effort M — why now: in the desktop app it reported the local
-  installs at 0.14.0 while the session ran the account-synced copy at 0.13.0, and `doctor.sh`'s
-  comments still say a desktop-app session loads the user-scope version (2026-12-02).
-
 ### Unscheduled
 - A `commit-msg.sh` case that checks the scaffold hook's "no subject line" message — chore · value
   L · effort L — why now: `mutate.sh` showed that removing that branch goes unnoticed, since a
