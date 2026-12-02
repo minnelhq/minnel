@@ -1,6 +1,6 @@
 ---
 name: project-release-cut-review
-description: What to check when reviewing a release cut (0.5.0 to 0.12.0) — the release commit's shape, bump choice, changelog coverage, tags and GitHub Release notes
+description: What to check when reviewing a release cut (0.5.0 to 0.14.0) — the release commit's shape, bump choice, changelog coverage, tags and GitHub Release notes
 metadata:
   type: project
 ---
@@ -15,7 +15,7 @@ wrong commit) reach every installer.
   heading (0.7.0 also reordered lines: prove "order only" by diffing the two files' `sort`ed
   lines, which should differ only in the heading) and `plugin.json`'s `version`. 0.13.0 (77959d4)
   also shortened every entry to one line of outcome in the cut: diff old and new entry by entry
-  for a dropped qualifier ([[feedback-recurring-defects]] item 15). 0.14.0 (b743a7d) did the
+  for a dropped qualifier ([[feedback-recurring-defects]] item 15). 0.14.0 (6c74848) did the
   same and dropped a second fix folded into one entry (doctor's stale-entry WARN became OK);
   check each `fix` commit since the last tag still has a clause. Contributor tooling
   (`mutate.sh`) left out on the maintainer's call; `network.hosts` is declaration-only, so

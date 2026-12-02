@@ -22,9 +22,10 @@ Always `git fetch`, compare `git rev-parse main origin/main`, and diff `origin/m
 
 **Greps against a commit.** Run `git grep -nE '<pattern>' <sha> -- <pathspecs>` in the real worktree rather than committing the extraction: the Minnel git guard blocks `git add -A` even in a scratch repo, and a blocked command runs none of its parts, so a `mktemp -d` in the same command never happens (seen 2026-11-24).
 
-**Scratch extraction.** The Minnel bash guard runs in review sessions and blocks `rm -rf`, so never
-remove a scratch dir (recurred 2026-12-02, chore/retro-0.13.0: a cleanup `rm -rf` was blocked);
-extract into a fresh `mktemp -d "$SCRATCH/x.XXXX"` each time. The site build needs the main checkout's
+**Scratch extraction.** The Minnel bash guard runs in review sessions and blocks `rm -rf`
+(recurred 2026-12-02, chore/retro-0.13.0 and the 0.14.0 reviews); remove a scratch dir with
+`chmod -R u+w <dir>` then `rm -r <dir>`, as the agent's prompt now says (the 0.14.0 cut review did).
+Extract into a fresh `mktemp -d "$SCRATCH/x.XXXX"` each time. The site build needs the main checkout's
 `.venv` (worktrees have none): `<main>/.venv/bin/zensical build --strict --clean` run from the
 extracted copy (seen 2026-11-24).
 
