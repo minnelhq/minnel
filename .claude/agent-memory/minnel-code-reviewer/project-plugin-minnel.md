@@ -21,7 +21,7 @@ appendix and its plugin file is a defect class like a dangling §N.
 - **Check E blind spots.** Appendix H's example version headings and the prose around the D and G
   skeletons are not compared (hook header limitations), so check those by hand.
   `disable-model-invocation: true` is compared within each J–N pair and by an every-skill check
-  that skips the skills named in `CLAUDE_RUN_SKILLS` (`accept` since the 0.13.0 branch); if the
+  that skips the skills named in `CLAUDE_RUN_SKILLS` (`accept` and `doctor` since the 0.13.0 branch); if the
   key returns to `drop_skill_keys`, an appendix losing it would pass again. How to mutation-test:
   see [[feedback-plugin-review]].
 - **Scripts with no appendix copy.** Check E's PAIRS pairs only the three Appendix C scripts.

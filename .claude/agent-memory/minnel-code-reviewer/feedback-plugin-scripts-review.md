@@ -25,6 +25,13 @@ Split from [[feedback-plugin-review]] on 2026-12-02.
   environment. To run it under dash, put an `sh -> /bin/dash` link first on PATH and run
   `./guards.sh`. Claude Code's `/doctor prompt-audit` overlaps it for instruction files; check the
   docs keep that positioning.
+- **`doctor.sh`** (`/minnel:doctor`, the 0.13.0 branch, 2026-12-02). Takes its root from cwd's
+  checkout as config-audit does, but on review no case covered that: deleting the `ROOT=$TOP`
+  switch, or making it unconditional, left guards.sh green (the DoD's hook-safety item asks for
+  worktree, unrelated-repo and non-repo cases). The plan's "a mutation per check" counted the
+  checks, not the root logic, so mutate the shared plumbing too. Its CLI inputs (`id`, `scope`,
+  `version`, `projectPath`; marketplace `source`, `repo`) matched `claude plugin list --json` on
+  2.1.332; the stub only covers a non-GitHub marketplace, so the `git ls-remote` path is untested.
 - **Shells and `echo` (2026-11-24).** `guards.sh` is bash-only and re-execs under bash when run by
   dash or a POSIX-mode bash. Probe it under `sh`, `dash`, `zsh`, `bash --posix`, and
   `POSIXLY_CORRECT=1` (bash re-enters POSIX mode from that variable). On macOS the POSIX-mode bash
