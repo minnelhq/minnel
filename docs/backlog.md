@@ -25,6 +25,12 @@ ISO YYYY-MM-DD.
   then proposes fixes and prunes — fix · value M · effort M — why now: both rituals ask the
   question, often back to back when a plan ends with the session, yet `/wrap` leaves its answer
   in chat and `/retro` sees only its own session's transcript (Appendices L and N, §9).
+- Fold `/accept` into what already runs: the plan-recovery line asks for the stage's acceptance
+  criteria to be checked before the stage is marked done, the DoD rule asks for per-item
+  evidence, `/accept` becomes an optional explicit audit, and §2 stops saying the agent won't
+  check for you — fix · value M · effort L — why now: the DoD rule and the reviewer already do
+  most of `/accept`'s work, so it falls out of use, and its two distinct checks (per-item
+  evidence, the stage's acceptance criteria) go with it.
 - State the reviewer's re-run rule once, shorter, and point to it — debt · value M · effort L —
   why now: six copies (the working agreement, the template pair, §7, Appendix A and the plugin
   agent's description) can drift, and applying the rule took judgement on each re-run.
