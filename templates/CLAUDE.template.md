@@ -69,15 +69,15 @@ other, so keep them consistent.
 - **One plan file, status folded in.** Each plan is a sequence of Stages worked through
   in order; status (current stage, ticked steps, deviations, decisions) lives in the
   same file. After a compaction or restart, resume from the active plan.
-- **Review before merge.** Run the `code-reviewer` subagent (`minnel:code-reviewer` from
-  the plugin) once on the final branch diff before any merge to the main branch, not after
-  every change. Run it again after fixing a Critical finding, after a Warning fix that
-  changes code or published docs, or when the branch gains commits beyond fixes for its
-  findings and the reviewer's memory, pointing it at the new commits; check any other
-  fix against its finding yourself. <Keep one: "There is no second reviewer; this is
-  it." or "The subagent runs before the human review."> Commit the reviewer's memory
-  notes (`.claude/agent-memory/`) on the branch: in a worktree, uncommitted notes are
-  lost when the worktree is removed.
+- **Review before merge.** Run the `minnel:code-reviewer` subagent (`code-reviewer` if you
+  copied Appendix A instead of installing the plugin) once on the final branch diff before
+  any merge to the main branch, not after every change. Run it again after fixing a
+  Critical finding, after a Warning fix that changes code or published docs, or when the
+  branch gains commits beyond fixes for its findings and the reviewer's memory, pointing
+  it at the new commits; check any other fix against its finding yourself. <Keep one:
+  "There is no second reviewer; this is it." or "The subagent runs before the human
+  review."> Commit the reviewer's memory notes (`.claude/agent-memory/`) on the branch: in
+  a worktree, uncommitted notes are lost when the worktree is removed.
   <Optional: name the trivial branches that skip review, e.g. typo-only prose
   fixes; delete if none do.>
 - **Verify, don't assume.** Run the commands above to confirm a change works, and check
