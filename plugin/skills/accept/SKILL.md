@@ -1,6 +1,6 @@
 ---
 name: accept
-description: Check the current diff against the Definition of Done and the active plan stage's acceptance criteria. Run it before reporting a stage or change done.
+description: Check the current diff against the Definition of Done and the active plan stage's acceptance criteria. Run it before reporting a plan stage or a non-trivial change done.
 ---
 
 Check the current change against the Definition of Done. Do not declare it done until

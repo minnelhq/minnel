@@ -70,7 +70,7 @@ The plugin ships this as the `accept` skill, `plugin/skills/accept/SKILL.md`.
 
 ```markdown
 ---
-description: Check the current diff against the Definition of Done and the active plan stage's acceptance criteria. Run it before reporting a stage or change done.
+description: Check the current diff against the Definition of Done and the active plan stage's acceptance criteria. Run it before reporting a plan stage or a non-trivial change done.
 ---
 
 Check the current change against the Definition of Done. Do not declare it done until
@@ -129,8 +129,9 @@ files it lists (`CLAUDE.md`, `.claude/rules/`, `.claude/agent-memory/` and my
 - names a file, flag or version that no longer holds;
 - contradicts an entry in another scope (no scope takes precedence, so one must go).
 
-Propose a delete, a merge or a rewrite for each, and propose deleting each Corrections
-entry that a proposed fix settles.
+Propose a delete, a merge or a rewrite for each. In an active plan, also propose
+deleting each Corrections entry that a proposed fix settles; an archived plan keeps its
+entries as a record.
 
 Output a short list of concrete changes only — no narrative. Do not apply them; I will
 review first.
@@ -226,7 +227,7 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
    - Decisions: log any made this session in the plan, or propose an ADR if significant.
    - Corrections: add anything I had to correct this session to the plan's Corrections
      section, one dated line each, without proposing a fix: /retro reads them across the
-     plan's sessions. With no active plan, list them in the summary instead.
+     plan's sessions. With no active plan, list them in your closing message instead.
 2. Plan close-out: if the active plan's last stage is finished and every Definition of
    Done item passes, or is pending until merge (such as the review), close the plan.
    - Set its Status line to `**Status:** done (YYYY-MM-DD) — <outcome>`: today's date and

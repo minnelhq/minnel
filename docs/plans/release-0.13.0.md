@@ -136,6 +136,16 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   each failed a case. Run here, it found a project-scope entry for a removed worktree; run in a
   scratch repository with its own `code-reviewer` agent and ignored agent memory, it warned on
   each. Check E's exemption list gained `doctor`.
+- 2026-12-02, Stage 7 — the review (about nine minutes) found one Critical: no case covered
+  doctor.sh's root switch, so removing it or making it unconditional left the tests green. Cases
+  for a worktree and an unrelated repository now fail under each mutation. Fixed its three
+  Warnings: the changelog line and Check E's comment name `doctor` beside `accept`, ADR 0004 and
+  `docs/plugin.md` no longer say every ritual is user-only, and the plan skeleton names rituals by
+  role, since its scaffold copy reaches projects that run them as `/minnel:…`. Also taken: `/wrap`
+  lists corrections in its closing message when no plan is active, `/retro` leaves an archived
+  plan's entries as a record, `/accept`'s description skips trivial changes, §3 lists the
+  Corrections section, and two formatting fixes. Not taken: rewording the diagram's `/accept`
+  node, and reading `CLAUDE_CONFIG_DIR` in the doctor.
 
 ## Decisions
 - 2026-12-02 — the 0.14.0 items and the two small Unscheduled fixes ship in 0.13.0 — because the

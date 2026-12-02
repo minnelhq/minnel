@@ -25,8 +25,9 @@ files it lists (`CLAUDE.md`, `.claude/rules/`, `.claude/agent-memory/` and my
 - names a file, flag or version that no longer holds;
 - contradicts an entry in another scope (no scope takes precedence, so one must go).
 
-Propose a delete, a merge or a rewrite for each, and propose deleting each Corrections
-entry that a proposed fix settles.
+Propose a delete, a merge or a rewrite for each. In an active plan, also propose
+deleting each Corrections entry that a proposed fix settles; an archived plan keeps its
+entries as a record.
 
 Output a short list of concrete changes only — no narrative. Do not apply them; I will
 review first.

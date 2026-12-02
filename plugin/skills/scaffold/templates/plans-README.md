@@ -52,5 +52,5 @@ Skeleton:
 
 ## Corrections
 - YYYY-MM-DD — <what you had to correct Claude on>
-  <!-- /wrap adds the session's; /retro reads them all, proposes fixes and prunes what they settle. -->
+  <!-- The wrap ritual adds each session's; the retro reads them all, proposes fixes and prunes what they settle. -->
 ```

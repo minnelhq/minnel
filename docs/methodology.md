@@ -95,7 +95,7 @@ The loop above is the per-task rhythm. When a plan is finished, run a **retro** 
 
 This is the highest-leverage habit and the one most people skip. Both the main conversation and subagent transcripts compact; sessions restart. If the plan lives only in the conversation, a compaction event can silently drop the half of it the model still needed.
 
-Each non-trivial task gets one file under `docs/plans/`, structured as a sequence of **Stages** worked through in order. Status is folded into that same file rather than split into a separate `STATUS.md`: the current-stage marker, the per-step checkboxes, recorded deviations, and the decision log all live where the work they describe is defined. One file, one source of truth, which removes the classic failure where a separate status file drifts out of step with the plan it is meant to track.
+Each non-trivial task gets one file under `docs/plans/`, structured as a sequence of **Stages** worked through in order. Status is folded into that same file rather than split into a separate `STATUS.md`: the current-stage marker, the per-step checkboxes, recorded deviations, the decision log, and the session corrections the retro reads all live where the work they describe is defined. One file, one source of truth, which removes the classic failure where a separate status file drifts out of step with the plan it is meant to track.
 
 Three things keep this working at scale:
 

@@ -22,7 +22,7 @@ versions follow SemVer.
 - Claude runs `/accept` (Appendix K) before it reports a stage or change done, and the plugin's
   plan-recovery line asks for it. §10's test for who drives a skill is now side effects and
   timing; the other rituals stay yours to start. The repository's consistency hook expects
-  `disable-model-invocation` on every plugin skill except `/accept`.
+  `disable-model-invocation` on every plugin skill except `/accept` and `/minnel:doctor`.
 - The reviewer's re-run rule lives in its description (Appendix A). §7, the template and the
   working agreement point to it rather than repeating the conditions.
 

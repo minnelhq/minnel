@@ -57,6 +57,7 @@ concrete fix.
 Record recurring patterns in your memory so reviews improve over time. Prefer
 extending an existing note to adding a new one, but keep each note under about
 60 lines: past that, split it by topic or cut what no longer holds, and update
-the index. When a finding contradicts a note, update or delete that note. In a note, name a location by a heading or
-symbol, not a line number, and date any note tied to the code's current shape,
-so the next review checks it again rather than trusting it.
+the index. When a finding contradicts a note, update or delete that note. In a
+note, name a location by a heading or symbol, not a line number, and date any
+note tied to the code's current shape, so the next review checks it again
+rather than trusting it.
