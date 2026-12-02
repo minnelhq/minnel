@@ -45,9 +45,6 @@ ISO YYYY-MM-DD.
 - Appendix B says how to copy and wire `tests-dir-guard.sh` without the plugin — fix · value L ·
   effort L — why now: Appendices C and L now say this for their scripts, and B only names the
   plugin's path.
-- The test-directory guard allows a `tests/` symlink that points outside the repository — fix ·
-  value L · effort L — why now: found in the 0.12.0 review; the guard is a tripwire for slips,
-  not a security boundary, so it ranks low.
 
 ### Unscheduled
 - An optional `PostToolUse` check hook that runs a command the project declares — feat · value M

@@ -216,6 +216,14 @@ check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/tests/
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/other/tests/a.py")" 'test-writer, tests/ in another repository' "$in_main"
 mkdir -p "$wt_dir/main/tests/deep" "$wt_dir/main/src" && ln -s ../tests/deep "$wt_dir/main/src/link"
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/src/link/../x.py")" 'test-writer, .. through a symlink into tests/' "$in_main"
+# A tests/ symlink that leaves the repository is not a test directory of this one.
+mkdir -p "$wt_dir/plain" "$wt_dir/main/lib" "$wt_dir/main/vendor" "$wt_dir/nogit/tests" "$wt_dir/nogit/lib"
+ln -s "$wt_dir/other" "$wt_dir/main/lib/tests" && ln -s "$wt_dir/plain" "$wt_dir/main/vendor/tests"
+ln -s "$wt_dir/plain" "$wt_dir/nogit/lib/tests"
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/lib/tests/a.py")" 'test-writer, a tests/ symlink to another repository' "$in_main"
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/vendor/tests/a.py")" 'test-writer, a tests/ symlink to a folder outside the repository' "$in_main"
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/nogit/lib/tests/a.py")" 'test-writer, a tests/ symlink out of a project without git' "CLAUDE_PROJECT_DIR=$wt_dir/nogit"
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/nogit/tests/a.py")" 'test-writer, tests/ in a project without git' "CLAUDE_PROJECT_DIR=$wt_dir/nogit"
 
 # With POSIXLY_CORRECT set, macOS bash's echo expands the payload's \n and \t, the JSON stops
 # parsing and a guard reading it with echo lets the call through. The guards read it with printf.
