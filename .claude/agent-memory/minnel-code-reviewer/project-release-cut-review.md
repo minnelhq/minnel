@@ -19,7 +19,8 @@ wrong commit) reach every installer.
   Changed→Fixed against a fix commit's body that chose Changed on purpose, dropped a clause a
   review finding (plan S6) had asked for, and left a colon promising "which install" with no
   answer. So read each `fix` body and the plan's review findings for changelog decisions, and
-  check every clause and category survives. Run record goes in the PR description. Contributor tooling
+  check every clause and category survives (all three restored in e2395d0). Run record goes in
+  the PR description; check the range it gives for the re-run includes its first commit. Contributor tooling
   (`mutate.sh`) left out on the maintainer's call; `network.hosts` is declaration-only, so
   leaving it out is fine. A body is
   optional: 0.5.0 and 0.6.0 had none, 0.7.0 and 0.7.1 explain a reorder or the bump choice; check

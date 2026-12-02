@@ -6,7 +6,10 @@ metadata:
 ---
 
 Split from [[feedback-plugin-review]] on 2026-12-02. Prose carriers of each guard are listed in
-`.claude/rules/guard-changes.md`.
+`.claude/rules/guard-changes.md`. When that rule gains a carrier, read the carrier against what
+the rule says it holds: 91eaecf (2026-12-02) said `docs/plugin.md`'s has-run paragraph gives
+"the release it arrived in" for each guard, but it gives 0.4.0 as when this repo began running
+the bash and git guards, and no release for the test-directory guard.
 
 - **`tests-dir-guard.sh` path escapes:** `..` mid-path, trailing `/..`, a path outside the project
   containing `tests/`, a sibling prefix (`/proj2/...` with project `/proj`). Pin them in
