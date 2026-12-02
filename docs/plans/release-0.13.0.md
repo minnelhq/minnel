@@ -122,8 +122,10 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   it now names the skills §10 lets Claude run.
 - 2026-12-02, Stage 4 — a first draft grouped each cadence in a Mermaid subgraph, and on the built
   site the arrows crossed the subgraph titles; the diagram now names the cadences on its edges.
-  Checked on the built site (Mermaid 12.3.0) at 375 px and 1280 px. The GitHub check waits for a
-  push. Also fixed: §2's Accept row still said Claude won't check the Definition of Done.
+  Checked on the built site (Mermaid 12.3.0) at 375 px and 1280 px, then on GitHub once the branch
+  was pushed: legible whole at 1280 px; at 375 px drawn whole, but GitHub's zoom buttons cover the
+  right half of the `/release` node, left as it is. Also fixed: §2's Accept row still said Claude
+  won't check the Definition of Done.
 - 2026-12-02, Stage 5 — the recount matched the backlog: 683 lines in 13 files, three past 60
   (147, 124 and 76). They became nine notes, the longest 59 lines; the total rose to 773 with the
   new headers. Facts this branch changed (Check E's exemption list, Appendix B's wiring note, the
