@@ -96,10 +96,10 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       `.claude/rules/working-agreement.md` say (that file names a trivial branch). Until the
       branch is ready to merge, report this item as *pending*, not FAIL. Before it runs, record
       each command this list names that you ran (all-awks, the validations, the site build) with
-      its result and the commit it ran on (for a run made before committing, the commit that
-      holds that tree; a record committed with that tree says "this commit"), in the plan's Deviations (the PR description
-      when there is no plan): the reviewer cites a record whose files haven't changed since,
-      rather than run the command again. Give a reviewer run's range as
+      its result and the commit it ran on (for a run made before committing, the commit that holds
+      that tree; a record committed with that tree says "this commit"), in the plan's Deviations
+      (the PR description when there is no plan): the reviewer cites a record whose files haven't
+      changed since, rather than run the command again. Give a reviewer run's range as
       `<commit before its first>..<head>`, so the range includes the first commit.
 - [ ] **Active plan in `docs/plans/` advanced** if one is live (stage, ticked steps, deviations).
 
