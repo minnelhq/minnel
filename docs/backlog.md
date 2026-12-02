@@ -14,10 +14,7 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### Unscheduled
-- Name `docs/plugin.md`'s has-run paragraph in `.claude/rules/guard-changes.md`, as a carrier to
-  update when a guard is added, renamed or removed — chore · value L · effort L — why now: it names
-  the guards and is the one carrier the rule lacks, though a change to what a guard blocks leaves
-  it alone (found reviewing the rule on 2026-12-02).
+- (none)
 
 ## Later / maybe
 - A paths file (for example `.claude/minnel.json`) naming the DoD, backlog, plans folder,
