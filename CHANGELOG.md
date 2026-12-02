@@ -5,6 +5,10 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- A diagram beside §10's ritual table shows when each ritual runs: per task, at session end, at
+  plan end and at release.
+
 ### Changed
 - `/wrap` (Appendix N) records the session's corrections in the plan's new Corrections section
   (Appendix D) without proposing fixes. `/retro` (Appendix L) reads them across the plan's

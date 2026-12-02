@@ -1,6 +1,6 @@
 # Plan: 0.13.0   (approved 2026-12-02)
 
-**Status:** in progress — Stage 4 of 7
+**Status:** in progress — Stage 5 of 7
 
 ## Goal
 Ship the backlog's 0.13.0 and 0.14.0 items with the two small Unscheduled fixes: `/minnel:doctor`;
@@ -62,19 +62,19 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   that every ritual is user-only; a headless `claude -p --plugin-dir plugin` session asked to
   finish a stage runs `/minnel:accept` without being told to (a deviation if it can't be shown).
 
-## Stage 4 — one owner for "corrected twice", and the cadence diagram   [current]
-- [ ] `/wrap` records the session's corrections in the plan (a dated `## Corrections` list, no
+## Stage 4 — one owner for "corrected twice", and the cadence diagram   [done]
+- [x] `/wrap` records the session's corrections in the plan (a dated `## Corrections` list, no
       fixes proposed); `/retro` reads that list across the plan's sessions, proposes fixes, then
       prunes the entries it acted on — files: `plugin/skills/wrap/SKILL.md`,
       `plugin/skills/retro/SKILL.md`, Appendices L and N, Appendix D's skeleton, §9
-- [ ] A Mermaid diagram beside §10's ritual table: four cadences (task, session, plan, release),
+- [x] A Mermaid diagram beside §10's ritual table: four cadences (task, session, plan, release),
       with `/accept` Claude-run; `layout: dagre`, top to bottom, under about 300 px wide
-- [ ] CHANGELOG `Changed` and `Added` lines; delete the backlog item
+- [x] CHANGELOG `Changed` and `Added` lines; delete the backlog item
 - Acceptance: skill and appendix bodies match; validations pass; `zensical build --strict` is
   clean; the diagram checked on the built site, then on GitHub at desktop width and 375 px once
   the branch is pushed.
 
-## Stage 5 — cap the reviewer's memory notes   [not started]
+## Stage 5 — cap the reviewer's memory notes   [current]
 - [ ] The reviewer's memory guidance: split or trim a note past about 60 lines, beside "prefer
       extending a note" — files: `plugin/agents/code-reviewer.md`, Appendix A (bodies match), and
       §1 or §7 where memory hygiene is described
@@ -120,6 +120,10 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   `minnel:accept` without being named it, then reported the stage not done with each item's
   evidence. The repository's consistency hook (Check E) required the key on every plugin skill;
   it now names the skills §10 lets Claude run.
+- 2026-12-02, Stage 4 — a first draft grouped each cadence in a Mermaid subgraph, and on the built
+  site the arrows crossed the subgraph titles; the diagram now names the cadences on its edges.
+  Checked on the built site (Mermaid 12.3.0) at 375 px and 1280 px. The GitHub check waits for a
+  push. Also fixed: §2's Accept row still said Claude won't check the Definition of Done.
 
 ## Decisions
 - 2026-12-02 — the 0.14.0 items and the two small Unscheduled fixes ship in 0.13.0 — because the

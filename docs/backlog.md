@@ -20,14 +20,6 @@ ISO YYYY-MM-DD.
   agreement are found (and the agreement's file has no `paths:`), gitignored agent memory, and
   whether `jq` is installed — feat · value H · effort M — why now: each of these was found by
   hand on 2026-12-02 while moving installs to 0.10.0.
-- Give the "corrected twice" question one owner: `/wrap` records the session's corrections in
-  the plan without proposing fixes, and `/retro` reads them across every session of the plan,
-  then proposes fixes and prunes. Then draw the rituals' four cadences (task, session, plan,
-  release) as a Mermaid diagram beside §10's ritual table, showing `/accept` as Claude-run after
-  0.13.0 — feat · value M · effort M — why now: both rituals ask the question, often back to
-  back when a plan ends with the session, yet `/wrap` leaves its answer in chat and `/retro` sees
-  only its own session's transcript (Appendices L and N, §9); and no diagram places `/wrap` or
-  `/release` in the loop.
 - Cap the reviewer's memory notes: split or trim a note past about 60 lines — feat · value M ·
   effort L — why now: this repo's reviewer holds 683 lines in 13 notes, two past 120 (124 and
   147), and "prefer extending a note" grows them with nothing to stop it: they grew 28 lines in

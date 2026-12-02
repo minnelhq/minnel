@@ -300,6 +300,19 @@ The six ritual commands map onto the loop (§2) and the session lifecycle (§9),
 | `/triage` | Next no longer matches what you'd pick up | between plans, and before a release | Appendix P |
 | `/release` | cutting a version, and again once the release merges | event-driven, off the per-task loop | Appendix M |
 
+```mermaid
+---
+config:
+  layout: dagre
+---
+flowchart TB
+  plan["/plan"] --> execute[Execute] --> accept["/accept, run by Claude"]
+  accept -. next task .-> plan
+  accept -- session ends --> wrap["/wrap records corrections"]
+  wrap -- plan ends --> retro["/retro reads them"]
+  retro -- release due --> triage["/triage"] --> release["/release"]
+```
+
 `/plan` → (execute) → `/accept` is the per-task spine, with `/retro` at the boundary and `/wrap` at session close; `/release` fires only when you version and when the release merges, and `/triage` keeps current the backlog that `/release` checks and the next `/plan` draws from. Skip any of them for trivial work: the commands codify the discipline but do not mandate it.
 
 **Skills vs commands: who drives.** Claude Code has merged commands into skills. A `.claude/commands/` file is the [older format and still works](https://code.claude.com/docs/en/skills), and it accepts the same frontmatter fields as a skill except `name` and `paths`. You start either one by typing its name; by default Claude can also start it when its description matches the task. Who drives is set in the frontmatter, and the test is side effects and timing. Set `disable-model-invocation: true` (above) on a ritual that writes, commits or publishes, or that you run at a moment of your choosing (plan, retro, wrap, triage, release), so it runs only when you call it by name. Leave it off for a check that only reports and whose due point the plan shows: Claude runs accept before it reports a stage done, and the plan's state says when that is. Leave it off too for *Claude's* capabilities (the importer, the migration). Prefer a skill for new work, since it can carry supporting files. This repository's plugin, Minnel, ships its six rituals as skills, such as `/minnel:plan`, and sets the key on all but `/minnel:accept`.
