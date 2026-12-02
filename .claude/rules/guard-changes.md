@@ -31,7 +31,7 @@ Then grep for the guard's stance as well as its name, since the prose often para
 
 When a guard is added, renamed or removed, also update the paragraph under "Install this
 plugin" in `docs/plugin.md` that says what has run on this repository: it names each guard and
-the release it arrived in. A change to what a guard blocks leaves that paragraph alone.
+how long it has run here. A change to what a guard blocks leaves that paragraph alone.
 
 Before widening a git match, try real git in a scratch repo:
 `git <sub> <opt> --definitely-bogus` reports the bogus flag only when git accepted `<opt>`.
