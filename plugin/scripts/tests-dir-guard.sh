@@ -33,6 +33,18 @@ case "/$FILE/" in
        PREFIX=$(git -C "$DIR" rev-parse --show-prefix 2>/dev/null); then
       REST=${FILE#"$DIR"}
       REL=$PREFIX${REST#/}
+    else
+      # Otherwise the path counts only if its nearest existing directory resolves, through
+      # any symlink, inside the project: a tests/ link to another repository or a folder
+      # outside it is not a test directory of this one.
+      PROJ_P=$(cd -P -- "$PROJ" 2>/dev/null && pwd -P)
+      DIR_P=$(cd -P -- "$DIR" 2>/dev/null && pwd -P)
+      if [ -n "$PROJ_P" ]; then
+        case "$DIR_P/" in
+          "$PROJ_P"/*) ;;
+          *) REL="" ;;
+        esac
+      fi
     fi
     ;;
 esac

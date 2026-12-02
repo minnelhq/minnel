@@ -44,6 +44,10 @@ The plugin's `/minnel:scaffold` skill writes this skeleton into a project's `doc
 ## Decisions
 - YYYY-MM-DD — <decision> — because <reason>.
   <!-- If architecturally significant and costly to reverse, promote to docs/design/ as an ADR. -->
+
+## Corrections
+- YYYY-MM-DD — <what you had to correct Claude on>
+  <!-- The wrap ritual adds each session's; the retro reads them all, proposes fixes and, while the plan is active, prunes what they settle. -->
 ```
 
 Active-plan pointer: one line naming the plan file, in the one place `CLAUDE.md` names (§3). By

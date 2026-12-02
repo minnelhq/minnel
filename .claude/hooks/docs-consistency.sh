@@ -116,7 +116,10 @@ esac
 #   head_unreleased  Appendix H up to [Unreleased] (the template drops the examples)
 # Blank-line runs are squeezed on both sides. Every pair is compared on each
 # relevant edit, so a change to either side surfaces the drift. Each plugin skill
-# must also keep disable-model-invocation: true, which the docs promise.
+# must also keep disable-model-invocation: true, which the docs promise, except the
+# ones Claude may run (accept per §10, doctor per docs/plugin.md), named in
+# CLAUDE_RUN_SKILLS.
+CLAUDE_RUN_SKILLS=" accept doctor "
 fence_part() { # file marker
   if [ "$2" = whole ]; then cat "$1"; return; fi
   awk -v m="$2" '!found { if (index($0, m)) found = 1; next }
@@ -170,6 +173,8 @@ templates/CLAUDE.template.md|whole|-|plugin/skills/scaffold/templates/CLAUDE.md|
 PAIRS
   for sk in "$ROOT"/plugin/skills/*/SKILL.md; do  # every plugin skill, frontmatter only
     [ -f "$sk" ] || continue
+    sk_name=${sk%/SKILL.md}; sk_name=${sk_name##*/}
+    case "$CLAUDE_RUN_SKILLS" in *" $sk_name "*) continue ;; esac
     awk 'NR == 1 && /^---$/ { fm = 1; next } fm && /^---$/ { exit } fm && /^disable-model-invocation: true$/ { found = 1 }
       END { exit !found }' "$sk" ||
       e_out="${e_out}  drift: ${sk#"$ROOT"/} lacks disable-model-invocation: true in its frontmatter\n"

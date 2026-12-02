@@ -2,11 +2,17 @@
 - [Recurring defect patterns](feedback-recurring-defects.md) — the prose/consistency defect classes that actually show up here (incl. retiring tailored copies)
 - [Reviewing the bash hooks](feedback-hook-script-review.md) — portability, exec-bit, scope-gate and fail-open traps in `.claude/hooks/`; Checks C, D, F, G; worktree root and the symlinked local-notes folder
 - [Plan archiving convention](project-plan-archiving.md) — completed plans move to docs/plans/archive/; where it's documented and why generic docs/plans/ refs stay correct
-- [Doc-site (Zensical)](project-doc-site.md) — README/index shared quick start, site build, push-to-main deploy gating, fenced broken link, minnelhq/minnel move, vendored Mermaid CDN fallback, native redirects
+- [Doc-site (Zensical)](project-doc-site.md) — README/index shared quick start, site build, push-to-main deploy gating, fenced broken link, minnelhq/minnel move
+- [Doc-site rendering](project-doc-site-rendering.md) — vendored Mermaid and CDN fallback, chart direction, native redirects, external assets, checking a render offline
 - [House voice guide](project-house-voice.md) — .claude/rules/house-voice.md: 7 narrative docs (incl. CONTRIBUTING.md) plus changelog/plan notes; `*.md` path matching, voice-pass slips and the GitHub-vs-site heading-anchor trap
-- [Minnel plugin and Check E](project-plugin-minnel.md) — Check E blind spots, install and update facts, release lag, release-cut checks, plugin-cannot-ship-rules
+- [Minnel plugin and Check E](project-plugin-minnel.md) — Check E blind spots, scripts without appendix copies, release lag, who I am, plugin-cannot-ship-rules
+- [Plugin install and update](project-plugin-install.md) — version vs SHA, update scopes, install minimums, loosening user-only skills
+- [Reviewing a release cut](project-release-cut-review.md) — release commit shape, bump choice, changelog coverage, tags and Release notes
 - [Review from git objects](feedback-review-from-archive.md) — shared checkout gets switched mid-review; use git archive, check merge-tree vs origin/main
-- [Reviewing the plugin and Check E](feedback-plugin-review.md) — mutation-test Check E, guard escapes, plan-recovery probes, git-guard cases, segmenter, CI logs, config-audit
+- [Reviewing the plugin and Check E](feedback-plugin-review.md) — mutation-test Check E, normalisers, skill lists, CI logs, packaging, validator warnings
+- [Reviewing the guards](feedback-guard-review.md) — tests-dir path and symlink escapes, git-guard decisions, hook-skipping rule, segmenter
+- [Reviewing the plugin scripts](feedback-plugin-scripts-review.md) — plan-recovery, config-audit, shells and echo, all-awks
+- [Reviewing the commit-msg hook](feedback-commit-msg-review.md) — real commits, Husky's sh -e, merge titles, signing, config isolation
 - [Memory-scope precedence and loading](project-memory-scope-precedence.md) — §1 table loading column and no-precedence note, working agreement in CLAUDE.md or a rules file
 - [Fetching docs as Markdown](reference-docs-fetch.md) — curl URLs for Claude Code commands, hooks reference and models overview, to verify claims
 - [Session-concurrency guidance](project-session-concurrency-guidance.md) — §9/§11 shared-checkout, approval, .worktreeinclude text; agent memory lost with a worktree

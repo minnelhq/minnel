@@ -51,26 +51,5 @@ review doesn't cover.
   write scopes only on the deploy job, actions pinned to SHAs with version comments (verify a SHA
   against its tag with `gh api`), Pages action majors matched, `persist-credentials: false` on
   checkouts (checkout v6+ keeps the token in a file under `$RUNNER_TEMP`, not `.git/config`).
-- **Mermaid.** A vendored `docs/assets/vendor/mermaid-<ver>/mermaid.min.js` loads from a raw
-  `<script>` at the end of each page with a `mermaid` fence. Zensical's bundle falls back to
-  `unpkg.com/mermaid@12` when `mermaid` is undefined, so a page missing the tag, or with a wrong
-  `src`, still renders and passes `--strict`. The `docs.yml` step resolves each `src` against the
-  page dir and checks the major against the bundle's fallback; on a Zensical upgrade, re-check that
-  major. Licence: mermaid is MIT, but the file bundles DOMPurify (Apache-2.0 OR MPL-2.0), lodash and
-  cytoscape (MIT), noted in a comment at its end (read it with `python3 -I`; the line is too long
-  for grep). On an upgrade, `cmp` the vendored files against the registry tarball after checking
-  its integrity hash. `.gitattributes` marks the vendor dir `binary`.
-- **Chart direction.** §8's lifecycle chart went `LR` → `TB` in b5729ea (2026-11-24): an
-  `LR` chart rendered in a short frame with labels illegible at 375 px, and the `TB` one got a
-  frame sized to the chart (the coordinator's observation on a scratch branch; I didn't see it).
-  So a `TB` chart here isn't a finding; the user's global rendered-docs rule now asks for
-  top-to-bottom past four nodes too (read 2026-11-25). Ask for a render check at desktop and 375 px.
-- **Redirects (2026-11-25, `docs/plugin.md` rename).** `mkdocs.yml` has a `redirects` plugin with
-  `packaging-as-a-plugin.md: plugin.md`. Zensical 0.1.3 implements it natively (`zensical/config.py`
-  normalises `redirect_maps`); no new dependency, and the page keeps the `#anchor`. Its first
-  reason (v0.6.0 installs' `plugin/README.md` links it) lapsed with the 2026-11-25 move: those
-  links name the old Pages host, which 404s. Keeping or dropping it is the user's call. No
-  MkDocs-compatibility notes: the user's Zensical rule in `~/.claude/rules/` says so, and
-  keeps ADRs and released changelog entries that name MkDocs as records (added 2026-11-25).
-- The site is not "own assets only": the theme links Google Fonts, and the bundle loads a
-  `resize-observer-polyfill` from unpkg on old browsers.
+
+Mermaid, chart direction, redirects and external assets: [[project-doc-site-rendering]].

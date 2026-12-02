@@ -11,6 +11,9 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
    - Changelog: draft any user-facing changes in the format the conventions in context
      name (Keep a Changelog under [Unreleased] by default).
    - Decisions: log any made this session in the plan, or propose an ADR if significant.
+   - Corrections: add anything I had to correct this session to the plan's Corrections
+     section, one dated line each, without proposing a fix: /retro reads them across the
+     plan's sessions. With no active plan, list them in your closing message instead.
 2. Plan close-out: if the active plan's last stage is finished and every Definition of
    Done item passes, or is pending until merge (such as the review), close the plan.
    - Set its Status line to `**Status:** done (YYYY-MM-DD) — <outcome>`: today's date and
@@ -23,11 +26,9 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
      backlog's Now section), so it names no plan.
    - Create docs/plans/archive/ if it is missing, then move the file there with `git mv`.
      If the plan was never committed, use `mv` and then `git add` the new path.
-3. Retro signal: list anything I had to correct more than once, and propose the single
-   durable fix for each (a CLAUDE.md/rules entry, a hook, a subagent, a skill).
-4. Pointer summary: one line naming which artefacts this session touched and where
+3. Pointer summary: one line naming which artefacts this session touched and where
    things landed — not a re-narration of the work.
-5. Suggest a session name mirroring the active plan, or the one just closed (e.g.
+4. Suggest a session name mirroring the active plan, or the one just closed (e.g.
    add-importer), so the session and plan cross-reference.
 
 Produce all of the above yourself from the session and git history. Do not rely on the

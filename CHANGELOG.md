@@ -5,6 +5,37 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- `/minnel:doctor` checks how the plugin is installed and wired for a project: its version at each
+  scope against the latest release, install entries whose folder is gone, a `code-reviewer` agent
+  beside the plugin's, the Definition of Done and working agreement, agent memory that git
+  ignores, and `jq`. It reports each finding with its fix and changes nothing.
+- A diagram beside §10's ritual table shows when each ritual runs: per task, at session end, at
+  plan end and at release.
+
+### Changed
+- `/wrap` (Appendix N) records the session's corrections in the plan's new Corrections section
+  (Appendix D) without proposing fixes. `/retro` (Appendix L) reads them across the plan's
+  sessions, proposes the fixes and, in a plan still active, prunes the entries they settle.
+- The reviewer (Appendix A) splits or trims a memory note that passes about 60 lines, as §1 now
+  says, so extending notes no longer grows them without limit.
+- Claude runs `/accept` (Appendix K) before it reports a stage or change done, and the plugin's
+  plan-recovery line asks for it. §10's test for who drives a skill is now side effects and
+  timing; the other rituals stay yours to start. The repository's consistency hook expects
+  `disable-model-invocation` on every plugin skill except `/accept` and `/minnel:doctor`.
+- The reviewer's re-run rule lives in its description (Appendix A). §7, the template and the
+  working agreement point to it rather than repeating the conditions. The rule now skips a re-run
+  when the new commits would count as a trivial branch on their own, or when a Warning fix to
+  prose takes the suggested wording verbatim. A Critical fix still gets one.
+
+### Fixed
+- `/minnel:triage` (Appendix P) recounts any figure an item's *why now* states before keeping it.
+- The plugin's test-directory guard no longer lets `test-writer` write through a `tests/` symlink
+  that leads out of the repository.
+- Appendix B says how to copy and wire the test-directory guard without the plugin.
+- The plugin doc's list of pieces to treat as starting points no longer includes `/triage`, which
+  has run here several times, or the bash and git guards, which have run here since 0.4.0.
+
 ## [0.12.0] - 2026-12-02
 
 ### Added

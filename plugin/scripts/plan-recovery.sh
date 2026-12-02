@@ -3,8 +3,10 @@
 # stage, so picking the work up after a compaction or a restart doesn't rest on the model choosing
 # to re-read the plan.
 #
-# SessionStart: prints one line, which Claude Code adds to the session's context. PreCompact: its
-# output can only steer the compaction summary, so it asks the summary to keep the same facts.
+# SessionStart: prints one line, which Claude Code adds to the session's context; with a stage, it
+# asks for the accept skill (/accept, or /minnel:accept) before the stage is marked done.
+# PreCompact: its output can only steer the compaction summary, so it asks the summary to keep the
+# same facts.
 # Prints nothing when no plan is active.
 #
 # The pointer is the first docs/plans/<name>.md (or plans/<name>.md, beside the pointer's file)
@@ -105,7 +107,7 @@ esac
 if [ "$EVENT" = PreCompact ]; then
   printf '%s\n' "Keep in the summary that the active plan is $SHOWN$AT, and that its work continues from there."
 elif [ -n "$STAGE" ] && [ "$STAGE" != - ]; then
-  printf '%s\n' "Active plan: $SHOWN$AT. Read that stage of the plan before continuing its work."
+  printf '%s\n' "Active plan: $SHOWN$AT. Read that stage of the plan before continuing its work, and run the accept skill before marking the stage done."
 else
   printf '%s\n' "Active plan: $SHOWN$AT. Read it before continuing its work."
 fi

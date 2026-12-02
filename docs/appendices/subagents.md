@@ -11,7 +11,7 @@ The plugin ships this as `plugin/agents/code-reviewer.md`.
 ```markdown
 ---
 name: code-reviewer
-description: Expert code review specialist. Run once on the final branch diff before merging to the main branch. Re-run it, on the new commits only, after a Critical fix, a Warning fix that changes code or published docs, or commits other than fixes for its findings and the reviewer's memory; not after every change, and not for a branch the project's working agreement names as trivial. Reports findings and leaves the fixes to the caller.
+description: Expert code review specialist. Run once on the final branch diff before merging to the main branch, except on a branch the project's working agreement names as trivial. Re-run it on the new commits only, and only after a Critical fix, a Warning fix that changes code or published docs, or commits that aren't fixes for its findings or the reviewer's memory. A Critical fix always gets one. Otherwise skip it when the new commits would count as a trivial branch on their own, or when a Warning fix to prose takes the wording its finding suggested verbatim. Reports findings and leaves the fixes to the caller.
 tools: Read, Grep, Glob, Bash
 model: inherit
 memory: project
@@ -66,10 +66,12 @@ For each, give its file:line where it has one, the offending code and a
 concrete fix.
 
 Record recurring patterns in your memory so reviews improve over time. Prefer
-extending an existing note to adding a new one, and when a finding contradicts
-a note, update or delete that note. In a note, name a location by a heading or
-symbol, not a line number, and date any note tied to the code's current shape,
-so the next review checks it again rather than trusting it.
+extending an existing note to adding a new one, but keep each note under about
+60 lines: past that, split it by topic or cut what no longer holds, and update
+the index. When a finding contradicts a note, update or delete that note. In a
+note, name a location by a heading or symbol, not a line number, and date any
+note tied to the code's current shape, so the next review checks it again
+rather than trusting it.
 ```
 
 ## Appendix B — `test-writer` subagent
@@ -120,4 +122,6 @@ Constraints:
 - Never weaken, skip or delete an assertion to get a pass. A failure the code under test causes
   is a finding: report it.
 ```
+
+Without the plugin, copy `plugin/scripts/tests-dir-guard.sh` from this repository to `.claude/hooks/tests-dir-guard.sh` and keep it executable. The `hooks:` block above wires it, so it runs only while `test-writer` does. It reads its input with `jq`, which must be installed. Claude Code runs a project agent's frontmatter hooks only after you accept the workspace trust dialog for its folder, and a `claude -p` session doesn't count as accepting it.
 
