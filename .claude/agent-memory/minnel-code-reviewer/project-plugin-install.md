@@ -20,7 +20,11 @@ plugin's skills; these are the checked facts to hold them against.
     installs. Prose saying "the marketplace update moves nothing" must name the shell command.
   - The update moves only the most specific scope installed for the current project (from
     2.1.281); each worktree path has its own project-scope entry. The new version loads next
-    session or after `/reload-plugins`.
+    session or after `/reload-plugins`. Sourced 2026-12-02 from the CLI reference's "Which scope
+    the command updates" (`plugins/cli-reference.md`): it checks local, project, user, then
+    managed. Observed the same day on 2.1.334: a bare update in this repo moved the project-scope
+    install and left user scope behind. Prose naming only "project-scope install, that one"
+    misses a local-scope install (fix/retro-0.15.0 review).
   - Auto-update is off by default for a third-party marketplace.
   - Worktree entries (caller's test, 2.1.332, 2026-12-02): a CLI session in a `git worktree add`
     worktree writes its own project entry when the main checkout has a project-scope install.

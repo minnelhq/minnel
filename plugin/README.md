@@ -46,8 +46,9 @@ claude plugin install minnel@minnel
 
 Then run `/minnel:scaffold` in each project that adopts it. The guards need `jq`.
 
-To move to a later release, update the plugin and start a new session. The update refreshes the
-marketplace first.
+To move to a later release, update the plugin and start a new session; with installs at more
+than one scope, pass `--scope` (the plugin doc says which one a bare update picks). The update
+refreshes the marketplace first.
 
 ```bash
 claude plugin update minnel@minnel

@@ -1,6 +1,6 @@
 ---
 name: doctor
-description: Check how Minnel is installed and wired for this project — plugin version at each scope and in the copy that runs, stale install entries, a code-reviewer agent beside the plugin's, the Definition of Done and working agreement, agent memory and jq. Use it after installing or updating Minnel, or when a ritual, guard or the reviewer behaves unexpectedly.
+description: Check how Minnel is installed and wired for this project — plugin version at each scope and in the copy that runs, stale install entries, a code-reviewer agent beside the plugin's, the Definition of Done and working agreement, agent memory and jq. Use it after installing or updating Minnel, when asked which version of Minnel runs, or when a ritual, guard or the reviewer behaves unexpectedly.
 allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/scripts/doctor.sh)
 ---
 

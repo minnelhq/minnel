@@ -17,4 +17,8 @@ Both doc sites return Markdown when the page path ends in `.md` (worked with pla
   `--fork-session`); `PostCompact` has no decision control; `cwd` in the input follows `cd` and
   `EnterWorktree` while `CLAUDE_PROJECT_DIR` stays put.
 
+- Plugin CLI reference: `https://code.claude.com/docs/en/plugins/cli-reference.md` (per-command
+  flags and behaviour, e.g. `### plugin update` → "Which scope the command updates").
+  `plugins-reference.md` (no slash) is the manifest/variables reference, not the CLI.
+
 Save fetched pages in the scratchpad and grep them there. Re-fetch rather than trusting the IDs above: §5's example IDs go stale with each model release.
