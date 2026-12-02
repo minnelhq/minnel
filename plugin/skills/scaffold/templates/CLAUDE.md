@@ -72,10 +72,11 @@ other, so keep them consistent.
 - **Review before merge.** Run the `minnel:code-reviewer` subagent (`code-reviewer` if you
   copied Appendix A instead of installing the plugin) once on the final branch diff before
   any merge to the main branch, not after every change. Re-run it only where its
-  description says; check any other fix against its finding yourself. <Keep one:
-  "There is no second reviewer; this is it." or "The subagent runs before the human
-  review."> Commit the reviewer's memory notes (`.claude/agent-memory/`) on the branch: in
-  a worktree, uncommitted notes are lost when the worktree is removed.
+  description says; check any other fix against its finding yourself, and new work after
+  the last re-run against the Definition of Done. <Keep one: "There is no second
+  reviewer; this is it." or "The subagent runs before the human review."> Commit the
+  reviewer's memory notes (`.claude/agent-memory/`) on the branch: in a worktree,
+  uncommitted notes are lost when the worktree is removed.
   <Optional: name the trivial branches that skip review, e.g. typo-only prose
   fixes; delete if none do.>
 - **Verify, don't assume.** Run the commands in `CLAUDE.md` to confirm a change works,

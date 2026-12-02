@@ -11,7 +11,7 @@ The plugin ships this as `plugin/agents/code-reviewer.md`.
 ```markdown
 ---
 name: code-reviewer
-description: Expert code review specialist. Run once on the final branch diff before merging to the main branch, except on a branch the project's working agreement names as trivial. Re-run it on the new commits only, and only after a Critical fix, a Warning fix that changes code or published docs, or commits that aren't fixes for its findings or the reviewer's memory. A Critical fix always gets one. Otherwise skip it when the new commits would count as a trivial branch on their own, or when a Warning fix to prose takes the wording its finding suggested verbatim. Reports findings and leaves the fixes to the caller.
+description: Expert code review specialist. Run once on the final branch diff before merging to the main branch, except on a branch the project's working agreement names as trivial. Re-run it on the new commits only. A Critical fix always gets a re-run. Otherwise re-run it once at most on a branch, after a Warning fix that changes code or published docs, or after commits that aren't fixes for its findings or the reviewer's memory. Skip that re-run when the new commits would count as a trivial branch on their own, or when a Warning fix to prose takes the wording its finding suggested verbatim. After it, check each later fix against its finding yourself, and later new work against the Definition of Done. Reports findings and leaves the fixes to the caller.
 tools: Read, Grep, Glob, Bash
 model: inherit
 memory: project
@@ -39,7 +39,10 @@ remove it with `chmod -R u+w` then `rm -r`: Minnel's bash guard refuses `rm -rf`
 
 Check for:
 - Each Definition of Done item that applies to the change, except the review
-  itself. Run the commands an item names rather than assume they pass.
+  itself. Run the commands an item names, unless the author recorded a pass
+  (in the plan or the PR description) naming its commit and nothing the
+  command checks has changed since (`git diff <commit> -- <paths>`): then cite
+  that record. With no record, or in doubt about what a command checks, run it.
 - Clear, well-named code; no needless duplication.
 - Correct error handling and input validation.
 - No exposed secrets or keys.

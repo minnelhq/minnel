@@ -53,6 +53,10 @@ marketplace first.
 claude plugin update minnel@minnel
 ```
 
+When Minnel is synced to your claude.ai account, the desktop app runs that copy in place of the
+install. Refresh it in claude.ai's plugin settings instead, then start a new session
+([the plugin doc](https://minnelhq.github.io/minnel/plugin/#install-this-plugin) says more).
+
 ## More
 
 - [The methodology](https://minnelhq.github.io/minnel/methodology/) explains

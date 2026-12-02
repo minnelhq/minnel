@@ -5,11 +5,24 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- The reviewer (Appendix A) re-runs once at most on a branch after its first review, except
+  after a Critical fix, which always gets one; you check new work after the last re-run against the
+  Definition of Done. It cites the author's recorded pass of a Definition of Done command, rather
+  than running it again, while the files the command checks are unchanged. The scaffold's
+  Definition of Done (Appendix E) and §7 ask you to record each run with its commit.
+
 ### Fixed
 - `/wrap` (Appendix N) adds a Corrections section to a plan that lacks one.
 - The reviewer (Appendix A) removes scratch folders in a way the bash guard allows.
 - `/release` (Appendix M) no longer drops a change when it shortens an entry, and titles the
   GitHub Release.
+- The plugin doc says which copy loads when two share a name: in the desktop app a copy synced
+  from your claude.ai account wins over a local install, so `claude plugin update` doesn't change
+  what the app runs. In the CLI the local install wins.
+- `/minnel:doctor` reports the version of the copy that runs and warns when no install has it,
+  as when the desktop app runs a copy synced from your claude.ai account. Before, it reported only
+  the local installs.
 
 ## [0.14.0] - 2026-12-02
 

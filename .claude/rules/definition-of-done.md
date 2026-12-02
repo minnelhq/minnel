@@ -67,7 +67,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       A new hook, or a change to what one prints, gets one live run in a Claude Code session,
       recorded with the Claude Code version in the plan or PR description: in the CLI, and in
       the desktop app too when the output is meant for the user. The suites stub Claude Code, so
-      only a live run shows where the output lands.
+      only a live run shows where the output lands. `CONTRIBUTING.md` says how to make the edited
+      copy the one that runs, in each app.
       Leave `plugin.json`'s `version` alone outside a release commit (see the Release item).
 - [ ] **Release (when cutting one)** — `plugin/.claude-plugin/plugin.json`'s `version` equals the
       new CHANGELOG version (ADR 0004). Installs stay on the cached copy until it changes, so a
@@ -90,7 +91,12 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
 - [ ] **`minnel:code-reviewer` subagent run on the final branch diff before merge**, with no
       Critical findings outstanding, as its description and the working agreement in
       `.claude/rules/working-agreement.md` say (that file names a trivial branch). Until the
-      branch is ready to merge, report this item as *pending*, not FAIL.
+      branch is ready to merge, report this item as *pending*, not FAIL. Before it runs, record
+      each command this list names that you ran (all-awks, the validations, the site build) with
+      its result and the commit it ran on (for a run made before committing, the commit that
+      holds that tree; a record committed with that tree says "this commit"), in the plan's Deviations (the PR description
+      when there is no plan): the reviewer cites a record whose files haven't changed since,
+      rather than run the command again.
 - [ ] **Active plan in `docs/plans/` advanced** if one is live (stage, ticked steps, deviations).
 
 If any item cannot be met, stop and say so rather than working around it.
