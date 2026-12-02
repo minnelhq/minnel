@@ -31,7 +31,7 @@ covers how to probe.
   2026-12-02): it walks up to the nearest existing dir, compares `--git-common-dir` with
   `CLAUDE_PROJECT_DIR`'s and rebuilds REL from `git -C "$DIR" rev-parse --show-prefix`. Git
   resolves `..` physically, so since 7e1f2b6 a raw `..` in the given path is rejected before git
-  runs (the `src/link/../x.py` symlink case is pinned); the later REL `..` arms are dead code. Not
+  runs (the `src/link/../x.py` symlink case is pinned); the dead REL `..` arms went in b3c9647. Not
   covered: a symlink from `tests/` to outside the repo (textual REL, allowed, as on main).
 - **Plugin hooks beyond the guards.** `plan-recovery.sh` (SessionStart + PreCompact, from
   feat/release-0.12.0, 2026-12-02). Probes that found defects: a stage heading with `\c`/`\n`
@@ -40,9 +40,9 @@ covers how to probe.
   line naming `docs/plans/README.md`, a plan whose `[current]` stage follows a `[not started]`
   one (the suite's fixtures never told `[current]` from "first not done"). Run the hook against
   this repo's own backlog as a smoke test. All four fixed in 7e1f2b6, each pinned (mutation-
-  checked). Its root rule: cwd's checkout only when it shares the project's `--git-common-dir`,
-  but also whenever the project dir isn't a repo, so a non-repo project plus a `cd` into another
-  repo still reads that repo's plan (untested arm, flagged 2026-12-02); the guard has no such arm.
+  checked). Its root rule: cwd's checkout only when the project is a repo and cwd shares its
+  `--git-common-dir` (the "project isn't a repo" arm was dropped in b3c9647, pinned by the
+  "project outside git keeps its plan" case, mutation-checked 2026-12-02), matching the guard.
 - **Git guard decisions (allow/ask/block).** A test must tell exit 0 *with* "ask" JSON from a
   plain 0. Cases: `git commit -a`/`-am`/`--all` and clusters where `a` isn't first (`-qam`),
   global options before the subcommand (`git -C dir push`, `-c k=v`, `--no-pager`), mixed-case and

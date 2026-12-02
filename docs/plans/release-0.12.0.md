@@ -54,7 +54,7 @@ plugin's scripts finding the right root in worktree sessions, and a plan-recover
   (pending: the maintainer runs it).
 
 ## Stage 4 — review   [current]
-- [ ] `minnel:code-reviewer` on the branch diff, findings fixed, Definition of Done walked
+- [x] `minnel:code-reviewer` on the branch diff, findings fixed, Definition of Done walked
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
 
 ---
