@@ -5,6 +5,12 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- `/wrap` (Appendix N) adds a Corrections section to a plan that lacks one.
+- The reviewer (Appendix A) removes scratch folders in a way the bash guard allows.
+- `/release` (Appendix M) no longer drops a change when it shortens an entry, and titles the
+  GitHub Release.
+
 ## [0.14.0] - 2026-12-02
 
 ### Added

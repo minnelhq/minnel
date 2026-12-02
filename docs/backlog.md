@@ -14,6 +14,11 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### Unscheduled
+- Cut the reviewer's cost: it re-runs a check only when the author's evidence is missing or names
+  another commit, re-runs after a Critical fix only, with one re-run at most otherwise (its
+  description, Appendix A, the Definition of Done and the template) — fix · value H · effort M —
+  why now: the 0.14.0 branch took six review runs, and the cut review spent 88k tokens and four
+  minutes, part of it re-running suites the author had just run (2026-12-02).
 - Name `docs/plugin.md`'s has-run paragraph among the carriers in `.claude/rules/guard-changes.md`
   — chore · value L · effort L — why now: it names the guards and is the one carrier the rule
   lacks (found reviewing the rule on 2026-12-02).

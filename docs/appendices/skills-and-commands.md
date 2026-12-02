@@ -161,7 +161,9 @@ and propose the closing steps at the end instead.
    or `.claude/rules/`, else `~/.claude/CLAUDE.md` or `~/.claude/rules/` (the template
    labels them `Commit style:` and `Changelog:`). Where none names one, use its default:
    Conventional Commits for commits, Keep a Changelog for the changelog.
-2. Summarise only the user-facing changes, one concise line each.
+2. Summarise only the user-facing changes, one concise line each. When you shorten an
+   entry already under the unreleased section, keep a clause for each `feat` and `fix`
+   commit since the last tag that it covered.
 3. Sort them into the changelog format's categories. For Keep a Changelog: Added,
    Changed, Deprecated, Removed, Fixed, Security. Omit empty categories. With
    Conventional Commits, a commit's type suggests its category (`feat` → Added,
@@ -201,7 +203,8 @@ make it again. Use the tag format the conventions name, if they name one. Where 
 host publishes releases, publish one from the pushed tag with the version's changelog
 section as its notes. On GitHub a single newline in release notes shows as a line break,
 so first join each entry onto one line in the notes file. Then run
-`gh release create v<version> --verify-tag --notes-file <file holding that section>`.
+`gh release create v<version> --verify-tag --title v<version> --notes-file <file holding
+that section>`.
 Pushing the tag and publishing the release change shared state, so run both only with
 my go-ahead.
 ```
@@ -227,7 +230,9 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
    - Decisions: log any made this session in the plan, or propose an ADR if significant.
    - Corrections: add anything I had to correct this session to the plan's Corrections
      section, one dated line each, without proposing a fix: /retro reads them across the
-     plan's sessions. With no active plan, list them in your closing message instead.
+     plan's sessions. If the plan has no Corrections section, add one after its Decisions,
+     as Appendix D's skeleton does. With no active plan, list them in your closing message
+     instead.
 2. Plan close-out: if the active plan's last stage is finished and every Definition of
    Done item passes, or is pending until merge (such as the review), close the plan.
    - Set its Status line to `**Status:** done (YYYY-MM-DD) — <outcome>`: today's date and

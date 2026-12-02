@@ -295,3 +295,10 @@ Added after Stage 3 at the maintainer's request (see Decisions).
 - 2026-12-02 — the notice compares the loaded copy's own version, not the install entries —
   because Stage 1 showed which entry loads differs between the CLI and the desktop app, and the
   loaded copy's `plugin.json` is right in both.
+
+## Corrections
+- 2026-12-02 — a reviewer's scratch cleanup ran `rm -rf`, which the bash guard blocked.
+- 2026-12-02 — the reviewer re-ran mutants the author had already checked; the maintainer had to
+  ask before the duplication came to light.
+- 2026-12-02 — the long mutation run started with no time estimate and gave no progress, so the
+  maintainer had to ask what was taking so long.
