@@ -434,6 +434,11 @@ doctor 'WARN  running copy: minnel 0.10.0' 'another project'"'"'s entry is not a
 entries "project 0.12.0 $dr_dir/other"
 doctor "OK    running copy: minnel 0.10.0, from $dr_dir/copy" 'a running copy with no install for this project' "$CP"
 doctor "OK    running copy: minnel 0.10.0, from $dr_dir/copy" 'an installed variable in the environment is ignored' "$CP" installed=0.9.0
+# The CLI lists a copy synced from the claude.ai account with scope "synced"; it is not an install.
+printf '[{"id":"minnel@synced","scope":"synced","version":"0.11.0","enabled":false},{"id":"minnel@minnel","scope":"user","version":"0.12.0"}]\n' > "$dr_dir/list.json"
+copy_at 0.11.0
+doctor 'WARN  running copy: minnel 0.11.0' 'a synced entry is not an install' "$CP"
+doctor '!synced-scope entry' 'a synced entry is not reported as an install entry' "$CP"
 rm "$dr_dir/copy/.claude-plugin/plugin.json"
 doctor "SKIP  running copy: no version in $dr_dir/copy/.claude-plugin/plugin.json" 'a running copy with no version' "$CP"
 entries "user 0.12.0"

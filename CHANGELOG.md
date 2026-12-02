@@ -7,8 +7,10 @@ versions follow SemVer.
 
 ### Changed
 - The reviewer (Appendix A) re-runs once at most on a branch after its first review, except
-  after a Critical fix, which always gets one. It cites the author's recorded pass of a Definition
-  of Done command, rather than running it again, while the files the command checks are unchanged.
+  after a Critical fix, which always gets one; you check new work after that re-run against the
+  Definition of Done. It cites the author's recorded pass of a Definition of Done command, rather
+  than running it again, while the files the command checks are unchanged. The scaffold's
+  Definition of Done (Appendix E) and §7 ask you to record each run with its commit.
 
 ### Fixed
 - `/wrap` (Appendix N) adds a Corrections section to a plan that lacks one.

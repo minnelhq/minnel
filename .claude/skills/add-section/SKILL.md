@@ -49,7 +49,8 @@ stale count ("sixteen") or range ("A–Q"), so those are on you.
    ```
 5. **Run the `minnel:code-reviewer` subagent** on the branch diff before merge, as the working
    agreement (`.claude/rules/working-agreement.md`) says, and fix any Critical or Warning. Re-run
-   it only where that agreement says to; check any other fix against its finding yourself.
+   it only where that agreement says to; check any other fix against its finding yourself, and new
+   work after the last re-run against the Definition of Done.
 
 ## Out of scope
 

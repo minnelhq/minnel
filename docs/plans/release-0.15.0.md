@@ -80,7 +80,7 @@ No repository edits: this stage produces the facts Stage 3 writes down.
   `/minnel:doctor` in the desktop app and in the CLI, recorded with versions in Deviations.
 
 ## Stage 5 — review and PR   [current]
-- [ ] `minnel:code-reviewer` on the branch diff (the installed 0.14.x description governs its
+- [x] `minnel:code-reviewer` on the branch diff (the installed 0.14.x description governs its
       re-runs), findings fixed, Definition of Done walked
 - [ ] Push `feat/release-0.15.0` and open a PR against `main`
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
@@ -134,13 +134,13 @@ No repository edits: this stage produces the facts Stage 3 writes down.
   exists. The DoD's live-run sentence points to CONTRIBUTING. `git grep` found one other copy of
   the old stance, `doctor.sh`'s comments and worktree message, which Stage 4 corrects.
 
-- 2026-12-02, Stage 4 — runs on the working tree over 5cef458: all-awks passed (358 cases under
-  awk 20200816, mawk 1.3.4 and gawk 5.4.2, 80 seconds); `claude plugin validate plugin` and
-  `claude plugin validate .` passed; `zensical build --strict` found no issues; the consistency
-  hook was silent on each touched file. The check counts only the installs that decide what loads,
-  so another project's entry, a gone folder and a worktree's own entry don't hide a mismatch.
-  README's doctor bullet changed too; Stage 3's text names the doctor only in the worktree
-  paragraph, which still reads right.
+- 2026-12-02, Stage 4 — runs on b935999's tree (run before the commit): all-awks passed (358
+  cases under awk 20200816, mawk 1.3.4 and gawk 5.4.2, 80 seconds); `claude plugin validate
+  plugin` and `claude plugin validate .` passed; `zensical build --strict` found no issues; the
+  consistency hook was silent on each touched file. The check counts only the installs that
+  decide what loads, so another project's entry, a gone folder and a worktree's own entry don't
+  hide a mismatch. README's doctor bullet changed too; Stage 3's text names the doctor only in
+  the worktree paragraph, which still reads right.
 - 2026-12-02, Stage 4 — mutants, `scripts/doctor.sh`, all caught: the version read emptied; the
   append to `installed` removed; its de-duplication broken; the running version's match broken;
   each half of the list's `sed` join removed; the append moved before the deciding-entry tests;
@@ -158,6 +158,24 @@ No repository edits: this stage produces the facts Stage 3 writes down.
   cases and the CLI run. The install, marketplace and cache folder were removed afterwards;
   `installed_plugins.json`, `known_marketplaces.json` and `~/.claude/settings.json` match the
   backup.
+
+- 2026-12-02, Stage 5 — the first review (main to b935999) found no Critical. It re-ran the
+  Stage 4 commands, since that record named no commit (W1), and they matched. W1: the record
+  names b935999's tree, and the DoD says which commit a pre-commit run cites. W2: the scaffold's
+  Definition of Done, its Appendix E copy and §7 ask the author to record each run with its
+  commit. W3: the reviewer's description (both copies) and the carriers that say "check any other
+  fix" also send new work after the last re-run to the Definition of Done. W4: CONTRIBUTING's
+  desktop sentence holds only when Minnel is synced. S1: the `enabledPlugins` claim names the
+  same settings file, as Case A tested. S2: a `guards.sh` case with a `synced` entry; the
+  scope-filter mutant it survived is now caught. S3: the plugin doc's and plugin README's update
+  steps point to the synced-copy exception. S4: CONTRIBUTING names the install command, the
+  marketplace name and the doubled hooks. The plan's "account marketplace named `minnel`" stands:
+  the synced manifest's `marketplaceName` is `minnel`, though the CLI lists the copy as
+  `minnel@synced`.
+- 2026-12-02, Stage 5 — runs on the fixes' tree (its commit is the next on the branch): all-awks
+  passed (360 cases under awk 20200816, mawk 1.3.4 and gawk 5.4.2); both `claude plugin
+  validate` runs passed; `zensical build --strict` found no issues; the consistency hook was
+  silent on each touched file.
 
 ## Decisions
 - 2026-12-02 — a recorded run counts until the files it checks change, not until any new
