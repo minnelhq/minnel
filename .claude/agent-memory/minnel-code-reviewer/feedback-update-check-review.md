@@ -28,6 +28,10 @@ adds `additionalContext` (the desktop app doesn't show `systemMessage`).
 - **Version claims:** the desktop app bundles its own Claude Code, listed as a folder name under
   `~/Library/Application Support/Claude/claude-code/` (2.1.331 for app 7.37095.0, 2026-12-02);
   `claude --version` gives the CLI's. A desktop observation stamped with the CLI's version is wrong.
+- **hooks.json wiring cases** (guards.sh `wired`, 7df2981, 2026-12-02): they list entries per
+  event, so wiring a script into a *second event* (check-hook under PreToolUse, update-check
+  under PreCompact) survived; within-event duplicates, matcher and timeout mutants were caught.
+  Probe across events: `.hooks | to_entries[] | .key as $e | .value[] | select(...)`.
 - The developer's session is the desktop app, so a hand run prints `additionalContext` unless
   `CLAUDE_CODE_ENTRYPOINT` is unset; guards.sh unsets it.
 
