@@ -90,7 +90,11 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
 - [ ] **`minnel:code-reviewer` subagent run on the final branch diff before merge**, with no
       Critical findings outstanding, as its description and the working agreement in
       `.claude/rules/working-agreement.md` say (that file names a trivial branch). Until the
-      branch is ready to merge, report this item as *pending*, not FAIL.
+      branch is ready to merge, report this item as *pending*, not FAIL. Before it runs, record
+      each command this list names that you ran (all-awks, the validations, the site build) with
+      its result and the commit it ran on, in the plan's Deviations (the PR description when
+      there is no plan): the reviewer cites a record whose files haven't changed since, rather
+      than run the command again.
 - [ ] **Active plan in `docs/plans/` advanced** if one is live (stage, ticked steps, deviations).
 
 If any item cannot be met, stop and say so rather than working around it.

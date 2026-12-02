@@ -14,11 +14,6 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### 0.15.0
-- Cut the reviewer's cost: it re-runs a check only when the author's evidence is missing or names
-  another commit, re-runs after a Critical fix only, with one re-run at most otherwise (its
-  description, Appendix A, the Definition of Done and the template) — feat · value H · effort M —
-  why now: the 0.14.0 branch took six review runs, and the cut review spent 88k tokens and four
-  minutes, part of it re-running suites the author had just run (2026-12-02).
 - Say how the desktop app chooses a plugin copy, in `docs/plugin.md`'s worktree paragraph and in
   CONTRIBUTING's `--plugin-dir` paragraph — fix · value M · effort M — why now: a 0.14.0 live run
   showed the app passes its own account-synced copy in place of a local install of the same name,

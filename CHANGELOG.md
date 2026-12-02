@@ -5,6 +5,11 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- The reviewer (Appendix A) re-runs once at most on a branch after its first review, except
+  after a Critical fix, which always gets one. It cites the author's recorded pass of a Definition
+  of Done command, rather than running it again, while the files the command checks are unchanged.
+
 ### Fixed
 - `/wrap` (Appendix N) adds a Corrections section to a plan that lacks one.
 - The reviewer (Appendix A) removes scratch folders in a way the bash guard allows.
