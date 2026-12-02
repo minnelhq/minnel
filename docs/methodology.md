@@ -80,7 +80,7 @@ flowchart TB
 | Persist | Write the approved plan to `docs/plans/<name>.md` *before* execution (see §3) |
 | Execute | Drop to an edit-capable mode on a feature branch or worktree |
 | Review | Your `code-reviewer` subagent (§4), once on the branch's final diff before merge (§7), not after every task |
-| Accept | Deliberately check the increment against the Definition of Done (see §8) before calling it done; the agent will not do this for you. Codify as `/accept` (Appendix K) |
+| Accept | Deliberately check the increment against the Definition of Done (see §8) before calling it done. Codify as `/accept` (Appendix K), which Claude runs before it reports a stage done (§10) |
 | Update status | Advance the current stage and record outcome/decisions in the same plan file |
 
 **Plan only when the task merits it.** A one-line fix does not need a plan-mode round trip. That is ceremony. Plan first when the approach isn't obvious: a refactor, an architectural choice, or anything touching an invariant you cannot afford to get wrong. Work that merely spans a few files but is mechanically clear does not need one, and below that bar plan mode is friction. You can set plan mode as the session default and step out of it deliberately, or use it ad hoc. The **Challenge** and **Accept** stages scale the same way: skip them for trivial work, apply them whenever scope or quality is in question. **Review** runs at a coarser grain: once per branch, on the final diff before merge. On a branch that carries several tasks, Accept on the earlier ones reports the review as pending, and the review runs on the last, before its Accept.
