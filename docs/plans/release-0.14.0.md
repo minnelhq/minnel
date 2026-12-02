@@ -1,6 +1,6 @@
 # Plan: 0.14.0   (approved 2026-12-02)
 
-**Status:** Stage 1 not started.
+**Status:** Stage 2 in progress; Stage 1 done.
 
 ## Goal
 Ship the backlog's two 0.14.0 items. First, find by test what `claude plugin update --scope
@@ -20,28 +20,28 @@ the `PostToolUse` test hook" names something Minnel provides. A minor release: o
 
 ---
 
-## Stage 1 — test project-scope updates in worktrees   [current]
+## Stage 1 — test project-scope updates in worktrees   [done]
 No repository edits: this stage produces the facts Stage 2 writes down.
-- [ ] Back up `~/.claude/plugins/installed_plugins.json`. Use the real config (a session start
+- [x] Back up `~/.claude/plugins/installed_plugins.json`. Use the real config (a session start
       needs a login), with a scratch plugin from a local `directory` marketplace, so Minnel's own
       entries are never the subject
-- [ ] A scratch repository installs the scratch plugin at project scope (version 0.1.0); a CLI
+- [x] A scratch repository installs the scratch plugin at project scope (version 0.1.0); a CLI
       `git worktree add` worktree gets its own entry at its first session (recheck the 0.13.0
       observation); raise the plugin to 0.2.0 and refresh the marketplace
-- [ ] Case A: `claude plugin update <id> --scope project` run in the worktree. Which entries move:
+- [x] Case A: `claude plugin update <id> --scope project` run in the worktree. Which entries move:
       the worktree's, the main checkout's, both?
-- [ ] Case B: the same run in the main checkout, with the worktree's entry still behind
-- [ ] Case C: a stale entry for a removed worktree beside the live ones. Does an update or
+- [x] Case B: the same run in the main checkout, with the worktree's entry still behind
+- [x] Case C: a stale entry for a removed worktree beside the live ones. Does an update or
       uninstall act on it, as `doctor.sh`'s stale-entry warning says it can?
-- [ ] Case D: a desktop-app worktree session on the scratch repository (started from this
+- [x] Case D: a desktop-app worktree session on the scratch repository (started from this
       session, in its own `.claude/worktrees/` worktree). Does it get an entry, under which path,
       and does Case A's result hold there?
-- [ ] Remove the scratch entries and marketplace with `jq` and the CLI; diff the file against
+- [x] Remove the scratch entries and marketplace with `jq` and the CLI; diff the file against
       the backup for Minnel's entries
 - Acceptance: each case records the entries (scope, version, project path) before and after,
   with the Claude Code version; Minnel's entries match the backup; findings go in Deviations.
 
-## Stage 2 — correct the update advice   [ ]
+## Stage 2 — correct the update advice   [current]
 - [ ] Rewrite `doctor.sh`'s behind-the-latest advice (lines 93-94) to the command that moves the
       entry it reports, run where it must run; correct the stale-entry warning (lines 81-83) if
       Case C contradicts it — files: `plugin/scripts/doctor.sh`, its `guards.sh` cases
@@ -96,6 +96,34 @@ No repository edits: this stage produces the facts Stage 2 writes down.
 ---
 
 ## Deviations
+- 2026-12-02, Stage 1 — results on Claude Code 2.1.332. Scratch plugins only: one from a local
+  `directory` marketplace, and one whose source is a `file://` git URL with a skill that names its
+  version, since a directory marketplace loads skills from the source folder and can't show which
+  cached version loads. CLI worktrees came from `git worktree add`; desktop worktree sessions ran
+  in a scratch repository outside the session sandbox, as the app refuses one under it, and the
+  maintainer started them: the app wouldn't start one from this session in a repository it had no
+  session record for.
+  - A worktree gets a project-scope entry of its own at its first session (interactive or `-p`,
+    CLI or desktop) only when the plugin also has a user-scope install, and the entry takes the
+    user-scope version. Without one, no entry appeared and the plugin still loaded. The 0.13.0
+    note had a user-scope install present, which is why it saw an entry.
+  - What a worktree session loads: in the CLI, the main checkout's project-scope version (main
+    checkout 0.3.0, user scope 0.2.0, the worktree's entry 0.1.0: it loaded 0.3.0). In a desktop
+    worktree session, the user-scope version when there is one (main checkout 0.5.0, user scope
+    and the worktree's entry 0.2.0: it loaded 0.2.0; with user scope raised to 0.5.0 and the
+    worktree's entry left on 0.2.0, `/reload-plugins` gave 0.5.0), else the main checkout's (a
+    new desktop worktree with no user-scope install loaded the main checkout's 0.6.0). A
+    worktree's own entry decides nothing in either.
+  - `claude plugin update <id> --scope project` moves the main checkout's entry and no other, run
+    in the main checkout, a CLI worktree or a desktop worktree, with or without a worktree entry,
+    and with a stale entry for a removed worktree first in the list. `uninstall --scope project`
+    in the main checkout, with that stale entry first, removed the main checkout's entry only. So
+    `doctor.sh`'s advice to update "in" a worktree moves the main checkout's entry, not the one it
+    reported, and its stale-entry warning (an update or uninstall can act on the stale entry)
+    didn't reproduce for either command. Run in a worktree, the doctor also checks the worktree's
+    own entry instead of the main checkout's.
+  - Clean-up: the scratch installs and marketplaces were removed with the CLI, the cache folders
+    deleted, and `installed_plugins.json` and `known_marketplaces.json` match their backups.
 
 ## Decisions
 - 2026-12-02 — the check command lives in `MINNEL_CHECK_COMMAND` under `env` — because the
