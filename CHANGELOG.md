@@ -5,6 +5,12 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- The repository's consistency hook gains Check H: it flags a tracked file that names a path
+  under `docs/` that git ignores, and it now checks the reviewer's memory notes too. Its skip for
+  gitignored files also works for a folder symlinked into a worktree, where git refuses to answer
+  for a path inside the link.
+
 ## [0.11.0] - 2026-12-02
 
 ### Added

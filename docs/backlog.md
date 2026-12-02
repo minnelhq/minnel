@@ -41,10 +41,6 @@ ISO YYYY-MM-DD.
   main checkout with `CLAUDE_PROJECT_DIR` set to it in a desktop-app or `EnterWorktree` session,
   so the guard blocks `test-writer` in a worktree outside the main checkout, `config-audit.sh`
   audits the main checkout's config instead of the worktree's, and the docs don't warn adopters.
-- The repository's consistency hook checks a gitignored folder that is symlinked into a worktree
-  when the worktree is the root (a `claude --worktree` session) — fix · value L · effort L — why
-  now: `git check-ignore` refuses a path beyond a symlink, so the skip fails; trying each
-  ancestor of the path fixes it.
 - Make `test-writer` earn its place or drop it — debt · value M · effort L — why now: its prompt
   is generic, it doesn't read the DoD's test command, and nothing tells it to keep tests offline
   and deterministic, which the reviewer now checks.
