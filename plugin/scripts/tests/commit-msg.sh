@@ -82,6 +82,7 @@ git config --unset core.commentChar
 check 1 "$(printf '\n# ------------------------ >8 ------------------------\ndiff --git a/x b/x')" \
                                                  'no subject above the scissors'
 check 1 '#42 tidy the parser'                    'a message that is all comment lines'
+says '#42 tidy the parser' 'no subject line' 'all comment lines: the message says there is no subject'
 check 1 "$(printf 'Update x\n# ------------------------ >8 ------------------------\ndocs: x')" \
                                                  'a subject above the scissors, a valid one below'
 says 'Update a\cb then' 'subject: Update a\cb then' 'a backslash in the subject is echoed whole'

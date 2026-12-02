@@ -1,6 +1,6 @@
 ---
 name: project-release-cut-review
-description: What to check when reviewing a release cut (0.5.0 to 0.15.0) — the release commit's shape, bump choice, changelog coverage, tags and GitHub Release notes
+description: What to check when reviewing a release cut (0.5.0 to 0.15.1) — the release commit's shape, bump choice, changelog coverage, tags and GitHub Release notes
 metadata:
   type: project
 ---
@@ -11,16 +11,16 @@ Split from [[project-plugin-minnel]] on 2026-12-02.
 wrong commit) reach every installer.
 
 **How to apply:**
-- **Shape (0.5.0 to 0.12.0).** The release commit touches only `CHANGELOG.md`'s
-  heading (0.7.0 also reordered lines: prove "order only" by diffing the two files' `sort`ed
-  lines, which should differ only in the heading) and `plugin.json`'s `version`. 0.13.0 (77959d4)
-  also shortened every entry to one line of outcome in the cut: diff old and new entry by entry
-  for a dropped qualifier ([[feedback-recurring-defects]] item 15). 0.14.0 (6c74848) did the
-  same and dropped a second fix folded into one entry (doctor's stale-entry WARN became OK);
-  check each `fix` commit since the last tag still has a clause. 0.15.0 (be5b0fd) kept every
-  clause, but merging two sentences re-pointed "after that" at the wrong antecedent and dropped
-  "always gets one": reread each merged sentence for antecedents. Its run record has no plan to
-  live in (closed before the cut), so it belongs in the PR description. Contributor tooling
+- **Shape.** The release commit touches only `CHANGELOG.md` and `plugin.json`'s `version`
+  (0.7.0 reordered lines: diff the `sort`ed lines). Since 0.13.0 the cut shortens each entry to
+  one line: diff old and new entry by entry for a dropped qualifier
+  ([[feedback-recurring-defects]] item 15). Seen: a second fix folded into one entry dropped
+  (0.14.0); a merged sentence re-pointing "after that" (0.15.0); 0.15.1 (2549e85) moved an entry
+  Changed→Fixed against a fix commit's body that chose Changed on purpose, dropped a clause a
+  review finding (plan S6) had asked for, and left a colon promising "which install" with no
+  answer. So read each `fix` body and the plan's review findings for changelog decisions, and
+  check every clause and category survives (all three restored in e2395d0). Run record goes in
+  the PR description; check the range it gives for the re-run includes its first commit. Contributor tooling
   (`mutate.sh`) left out on the maintainer's call; `network.hosts` is declaration-only, so
   leaving it out is fine. A body is
   optional: 0.5.0 and 0.6.0 had none, 0.7.0 and 0.7.1 explain a reorder or the bump choice; check

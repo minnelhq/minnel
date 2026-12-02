@@ -162,8 +162,10 @@ and propose the closing steps at the end instead.
    labels them `Commit style:` and `Changelog:`). Where none names one, use its default:
    Conventional Commits for commits, Keep a Changelog for the changelog.
 2. Summarise only the user-facing changes, one concise line each. When you shorten an
-   entry already under the unreleased section, keep a clause for each `feat` and `fix`
-   commit since the last tag that it covered.
+   entry already under the unreleased section, keep its category and a clause for each
+   `feat` and `fix` commit since the last tag that it covered. First read those commits'
+   bodies and the plan's review findings: a choice they record about an entry, such as
+   its category or a clause a review asked for, stands.
 3. Sort them into the changelog format's categories. For Keep a Changelog: Added,
    Changed, Deprecated, Removed, Fixed, Security. Omit empty categories. With
    Conventional Commits, a commit's type suggests its category (`feat` → Added,
