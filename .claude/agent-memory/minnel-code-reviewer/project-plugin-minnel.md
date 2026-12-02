@@ -22,6 +22,11 @@ appendix and its plugin file is a defect class like a dangling §N.
   true` is compared within each J–N pair and by an every-skill check; if it returns to
   `drop_skill_keys`, an appendix losing it would pass again. How to mutation-test: see
   [[feedback-plugin-review]].
+- **Scripts with no appendix copy (2026-12-02).** Check E's PAIRS pairs only the three Appendix C
+  scripts. `tests-dir-guard.sh` (Appendix B names its path), `config-audit.sh` (Appendix L says
+  to copy it) and `plan-recovery.sh` (feat/release-0.12.0; no appendix mentions it) have no
+  embedded copy, so the plugin doc's "Each shipped artefact also appears in its appendix" and
+  Check E's header claim are loose. A new plugin script: ask where a non-plugin adopter gets it.
 - **Counts of pairs.** Prefer prose with no PAIRS count; when prose states one, count the heredoc
   rows yourself (ADR 0004's first draft miscounted).
 - **"Has run here" claims** (plugin doc "Install this plugin", ADR 0004, and the repo-setup text that was README Dogfooding until the
@@ -55,7 +60,7 @@ appendix and its plugin file is a defect class like a dangling §N.
   `## [Unreleased]` to the version; 0.7.1 onwards keep an empty one above (Keep a Changelog's and
   §8's form), which `/release` step 5 proposes since 0.8.0. Flag a cut that renames it.
   **Bump choice:** a `feat` touching only `.claude/hooks/docs-consistency.sh` is repo plumbing
-  (the plugin's `hooks.json` ships only the three guards; no appendix embeds that hook), so a
+  (no appendix embeds that hook, and it isn't in the plugin's `hooks.json`), so a
   patch is right even though `/release` maps `feat` to minor (0.7.1, Check F).
   For coverage, diff `--stat v<prev> <branch>` and map every non-internal file to an entry: repo
   `.claude/` changes that the README describes (the `close-plan` removal in 0.6.0) slip through,

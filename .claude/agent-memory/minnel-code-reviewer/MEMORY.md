@@ -6,7 +6,7 @@
 - [House voice guide](project-house-voice.md) — .claude/rules/house-voice.md: 7 narrative docs (incl. CONTRIBUTING.md) plus changelog/plan notes; `*.md` path matching, voice-pass slips and the GitHub-vs-site heading-anchor trap
 - [Minnel plugin and Check E](project-plugin-minnel.md) — Check E blind spots, install and update facts, release lag, release-cut checks, plugin-cannot-ship-rules
 - [Review from git objects](feedback-review-from-archive.md) — shared checkout gets switched mid-review; use git archive, check merge-tree vs origin/main
-- [Reviewing the plugin and Check E](feedback-plugin-review.md) — mutation-test Check E, guard escapes, git-guard cases, awk segmenter probes, guards CI logs, packaging script, config-audit probes
+- [Reviewing the plugin and Check E](feedback-plugin-review.md) — mutation-test Check E, guard escapes, plan-recovery probes, git-guard cases, segmenter, CI logs, config-audit
 - [Memory-scope precedence and loading](project-memory-scope-precedence.md) — §1 table loading column and no-precedence note, working agreement in CLAUDE.md or a rules file
-- [Fetching docs as Markdown](reference-docs-fetch.md) — curl URLs for the Claude Code commands reference and the models overview, to verify claims
+- [Fetching docs as Markdown](reference-docs-fetch.md) — curl URLs for Claude Code commands, hooks reference and models overview, to verify claims
 - [Session-concurrency guidance](project-session-concurrency-guidance.md) — §9/§11 shared-checkout, approval, .worktreeinclude text; agent memory lost with a worktree
