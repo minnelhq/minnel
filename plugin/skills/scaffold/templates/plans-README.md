@@ -49,4 +49,8 @@ Skeleton:
 ## Decisions
 - YYYY-MM-DD — <decision> — because <reason>.
   <!-- If architecturally significant and costly to reverse, promote to docs/design/ as an ADR. -->
+
+## Corrections
+- YYYY-MM-DD — <what you had to correct Claude on>
+  <!-- /wrap adds the session's; /retro reads them all, proposes fixes and prunes what they settle. -->
 ```

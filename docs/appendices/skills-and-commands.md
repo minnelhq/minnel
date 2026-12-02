@@ -109,8 +109,10 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh)
 disable-model-invocation: true
 ---
 
-Review what we had to correct repeatedly during this plan. For each recurring issue,
-propose the single most durable fix and say where it belongs:
+Review what we had to correct during this plan. Read the Corrections section of the
+active plan, or of the plan just closed (`docs/plans/archive/`): /wrap adds each
+session's there. Add any correction from this session that isn't listed yet. For each
+correction that recurred, propose the single most durable fix and say where it belongs:
 
 - a CLAUDE.md invariant or convention,
 - a `.claude/rules/` entry,
@@ -127,7 +129,8 @@ files it lists (`CLAUDE.md`, `.claude/rules/`, `.claude/agent-memory/` and my
 - names a file, flag or version that no longer holds;
 - contradicts an entry in another scope (no scope takes precedence, so one must go).
 
-Propose a delete, a merge or a rewrite for each.
+Propose a delete, a merge or a rewrite for each, and propose deleting each Corrections
+entry that a proposed fix settles.
 
 Output a short list of concrete changes only — no narrative. Do not apply them; I will
 review first.
@@ -221,6 +224,9 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
    - Changelog: draft any user-facing changes in the format the conventions in context
      name (Keep a Changelog under [Unreleased] by default).
    - Decisions: log any made this session in the plan, or propose an ADR if significant.
+   - Corrections: add anything I had to correct this session to the plan's Corrections
+     section, one dated line each, without proposing a fix: /retro reads them across the
+     plan's sessions. With no active plan, list them in the summary instead.
 2. Plan close-out: if the active plan's last stage is finished and every Definition of
    Done item passes, or is pending until merge (such as the review), close the plan.
    - Set its Status line to `**Status:** done (YYYY-MM-DD) — <outcome>`: today's date and
@@ -233,11 +239,9 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
      backlog's Now section), so it names no plan.
    - Create docs/plans/archive/ if it is missing, then move the file there with `git mv`.
      If the plan was never committed, use `mv` and then `git add` the new path.
-3. Retro signal: list anything I had to correct more than once, and propose the single
-   durable fix for each (a CLAUDE.md/rules entry, a hook, a subagent, a skill).
-4. Pointer summary: one line naming which artefacts this session touched and where
+3. Pointer summary: one line naming which artefacts this session touched and where
    things landed — not a re-narration of the work.
-5. Suggest a session name mirroring the active plan, or the one just closed (e.g.
+4. Suggest a session name mirroring the active plan, or the one just closed (e.g.
    add-importer), so the session and plan cross-reference.
 
 Produce all of the above yourself from the session and git history. Do not rely on the

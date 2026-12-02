@@ -5,8 +5,10 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh)
 disable-model-invocation: true
 ---
 
-Review what we had to correct repeatedly during this plan. For each recurring issue,
-propose the single most durable fix and say where it belongs:
+Review what we had to correct during this plan. Read the Corrections section of the
+active plan, or of the plan just closed (`docs/plans/archive/`): /wrap adds each
+session's there. Add any correction from this session that isn't listed yet. For each
+correction that recurred, propose the single most durable fix and say where it belongs:
 
 - a CLAUDE.md invariant or convention,
 - a `.claude/rules/` entry,
@@ -23,7 +25,8 @@ files it lists (`CLAUDE.md`, `.claude/rules/`, `.claude/agent-memory/` and my
 - names a file, flag or version that no longer holds;
 - contradicts an entry in another scope (no scope takes precedence, so one must go).
 
-Propose a delete, a merge or a rewrite for each.
+Propose a delete, a merge or a rewrite for each, and propose deleting each Corrections
+entry that a proposed fix settles.
 
 Output a short list of concrete changes only — no narrative. Do not apply them; I will
 review first.

@@ -6,6 +6,9 @@ versions follow SemVer.
 ## [Unreleased]
 
 ### Changed
+- `/wrap` (Appendix N) records the session's corrections in the plan's new Corrections section
+  (Appendix D) without proposing fixes. `/retro` (Appendix L) reads them across the plan's
+  sessions, proposes the fixes and prunes the entries they settle.
 - Claude runs `/accept` (Appendix K) before it reports a stage or change done, and the plugin's
   plan-recovery line asks for it. §10's test for who drives a skill is now side effects and
   timing; the other rituals stay yours to start. The repository's consistency hook expects
