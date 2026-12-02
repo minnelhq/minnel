@@ -15,6 +15,9 @@ CDPATH= cd -- "$(dirname -- "$0")/.." || exit 1
 export CLAUDE_PROJECT_DIR=/proj
 # Test the defaults, not this project's settings.
 unset MINNEL_GIT_GUARD_STAGING MINNEL_GIT_GUARD_COMMITS MINNEL_GIT_GUARD_PUSHES MINNEL_BASH_GUARD
+unset MINNEL_PLAN_RECOVERY MINNEL_PLAN_POINTER
+# The throwaway repositories below ignore the caller's git config (commit signing, a global hook).
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 fail=0
 
 bash_call() { jq -cn --arg c "$1" '{tool_name:"Bash", tool_input:{command:$c}}'; }
@@ -211,6 +214,8 @@ check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/.claud
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/.claude/worktrees/w/src/a.py")" 'test-writer, src/ in .claude/worktrees/' "$in_main"
 check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/tests/a.py")" 'test-writer, tests/ in the main checkout' "$in_main"
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/other/tests/a.py")" 'test-writer, tests/ in another repository' "$in_main"
+mkdir -p "$wt_dir/main/tests/deep" "$wt_dir/main/src" && ln -s ../tests/deep "$wt_dir/main/src/link"
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/src/link/../x.py")" 'test-writer, .. through a symlink into tests/' "$in_main"
 
 # With POSIXLY_CORRECT set, macOS bash's echo expands the payload's \n and \t, the JSON stops
 # parsing and a guard reading it with echo lets the call through. The guards read it with printf.
@@ -315,6 +320,10 @@ plan_file "$p/docs/plans/r.md" done current 'not started'
 recover 'Active plan: docs/plans/r.md, at Stage 2 — step 2 [current].' SessionStart "$p" 'names the plan and its [current] stage'
 recover 'Keep in the summary that the active plan is docs/plans/r.md, at Stage 2' PreCompact "$p" 'PreCompact asks the summary to keep them'
 recover '' SessionStart "$p" 'off switch' MINNEL_PLAN_RECOVERY=off
+plan_file "$p/docs/plans/r.md" 'not started' current
+recover 'at Stage 2 — step 2 [current].' SessionStart "$p" '[current] wins over an earlier stage not started'
+printf '# Plan\n\n## Stage 1 — fix \\c and \\n handling   [current]\n' > "$p/docs/plans/r.md"
+recover 'handling [current]. Read that stage' SessionStart "$p" 'a backslash in the stage heading prints as written'
 p=$(new_proj nomark); printf '## Now\n- [r](plans/r.md)\n' > "$p/docs/backlog.md"
 plan_file "$p/docs/plans/r.md" done 'not started'
 recover 'Active plan: docs/plans/r.md, at Stage 2 — step 2 [not started].' SessionStart "$p" 'a link beside the backlog; first stage not done'
@@ -332,6 +341,10 @@ plan_file "$p/docs/plans/r.md" current
 recover 'Active plan: docs/plans/r.md, at Stage 1' SessionStart "$p" "CLAUDE.md's Active plan section, without a backlog"
 printf '# Backlog\n\n## Next\n- x\n' > "$p/docs/backlog.md"
 recover 'Active plan: docs/plans/r.md, at Stage 1' SessionStart "$p" "CLAUDE.md's section, when the backlog has no Now"
+p=$(new_proj readme); printf '## Active plan\nSee docs/plans/README.md\n' > "$p/CLAUDE.md"
+recover '' SessionStart "$p" 'a pointer to docs/plans/README.md is not a plan'
+printf '## Active plan\nSee docs/plans/README.md, which names docs/plans/r.md\n' > "$p/CLAUDE.md"; plan_file "$p/docs/plans/r.md" current
+recover 'Active plan: docs/plans/r.md' SessionStart "$p" 'a plan named after the README on the same line'
 p=$(new_proj custom); printf 'Live: docs/plans/r.md\n' > "$p/docs/plans/README.md"; plan_file "$p/docs/plans/r.md" current
 recover 'Active plan: docs/plans/r.md, at Stage 1' SessionStart "$p" 'MINNEL_PLAN_POINTER, a file with no heading' MINNEL_PLAN_POINTER=docs/plans/README.md
 # A worktree: the hook takes the plan from the cwd's checkout, not CLAUDE_PROJECT_DIR's.
@@ -341,6 +354,12 @@ git -C "$p" worktree add -q "$pr_dir/wt" 2>/dev/null && plan_file "$pr_dir/wt/do
 out=$(jq -cn --arg c "$pr_dir/wt" '{hook_event_name:"SessionStart", cwd:$c}' | CLAUDE_PROJECT_DIR="$p" ./plan-recovery.sh)
 [[ "$out" == *"Stage 2"* ]] && echo "ok   plan-recovery.sh  reads the plan in the cwd's worktree" ||
   { echo "FAIL plan-recovery.sh  reads the plan in the cwd's worktree: got '$out'"; fail=1; }
+# A cwd in another repository (Claude ran cd there) doesn't switch the project's plan.
+o=$(new_proj otherrepo); printf '## Now\n- docs/plans/o.md\n' > "$o/docs/backlog.md"; plan_file "$o/docs/plans/o.md" current
+git -C "$o" init -q
+out=$(jq -cn --arg c "$o" '{hook_event_name:"SessionStart", cwd:$c}' | CLAUDE_PROJECT_DIR="$p" ./plan-recovery.sh)
+[[ "$out" == *"docs/plans/r.md"* ]] && echo "ok   plan-recovery.sh  a cwd in another repository keeps the project's plan" ||
+  { echo "FAIL plan-recovery.sh  a cwd in another repository keeps the project's plan: got '$out'"; fail=1; }
 rm -rf "$pr_dir"
 
 exit $fail

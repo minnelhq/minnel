@@ -8,24 +8,34 @@
 # Prints nothing when no plan is active.
 #
 # The pointer is the first docs/plans/<name>.md (or plans/<name>.md, beside the pointer's file)
-# path under a "## Now" or "## Active plan" heading: the backlog's Now section (Appendix F), else
-# CLAUDE.md's Active plan section (Appendix D). Archived plans don't match. The current stage is
-# the "## Stage" heading marked [current], else the first one not marked [done].
+# path, other than a README, under a "## Now" or "## Active plan" heading: the backlog's Now
+# section (Appendix F), else CLAUDE.md's Active plan section (Appendix D). Archived plans don't
+# match. The current stage is the "## Stage" heading marked [current], else the first one not
+# marked [done].
 #
 # Settings: MINNEL_PLAN_RECOVERY=off turns the hook off. MINNEL_PLAN_POINTER names the pointer's
 # file, relative to the project; without either heading, the whole file is searched.
 #
-# The root is the checkout of the hook input's cwd: in a worktree session, CLAUDE_PROJECT_DIR
-# names the main checkout, whose plan may be behind. POSIX sh with jq and awk; always exits 0.
+# The root is the checkout of the hook input's cwd when it shares its repository with
+# CLAUDE_PROJECT_DIR: in a worktree session, CLAUDE_PROJECT_DIR names the main checkout, whose
+# plan may be behind. A cwd in another repository (cwd follows Claude's cd) doesn't count.
+# POSIX sh with jq and awk; text from the plan is printed with printf, never echo, whose
+# backslash escapes differ between shells. Always exits 0.
 
 [ "${MINNEL_PLAN_RECOVERY:-on}" = off ] && exit 0
 
 INPUT=$(cat)
 EVENT=$(printf '%s\n' "$INPUT" | jq -r '.hook_event_name // empty' 2>/dev/null)
 CWD=$(printf '%s\n' "$INPUT" | jq -r '.cwd // empty' 2>/dev/null)
-ROOT=""
-[ -n "$CWD" ] && ROOT=$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null)
-[ -n "$ROOT" ] || ROOT=${CLAUDE_PROJECT_DIR:-${CWD:-$(pwd)}}
+common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
+ROOT=${CLAUDE_PROJECT_DIR:-${CWD:-$(pwd)}}
+TOP=""
+[ -n "$CWD" ] && TOP=$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null)
+if [ -n "$TOP" ] && [ "$TOP" != "$ROOT" ]; then
+  ROOT_COMMON=$(common "$ROOT")
+  # Use the cwd's checkout when it is a worktree of the project, or the project isn't a repo.
+  if [ -z "$ROOT_COMMON" ] || [ "$(common "$TOP")" = "$ROOT_COMMON" ]; then ROOT=$TOP; fi
+fi
 
 # pointer FILE WHOLE: prints the first plan path in the file's Now or Active plan section, or
 # anywhere in the file when WHOLE is 1 and it has neither heading. Exits 1 when the file has
@@ -33,7 +43,11 @@ ROOT=""
 pointer() {
   awk -v whole="$2" '
     function plan(s) {
-      if (match(s, /(docs\/)?plans\/[A-Za-z0-9._-]+\.md/)) return substr(s, RSTART, RLENGTH)
+      # The first plan path on the line, skipping a README: the pointer may live there (§3).
+      while (match(s, /(docs\/)?plans\/[A-Za-z0-9._-]+\.md/)) {
+        p = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
+        if (p !~ /\/README\.md$/) return p
+      }
       return ""
     }
     /^## / { h = tolower($0); insec = (h ~ /^## +(now|active plan)/); if (insec) seen = 1; next }
@@ -68,7 +82,7 @@ SHOWN=${PLAN_FILE#"$ROOT"/}
 
 if [ ! -f "$PLAN_FILE" ]; then
   [ "$EVENT" = PreCompact ] && exit 0
-  echo "The active-plan pointer names $SHOWN, which doesn't exist. Ask which plan is active before continuing planned work."
+  printf '%s\n' "The active-plan pointer names $SHOWN, which doesn't exist. Ask which plan is active before continuing planned work."
   exit 0
 fi
 
@@ -89,10 +103,10 @@ case "$STAGE" in
 esac
 
 if [ "$EVENT" = PreCompact ]; then
-  echo "Keep in the summary that the active plan is $SHOWN$AT, and that its work continues from there."
+  printf '%s\n' "Keep in the summary that the active plan is $SHOWN$AT, and that its work continues from there."
 elif [ -n "$STAGE" ] && [ "$STAGE" != - ]; then
-  echo "Active plan: $SHOWN$AT. Read that stage of the plan before continuing its work."
+  printf '%s\n' "Active plan: $SHOWN$AT. Read that stage of the plan before continuing its work."
 else
-  echo "Active plan: $SHOWN$AT. Read it before continuing its work."
+  printf '%s\n' "Active plan: $SHOWN$AT. Read it before continuing its work."
 fi
 exit 0
