@@ -44,9 +44,7 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
 - [ ] **Doc-site build (when touched)** — if the change edits `mkdocs.yml`, `requirements.txt`,
       `.github/workflows/docs.yml`, or a published doc (anything under `docs/` except the working
       artefacts `exclude_docs` lists in `mkdocs.yml`, such as `backlog.md`, `plans/` and `design/`),
-      `zensical build --strict` completes cleanly. (The one deliberately-broken link in
-      `docs/worked-example.md` lives inside a code fence, so the build does not parse it.) See
-      ADRs 0002 and 0003.
+      `zensical build --strict` completes cleanly. See ADRs 0002 and 0003.
 - [ ] **Plugin (when touched)** — if the change edits `plugin/` or `.claude-plugin/`,
       `plugin/scripts/tests/all-awks.sh` passes (it runs `guards.sh` and `commit-msg.sh` under
       each installed awk; CI covers mawk and gawk, so install them to check before a push, and

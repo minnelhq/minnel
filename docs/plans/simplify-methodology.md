@@ -1,12 +1,13 @@
 # Plan: simplify the methodology   (approved 2026-12-02)
 
-**Status:** Stage 5 of 5 — carriers, records, review.
+**Status:** Stage 7 of 7 — review and PR.
 
 ## Goal
 Cut `docs/methodology.md` from 8,977 words to about 6,000 without renumbering §1–§11 or changing
 their headings. Each repeated fact keeps one home, and any other mention becomes a clause with a
 `§N` or appendix pointer. Version-observed Claude Code behaviour moves to a new dated page,
-`docs/field-notes.md`. No prose paragraph runs past 200 words.
+`docs/field-notes.md`. No prose paragraph runs past 200 words. Stage 6, added at the
+maintainer's request, replaces the worked example's task with one a reader can follow cold.
 
 ## Out of scope
 - Renumbering or retitling sections, and splitting the document in two.
@@ -59,12 +60,27 @@ Baseline (`wc -w`-style count per `##` section, 2026-12-02): operating principle
 - Acceptance: an awk pass over prose paragraphs finds none over 200 words; the total is about
   6,000.
 
-## Stage 5 — carriers, records, review   [current]
+## Stage 5 — carriers and records   [done]
 - [x] `git grep` each moved or cut claim by its words and its stance; retarget references,
       `.claude/rules/guard-changes.md` among them
 - [x] Update the reviewer notes that cite moved text
 - [x] "Last updated" dates; CHANGELOG Unreleased; delete the backlog's Later item on moving the
       version-observed notes
+- Acceptance: the consistency hook is silent on each edited file; the site builds.
+
+## Stage 6 — a clearer worked example   [done]
+- [x] Replace `docs/worked-example.md`'s task (a third check in this repository's consistency
+      hook, which needs the hook's internals to follow) with 0.15.0's doctor fix: the doctor
+      reported the local installs while the desktop app ran an older synced copy
+- [x] Trace it through the loop from its real artefacts: the archived 0.15.0 plan (Stage 2's
+      cases, Stage 4, the Deviations' runs, mutants, live runs and review findings), commit
+      b935999, the Corrections (PR #72) and the retro's fixes (PR #73)
+- [x] `git grep` for pointers to the old example (its title, "link-resolution", Check C) and fix
+      them; CHANGELOG `Changed` line
+- Acceptance: each claim matches the artefact it cites; the consistency hook is silent; the site
+  builds.
+
+## Stage 7 — review and PR   [current]
 - [ ] Record the checks; run `minnel:code-reviewer`; open the PR
 - Acceptance: every Definition of Done item passes or is pending until merge.
 
@@ -84,17 +100,28 @@ Baseline (`wc -w`-style count per `##` section, 2026-12-02): operating principle
   rest. Cutting further would drop claims. Per section: operating principle 207, §1 1,084, §2
   407, §3 398, §4 556, §5 244, §6 604, §7 292, §8 970, §9 712, §10 805, §11 844. Longest prose
   paragraph: 169 words (§10, "Skills vs commands").
-- Recorded runs, on this commit's tree: `.venv/bin/zensical build --strict` "No issues found";
+- Recorded runs, on 1d80cda's tree: `.venv/bin/zensical build --strict` "No issues found";
   the consistency hook silent on every edited Markdown file; `grep -c '(observed'
   docs/methodology.md` 0; every `field-notes.md#…` anchor the methodology links exists in the
   built page. The field-notes page checked in the browser pane at desktop width and 375 px.
   `plugin/` is untouched, so all-awks and the plugin validations don't apply.
+- Stage 6: the old example's fenced `does/not/exist.md` went with it, so the DoD's site-build
+  item, `mkdocs.yml`'s link-checking comment and the reviewer's doc-site note no longer name it;
+  ADR 0002 keeps it as a record. The reviewer's note on the worked example now names the
+  artefacts the new one cites. Each claim was checked against them: Stage 2's three cases, the
+  ten `guards.sh` cases, the mutants, the review's four Warnings and four suggestions (W1 and
+  S2 are the two it describes), the re-run confirming all eight, and the two Corrections.
+- Stage 6 — runs on this commit: `.venv/bin/zensical build --strict` "No issues found"; the
+  consistency hook silent on `docs/worked-example.md`, `CHANGELOG.md`, this plan and the DoD.
 
 ## Decisions
 - 2026-12-02: trim in place rather than split the document or only tighten its prose; about 230
   `§N` references point into §1–§11.
 - 2026-12-02: operational detail goes to a new field-notes page, not `docs/plugin.md` (most of it
   is about Claude Code, not the plugin) or the appendices (it would scatter).
+- 2026-12-02: the worked example traces 0.15.0's doctor fix, a real script change with tests,
+  rather than an invented app task (its artefacts would be made up) or a rewrite of the
+  link-check task; it joins this branch so one review covers both.
 
 ## Corrections
 - (none yet)

@@ -19,6 +19,9 @@ versions follow SemVer.
   and the other sections point to it. The version-dependent detail moved to the field notes, and
   the mechanics the appendices already give (backlog grouping, release tags, changelog format)
   are left to them.
+- The worked example traces a task a reader can follow without knowing this repository's
+  internals: 0.15.0's fix to `/minnel:doctor`, which reported the local installs while the
+  desktop app ran an older copy, from the bug's discovery through tests, review and the retro.
 
 ## [0.15.0] - 2026-12-02
 
