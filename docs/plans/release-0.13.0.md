@@ -151,6 +151,11 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
 - 2026-12-02, Stage 7 — the re-run on the fix commits (about three minutes) closed the Critical
   and the three Warnings. Its one Suggestion, taken: the changelog and the skeleton comment said
   `/retro` prunes settled corrections unconditionally, though it now prunes only an active plan's.
+- 2026-12-02, Stage 7 — after the PR opened, `docs/plugin.md`'s starting-points paragraph was
+  corrected: `/triage` has run here several times, and the bash and git guards have run since
+  0.4.0 (a1cce77). A review scoped to that commit (about 75 seconds) found one Warning, the
+  test-directory guard dropped from the list without a word, and one Suggestion, a pronoun that
+  read as 0.4.0; f2df6a2 fixed both with the reviewer's wording.
 
 ## Decisions
 - 2026-12-02 — the 0.14.0 items and the two small Unscheduled fixes ship in 0.13.0 — because the
@@ -162,3 +167,5 @@ Appendix B's wiring note; the tests-symlink guard fix. A minor release: four `fe
   own install, as `/minnel:scaffold` is plugin-only.
 - 2026-12-02 — `/doctor` reads versions and install entries through the CLI's JSON, not
   `installed_plugins.json` — because that file's format is internal to Claude Code.
+- 2026-12-02 — no reviewer re-run after f2df6a2 — because it applied the reviewer's own wording
+  to one paragraph; the maintainer's call.
