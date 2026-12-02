@@ -1,6 +1,7 @@
 # Plan: 0.12.0   (approved 2026-12-02)
 
-**Status:** in progress — Stage 4 of 4
+**Status:** done (2026-12-02) — `test-writer` improved, worktree roots fixed and the
+plan-recovery hook shipped; Stage 3's live check ran headless, not interactive.
 
 ## Goal
 Ship the three items the backlog put under 0.12.0: a `test-writer` that earns its place, the
@@ -53,7 +54,7 @@ plugin's scripts finding the right root in worktree sessions, and a plan-recover
   manual check in an interactive session shows the line at startup and after `/compact`
   (checked 2026-12-02, headless: see Deviations).
 
-## Stage 4 — review   [current]
+## Stage 4 — review   [done]
 - [x] `minnel:code-reviewer` on the branch diff, findings fixed, Definition of Done walked
 - Acceptance: no Critical finding outstanding; every DoD item has its evidence.
 
@@ -79,6 +80,10 @@ plugin's scripts finding the right root in worktree sessions, and a plan-recover
   the context and the model quoted it without reading a file. `/compact` on the resumed session
   ran `PreCompact:manual` (in the hooks debug log) and `SessionStart:compact`, and the compaction
   summary named the plan; asked again after it, the model gave the plan and stage from both.
+- 2026-12-02, Stage 4 — after the review, the changelog's Unreleased and released sections were
+  shortened, and the retro added three checks to this repo's Definition of Done (worktree roots,
+  `printf`, wiring a script without the plugin), a 0.13.0 triage item and a reviewer note. These
+  commits get a reviewer run of their own before merge.
 
 ## Decisions
 - 2026-12-02 — keep `test-writer` and improve it, rather than drop it — because dropping it would
@@ -86,3 +91,6 @@ plugin's scripts finding the right root in worktree sessions, and a plan-recover
 - 2026-12-02 — the plan-recovery hook injects from `SessionStart`, not `PreCompact` — because
   Claude Code's hooks reference says `PreCompact` stdout becomes instructions for the compaction
   summary, while `SessionStart` (matcher `compact`) adds its output to context.
+- 2026-12-02 — in 0.13.0, let Claude run `/accept` rather than fold it into the plan-recovery
+  line and the DoD rule — because it is read-only and the plan's state shows when it is due; the
+  other six rituals have side effects or timing that stay the user's.

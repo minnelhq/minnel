@@ -9,8 +9,7 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- Release 0.12.0: `test-writer`, worktree roots and the plan-recovery hook — plan:
-  docs/plans/release-0.12.0.md
+- (none — no active plan)
 
 ## Next
 
