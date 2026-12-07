@@ -51,7 +51,10 @@ Set up this project for the methodology, filled in with its conventions. The tem
        `DROP TABLE`, `--no-verify`).
    11. The check command the plugin's check hook runs after each edit, or none. It runs before
        Claude's next step, so propose the quickest test, lint or type-check command from
-       question 2 that takes seconds; propose none when there is no such command.
+       question 2 that takes seconds; propose none when there is no such command. The command
+       gets the edited file's path in `MINNEL_EDITED_FILE`, empty when the edit names no file.
+       To check only that file, propose a command that guards on its type and quotes it, such
+       as `case "$MINNEL_EDITED_FILE" in *.py) ruff check "$MINNEL_EDITED_FILE" ;; esac`.
    12. Whether to install the `commit-msg` hook (Appendix Q), and if so whether it checks that
        a `feat` or `fix` commit adds a changelog line (default: no hook; with the hook, the
        check is on when the commit style has `feat` and `fix` types and the changelog has an

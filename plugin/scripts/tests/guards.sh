@@ -515,16 +515,20 @@ mkdir -p "$ck_dir/mono/sub/src" "$ck_dir/mono/other" && git -C "$ck_dir/mono" in
 export CK_LOG="$ck_dir/log"
 ck_pass='pwd -P >> "$CK_LOG"'
 ck_fail='pwd -P >> "$CK_LOG"; seq 1 20; seq 21 40 >&2; exit 3'
-ckhook() { # want-rc stdout-substring|"" stderr-substring|"" ran-in|"" file label [env assignment...]
-  # The input's cwd is the project unless CK_CWD names another folder.
-  local want=$1 wout=$2 werr=$3 wran=$4 file=$5 label=$6 out err rc ran; shift 6
+ckhook() { # want-rc context-substring|"" stderr-substring|"" ran-in|"" file label [env assignment...]
+  # The input's cwd is the project unless CK_CWD names another folder. Output on stdout must be
+  # PostToolUse additionalContext; the context it carries is left in $ck_dir/ctx.
+  local want=$1 wout=$2 werr=$3 wran=$4 file=$5 label=$6 out err rc ran ctx; shift 6
   : > "$CK_LOG"
   out=$(jq -cn --arg f "$file" --arg c "${CK_CWD:-$ck_dir/proj}" '{tool_name:"Edit", cwd:$c, tool_input:{file_path:$f}}' |
     env CLAUDE_PROJECT_DIR="$ck_dir/proj" "$@" ./check-hook.sh 2>"$ck_dir/err"); rc=$?
   err=$(cat "$ck_dir/err"); ran=$(cat "$CK_LOG")
+  ctx=$(printf '%s' "$out" |
+    jq -r 'select(.hookSpecificOutput.hookEventName == "PostToolUse") | .hookSpecificOutput.additionalContext' 2>/dev/null)
+  printf '%s\n' "$ctx" > "$ck_dir/ctx"
   local good=1
   [ "$rc" = "$want" ] || good=
-  if [ -n "$wout" ]; then [[ "$out" == *"$wout"* ]] || good=; else [ -z "$out" ] || good=; fi
+  if [ -n "$wout" ]; then [[ "$ctx" == *"$wout"* ]] || good=; else [ -z "$out" ] || good=; fi
   [ -z "$werr" ] || [[ "$err" == *"$werr"* ]] || good=
   [ "$ran" = "$wran" ] || good=
   if [ -n "$good" ]; then echo "ok   check-hook.sh  $label"
@@ -533,9 +537,14 @@ ckhook() { # want-rc stdout-substring|"" stderr-substring|"" ran-in|"" file labe
 p=$ck_dir/proj
 ckhook 0 '' '' '' "$p/src/a.py" 'no command set: runs nothing'
 ckhook 0 '' '' "$p" "$p/src/a.py" 'a pass is silent' MINNEL_CHECK_COMMAND="$ck_pass"
-ckhook 2 '' 'Check failed (exit 3): pwd' "$p" "$p/src/a.py" 'a failure exits 2 and names the command' MINNEL_CHECK_COMMAND="$ck_fail"
-ckhook 2 '' $'\n11\n12' "$p" "$p/src/a.py" 'a failure shows the last 30 lines of output, stderr included' MINNEL_CHECK_COMMAND="$ck_fail"
-[[ "$(cat "$ck_dir/err")" != *$'\n10\n'* ]] && echo "ok   check-hook.sh  a failure leaves out earlier lines" ||
+ckhook 0 'Check failed (exit 3): pwd' '' "$p" "$p/src/a.py" 'a failure exits 0 with context naming the command' MINNEL_CHECK_COMMAND="$ck_fail"
+[ ! -s "$ck_dir/err" ] && echo "ok   check-hook.sh  a failure prints nothing on stderr" ||
+  { echo "FAIL check-hook.sh  a failure prints nothing on stderr"; fail=1; }
+ckhook 0 'meant to fail until a later step' '' "$p" "$p/src/a.py" 'a failure says a change may be red until a later step' MINNEL_CHECK_COMMAND="$ck_fail"
+[[ "$(sed -n 2p "$ck_dir/ctx")" == *'meant to fail'* ]] && echo "ok   check-hook.sh  the carry-on line comes before the output" ||
+  { echo "FAIL check-hook.sh  the carry-on line comes before the output"; fail=1; }
+ckhook 0 $'\n11\n12' '' "$p" "$p/src/a.py" 'a failure shows the last 30 lines of output, stderr included' MINNEL_CHECK_COMMAND="$ck_fail"
+[[ "$(cat "$ck_dir/ctx")" != *$'\n10\n'* ]] && echo "ok   check-hook.sh  a failure leaves out earlier lines" ||
   { echo "FAIL check-hook.sh  a failure leaves out earlier lines"; fail=1; }
 ckhook 0 '' '' '' "$p/src/a.py" 'no command set after a failure: still nothing'
 ckhook 0 'The check passes again' '' "$p" "$p/src/a.py" 'the first pass after a failure says so' MINNEL_CHECK_COMMAND="$ck_pass"
@@ -543,15 +552,15 @@ ckhook 0 '' '' "$p" "$p/src/a.py" 'the pass after that is silent' MINNEL_CHECK_C
 ckhook 0 '' '' "$p" src/a.py 'a relative path is read against cwd' MINNEL_CHECK_COMMAND="$ck_pass"
 # The root: an edit in a worktree runs the check there, with a failure mark of its own; an edit in
 # an unrelated repository or outside any runs nothing; a project outside git runs in the project.
-ckhook 2 '' 'Check failed' "$ck_dir/wt" "$ck_dir/wt/a.py" 'an edit in a worktree runs in the worktree' MINNEL_CHECK_COMMAND="$ck_fail"
+ckhook 0 'Check failed' '' "$ck_dir/wt" "$ck_dir/wt/a.py" 'an edit in a worktree runs in the worktree' MINNEL_CHECK_COMMAND="$ck_fail"
 ckhook 0 '' '' "$p" "$p/src/a.py" 'the worktree'"'"'s failure is not the main checkout'"'"'s' MINNEL_CHECK_COMMAND="$ck_pass"
 ckhook 0 'The check passes again' '' "$ck_dir/wt" "$ck_dir/wt/a.py" 'the worktree keeps its own failure mark' MINNEL_CHECK_COMMAND="$ck_pass"
-CK_CWD=$ck_dir/wt ckhook 2 '' 'Check failed' "$ck_dir/wt" a.py 'a relative path is read against cwd, not the project' MINNEL_CHECK_COMMAND="$ck_fail"
+CK_CWD=$ck_dir/wt ckhook 0 'Check failed' '' "$ck_dir/wt" a.py 'a relative path is read against cwd, not the project' MINNEL_CHECK_COMMAND="$ck_fail"
 ckhook 0 'The check passes again' '' "$ck_dir/wt" "$ck_dir/wt/a.py" 'then a pass in the worktree says so' MINNEL_CHECK_COMMAND="$ck_pass"
 m=$ck_dir/mono
-ckhook 2 '' 'Check failed' "$m/sub" "$m/sub/src/a.py" 'a project in a subfolder: runs in the subfolder' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$m/sub"
+ckhook 0 'Check failed' '' "$m/sub" "$m/sub/src/a.py" 'a project in a subfolder: runs in the subfolder' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$m/sub"
 ckhook 0 '' '' '' "$m/other/a.py" 'a project in a subfolder: an edit beside it runs nothing' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$m/sub"
-ckhook 2 '' 'Check failed' "$ck_dir/monowt/sub" "$ck_dir/monowt/sub/src/a.py" 'a project in a subfolder: a worktree runs in its subfolder' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$m/sub"
+ckhook 0 'Check failed' '' "$ck_dir/monowt/sub" "$ck_dir/monowt/sub/src/a.py" 'a project in a subfolder: a worktree runs in its subfolder' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$m/sub"
 mkdir "$ck_dir/nojq"; for t in sh git dirname cat tail seq; do ln -s "$(command -v "$t")" "$ck_dir/nojq/$t"; done
 : > "$CK_LOG"
 printf '{"cwd":"%s","tool_input":{"file_path":"%s"}}' "$p" "$p/src/a.py" | env PATH="$ck_dir/nojq" \
@@ -560,10 +569,18 @@ printf '{"cwd":"%s","tool_input":{"file_path":"%s"}}' "$p" "$p/src/a.py" | env P
   { echo "FAIL check-hook.sh  no jq: runs nothing: got rc $rc, ran in '$(cat "$CK_LOG")'"; fail=1; }
 ckhook 0 '' '' '' "$ck_dir/unrel/a.py" 'an edit in an unrelated repository runs nothing' MINNEL_CHECK_COMMAND="$ck_fail"
 ckhook 0 '' '' '' "$ck_dir/elsewhere/a.py" 'an edit outside any repository runs nothing' MINNEL_CHECK_COMMAND="$ck_fail"
-ckhook 2 '' 'Check failed' "$ck_dir/nogit" "$ck_dir/nogit/sub/a.py" 'a project outside git runs in the project' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$ck_dir/nogit"
+ckhook 0 'Check failed' '' "$ck_dir/nogit" "$ck_dir/nogit/sub/a.py" 'a project outside git runs in the project' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$ck_dir/nogit"
 ckhook 0 '' '' "$ck_dir/nogit" "$ck_dir/nogit/sub/a.py" 'outside git, a pass after a failure is silent' MINNEL_CHECK_COMMAND="$ck_pass" CLAUDE_PROJECT_DIR="$ck_dir/nogit"
 ckhook 0 '' '' '' "$ck_dir/elsewhere/a.py" 'a project outside git: an edit outside it runs nothing' MINNEL_CHECK_COMMAND="$ck_fail" CLAUDE_PROJECT_DIR="$ck_dir/nogit"
-ckhook 2 '' $'"$CK_LOG"; printf \'%s\\n\' \'a b\'; false' "$p" "$p/src/a.py" 'the command is printed as text' MINNEL_CHECK_COMMAND=$'pwd -P >> "$CK_LOG"; printf \'%s\\n\' \'a b\'; false'
+ckhook 0 $'"$CK_LOG"; printf \'%s\\n\' \'a b\'; false' '' "$p" "$p/src/a.py" 'the command is printed as text' MINNEL_CHECK_COMMAND=$'pwd -P >> "$CK_LOG"; printf \'%s\\n\' \'a b\'; false'
+ck_edited='pwd -P >> "$CK_LOG"; printf "edited=[%s]\n" "$MINNEL_EDITED_FILE"; false'
+ckhook 0 "edited=[$p/src/a.py]" '' "$p" "$p/src/a.py" 'the command gets the edited file in MINNEL_EDITED_FILE' MINNEL_CHECK_COMMAND="$ck_edited"
+ckhook 0 "edited=[$p/src/a.py]" '' "$p" src/a.py 'MINNEL_EDITED_FILE is absolute for a relative path' MINNEL_CHECK_COMMAND="$ck_edited"
+ckhook 0 'edited=[]' '' "$p" '' 'MINNEL_EDITED_FILE is empty when the input names no file' MINNEL_CHECK_COMMAND="$ck_edited"
+ckhook 0 "edited=[$ck_dir/wt/a.py]" '' "$ck_dir/wt" "$ck_dir/wt/a.py" 'MINNEL_EDITED_FILE names the file in a worktree' MINNEL_CHECK_COMMAND="$ck_edited"
+ckhook 0 'tail-end' '' "$p" "$p/src/a.py" 'a failure with long lines keeps its last line' MINNEL_CHECK_COMMAND='pwd -P >> "$CK_LOG"; i=0; while [ $i -lt 30 ]; do printf "%0999d\n" 0; i=$((i+1)); done; echo tail-end; false'
+[ "$(awk 'length($0) > 300' "$ck_dir/ctx" | wc -l | tr -d ' ')" = 0 ] && echo "ok   check-hook.sh  a failure cuts each output line to 250 characters" ||
+  { echo "FAIL check-hook.sh  a failure cuts each output line to 250 characters"; fail=1; }
 rm -rf "$ck_dir"
 
 # update-check.sh: the session-start notice of a newer release, against a throwaway plugin root
