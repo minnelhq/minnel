@@ -59,6 +59,7 @@ candidates() {
   awk -v q="'" '
     function keep(t, line) {
       sub(/#.*/, "", t)                       # drop a #fragment
+      sub(/::.*/, "", t)                      # drop a test node id (tests/x.py::test_y)
       sub(/:[0-9]+(-[0-9]+)?$/, "", t)        # drop a :line or :line-line suffix
       sub(/[.,;:)]+$/, "", t)                 # drop trailing punctuation
       if (t == "" || t !~ /\//) return

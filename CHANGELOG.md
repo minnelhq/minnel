@@ -5,6 +5,9 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- `/minnel:retro`'s config audit no longer lists a test node id (`tests/x.py::test_y`) as missing.
+
 ## [0.15.1] - 2026-12-02
 
 ### Added

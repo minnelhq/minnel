@@ -238,8 +238,8 @@ check 2 tests-dir-guard.sh "$(write_call minnel:test-writer $'/proj/src/a\tb.py'
 audit_dir=$(mktemp -d) && mkdir -p "$audit_dir/proj/docs" "$audit_dir/proj/.claude/agent-memory/r" \
   "$audit_dir/proj/.claude/skills/x" "$audit_dir/home/.claude/rules"
 touch "$audit_dir/proj/docs/here.md" "$audit_dir/proj/.claude/skills/x/SKILL.md" "$audit_dir/proj/docs/c.json"
-printf '%s\n' 'Gone: `docs/gone.md`, @docs/imported.md' \
-  'Here: [h](docs/here.md), `docs/here.md:12`, `./docs/`' \
+printf '%s\n' 'Gone: `docs/gone.md`, @docs/imported.md, `docs/gone_node.py::test_x`' \
+  'Here: [h](docs/here.md), `docs/here.md:12`, `./docs/`, `docs/here.md::Here::fn`' \
   'Not paths: `/release`, `plans/`, `src/**/*.py`, `<name>/x.md`, `${CLAUDE_PLUGIN_ROOT}/x.sh`, `https://example.com/a.md`, `git@example.com:o/r.git`' \
   '@docs/linestart.md' \
   > "$audit_dir/proj/CLAUDE.md"
@@ -266,6 +266,8 @@ audit has   '     4  CLAUDE.md'                                'line count of CL
 audit has   '~/.claude/rules/r.md'                             'lists a user rule'
 audit has   'CLAUDE.md:1: docs/gone.md'                        'a missing code-span path'
 audit has   'CLAUDE.md:1: docs/imported.md'                    'a missing @import'
+audit has   'CLAUDE.md:1: docs/gone_node.py'                   'a missing file named with a test node id'
+audit lacks '::'                                               'drops a test node id'
 audit has   'CLAUDE.md:4: docs/linestart.md'                   'a missing @import at the start of a line'
 audit has   'note.md:1: docs/c.js'                             'a file whose name only begins a project file'
 audit has   'linked.md:1: ~/.claude/linked-gone.sh'            'a symlinked user rule'
