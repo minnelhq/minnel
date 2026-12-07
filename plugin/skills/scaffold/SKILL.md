@@ -54,8 +54,8 @@ Set up this project for the methodology, filled in with its conventions. The tem
        `MINNEL_EDITED_FILE`, empty when the edit names no file. Prefer a lint or type check of
        that file alone, guarded on its type and quoted, such as
        `case "$MINNEL_EDITED_FILE" in *.py) ruff check "$MINNEL_EDITED_FILE" ;; esac`. Propose a
-       command over the whole project only when question 2 has no per-file one: a suite that
-       takes seconds now slows as the project grows. A test runner given a source file finds no
+       command over the whole project only when no tool from question 2 takes a single file: a
+       suite that takes seconds now slows as the project grows. A test runner given a source file finds no
        tests and fails (`pytest` exits 5), so propose one only with a step that maps the edited
        file to its tests. Run the command you propose once, with `MINNEL_EDITED_FILE` set to a
        file it checks, and give the time it took. Propose none when nothing takes seconds.
