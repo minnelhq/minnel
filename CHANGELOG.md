@@ -9,6 +9,8 @@ versions follow SemVer.
 - The check hook reports a failing check to Claude as context, not as a blocking error, so a
   change can stay red until its last step.
 - The check command gets the edited file's path in `MINNEL_EDITED_FILE`.
+- `/minnel:scaffold` proposes a check of the edited file before one of the whole project, and
+  times the check command it proposes.
 
 ### Fixed
 - `/minnel:retro`'s config audit no longer lists a test node id (`tests/x.py::test_y`) as missing.
