@@ -50,8 +50,15 @@ Set up this project for the methodology, filled in with its conventions. The tem
        pushes ask, and block for the bash guard (forced recursive `rm`, force push,
        `DROP TABLE`, `--no-verify`).
    11. The check command the plugin's check hook runs after each edit, or none. It runs before
-       Claude's next step, so propose the quickest test, lint or type-check command from
-       question 2 that takes seconds; propose none when there is no such command.
+       Claude's next step, so it must take seconds. The command gets the edited file's path in
+       `MINNEL_EDITED_FILE`, empty when the edit names no file. Prefer a lint or type check of
+       that file alone, guarded on its type and quoted, such as
+       `case "$MINNEL_EDITED_FILE" in *.py) ruff check "$MINNEL_EDITED_FILE" ;; esac`. Propose a
+       command over the whole project only when no tool from question 2 takes a single file: a
+       suite that takes seconds now slows as the project grows. A test runner given a source file finds no
+       tests and fails (`pytest` exits 5), so propose one only with a step that maps the edited
+       file to its tests. Run the command you propose once, with `MINNEL_EDITED_FILE` set to a
+       file it checks, and give the time it took. Propose none when nothing takes seconds.
    12. Whether to install the `commit-msg` hook (Appendix Q), and if so whether it checks that
        a `feat` or `fix` commit adds a changelog line (default: no hook; with the hook, the
        check is on when the commit style has `feat` and `fix` types and the changelog has an

@@ -4,11 +4,15 @@
 # .claude/settings.json, after each edit, so a failure reaches Claude beside the edit and a return
 # to green prompts a commit (§7).
 #
-# Unset or empty, it does nothing. A command that exits non-zero: exit 2, with the command, its
-# exit status and the last 30 lines of its output on stderr, which Claude sees beside the tool
-# result. The first pass after a failure: exit 0 with additionalContext saying the check passes
-# again, a green checkpoint to commit at. Every other pass prints nothing, so a passing edit
-# costs no context.
+# Unset or empty, it does nothing. The command gets the edited file's absolute path in
+# MINNEL_EDITED_FILE (empty when the input names no file), so it can check only what the edit
+# touched. A command that exits non-zero: exit 0 with additionalContext giving the command, its
+# exit status and the last 30 lines of its output, each cut to 250 characters, which Claude sees
+# beside the tool result. Claude Code caps additionalContext at 10,000 characters and shows only
+# the start of a longer one, so the cut keeps the tail in view. It isn't a blocking error, since a
+# change can be red until its last step. The first pass after a failure: additionalContext saying
+# the check passes again, a green checkpoint to commit at. Every other pass prints nothing, so a
+# passing edit costs no context.
 #
 # The command runs with sh -c in the edited file's checkout when that shares its repository with
 # CLAUDE_PROJECT_DIR: in a worktree session CLAUDE_PROJECT_DIR names the main checkout, whose files
@@ -36,6 +40,8 @@ case "$FILE" in
   /*) ;;
   *) FILE="$BASE/$FILE" ;;
 esac
+EDITED=$FILE
+[ "$EDITED" = "$BASE/." ] && EDITED=
 DIR=$(dirname -- "$FILE")
 
 common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
@@ -61,16 +67,20 @@ else
 fi
 
 MARK=$(git -C "$ROOT" rev-parse --path-format=absolute --git-path minnel-check-failed 2>/dev/null)
-OUT=$(cd -- "$ROOT" && sh -c "$CMD" 2>&1)
+OUT=$(cd -- "$ROOT" && MINNEL_EDITED_FILE=$EDITED sh -c "$CMD" 2>&1)
 STATUS=$?
 
 if [ "$STATUS" -ne 0 ]; then
   [ -n "$MARK" ] && : > "$MARK"
-  {
+  CARRY='If the change is meant to fail until a later step, carry on; otherwise fix this first.'
+  MSG=$(
     printf 'Check failed (exit %s): %s\n' "$STATUS" "$CMD"
-    printf '%s\n' "$OUT" | tail -n 30
-  } >&2
-  exit 2
+    printf '%s\n' "$CARRY"
+    printf '%s\n' "$OUT" | tail -n 30 | cut -c 1-250
+  )
+  jq -cn --arg m "$MSG" \
+    '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $m}}'
+  exit 0
 fi
 
 if [ -n "$MARK" ] && [ -f "$MARK" ]; then

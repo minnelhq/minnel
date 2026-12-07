@@ -9,9 +9,16 @@ Split from [[feedback-plugin-scripts-review]] on 2026-12-02 (feat/release-0.14.0
 
 - **`check-hook.sh`** (PostToolUse, `Write|Edit|MultiEdit`, since the 0.14.0 branch). Runs
   `MINNEL_CHECK_COMMAND` with `sh -c` in the edited file's toplevel when it shares the project's
-  `--git-common-dir`; outside git, in `$CLAUDE_PROJECT_DIR` for files under it. Failure: exit 2,
-  command, status, `tail -n 30`. Failure mark at `git rev-parse --git-path minnel-check-failed`
-  (per worktree). Probes that found gaps: a project that is a *subfolder* of its repository (the
+  `--git-common-dir`; outside git, in `$CLAUDE_PROJECT_DIR` for files under it. Failure: exit 0
+  with additionalContext (command, status, `tail -n 30`), not exit 2, since a change may be red
+  until its last step (triage branch, 2026-12-06). The command gets the edited file's absolute
+  path in `MINNEL_EDITED_FILE`, empty when the input names no file. Failure mark at
+  `git rev-parse --git-path minnel-check-failed` (per worktree). additionalContext is capped at
+  10,000 characters; over it Claude gets a file path and the first 2,000 (hooks.md, 2026-12-06),
+  so the hook puts the carry-on line second and cuts each output line to 250 characters (fixed on
+  review); probe any change to that budget with 30 lines of 999 characters. A guard
+  on `MINNEL_EDITED_FILE` matters: `pytest "$f"` fails on every non-test edit. Probes that found
+  gaps: a project that is a *subfolder* of its repository (the
   command runs at the repo toplevel, and edits elsewhere in the repo trigger it); no `jq` (FILE and
   CWD read as empty, so it runs in the project root for every edit, and the "passes again" branch
   deletes the mark then dies on `jq`); a worktree's symlinked local-notes folder (runs in the main
