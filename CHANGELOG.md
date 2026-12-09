@@ -12,8 +12,8 @@ versions follow SemVer.
   red until its last step.
 - The check command gets the edited file's path in `MINNEL_EDITED_FILE`.
 - `/minnel:scaffold` prefers a check of the edited file to one of the whole project, and times it.
-- `/minnel:scaffold` asks which model the reviewer runs on, as an alias such as `sonnet`
-  (default: the main session's).
+- `/minnel:scaffold` asks which model the reviewer runs on, as an alias such as `sonnet`, and
+  adds it to the template's review rule unless you keep the main session's.
 
 ### Fixed
 - §4 no longer says `CLAUDE_CODE_SUBAGENT_MODEL` can change the reviewer's model.
