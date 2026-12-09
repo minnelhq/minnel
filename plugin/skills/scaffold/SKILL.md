@@ -44,8 +44,9 @@ Set up this project for the methodology, filled in with its conventions. The tem
    7. A private-notes path, gitignored, that Claude reads but never commits; or none.
    8. Where the active-plan pointer lives (default: the backlog's Now section).
    9. The review gate: no second reviewer, or a human review after the subagent's; which
-      branches count as trivial and skip review, if any; and the model the reviewer runs on
-      (default: the main session's, which it inherits). Skip this question when the working
+      branches count as trivial and skip review, if any; and the model the reviewer runs on,
+      as an alias such as `sonnet` or `opus`, not a full model ID (default: the main
+      session's, which it inherits). Skip this question when the working
       agreement is in `.claude/rules/working-agreement.md`.
    10. Each guard: allow, ask or block. Defaults: blanket staging block, commits allow,
        pushes ask, and block for the bash guard (forced recursive `rm`, force push,
