@@ -13,14 +13,6 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### 0.16.0
-- A `/minnel:scaffold` question on the model the reviewer runs on (default: the main session's),
-  answered with a `CLAUDE.md` line telling Claude to pass that `model` when it runs
-  `minnel:code-reviewer` — feat · value M · effort L — the plugin ships the reviewer with
-  `model: inherit`, so a project can't choose a cheaper or different reviewer without changing
-  every installer's default. First check what `inherit` gives a subagent under `opusplan`, and
-  whether `CLAUDE_CODE_SUBAGENT_MODEL` overrides an agent's own `model`.
-
 ### Unscheduled
 - (none)
 

@@ -43,8 +43,9 @@ Set up this project for the methodology, filled in with its conventions. The tem
    6. The changelog format (default: Keep a Changelog with SemVer, `CHANGELOG.md` at the root).
    7. A private-notes path, gitignored, that Claude reads but never commits; or none.
    8. Where the active-plan pointer lives (default: the backlog's Now section).
-   9. The review gate: no second reviewer, or a human review after the subagent's; and which
-      branches count as trivial and skip review, if any. Skip this question when the working
+   9. The review gate: no second reviewer, or a human review after the subagent's; which
+      branches count as trivial and skip review, if any; and the model the reviewer runs on
+      (default: the main session's, which it inherits). Skip this question when the working
       agreement is in `.claude/rules/working-agreement.md`.
    10. Each guard: allow, ask or block. Defaults: blanket staging block, commits allow,
        pushes ask, and block for the bash guard (forced recursive `rm`, force push,
@@ -67,10 +68,11 @@ Set up this project for the methodology, filled in with its conventions. The tem
    - `CLAUDE.md`: the name and description, the Commands block, the Conventions lines
      (language, spelling, tone and date format on the first; commit style; changelog; the
      private-notes path, or delete that line), the Active plan line to keep, the review
-     sentence to keep, and the trivial branches (or delete that placeholder). When the working
-     agreement is in `.claude/rules/working-agreement.md`, leave out the template's
-     `## Working agreement` section, review sentence and trivial branches included, so the
-     project keeps one copy.
+     sentence to keep, the reviewer's model (or delete that placeholder for the default), and
+     the trivial branches (or delete that placeholder). When the working agreement is in
+     `.claude/rules/working-agreement.md`, leave out the template's `## Working agreement`
+     section, review sentence, reviewer's model and trivial branches included, so the project
+     keeps one copy.
    - The Definition of Done: the build, test and lint commands. Delete an item whose command I
      said the project has none of.
    - `docs/backlog.md`: replace the example items with `- (none — no active plan)` under Now

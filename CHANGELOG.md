@@ -11,6 +11,8 @@ versions follow SemVer.
 - The check command gets the edited file's path in `MINNEL_EDITED_FILE`.
 - `/minnel:scaffold` proposes a check of the edited file before one of the whole project, and
   times the check command it proposes.
+- `/minnel:scaffold` asks which model the reviewer runs on, and writes it into `CLAUDE.md`'s
+  review rule as a `model` to pass when Claude starts the reviewer.
 
 ### Fixed
 - `/minnel:retro`'s config audit no longer lists a test node id (`tests/x.py::test_y`) as missing.
