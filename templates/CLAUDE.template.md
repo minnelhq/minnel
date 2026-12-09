@@ -74,7 +74,9 @@ other, so keep them consistent.
   any merge to the main branch, not after every change. Re-run it only where its
   description says; check any other fix against its finding yourself, and new work after
   the last re-run against the Definition of Done. <Keep one: "There is no second
-  reviewer; this is it." or "The subagent runs before the human review."> Commit the
+  reviewer; this is it." or "The subagent runs before the human review.">
+  <Optional: "Pass `model: <alias>` when you start it.", e.g. `sonnet` (an alias, not a
+  full ID), to run it on that model; delete to run it on the main session's model.> Commit the
   reviewer's memory notes (`.claude/agent-memory/`) on the branch: in a worktree,
   uncommitted notes are lost when the worktree is removed.
   <Optional: name the trivial branches that skip review, e.g. typo-only prose

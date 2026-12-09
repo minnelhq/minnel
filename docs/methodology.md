@@ -1,6 +1,6 @@
 # Minnel: a file-first operating model for Claude Code
 
-*A discipline for driving Claude Code, written for experienced solo developers and small teams. Last updated 2026-12-02.*
+*A discipline for driving Claude Code, written for experienced solo developers and small teams. Last updated 2026-12-09.*
 
 ---
 
@@ -139,7 +139,7 @@ Only `name` and `description` are required. The most common mistake is writing t
 - `effort` — `low`, `medium`, `high`, `xhigh`, `max` (availability depends on model).
 - `isolation: worktree` — runs the subagent in an isolated copy of the repo, auto-discarded if it makes no changes.
 
-**A recommendation that diverges from common advice:** default custom agents to `model: inherit`, and pin a model only where the task has a clear cost/capability shape (Haiku for mechanical search, Sonnet for analysis). Pinning Opus on a reviewer that runs on every branch is a quiet money sink. For the *sole* reviewer, `inherit` also keeps the review exactly as capable as whatever produced the diff, so your one gate never falls *below* the generator. But it can't rise *above* a cheap generator, and a same-model reviewer shares the author's blind spots. So pin a stronger or different model (or set `CLAUDE_CODE_SUBAGENT_MODEL` for one run) when you want the review to exceed or diverge from the generator, as on a high-risk diff written on a cheaper model.
+**A recommendation that diverges from common advice:** default custom agents to `model: inherit`, and pin a model only where the task has a clear cost/capability shape (Haiku for mechanical search, Sonnet for analysis). Pinning Opus on a reviewer that runs on every branch is a quiet money sink. For the *sole* reviewer, `inherit` also keeps the review exactly as capable as whatever produced the diff, so your one gate never falls *below* the generator. But it can't rise *above* a cheap generator, and a same-model reviewer shares the author's blind spots. So pin a stronger or different model (or have Claude pass a `model` alias when it starts the reviewer, as the template's optional review line does) when you want the review to exceed or diverge from the generator, as on a high-risk diff written on a cheaper model.
 
 See Appendix A and B for drop-in definitions.
 

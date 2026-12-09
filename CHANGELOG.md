@@ -6,13 +6,14 @@ versions follow SemVer.
 ## [Unreleased]
 
 ### Changed
-- The check hook reports a failing check to Claude as context, not as a blocking error, so a
-  change can stay red until its last step.
+- The check hook reports a failing check as context rather than blocking, so a change can stay
+  red until its last step.
 - The check command gets the edited file's path in `MINNEL_EDITED_FILE`.
-- `/minnel:scaffold` proposes a check of the edited file before one of the whole project, and
-  times the check command it proposes.
+- `/minnel:scaffold` prefers a check of the edited file to one of the whole project, and times it.
+- `/minnel:scaffold` asks which model the reviewer runs on (default: the main session's).
 
 ### Fixed
+- §4 no longer says `CLAUDE_CODE_SUBAGENT_MODEL` can change the reviewer's model.
 - `/minnel:retro`'s config audit no longer lists a test node id (`tests/x.py::test_y`) as missing.
 
 ## [0.15.1] - 2026-12-02
