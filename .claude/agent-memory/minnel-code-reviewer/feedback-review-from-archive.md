@@ -25,9 +25,9 @@ Always `git fetch`, compare `git rev-parse main origin/main`, and diff `origin/m
 **Scratch extraction.** The Minnel bash guard runs in review sessions and blocks `rm -rf`
 (recurred 2026-12-02, chore/retro-0.13.0 and the 0.14.0 reviews); remove a scratch dir with
 `chmod -R u+w <dir>` then `rm -r <dir>`, as the agent's prompt now says (the 0.14.0 cut review did).
-Extract into a fresh `mktemp -d "$SCRATCH/x.XXXX"` each time. The site build needs the main checkout's
-`.venv` (worktrees have none): `<main>/.venv/bin/zensical build --strict --clean` run from the
-extracted copy (seen 2026-11-24).
+Extract into a fresh `mktemp -d "$SCRATCH/x.XXXX"` each time. Since the uv move (2026-12-10) the
+site build runs in the extracted copy itself with `uv run --locked zensical build --strict --clean`
+(see [[project-doc-site]]); before it, it borrowed the main checkout's `.venv`.
 
 **Worktree-isolated sessions (seen 2026-11-24).** A one-liner that mixes `git archive` with
 `tar`/`sed`/loops, or even one naming a `*-guard.sh` path, is refused as "too complex to verify".
