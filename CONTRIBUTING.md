@@ -67,25 +67,28 @@ keep, in the plan's Deviations, or in the PR description when there is no plan:
 plugin/scripts/tests/mutate.sh scripts/check-hook.sh 'command -v jq >/dev/null 2>&1 || exit 0' ''
 ```
 
-Before merging a change to a published doc, `mkdocs.yml`, `requirements.txt` or
+Before merging a change to a published doc, `mkdocs.yml`, `pyproject.toml`, `uv.lock` or
 `.github/workflows/docs.yml`, build the site strictly, as CI does (see below for the setup):
 
 ```sh
-.venv/bin/zensical build --strict
+uv run zensical build --strict
 ```
 
 ## Building the site locally
 
-The site is built with [Zensical](https://zensical.org/), pinned in `requirements.txt`. It needs
-Python 3.11 or later. Set it up once, then serve the site at <http://localhost:8000>:
+The site is built with [Zensical](https://zensical.org/), pinned in `pyproject.toml` and locked
+in `uv.lock`. It needs [uv](https://docs.astral.sh/uv/) and Python 3.11 or later; CI builds on
+3.15. Set it up once, then serve the site at <http://localhost:8000>:
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+uv sync
 ```
 
 ```sh
-.venv/bin/zensical serve
+uv run zensical serve
 ```
+
+To move to a newer Zensical, run `uv lock --upgrade-package zensical`, then the strict build.
 
 `zensical serve` only warns about a broken link, so run the strict build above before opening a
 pull request. The decision records explain the setup:
