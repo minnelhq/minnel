@@ -15,6 +15,8 @@ versions follow SemVer.
   review rule as a `model` to pass when Claude starts the reviewer.
 
 ### Fixed
+- §4 no longer says `CLAUDE_CODE_SUBAGENT_MODEL` changes the reviewer's model: the reviewer's
+  `model: inherit` takes precedence over it.
 - `/minnel:retro`'s config audit no longer lists a test node id (`tests/x.py::test_y`) as missing.
 
 ## [0.15.1] - 2026-12-02
