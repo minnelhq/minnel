@@ -13,11 +13,10 @@ publish build. Since ADR 0005 (0.5.0) `docs.yml` deploys to GitHub Pages on each
 **Why:** the site is the methodology's public front door, and its build and CI add checks prose
 review doesn't cover.
 
-**Zensical facts (verified 2026-11-22 against 0.1.3; re-check on any upgrade):**
-- Link and anchor validation default to on; `build --strict` exits 1 on a broken page link or
-  anchor, cached rebuilds included. `serve --strict` is accepted but unsupported.
-- `theme.variant` defaults to `modern`, which uses `lucide/*` icons.
-- Licence MIT, `Requires-Python >=3.11`.
+**Zensical facts (verified 2026-11-22 against 0.1.3; licence and floor re-read on 0.1.6,
+2026-12-10):** strict build exits 1 on a broken link or anchor, cached rebuilds included;
+`serve --strict` is accepted but unsupported; `theme.variant` defaults to `modern` (`lucide/*`
+icons); licence MIT, `Requires-Python >=3.11`.
 
 **How to apply:**
 - The "source has no build; the site is optional" wording must stay coherent across the
@@ -33,7 +32,17 @@ review doesn't cover.
   that pin must stay conditional ("On 2.1.292 or later, install…"), since older versions install
   in two steps.
 - Published means `docs/` minus `exclude_docs` in `mkdocs.yml` (a fixed list, not keyed off
-  git-ignore). Build with the main checkout's `.venv/bin/zensical build --strict --clean`.
+  git-ignore). Build from the extracted copy with
+  `UV_PYTHON=3.15 uv run --locked zensical build --strict --clean` (makes its own `.venv` from
+  uv's cache in about a second).
+- **uv project (build/uv, 2026-12-10).** `requirements.txt` gave way to `pyproject.toml` (no
+  build-system, so uv locks it as `source = { virtual = "." }`) and `uv.lock`; CI uses
+  `astral-sh/setup-uv` with `python-version`, `uv sync --locked`, `uv run --locked`. Probed:
+  `--locked` exits 1 when the pin changes without a re-lock. Checks on a later edit: `uv lock
+  --check`; setup-uv's `version` input defaults to `[tool.uv] required-version` or latest, and
+  resolves a range to its highest match, so `docs.yml` pins `version:` exactly; ADRs
+  are amended in place with a dated note (ADR 0004 style), so a tooling change should touch
+  ADR 0003. Transitive licences read 2026-12-10: all MIT/BSD except `pathspec` (MPL-2.0).
 - The DoD's `paths:` must cover any new site, build or CI config file, and agree with the
   site-build item's trigger list.
 - A link inside a code fence isn't parsed; outside one, a dangling link fails `--strict`. The

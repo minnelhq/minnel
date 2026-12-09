@@ -30,8 +30,8 @@ the Markdown; see `docs/design/0002-publish-as-doc-site.md` and ADR 0003.)
   house-voice rule, consistency hook and `add-section` skill.
   The rituals (`/minnel:plan`, `/minnel:accept`, …), the guards and `minnel:code-reviewer` come
   from the plugin, which `.claude/settings.json` enables.
-- `mkdocs.yml` + `requirements.txt` — optional doc-site build with Zensical (ADRs 0002, 0003);
-  `docs/` is the source.
+- `mkdocs.yml` + `pyproject.toml`/`uv.lock` — optional doc-site build with Zensical, run with uv
+  (ADRs 0002, 0003); `docs/` is the source.
 
 ## Conventions
 

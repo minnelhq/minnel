@@ -5,6 +5,10 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- The doc site's build runs with uv: Zensical is pinned in `pyproject.toml` and locked in
+  `uv.lock`, which replace `requirements.txt`. Set it up with `uv sync`.
+
 ## [0.16.0] - 2026-12-09
 
 ### Changed

@@ -4,7 +4,8 @@ paths:
   - "**/*.md"
   - ".claude/**"
   - "/mkdocs.yml"
-  - "/requirements.txt"
+  - "/pyproject.toml"
+  - "/uv.lock"
   - ".github/**"
   - "plugin/**"
   - ".claude-plugin/**"
@@ -43,10 +44,10 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       whose docs are the product, that is most guidance changes — internal churn aside.
       (Pre-release: corrections to not-yet-released content stay under *Added*; no separate
       *Changed* entry until there is a released baseline.)
-- [ ] **Doc-site build (when touched)** — if the change edits `mkdocs.yml`, `requirements.txt`,
-      `.github/workflows/docs.yml`, or a published doc (anything under `docs/` except the working
-      artefacts `exclude_docs` lists in `mkdocs.yml`, such as `backlog.md`, `plans/` and `design/`),
-      `zensical build --strict` completes cleanly. See ADRs 0002 and 0003.
+- [ ] **Doc-site build (when touched)** — if the change edits `mkdocs.yml`, `pyproject.toml`,
+      `uv.lock`, `.github/workflows/docs.yml`, or a published doc (anything under `docs/` except
+      the working artefacts `exclude_docs` lists in `mkdocs.yml`, such as `backlog.md`, `plans/`
+      and `design/`), `uv run zensical build --strict` completes cleanly. See ADRs 0002 and 0003.
 - [ ] **Plugin (when touched)** — if the change edits `plugin/` or `.claude-plugin/`,
       `plugin/scripts/tests/all-awks.sh` passes (it runs `guards.sh` and `commit-msg.sh` under
       each installed awk; CI covers mawk and gawk, so install them to check before a push, and
