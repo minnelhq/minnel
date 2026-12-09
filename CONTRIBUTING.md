@@ -77,8 +77,9 @@ uv run zensical build --strict
 ## Building the site locally
 
 The site is built with [Zensical](https://zensical.org/), pinned in `pyproject.toml` and locked
-in `uv.lock`. It needs [uv](https://docs.astral.sh/uv/) and Python 3.11 or later; CI builds on
-3.15. Set it up once, then serve the site at <http://localhost:8000>:
+in `uv.lock`. It needs [uv](https://docs.astral.sh/uv/) 0.13.13 or later, which fetches Python
+3.11 or later if none is installed; CI builds on 3.15. Set it up once, then serve the site at
+<http://localhost:8000>:
 
 ```sh
 uv sync
@@ -89,6 +90,7 @@ uv run zensical serve
 ```
 
 To move to a newer Zensical, run `uv lock --upgrade-package zensical`, then the strict build.
+That stays within the `~=0.1.3` pin; a 0.2 release needs the pin in `pyproject.toml` raised first.
 
 `zensical serve` only warns about a broken link, so run the strict build above before opening a
 pull request. The decision records explain the setup:
