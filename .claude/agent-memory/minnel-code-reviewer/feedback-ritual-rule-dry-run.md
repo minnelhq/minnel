@@ -16,7 +16,13 @@ each blamed commit with `git merge-base --is-ancestor <blamed> <branch-start>`.
 
 Cases the wording tends to skip:
 - A pure insertion has no line to blame (e6b1b7b's one-line awk fix); only test or
-  changelog lines remain, so "the commit it repaired" comes out by luck.
+  changelog lines remain, so "the commit it repaired" comes out by luck. Blaming the lines
+  around it (`-L a,a+1` for hunk `-a,0`) works when both neighbours agree, but a line
+  inserted into a block an older commit started blames both ways (918c216's docs.yml:
+  `with:` from 713371d, `python-version` from 70e332c).
+- Blame names the last commit to rewrite a line, not where the claim arose: 1955ed5's line
+  blames to the refactor d262344, though `git log -S` dates the claim to 17a46fb. The
+  escaped/caught call holds; "the commit it repaired" may name a move or rewrite.
 - Mixed blame: a review fix that reflows or amends old lines (918c216) blames to both an
   on-branch and a pre-branch commit. Ask which source wins when body and blame disagree, and
   whether "repairs" means where the lines arose or where the defect arose (old text the
@@ -24,7 +30,11 @@ Cases the wording tends to skip:
 - Merge style: the classification needs merge commits. Squash merges hide review fixes;
   rebase merges hide the branch start. `/minnel:release` already allows squash merges.
 - Self-reference: "the last archived plan" is the plan under review when the retro runs on
-  the plan just closed.
+  the plan just closed (fixed 2026-12-11 as "the plan archived before this one").
+- Source precedence: check the rule says which source decides when body and blame differ,
+  not just which to read first. With blame alone, 918c216 ties (7 lines on-branch, 7
+  pre-branch once CLAUDE.md's reflow is skipped); only the body and the made-stale clause
+  settle it as caught.
 - Where the result is recorded: a count line in a section whose skeleton defines it as
   something else (Corrections = what you corrected Claude on; Check E pair in
   `docs/appendices/skeletons.md` and the scaffold's `plans-README.md`).
