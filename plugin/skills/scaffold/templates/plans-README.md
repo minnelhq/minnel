@@ -52,5 +52,5 @@ Skeleton:
 
 ## Corrections
 - YYYY-MM-DD — <what you had to correct Claude on>
-  <!-- The wrap ritual adds each session's; the retro reads them all, proposes fixes and, while the plan is active, prunes what they settle. -->
+  <!-- The wrap ritual adds each session's; the retro reads them all, proposes fixes and, while the plan is active, prunes what they settle. A dated `retro:` line records the retro's escaped-defect count, not a correction. -->
 ```

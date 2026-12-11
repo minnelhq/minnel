@@ -22,8 +22,6 @@ ISO YYYY-MM-DD.
   fixed paths or from prose today; the plan-recovery hook already finds the pointer three ways
   (the backlog's Now section, `CLAUDE.md`'s Active plan section, `MINNEL_PLAN_POINTER`), and one
   paths file would serve it and the rituals alike.
-- An escaped-defect count in `/minnel:retro`: `fix` commits touching code merged since the last
-  retro — feat — a cheap quantitative signal for a qualitative ritual.
 - A section on small teams, or drop "small teams" from the audience line — debt — §7 and §8 are
   written for one person; a shared backlog, plans and reviewer memory across people aren't
   covered.

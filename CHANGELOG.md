@@ -5,6 +5,10 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- `/minnel:retro` counts escaped defects: `fix` commits that repair work already on the main
+  branch before their own branch began.
+
 ### Changed
 - The doc site's build runs with uv: Zensical is pinned in `pyproject.toml` and locked in
   `uv.lock`, which replace `requirements.txt`. Set it up with `uv sync`.

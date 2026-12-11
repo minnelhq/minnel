@@ -18,4 +18,5 @@
 - [Reviewing the commit-msg hook](feedback-commit-msg-review.md) — real commits, Husky's sh -e, merge titles, signing, config isolation
 - [Memory-scope precedence and loading](project-memory-scope-precedence.md) — §1 table loading column and no-precedence note, working agreement in CLAUDE.md or a rules file
 - [Fetching docs as Markdown](reference-docs-fetch.md) — curl URLs for Claude Code commands, plugin CLI, hooks, subagent model precedence, models
+- [Dry-running a ritual's git rule](feedback-ritual-rule-dry-run.md) — re-apply a commit-classifying step; insertions, mixed blame, merge style, self-reference
 - [Session-concurrency guidance](project-session-concurrency-guidance.md) — §9/§11 shared-checkout, approval; field notes on .worktreeinclude and agent memory lost with a worktree
