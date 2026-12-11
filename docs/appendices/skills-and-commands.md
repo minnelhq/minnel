@@ -121,14 +121,20 @@ correction that recurred, propose the single most durable fix and say where it b
 
 Count the escaped defects: the `fix` commits, merges left out, that reached the main
 branch since the plan's file was added (`git log --follow --diff-filter=A` on it), or
-since the last release tag when there is no plan. A fix escaped when what it repairs was
-on the main branch before the fix's own branch began. It was caught when it repairs a
-commit on its own branch, as a fix from that branch's review does. Tell which from its
-body and from `git blame`, at its parent, of the lines it changes, ignoring lines it
-touches only in passing, such as the changelog's. Report "N escaped of M fixes since
-<ref>", each escaped fix with the commit it repaired, beside the count the last archived
-plan's Corrections record. Propose recording this count as a dated Corrections line. If
-the commit style has no `fix` type, say so and skip the count.
+since the last release tag when there is no plan. A fix escaped when the defect it
+repairs was already on the main branch before the fix's own branch began. It was caught
+when its own branch introduced the defect, including older text that branch made stale,
+as a fix from that branch's review does. Read the fix's body first. Then find the commit
+with `git blame` at its parent, on the lines it changes or, for a pure insertion, the
+lines around it, ignoring lines it touches only in passing (the changelog, a "Last
+updated" line, a reflow). This needs merge commits: where the main branch has none
+(squash or rebase merges), say so and report only the `fix` commits and what each
+repairs. If the commit style has no `fix` type, say so and skip the count.
+
+Report "N escaped of M fixes since <ref>", each escaped fix with the commit it repaired,
+beside the count recorded in the Corrections of the plan archived before this one, if
+any. Propose recording this count as a dated `retro:` line in the plan's Corrections: a
+record, not a correction.
 
 Then prune. Run `${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh` and start from its
 output: each file's line count and the paths they name that no longer exist. Read the
