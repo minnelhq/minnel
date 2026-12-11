@@ -20,17 +20,19 @@ branch since the plan's file was added (`git log --follow --diff-filter=A` on it
 since the last release tag when there is no plan. A fix escaped when the defect it
 repairs was already on the main branch before the fix's own branch began. It was caught
 when its own branch introduced the defect, including older text that branch made stale,
-as a fix from that branch's review does. Read the fix's body first. Then find the commit
-with `git blame` at its parent, on the lines it changes or, for a pure insertion, the
-lines around it, ignoring lines it touches only in passing (the changelog, a "Last
+as a fix from that branch's review does. Read the fix's body first: where it says what
+it repairs (its branch's review, a named commit), that decides. Otherwise find the
+commit with `git blame` at its parent, on the lines it changes or, for a pure insertion,
+the lines around it, ignoring lines it touches only in passing (the changelog, a "Last
 updated" line, a reflow). This needs merge commits: where the main branch has none
 (squash or rebase merges), say so and report only the `fix` commits and what each
 repairs. If the commit style has no `fix` type, say so and skip the count.
 
 Report "N escaped of M fixes since <ref>", each escaped fix with the commit it repaired,
 beside the count recorded in the Corrections of the plan archived before this one, if
-any. Propose recording this count as a dated `retro:` line in the plan's Corrections: a
-record, not a correction.
+any. Propose recording this count as a dated `retro:` line in the plan's Corrections,
+such as `- 2026-12-11 — retro: 2 escaped of 5 fixes since v0.15.1`: a record, not a
+correction.
 
 Then prune. Run `${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh` and start from its
 output: each file's line count and the paths they name that no longer exist. Read the
