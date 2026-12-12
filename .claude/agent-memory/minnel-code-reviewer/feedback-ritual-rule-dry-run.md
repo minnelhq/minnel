@@ -46,4 +46,4 @@ Cases the wording tends to skip:
   step names two sources in order. Also check a new record line's format is shown, not
   just named ("a dated `retro:` line" had no example until dad1203).
 
-Related: [[feedback-recurring-defects]] item 25 (a ritual's procedure read as a program).
+Related: [[feedback-plan-ritual-defects]] item 25 (a ritual's procedure read as a program).

@@ -14,7 +14,7 @@ wrong commit) reach every installer.
 - **Shape.** The release commit touches only `CHANGELOG.md` and `plugin.json`'s `version`
   (0.7.0 reordered lines: diff the `sort`ed lines). Since 0.13.0 the cut shortens each entry to
   one line: diff old and new entry by entry for a dropped qualifier
-  ([[feedback-recurring-defects]] item 15). Seen: a second fix folded into one entry dropped
+  ([[feedback-changelog-defects]] item 15). Seen: a second fix folded into one entry dropped
   (0.14.0); a merged sentence re-pointing "after that" (0.15.0); 0.15.1 moved an entry against a
   fix body's chosen category and dropped a clause a review finding asked for. 0.16.0 shortened
   in a `chore(changelog)` commit merged *before* the cut (61173e0): diff from each feat/fix

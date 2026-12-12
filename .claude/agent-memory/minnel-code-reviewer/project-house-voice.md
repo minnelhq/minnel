@@ -56,4 +56,4 @@ about hiding that the repo is built with Claude.
   its own spelling and links are no longer checked at edit time; check them by hand.
 - It is internal authoring convention under `.claude/`, not published, so a change to it alone does not
   need a CHANGELOG line; a pass that applies it to published docs does. See
-  [[feedback-recurring-defects]] and [[project-doc-site]].
+  [[feedback-prose-pass-defects]] and [[project-doc-site]].

@@ -1,6 +1,13 @@
 - [Repo shape and review focus](project-repo-shape.md) — what this repo is and the load-bearing invariants to check every review
-- [Recurring defect patterns](feedback-recurring-defects.md) — the prose/consistency defect classes that actually show up here (incl. retiring tailored copies)
-- [Reviewing the bash hooks](feedback-hook-script-review.md) — portability, exec-bit, scope-gate and fail-open traps in `.claude/hooks/`; Checks C, D, F, G; worktree root and the symlinked local-notes folder
+- [Changelog defects](feedback-changelog-defects.md) — over-claims, status lines, category, shortened entries
+- [Claim-consistency defects](feedback-claim-consistency-defects.md) — pointers, paths, counts, reconciliations, Claude Code claims, diagrams; why and how to apply
+- [Carrier-drift defects](feedback-carrier-drift-defects.md) — review-cadence carriers, guard stance prose and DoD triggers drifting apart
+- [Plan and ritual defects](feedback-plan-ritual-defects.md) — convention scope, backlog invariants and reorders, acceptance greps, procedures as programs
+- [Prose-pass defects](feedback-prose-pass-defects.md) — rebound pronouns, one-way doors, front-page compression, splices
+- [Repo-artefact defects](feedback-repo-artefact-defects.md) — local secrets, ADRs, local-notes folder, retired copies, reviewer checks, scaffold templates (incl. retiring tailored copies)
+- [Reviewing the bash hooks](feedback-hook-script-review.md) — shebang and shell portability, BSD grep `\b`, testing grep, INT traps
+- [Hook gating and roots](feedback-hook-gating-review.md) — scope-gate order, fail-open cases, the worktree-session root, scope drift in describers
+- [Consistency-hook checks](feedback-consistency-hook-checks.md) — Checks C, D, F, G, H shapes, known gaps, check-count drift
 - [Plan archiving convention](project-plan-archiving.md) — completed plans move to docs/plans/archive/; where it's documented and why generic docs/plans/ refs stay correct
 - [Doc-site (Zensical)](project-doc-site.md) — shared quick start, uv build and lock, push-to-main deploy gating, fenced links unparsed, minnelhq/minnel move
 - [Doc-site rendering](project-doc-site-rendering.md) — vendored Mermaid and CDN fallback, chart direction, native redirects, external assets, checking a render offline

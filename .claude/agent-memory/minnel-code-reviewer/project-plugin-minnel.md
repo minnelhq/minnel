@@ -60,4 +60,4 @@ appendix and its plugin file is a defect class like a dangling §N.
 - **Claims beyond the recorded mechanics** (how an unversioned plugin updates, say) need their own
   dated source.
 
-See [[feedback-hook-script-review]], [[feedback-recurring-defects]].
+See [[feedback-hook-script-review]], [[feedback-repo-artefact-defects]].

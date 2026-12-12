@@ -51,4 +51,4 @@ list"), and §1's table row links to it; keep the two in step.
   (`triage`, `wrap`) say the active-plan pointer lives "where `CLAUDE.md` says": still true,
   since the Active plan section stays in `CLAUDE.md`.
 
-See [[feedback-recurring-defects]] item 9.
+See [[feedback-plan-ritual-defects]] item 9.

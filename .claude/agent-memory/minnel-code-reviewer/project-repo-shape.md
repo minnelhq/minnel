@@ -13,4 +13,4 @@ of the plugin's rituals, guards or agents (removed 2026-11-23). The plugin doc (
 discuss licensing.
 
 **Why:** the internal-consistency invariant is load-bearing — §N cross-refs and appendix letters A–Q must all resolve, and a renumber must move every reference. Appendix refs now resolve cross-file (body in methodology.md → headings in docs/appendices/*.md); the consistency hook validates appendix letters against docs/appendices/.
-**How to apply:** every review, verify §refs against actual `## N.` headings and appendix refs against actual `## Appendix X` headings, then work through the DoD and [[feedback-recurring-defects]].
+**How to apply:** every review, verify §refs against actual `## N.` headings and appendix refs against actual `## Appendix X` headings, then work through the DoD and the defect notes: [[feedback-changelog-defects]], [[feedback-claim-consistency-defects]], [[feedback-carrier-drift-defects]], [[feedback-plan-ritual-defects]], [[feedback-prose-pass-defects]], [[feedback-repo-artefact-defects]].

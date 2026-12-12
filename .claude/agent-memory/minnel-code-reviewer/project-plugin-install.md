@@ -45,7 +45,7 @@ plugin's skills; these are the checked facts to hold them against.
   and survives a folder copy. A project skill named `plan` replaces the built-in `/plan` in a
   local terminal session. `Skill(<name>)` deny rules in `permissions` restrict which skills
   Claude invokes, with no plugin exclusion in the docs (untested on plugin skills); see
-  [[feedback-recurring-defects]] item 31 for the one-way-door check. A `/name` after plain
+  [[feedback-prose-pass-defects]] item 31 for the one-way-door check. A `/name` after plain
   text must be a separate word with no punctuation attached, or the call is blocked (sourced: the
   "Control who invokes a skill" section, below the deploy example: "If Claude tries when your
   message doesn't include `/deploy` as a separate word with no punctuation attached, Claude Code
