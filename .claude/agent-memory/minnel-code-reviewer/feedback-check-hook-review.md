@@ -16,7 +16,8 @@ Split from [[feedback-plugin-scripts-review]] on 2026-12-02 (feat/release-0.14.0
   `git rev-parse --git-path minnel-check-failed` (per worktree). additionalContext is capped at
   10,000 characters; over it Claude gets a file path and the first 2,000 (hooks.md, 2026-12-06),
   so the hook puts the carry-on line second and cuts each output line to 250 characters (fixed on
-  review); probe any change to that budget with 30 lines of 999 characters. A guard
+  review); probe any change to that budget with 30 lines of 999 characters. guards.sh's long-line
+  case checks `length > 300`, so `cut -c 1-300` survives (read, not run, 2026-12-12). A guard
   on `MINNEL_EDITED_FILE` matters: `pytest "$f"` fails on every non-test edit. Probes that found
   gaps: a project that is a *subfolder* of its repository (the
   command runs at the repo toplevel, and edits elsewhere in the repo trigger it); no `jq` (FILE and
