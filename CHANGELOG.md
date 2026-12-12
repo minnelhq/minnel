@@ -12,9 +12,9 @@ versions follow SemVer.
   branch before their branch began) and records the count as a dated `retro:` line.
 
 ### Changed
-- The code reviewer sizes each review to the change: `effort: low` by default, `medium` or
-  `high` for code, hooks and scripts. It says when a run was too shallow, and Claude reports
-  each review's time.
+- The code reviewer sizes each review to the change: `effort: low` by default, `medium` for
+  ordinary code, `high` for hooks, scripts and other risky changes. It says when a run was too
+  shallow, and Claude reports each review's time.
 - Reviewer memory notes are capped at about 5 KB; `config-audit.sh` lists larger ones for
   `/minnel:retro` to split or trim.
 - The doc site builds with uv (`uv sync`), replacing `requirements.txt`.
