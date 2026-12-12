@@ -41,4 +41,9 @@ Cases the wording tends to skip:
 - The window: check the author's dry-run window is the one the rule picks (the body used
   v0.15.1 while the rule's no-plan fallback would pick v0.16.0).
 
+- Sequence isn't precedence: "read the body first, then blame" (6d288c7) still left the
+  conflict open; dad1203 (2026-12-11) made the body decide. Ask "which wins?" whenever a
+  step names two sources in order. Also check a new record line's format is shown, not
+  just named ("a dated `retro:` line" had no example until dad1203).
+
 Related: [[feedback-recurring-defects]] item 25 (a ritual's procedure read as a program).

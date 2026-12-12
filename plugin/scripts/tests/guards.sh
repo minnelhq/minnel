@@ -251,6 +251,18 @@ mkdir -p "$audit_dir/home/.claude/agent-memory/a"
 printf '%s\n' 'Gone: `docs/dotclaude-gone.md`' > "$audit_dir/proj/.claude/CLAUDE.md"
 printf '%s\n' 'Gone: `docs/gone-in-local-file.md`' > "$audit_dir/proj/CLAUDE.local.md"
 printf '%s\n' 'Gone: `~/.claude/am-gone.md`' > "$audit_dir/home/.claude/agent-memory/a/n.md"
+awk 'BEGIN { for (i = 0; i < 90; i++) print "A recurring finding, written out at length to pass five KB." }' \
+  > "$audit_dir/proj/.claude/agent-memory/r/big-note.md"
+big_text() { awk 'BEGIN { for (i = 0; i < 120; i++) print "Long enough, at 120 lines, to pass five KB.     " }'; }
+big_text > "$audit_dir/home/.claude/rules/long-rule.md"
+mkdir -p "$audit_dir/proj/.claude/rules/agent-memory" "$audit_dir/proj/.claude/agent-memory-local/r"
+big_text > "$audit_dir/proj/.claude/rules/agent-memory/long.md"
+big_text > "$audit_dir/proj/.claude/agent-memory-local/r/big-local.md"
+big_text > "$audit_dir/home/.claude/agent-memory/a/big-user.md"
+big_text > "$audit_dir/proj/.claude/agent-memory/r/MEMORY.md"
+big_text > "$audit_dir/proj/.claude/agent-memory-local/r/MEMORY.md"
+big_text > "$audit_dir/home/.claude/agent-memory/a/MEMORY.md"
+awk 'BEGIN { for (i = 0; i < 5120; i++) printf "x" }' > "$audit_dir/proj/.claude/agent-memory/r/edge.md"
 git -C "$audit_dir/proj" init -q && git -C "$audit_dir/proj" add .claude/skills/x/SKILL.md docs/c.json
 mkdir -p "$audit_dir/shared" && printf '%s\n' 'Gone: `~/.claude/linked-gone.sh`' > "$audit_dir/shared/linked.md"
 ln -s "$audit_dir/shared/linked.md" "$audit_dir/home/.claude/rules/linked.md"
@@ -288,6 +300,16 @@ audit lacks '<name>'                                           'skips a placehol
 audit lacks 'CLAUDE_PLUGIN_ROOT'                               'skips a variable'
 audit lacks 'example.com'                                      'skips a URL and a git remote'
 audit lacks 'docs/other.md'                                    'skips a relative path in a user rule'
+audit has   '     6 KB  .claude/agent-memory/r/big-note.md'     'flags a memory note over 5 KB'
+audit lacks 'KB  .claude/agent-memory/r/note.md'              'leaves a small note unflagged'
+audit lacks 'KB  ~/.claude/rules/long-rule.md'                'flags only memory, not rules'
+audit lacks 'KB  .claude/rules/agent-memory/long.md'          'a rule under a folder named agent-memory'
+audit has   'KB  .claude/agent-memory-local/r/big-local.md'   'flags a large local memory note'
+audit has   'KB  ~/.claude/agent-memory/a/big-user.md'        'flags a large user memory note'
+audit lacks 'KB  .claude/agent-memory/r/MEMORY.md'            'skips a memory index'
+audit lacks 'KB  .claude/agent-memory-local/r/MEMORY.md'      'skips a local memory index'
+audit lacks 'KB  ~/.claude/agent-memory/a/MEMORY.md'          'skips a user memory index'
+audit lacks 'KB  .claude/agent-memory/r/edge.md'              'a note of exactly 5 KB is not over'
 empty_out=$(CLAUDE_PROJECT_DIR="$audit_dir/none" HOME="$audit_dir/none" sh ./config-audit.sh 2>&1); empty_rc=$?
 case "$empty_rc:$empty_out" in
   0:*"  none"*) echo "ok   config-audit.sh  no files: exits 0 and reports none" ;;

@@ -11,7 +11,8 @@
 - [Review from git objects](feedback-review-from-archive.md) — shared checkout gets switched mid-review; use git archive, check merge-tree vs origin/main
 - [Reviewing the plugin and Check E](feedback-plugin-review.md) — mutation-test Check E, normalisers, skill lists, CI logs, packaging, validator warnings
 - [Reviewing the guards](feedback-guard-review.md) — tests-dir path and symlink escapes, git-guard decisions, hook-skipping rule, segmenter
-- [Reviewing the plugin scripts](feedback-plugin-scripts-review.md) — plan-recovery, config-audit, doctor, shells and echo, all-awks
+- [Reviewing the plugin scripts](feedback-plugin-scripts-review.md) — plan-recovery, doctor, shells and echo, all-awks
+- [Reviewing config-audit.sh](feedback-config-audit-review.md) — path-check mutants, the 5 KB note-size check's left-out mutants, MEMORY.md isn't a note
 - [Reviewing the check hook](feedback-check-hook-review.md) — check-hook.sh probes, doctor main-checkout matching, subfolder-project root class
 - [Reviewing mutants and mutate.sh](feedback-mutate-runner-review.md) — DoD mutant-list rule, mutants authors leave out, mutate.sh probes
 - [Reviewing the update notice](feedback-update-check-review.md) — update-check.sh mutations, test races, notice vs doctor source, docs facts

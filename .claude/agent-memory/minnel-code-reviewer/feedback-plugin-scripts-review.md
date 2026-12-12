@@ -1,6 +1,6 @@
 ---
 name: feedback-plugin-scripts-review
-description: Probes for the plugin's non-guard scripts — plan-recovery.sh, config-audit.sh — and the shell and echo traps in guards.sh and all-awks.sh
+description: Probes for the plugin's non-guard scripts — plan-recovery.sh, doctor.sh — and the shell and echo traps in guards.sh and all-awks.sh (config-audit.sh has its own note)
 metadata:
   type: feedback
 ---
@@ -16,15 +16,7 @@ Split from [[feedback-plugin-review]] on 2026-12-02.
   the project is a repo and cwd shares its `--git-common-dir`, pinned by the "project outside git
   keeps its plan" case (mutation-checked 2026-12-02). Since the 0.13.0 branch its SessionStart
   line with a stage also asks for the accept skill before the stage is marked done (pinned).
-- **`config-audit.sh`, the retro's read-only audit (first reviewed 2026-11-24).** Mutate it in a
-  `git archive` copy: each `list_files` location, `find -L` (symlinked rules), the anchored tail
-  match (`docs/c.js` beside `docs/c.json`), the `./` strip, the git-remote skip (a blanket `@` skip
-  hid `node_modules/@types/...`) and a line-start `@import` must each fail a guards.sh case. A new
-  file location needs its own case. `${CLAUDE_PLUGIN_ROOT}` (and `${CLAUDE_PROJECT_DIR}`) are
-  substituted in a plugin skill's body and `allowed-tools` Bash rules, not in the Bash tool's
-  environment. To run it under dash, put an `sh -> /bin/dash` link first on PATH and run
-  `./guards.sh`. Claude Code's `/doctor prompt-audit` overlaps it for instruction files; check the
-  docs keep that positioning.
+- **`config-audit.sh`**: probes moved to [[feedback-config-audit-review]] on 2026-12-12.
 - **`doctor.sh`** (`/minnel:doctor`, the 0.13.0 branch, 2026-12-02). Takes its root from cwd's
   checkout as config-audit does, but on review no case covered that: deleting the `ROOT=$TOP`
   switch, or making it unconditional, left guards.sh green (the DoD's hook-safety item asks for

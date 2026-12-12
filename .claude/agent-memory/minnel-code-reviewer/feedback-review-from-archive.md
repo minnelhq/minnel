@@ -38,7 +38,10 @@ scratchpad's own path contains `github`: a compound command naming it is refused
 `sh <full scratchpad path>/x.sh` ran (2026-12-02); a glob also works. Redirect output inside the
 script: a glob in a redirect target with no match fails. The sandbox pins `TMPDIR`, so `env TMPDIR=… mktemp -d`
 still writes to `/var/folders/…/T/`: look there for leaked temp dirs, and list the ones your
-probes made in the report rather than removing them.
+probes made in the report rather than removing them. On 2026-12-12 (post-merge review of PR #77)
+even a single `bash <scratchpad script>`, `mktemp -d` in the scratchpad, `git archive -o`,
+`mutate.sh` from the worktree and `curl` all needed approval; only read-only `git` ran. When that
+happens, cite the author's records, derive mutant outcomes by reading, and say so in the report.
 
 **How to apply:** never switch the checkout back yourself (it belongs to the other session); say
 in the report that it moved. Run the site build and hook tests against the extracted copy.
