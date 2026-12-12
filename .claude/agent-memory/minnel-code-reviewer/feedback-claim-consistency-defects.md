@@ -1,0 +1,21 @@
+---
+name: feedback-claim-consistency-defects
+description: Descriptive claims that drift from what they describe: pointers, paths, counts, reconciliations, Claude Code behaviour, diagrams, reframed premises, a DoD rule under the wrong item
+metadata:
+  type: feedback
+---
+
+Defect classes seen in this repo (check these each review). Dates say when a class was first seen. Split from feedback-recurring-defects on 2026-12-12; items keep their old numbers.
+
+2. **Pointers whose target doesn't hold the thing.** The README sent readers to `NOTICE` for a clause in `LICENSE` §6; a `(§N)` resolved to a section that never covered the cited convention. Open the target and confirm. After a title change, grep for the *old* title: docs cite each other by quoted title (NOTICE included).
+3. **Path or term drift between prose and the live config**, e.g. prose saying `memory/` where `memory: project` resolves to `.claude/agent-memory/`.
+5. **Counts and ranges.** Run the grep in `.claude/skills/add-section/SKILL.md` step 2; it covers appendix counts and ritual/skill totals. Lists that *name* the rituals without counting them escape it (the skill says which), so check those by hand when a ritual is added.
+6. **Reconciliation claims where one file was missed.** When a diff says it reconciled several files, open each. When it qualifies a repo-wide claim, grep the claim's other phrasings across the tree (`git grep "no build"`), not only the changed lines. The plan-first trigger lives in §2, the §5 matrix "Plan first?" column, Appendix J and `plugin/skills/plan/SKILL.md`. Flag any new `.claude/commands/` file that re-copies a ritual (the repo dropped its copies on 2026-11-23).
+11. **Plugin-doc sentences carried into `docs/methodology.md`.** There "the plugin" has no referent (`git grep -n Minnel docs/methodology.md`), and "the plugin docs" (Claude Code's) reads as `docs/plugin.md`, all the more since the 2026-11-25 rename. Also check the carried sentence doesn't restate the same §. Recurred 2026-12-02 (release-0.12.0): §3 and §6 said "The plugin ships…" and "the plugin's guard" before §10 introduces Minnel (§9's settings line on `main` already did).
+22. **A DoD rule under an item whose trigger doesn't fire when it's needed.** A prohibition belongs under the item the *forbidden* change trips (raising `plugin.json`'s version early trips the Plugin item, not Release). Check stage numbers in incident notes against the plan and `git log -S`.
+23. **A Claude Code behaviour claim that matches my memory.** A match isn't verification: test it in an isolated `CLAUDE_CONFIG_DIR` (never the user's config), and mark memory claims "observed" or "inferred". My own inferred note once became adopter guidance and was false (2026-11-23). The converse: an observation replacing a general sentence can be narrower than the documented rule (2026-12-02, fix/retro-0.15.0: "a project-scope install, that one" replaced "more than one scope, pass `--scope`", while the CLI reference ranks local first). Fetch the doc for the rule before accepting the observed case as the whole of it.
+26. **A diagram edge that claims more than the prose.** Walk each edge and terminal node against the prose and the tool's docs; a caption shouldn't restate the paragraph above.
+28. **A reframed premise that summarises other sections** (2026-11-24, hooks "alongside CI"): a paired subject ("hooks and a review subagent … move the same checks to the moment of the edit") gives both a property only one has (§7 runs the reviewer once per branch), and "the same checks" outclaims §6's own PostToolUse tier (a quick build or targeted test). Check the subject and quantifier against each section summarised. A "no PR reviewer" premise is fine in this solo repo's own rules but not in adopter-facing text (the template, the scaffold skill), which must allow a human review; sweep it when the audience widens. Grep `no PR reviewer|second reviewer|second pair of eyes|without a team`.
+
+**Why:** these are the quiet ones — §N and appendix-letter refs are usually correct because they're obviously load-bearing; the prose-accuracy and config-drift mismatches are what slip through.
+**How to apply:** don't just check that refs resolve — check that descriptive claims (changelog, README, doc-to-doc pointers) are *true* against current file contents. See [[project-repo-shape]].

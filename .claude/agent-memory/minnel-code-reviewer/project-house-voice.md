@@ -5,13 +5,10 @@ metadata:
   type: project
 ---
 
-`.claude/rules/house-voice.md` ("House voice"; `docs/style.md` until 2026-11-23) is an
+`.claude/rules/house-voice.md` ("House voice") is an
 authoring convention for prose. It is a path-scoped rule (`*.md`, `docs/**/*.md`,
 `plugin/README.md`), so it loads when a Markdown file is read or edited. Its scope line names the
-narrative docs in full: `README.md`, `CONTRIBUTING.md` (added 2026-11-25), `plugin/README.md`
-(added 2026-11-23), `index.md`, `methodology.md`, `field-notes.md` (added 2026-12-02),
-`worked-example.md`, `plugin.md`; it
-also covers changelog entries and plan and backlog notes. Reference artefacts under
+narrative docs in full (read the list there); it also covers changelog entries and plan and backlog notes. Reference artefacts under
 `docs/appendices/` are exempt where structure/punctuation is deliberate. `CLAUDE.md` Conventions
 points at it in one line.
 
@@ -56,4 +53,4 @@ about hiding that the repo is built with Claude.
   its own spelling and links are no longer checked at edit time; check them by hand.
 - It is internal authoring convention under `.claude/`, not published, so a change to it alone does not
   need a CHANGELOG line; a pass that applies it to published docs does. See
-  [[feedback-recurring-defects]] and [[project-doc-site]].
+  [[feedback-prose-pass-defects]] and [[project-doc-site]].

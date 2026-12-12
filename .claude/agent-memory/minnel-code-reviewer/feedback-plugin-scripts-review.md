@@ -23,10 +23,7 @@ Split from [[feedback-plugin-review]] on 2026-12-02.
   worktree, unrelated-repo and non-repo cases; 850b10e added them, and each mutation now fails
   one). The plan's "a mutation per check" counted the checks, not the root logic, so mutate the
   shared plumbing too. The pinning shape is "each mutation fails some case" (removal fails the
-  worktree case; unconditional fails unrelated and non-repo); a rule asking each case to fail both
-  is unsatisfiable (flagged on `.claude/rules/plugin-scripts.md`, 2026-12-02). doctor.sh and
-  config-audit.sh take root from the process's current directory, which the DoD's "input's
-  `cwd` or an edited file's checkout" wording doesn't name. Its CLI inputs (`id`, `scope`,
+  worktree case; unconditional fails unrelated and non-repo). Its CLI inputs (`id`, `scope`,
   `version`, `projectPath`; marketplace `source`, `repo`) matched `claude plugin list --json` on
   2.1.332; the stub only covers a non-GitHub marketplace, so the `git ls-remote` path is untested.
   Since the 0.15.0 branch it compares the running copy's `plugin.json` version with the deciding
@@ -40,10 +37,8 @@ Split from [[feedback-plugin-review]] on 2026-12-02.
   `POSIXLY_CORRECT=1` (bash re-enters POSIX mode from that variable). On macOS the POSIX-mode bash
   that is `/bin/sh` makes `echo` expand backslashes, so `echo "$payload"` turns JSON `\n` into raw
   newlines: that, not quoting, was the "8 false FAILs" under `sh`; dash instead aborts with a parse
-  error after 35 cases. The guards used to read input with `echo "$INPUT" | jq`, so with
-  `POSIXLY_CORRECT` set any JSON escape broke the parse and the guard allowed the call; for
-  tests-dir-guard that meant nearly every test-writer Write. Fixed in 32b0a0b (printf '%s\n');
-  flag any new `echo` of tool input. The root class remains: a jq parse failure, or no `jq`, still
+  error after 35 cases. Flag any new `echo` of tool input: with `POSIXLY_CORRECT` set a JSON
+  escape breaks the jq parse and the guard allows the call. The root class remains: a jq parse failure, or no `jq`, still
   reads as empty and allows.
 - **`all-awks.sh`** runs `guards.sh` per awk; probe it with a broken fake awk first on PATH (exit
   1), a PATH holding only `/usr/bin:/bin` plus a jq link (skips, exit 0), `CDPATH` set, and

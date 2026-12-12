@@ -21,13 +21,11 @@ icons); licence MIT, `Requires-Python >=3.11`.
 **How to apply:**
 - The "source has no build; the site is optional" wording must stay coherent across the
   `CLAUDE.md` intro, the DoD preamble, the site-build and repo-setup text, and ADRs 0002/0003.
-  Watch for a bare "no build" or a stale "deployed by a manual run". That text sat in README
-  "Reading it as a site" and "Dogfooding" until the 2026-11-25 README rewrite moved it to
-  `CONTRIBUTING.md` (check which file holds it now).
-- **README and `docs/index.md` (2026-11-25 rewrite).** A first draft mirrored the README section
-  for section, against ADR 0002's "kept lean so the two do not drift"; the user chose to trim
-  `index.md` to the shared opening, quick start and a Read-more list. Those shared paragraphs
-  have no check pairing them: compare them on any edit to either, and sweep the install line's
+  Watch for a bare "no build" or a stale "deployed by a manual run"; the site-build and
+  repo-setup text is in `CONTRIBUTING.md`.
+- **README and `docs/index.md`.** `index.md` keeps only the README's opening, quick start and a
+  Read-more list (ADR 0002: "kept lean so the two do not drift"). The shared paragraphs have no
+  check pairing them: compare them on any edit to either, and sweep the install line's
   version (2.1.292) across README, index, `plugin/README.md` and `docs/plugin.md`. A summary of
   that pin must stay conditional ("On 2.1.292 or later, install…"), since older versions install
   in two steps.
@@ -45,8 +43,7 @@ icons); licence MIT, `Requires-Python >=3.11`.
   ADR 0003. Transitive licences read 2026-12-10: all MIT/BSD except `pathspec` (MPL-2.0).
 - The DoD's `paths:` must cover any new site, build or CI config file, and agree with the
   site-build item's trigger list.
-- A link inside a code fence isn't parsed; outside one, a dangling link fails `--strict`. The
-  worked example's fenced `does/not/exist.md` went with its 2026-12-02 rewrite.
+- A link inside a code fence isn't parsed; outside one, a dangling link fails `--strict`.
 - Files outside `docs_dir` (the template, the changelog, `.claude/` files) are linked by absolute
   GitHub blob URLs at `minnelhq/minnel`. The repo moved there from
   `tcrossland/claude-code-methodology` on 2026-11-25; ADRs, archived plans and released changelog

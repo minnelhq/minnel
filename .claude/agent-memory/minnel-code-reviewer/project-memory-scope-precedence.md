@@ -37,8 +37,8 @@ list"), and §1's table row links to it; keep the two in step.
   copy (Check E pair). Grep `apply alongside` to catch a stranded copy, and check each names
   both `~/.claude/CLAUDE.md` and `~/.claude/rules/`, as §1 does (all three did on 2026-12-02).
 - Since 2026-12-02 (branch feat/working-agreement-in-rules) §1's "Keep a Working agreement"
-  paragraph lets a project keep it in `.claude/rules/working-agreement.md` (no `paths`; line 190
-  of code.claude.com/docs/en/memory.md, re-checked 2026-12-02, says such rules load at launch
+  paragraph lets a project keep it in `.claude/rules/working-agreement.md` (no `paths`; the memory
+  docs' rules section, re-checked 2026-12-02, says such rules load at launch
   "with the same priority as `.claude/CLAUDE.md`"). Shipped text says "the project's working
   agreement"; `git grep -n -i "agreement in"` finds any copy still assuming `CLAUDE.md`. The
   template's agreement says "an invariant in `CLAUDE.md`" and "the commands in `CLAUDE.md`", so
@@ -51,4 +51,4 @@ list"), and §1's table row links to it; keep the two in step.
   (`triage`, `wrap`) say the active-plan pointer lives "where `CLAUDE.md` says": still true,
   since the Active plan section stays in `CLAUDE.md`.
 
-See [[feedback-recurring-defects]] item 9.
+See [[feedback-plan-ritual-defects]] item 9.

@@ -36,16 +36,15 @@ plugin's skills; these are the checked facts to hold them against.
     shell `claude plugin install --marketplace` 2.1.292.
   - Unverified gap: a *fresh* install clones `main` at HEAD, so it can get unreleased plugin
     commits under the old version label.
-- **Loosening user-only skills (plugin doc "Install this plugin", as of 2026-11-25).** Since the
-  0.13.0 branch, `/minnel:accept` and `/minnel:doctor` are Claude-run and the other six skills
-  keep the key. Facts to
+- **Loosening user-only skills (plugin doc "Install this plugin").** Which skills are
+  Claude-run: [[feedback-plugin-review]]. Facts to
   check any prose against (skills docs fetched 2026-11-25): `${CLAUDE_PLUGIN_ROOT}` is substituted
   *only in plugin skills*, so a project copy of `retro` (which runs
   `${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh`) breaks; `scaffold` uses `${CLAUDE_SKILL_DIR}`
   and survives a folder copy. A project skill named `plan` replaces the built-in `/plan` in a
   local terminal session. `Skill(<name>)` deny rules in `permissions` restrict which skills
   Claude invokes, with no plugin exclusion in the docs (untested on plugin skills); see
-  [[feedback-recurring-defects]] item 31 for the one-way-door check. A `/name` after plain
+  [[feedback-prose-pass-defects]] item 31 for the one-way-door check. A `/name` after plain
   text must be a separate word with no punctuation attached, or the call is blocked (sourced: the
   "Control who invokes a skill" section, below the deploy example: "If Claude tries when your
   message doesn't include `/deploy` as a separate word with no punctuation attached, Claude Code

@@ -5,6 +5,9 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- `/minnel:release` checks each changelog entry it shortens against the doc the entry describes.
+
 ## [0.17.0] - 2026-12-12
 
 ### Added

@@ -32,7 +32,9 @@ Cases the wording tends to skip:
 - Self-reference: "the last archived plan" is the plan under review when the retro runs on
   the plan just closed (fixed 2026-12-11 as "the plan archived before this one").
 - Source precedence: check the rule says which source decides when body and blame differ,
-  not just which to read first. With blame alone, 918c216 ties (7 lines on-branch, 7
+  not just which to read first; ask "which wins?" whenever a step names two sources in order
+  ("read the body first, then blame" left it open until dad1203 made the body decide). With
+  blame alone, 918c216 ties (7 lines on-branch, 7
   pre-branch once CLAUDE.md's reflow is skipped); only the body and the made-stale clause
   settle it as caught.
 - Where the result is recorded: a count line in a section whose skeleton defines it as
@@ -40,10 +42,7 @@ Cases the wording tends to skip:
   `docs/appendices/skeletons.md` and the scaffold's `plans-README.md`).
 - The window: check the author's dry-run window is the one the rule picks (the body used
   v0.15.1 while the rule's no-plan fallback would pick v0.16.0).
+- A new record line's format should be shown, not just named ("a dated `retro:` line" had
+  no example until dad1203).
 
-- Sequence isn't precedence: "read the body first, then blame" (6d288c7) still left the
-  conflict open; dad1203 (2026-12-11) made the body decide. Ask "which wins?" whenever a
-  step names two sources in order. Also check a new record line's format is shown, not
-  just named ("a dated `retro:` line" had no example until dad1203).
-
-Related: [[feedback-recurring-defects]] item 25 (a ritual's procedure read as a program).
+Related: [[feedback-plan-ritual-defects]] item 25 (a ritual's procedure read as a program).

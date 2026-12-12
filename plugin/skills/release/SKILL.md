@@ -21,7 +21,9 @@ and propose the closing steps at the end instead.
    entry already under the unreleased section, keep its category and a clause for each
    `feat` and `fix` commit since the last tag that it covered. First read those commits'
    bodies and the plan's review findings: a choice they record about an entry, such as
-   its category or a clause a review asked for, stands.
+   its category or a clause a review asked for, stands. Then read the doc each shortened
+   entry describes and check the shorter clause still holds there: shortening tends to
+   drop a qualifier or narrow a list.
 3. Sort them into the changelog format's categories. For Keep a Changelog: Added,
    Changed, Deprecated, Removed, Fixed, Security. Omit empty categories. With
    Conventional Commits, a commit's type suggests its category (`feat` → Added,
