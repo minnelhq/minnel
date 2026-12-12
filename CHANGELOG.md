@@ -10,6 +10,11 @@ versions follow SemVer.
   branch before their own branch began.
 
 ### Changed
+- The code reviewer reviews at `effort: low` by default, deeper at `medium` or `high` when the
+  change warrants it, and says when a run was too shallow for the change.
+- Claude gives a review's depth and a rough time before it, and its duration and tokens after.
+- A reviewer memory note is capped at about 5 KB rather than 60 lines, which long lines got
+  round, and `config-audit.sh` lists each note past that for `/minnel:retro` to split or trim.
 - The doc site's build runs with uv: Zensical is pinned in `pyproject.toml` and locked in
   `uv.lock`, which replace `requirements.txt`. Set it up with `uv sync`.
 

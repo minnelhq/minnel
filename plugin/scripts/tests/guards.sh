@@ -251,6 +251,10 @@ mkdir -p "$audit_dir/home/.claude/agent-memory/a"
 printf '%s\n' 'Gone: `docs/dotclaude-gone.md`' > "$audit_dir/proj/.claude/CLAUDE.md"
 printf '%s\n' 'Gone: `docs/gone-in-local-file.md`' > "$audit_dir/proj/CLAUDE.local.md"
 printf '%s\n' 'Gone: `~/.claude/am-gone.md`' > "$audit_dir/home/.claude/agent-memory/a/n.md"
+awk 'BEGIN { for (i = 0; i < 90; i++) print "A recurring finding, written out at length to pass five KB." }' \
+  > "$audit_dir/proj/.claude/agent-memory/r/big-note.md"
+awk 'BEGIN { for (i = 0; i < 90; i++) print "A rule long enough to pass five KB, though rules are not memory." }' \
+  > "$audit_dir/home/.claude/rules/long-rule.md"
 git -C "$audit_dir/proj" init -q && git -C "$audit_dir/proj" add .claude/skills/x/SKILL.md docs/c.json
 mkdir -p "$audit_dir/shared" && printf '%s\n' 'Gone: `~/.claude/linked-gone.sh`' > "$audit_dir/shared/linked.md"
 ln -s "$audit_dir/shared/linked.md" "$audit_dir/home/.claude/rules/linked.md"
@@ -288,6 +292,9 @@ audit lacks '<name>'                                           'skips a placehol
 audit lacks 'CLAUDE_PLUGIN_ROOT'                               'skips a variable'
 audit lacks 'example.com'                                      'skips a URL and a git remote'
 audit lacks 'docs/other.md'                                    'skips a relative path in a user rule'
+audit has   '     6 KB  .claude/agent-memory/r/big-note.md'     'flags a memory note over 5 KB'
+audit lacks 'KB  .claude/agent-memory/r/note.md'              'leaves a small note unflagged'
+audit lacks 'KB  ~/.claude/rules/long-rule.md'                'flags only memory, not rules'
 empty_out=$(CLAUDE_PROJECT_DIR="$audit_dir/none" HOME="$audit_dir/none" sh ./config-audit.sh 2>&1); empty_rc=$?
 case "$empty_rc:$empty_out" in
   0:*"  none"*) echo "ok   config-audit.sh  no files: exits 0 and reports none" ;;

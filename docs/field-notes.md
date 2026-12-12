@@ -1,6 +1,6 @@
 # Field notes
 
-*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-02.*
+*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-12.*
 
 The [methodology](methodology.md) states the practice. These notes hold the detail that changes with Claude Code's version, and the step-by-step procedures the methodology points to. Claude Code moves quickly, so check a note against your installed version (`claude --version`) and the [Claude Code docs](https://code.claude.com/docs/en/overview) before relying on it.
 
@@ -22,7 +22,24 @@ Observed on v2.1.332 (2026-12-02). A session in a worktree writes a subagent's `
 
 ## Models
 
-These support §5.
+These support §4 and §5.
+
+### A subagent's model and effort
+
+Recorded 2026-12-12, from the [sub-agents docs](https://code.claude.com/docs/en/sub-agents) (Claude Code 2.1.334). A subagent's model is the first of: the `model` Claude passes for that run (an alias, not a full ID or `inherit`), the definition's `model` field (`inherit` included), `CLAUDE_CODE_SUBAGENT_MODEL`, and the main conversation's model. So that variable never reaches an agent whose definition says `model: inherit`; `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` (2.1.257 or later) makes it ignore definitions. Effort runs the other way round at the top: `CLAUDE_CODE_EFFORT_LEVEL` beats the `effort` Claude passes for a run (2.1.292 or later), which beats the definition's `effort` field. A plugin agent honours both fields; plugins drop only `hooks`, `mcpServers` and `permissionMode`.
+
+### How long a review takes
+
+Observed 2026-12-11 and 2026-12-12 on Claude Code 2.1.334, with the reviewer on Opus 5.5 in this repository. Each time is a whole headless `claude -p` session that ran one review:
+
+| Depth | Effort | Diff | Time | Cost |
+|---|---|---|---|---|
+| Light | `low` | a prose fix to a ritual | 47 s | $0.77 |
+| Standard | `medium` | the same fix | 81 s | $0.95 |
+| Thorough | `low` | a hook script and its tests | 57 s | $0.87 |
+| Thorough | `high` | the same hook change | 220 s | $1.59 |
+
+Before the reviewer had depths, its runs here took 50 to 355 s and 46k to 79k tokens. In the desktop app the main session gets a subagent's duration and token count when it finishes, but no cost; a `-p` run with `--output-format json` reports the cost as `total_cost_usd`.
 
 ### Aliases and IDs
 

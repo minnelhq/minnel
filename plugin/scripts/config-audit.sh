@@ -1,6 +1,7 @@
 #!/bin/sh
 # Read-only input for /retro's pruning step (Appendix L): lists each configuration and memory
-# file with its line count, then every file path those files name that no longer exists.
+# file with its line count, every agent-memory note over 5 KB, then every file path those files
+# name that no longer exists.
 #
 # Files read: the project's CLAUDE.md, .claude/CLAUDE.md, CLAUDE.local.md, .claude/rules/,
 # .claude/agent-memory/ and .claude/agent-memory-local/, and the user's ~/.claude/CLAUDE.md,
@@ -89,6 +90,18 @@ printf '%s\n' "$files" | while IFS='	' read -r scope f; do
   [ -n "$f" ] || continue
   printf '%6s  %s\n' "$(wc -l < "$f" | tr -d ' ')" "$(show "$f")"
 done
+
+# A memory note past 5 KB (about 60 lines at 80 columns) is due a split or a trim (Appendix A).
+big_notes() {
+  printf '%s\n' "$files" | while IFS='	' read -r scope f; do
+    case "$f" in */agent-memory/*|*/agent-memory-local/*) ;; *) continue ;; esac
+    b=$(wc -c < "$f" | tr -d ' ')
+    [ "$b" -gt 5120 ] && printf '%6s KB  %s\n' "$(( (b + 1023) / 1024 ))" "$(show "$f")"
+  done
+}
+echo "Memory notes over 5 KB:"
+big=$(big_notes)
+if [ -n "$big" ]; then printf '%s\n' "$big"; else echo "  none"; fi
 
 exists() { # scope file path — true when the path resolves
   case "$3" in
