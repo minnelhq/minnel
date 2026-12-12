@@ -5,18 +5,19 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-12
+
 ### Added
-- `/minnel:retro` counts escaped defects: `fix` commits that repair work already on the main
-  branch before their own branch began.
+- `/minnel:retro` counts escaped defects (`fix` commits that repair work already on the main
+  branch before their branch began) and records the count as a dated `retro:` line.
 
 ### Changed
-- The code reviewer reviews at `effort: low` by default, deeper at `medium` or `high` when the
-  change warrants it, and says when a run was too shallow for the change.
-- Claude gives a review's depth and a rough time before it, and its duration and tokens after.
-- A reviewer memory note is capped at about 5 KB rather than 60 lines, which long lines got
-  round, and `config-audit.sh` lists each note past that for `/minnel:retro` to split or trim.
-- The doc site's build runs with uv: Zensical is pinned in `pyproject.toml` and locked in
-  `uv.lock`, which replace `requirements.txt`. Set it up with `uv sync`.
+- The code reviewer sizes each review to the change: `effort: low` by default, `medium` or
+  `high` for code, hooks and scripts. It says when a run was too shallow, and Claude reports
+  each review's time.
+- Reviewer memory notes are capped at about 5 KB; `config-audit.sh` lists larger ones for
+  `/minnel:retro` to split or trim.
+- The doc site builds with uv (`uv sync`), replacing `requirements.txt`.
 
 ## [0.16.0] - 2026-12-09
 
