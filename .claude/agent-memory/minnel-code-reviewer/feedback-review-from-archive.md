@@ -22,26 +22,17 @@ Always `git fetch`, compare `git rev-parse main origin/main`, and diff `origin/m
 
 **Greps against a commit.** Run `git grep -nE '<pattern>' <sha> -- <pathspecs>` in the real worktree rather than committing the extraction: the Minnel git guard blocks `git add -A` even in a scratch repo, and a blocked command runs none of its parts, so a `mktemp -d` in the same command never happens (seen 2026-11-24).
 
-**Scratch extraction.** The Minnel bash guard runs in review sessions and blocks `rm -rf`
-(recurred 2026-12-02, chore/retro-0.13.0 and the 0.14.0 reviews); remove a scratch dir with
-`chmod -R u+w <dir>` then `rm -r <dir>`, as the agent's prompt now says (the 0.14.0 cut review did).
-Extract into a fresh `mktemp -d "$SCRATCH/x.XXXX"` each time. Since the uv move (2026-12-10) the
-site build runs in the extracted copy itself with `uv run --locked zensical build --strict --clean`
-(see [[project-doc-site]]); before it, it borrowed the main checkout's `.venv`.
+**Scratch extraction.** Extract into a fresh `mktemp -d "$SCRATCH/x.XXXX"` each time (removal: see
+the prompt). The site build runs in the extracted copy itself with
+`uv run --locked zensical build --strict --clean` (see [[project-doc-site]]).
 
-**Worktree-isolated sessions (seen 2026-11-24).** A one-liner that mixes `git archive` with
-`tar`/`sed`/loops, or even one naming a `*-guard.sh` path, is refused as "too complex to verify".
-Run `git archive -o <scratch>/head.tar HEAD plugin` alone, then put probes in a script written with
-the Write tool and run `bash <script>`. Any absolute path under `~/src/github/…` counts as naming
-git (2026-12-02: the zensical build was refused), so put such commands in a script too. The
-scratchpad's own path contains `github`: a compound command naming it is refused, but a single
-`sh <full scratchpad path>/x.sh` ran (2026-12-02); a glob also works. Redirect output inside the
-script: a glob in a redirect target with no match fails. The sandbox pins `TMPDIR`, so `env TMPDIR=… mktemp -d`
-still writes to `/var/folders/…/T/`: look there for leaked temp dirs, and list the ones your
-probes made in the report rather than removing them. On 2026-12-12 (post-merge review of PR #77)
-even a single `bash <scratchpad script>`, `mktemp -d` in the scratchpad, `git archive -o`,
-`mutate.sh` from the worktree and `curl` all needed approval; only read-only `git` ran. When that
-happens, cite the author's records, derive mutant outcomes by reading, and say so in the report.
+**Worktree-isolated sessions.** Expect only read-only `git` to run without approval: scripts,
+`mktemp -d`, `git archive -o`, `mutate.sh` and `curl` have all needed it (last 2026-12-12). Then
+cite the author's records, derive mutant outcomes by reading, and say so in the report. Where
+commands do run, keep each one plain: a compound command, or one naming a `*-guard.sh` path or
+an absolute path under `~/src/github/…`, is refused as "too complex to verify", so put probes in
+a script written with the Write tool. The sandbox pins `TMPDIR`, so temp dirs land in
+`/var/folders/…/T/`: list the ones your probes made in the report rather than removing them.
 
 **How to apply:** never switch the checkout back yourself (it belongs to the other session); say
 in the report that it moved. Run the site build and hook tests against the extracted copy.

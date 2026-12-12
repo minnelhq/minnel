@@ -12,15 +12,12 @@ wrong commit) reach every installer.
 
 **How to apply:**
 - **Shape.** The release commit touches only `CHANGELOG.md` and `plugin.json`'s `version`
-  (0.7.0 reordered lines: diff the `sort`ed lines). Since 0.13.0 the cut shortens each entry to
-  one line: diff old and new entry by entry for a dropped qualifier
-  ([[feedback-changelog-defects]] item 15). Seen: a second fix folded into one entry dropped
-  (0.14.0); a merged sentence re-pointing "after that" (0.15.0); 0.15.1 moved an entry against a
-  fix body's chosen category and dropped a clause a review finding asked for. 0.16.0 shortened
-  in a `chore(changelog)` commit merged *before* the cut (61173e0): diff from each feat/fix
-  commit's own entry, not the cut's parent, or the drops are invisible (it lost baed572's
-  recorded "written only when picked" and the template's new line). So read each `fix` body and
-  the plan's review findings for changelog decisions; check every clause and category survives. Run record goes in
+  (a reordered cut: diff the `sort`ed lines). Release step 2 has the cut keep each shortened
+  entry's category and clauses and check them against the doc; check it did. Diff each entry
+  from the one its feat or fix commit wrote, not from the cut's parent: a shortening merged
+  before the cut is invisible from there. After any rewrite, `grep -n '^## ' CHANGELOG.md` and
+  check each release heading appears once and is well formed. A blank line plus an indented
+  paragraph inside a list item makes the whole list loose on GitHub. Run record goes in
   the PR description; check the range it gives for the re-run includes its first commit. Contributor tooling
   (`mutate.sh`) left out on the maintainer's call; `network.hosts` is declaration-only, so
   leaving it out is fine. A body is

@@ -8,7 +8,7 @@ metadata:
 The methodology ships as a plugin named **Minnel** in `plugin/`, listed by the root
 `.claude-plugin/marketplace.json` (install `minnel@minnel`). The plugin files are the source; the
 appendices keep embedded copies, and Check E in `.claude/hooks/docs-consistency.sh` flags drift
-between each pair (A, B, both C guards, D–H, J–N, P, Q, and `templates/CLAUDE.template.md` vs the
+between each pair (A, B, the three C scripts, D–H, J–N, P, Q, and `templates/CLAUDE.template.md` vs the
 scaffold's copy). ADR 0004 records the decisions. Install and update mechanics are in
 [[project-plugin-install]]; reviewing a release cut in [[project-release-cut-review]].
 
@@ -21,18 +21,15 @@ appendix and its plugin file is a defect class like a dangling §N.
 - **Check E blind spots.** Appendix H's example version headings and the prose around the D and G
   skeletons are not compared (hook header limitations), so check those by hand.
   `disable-model-invocation: true` is compared within each J–N pair and by an every-skill check
-  that skips the skills named in `CLAUDE_RUN_SKILLS` (`accept` and `doctor` since the 0.13.0 branch); if the
-  key returns to `drop_skill_keys`, an appendix losing it would pass again. How to mutation-test:
-  see [[feedback-plugin-review]].
+  (which skills it skips, and how to mutation-test it: [[feedback-plugin-review]]); if the key
+  returns to `drop_skill_keys`, an appendix losing it would pass again.
 - **Scripts with no appendix copy.** Check E's PAIRS pairs only the three Appendix C scripts.
   `tests-dir-guard.sh`, `config-audit.sh`, `plan-recovery.sh` and `check-hook.sh` (0.14.0 branch)
   have no embedded copy; Appendices B, L and C (C for both hooks) say how to wire them without it. `doctor.sh` is plugin-only, in
-  `docs/plugin.md` with no letter, as `/minnel:scaffold` is (0.13.0 Decisions); so is
-  `update-check.sh` (0.14.0 Decisions), though the DoD's "new hook script gets an appendix
-  paragraph" has no exception for it (flagged 2026-12-02). A new plugin script: ask where a
-  non-plugin adopter gets it, and whether the DoD's wiring rule is met. The count of these in
-  `docs/plugin.md` ("Three helper scripts…") and the docs-consistency.sh header lagged
-  check-hook.sh on the 0.14.0 branch: recount on any new script.
+  `docs/plugin.md` with no letter, as `/minnel:scaffold` is; so is `update-check.sh`, and the
+  DoD's Plugin item exempts both. A new plugin script: ask where a non-plugin adopter gets it,
+  and whether the DoD's wiring rule is met. Recount on any new script: `docs/plugin.md`
+  ("Four helper scripts…") and the docs-consistency.sh header state counts that have lagged.
 - **Counts of pairs.** Prefer prose with no PAIRS count; when prose states one, count the heredoc
   rows yourself (ADR 0004's first draft miscounted).
 - **"Has run here" claims** (plugin doc "Install this plugin", ADR 0004, and the repo-setup text in

@@ -1,20 +1,20 @@
 - [Repo shape and review focus](project-repo-shape.md) — what this repo is and the load-bearing invariants to check every review
-- [Changelog defects](feedback-changelog-defects.md) — over-claims, status lines, category, shortened entries
+- [Changelog defects](feedback-changelog-defects.md) — over-claims, status lines, category
 - [Claim-consistency defects](feedback-claim-consistency-defects.md) — pointers, paths, counts, reconciliations, Claude Code claims, diagrams, DoD rule placement; why and how to apply
 - [Carrier-drift defects](feedback-carrier-drift-defects.md) — review-cadence carriers and guard stance prose drifting apart
 - [Plan and ritual defects](feedback-plan-ritual-defects.md) — convention scope, backlog invariants and reorders, acceptance greps, procedures as programs
 - [Prose-pass defects](feedback-prose-pass-defects.md) — rebound pronouns, one-way doors, front-page compression, splices
-- [Repo-artefact defects](feedback-repo-artefact-defects.md) — local secrets, ADRs, local-notes folder, retired copies, reviewer checks, scaffold templates (incl. retiring tailored copies)
+- [Repo-artefact defects](feedback-repo-artefact-defects.md) — ADRs, local-notes folder, retired copies, reviewer checks, scaffold templates (incl. retiring tailored copies)
 - [Reviewing the bash hooks](feedback-hook-script-review.md) — shebang and shell portability, BSD grep `\b`, testing grep, INT traps
 - [Hook gating and roots](feedback-hook-gating-review.md) — scope-gate order, fail-open cases, the worktree-session root, scope drift in describers
 - [Consistency-hook checks](feedback-consistency-hook-checks.md) — Checks C, D, F, G, H shapes, known gaps, check-count drift
 - [Plan archiving convention](project-plan-archiving.md) — completed plans move to docs/plans/archive/; where it's documented and why generic docs/plans/ refs stay correct
 - [Doc-site (Zensical)](project-doc-site.md) — shared quick start, uv build and lock, push-to-main deploy gating, fenced links unparsed, minnelhq/minnel move
 - [Doc-site rendering](project-doc-site-rendering.md) — vendored Mermaid and CDN fallback, chart direction, native redirects, external assets, checking a render offline
-- [House voice guide](project-house-voice.md) — .claude/rules/house-voice.md: 8 narrative docs (incl. CONTRIBUTING.md, field-notes.md) plus changelog/plan notes; `*.md` path matching, voice-pass slips and the GitHub-vs-site heading-anchor trap
+- [House voice guide](project-house-voice.md) — .claude/rules/house-voice.md: its scope; `*.md` path matching, voice-pass slips and the GitHub-vs-site heading-anchor trap
 - [Minnel plugin and Check E](project-plugin-minnel.md) — Check E blind spots, scripts without appendix copies, release lag, who I am, plugin-cannot-ship-rules
 - [Plugin install and update](project-plugin-install.md) — version vs SHA, update scopes, install minimums, loosening user-only skills
-- [Reviewing a release cut](project-release-cut-review.md) — release commit shape, bump choice, changelog coverage, tags and Release notes
+- [Reviewing a release cut](project-release-cut-review.md) — release commit shape and shortened entries, bump choice, changelog coverage, tags and Release notes
 - [Review from git objects](feedback-review-from-archive.md) — shared checkout gets switched mid-review; use git archive, check merge-tree vs origin/main
 - [Reviewing the plugin and Check E](feedback-plugin-review.md) — mutation-test Check E, normalisers, skill lists, CI logs, packaging, validator warnings
 - [Reviewing the guards](feedback-guard-review.md) — tests-dir path and symlink escapes, git-guard decisions, hook-skipping rule, segmenter
