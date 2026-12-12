@@ -1,7 +1,7 @@
 - [Repo shape and review focus](project-repo-shape.md) — what this repo is and the load-bearing invariants to check every review
 - [Changelog defects](feedback-changelog-defects.md) — over-claims, status lines, category, shortened entries
-- [Claim-consistency defects](feedback-claim-consistency-defects.md) — pointers, paths, counts, reconciliations, Claude Code claims, diagrams; why and how to apply
-- [Carrier-drift defects](feedback-carrier-drift-defects.md) — review-cadence carriers, guard stance prose and DoD triggers drifting apart
+- [Claim-consistency defects](feedback-claim-consistency-defects.md) — pointers, paths, counts, reconciliations, Claude Code claims, diagrams, DoD rule placement; why and how to apply
+- [Carrier-drift defects](feedback-carrier-drift-defects.md) — review-cadence carriers and guard stance prose drifting apart
 - [Plan and ritual defects](feedback-plan-ritual-defects.md) — convention scope, backlog invariants and reorders, acceptance greps, procedures as programs
 - [Prose-pass defects](feedback-prose-pass-defects.md) — rebound pronouns, one-way doors, front-page compression, splices
 - [Repo-artefact defects](feedback-repo-artefact-defects.md) — local secrets, ADRs, local-notes folder, retired copies, reviewer checks, scaffold templates (incl. retiring tailored copies)
