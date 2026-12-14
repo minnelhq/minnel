@@ -7,6 +7,8 @@ versions follow SemVer.
 
 ### Changed
 - `/minnel:release` checks each changelog entry it shortens against the doc the entry describes.
+- `/minnel:release` checks that CI passed on the release's commit on the main branch before it
+  tags the release.
 
 ## [0.17.0] - 2026-12-12
 

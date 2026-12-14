@@ -220,10 +220,13 @@ When cutting a release, fold every intended change into the unreleased section a
 review it first, then cut once. Don't cut the release commit and amend later additions
 into it.
 
-To close a release once its commit is on the main branch, make an annotated tag on the
-commit that put it there (for a pull request, the merge or squash commit it made) and
-push it: `git tag -a v<version> -m v<version> <commit>`, then
-`git push origin v<version>`. If the tag already exists locally, push it rather than
+To close a release once its commit is on the main branch, find the commit that put it
+there (for a pull request, the merge or squash commit it made) and check that CI passed
+on it; on GitHub, `gh run list --commit <commit>`. If a run failed or is still going, say
+so and don't tag yet. If none is listed, check whether the project runs CI on the main
+branch before going on: a run can take a moment to appear after a merge. Then make an
+annotated tag on that commit and push it: `git tag -a v<version> -m v<version>
+<commit>`, then `git push origin v<version>`. If the tag already exists locally, push it rather than
 make it again. Use the tag format the conventions name, if they name one. Where the
 host publishes releases, publish one from the pushed tag with the version's changelog
 section as its notes. On GitHub a single newline in release notes shows as a line break,
