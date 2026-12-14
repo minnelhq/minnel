@@ -222,15 +222,17 @@ into it.
 
 To close a release once its commit is on the main branch, find the commit that put it
 there (for a pull request, the merge or squash commit it made) and check that CI passed
-on it; on GitHub, `gh run list --commit <commit>`. If a run failed or is still going, say
-so and don't tag yet. If none is listed, check whether the project runs CI on the main
-branch before going on: a run can take a moment to appear after a merge. Then make an
-annotated tag on that commit and push it: `git tag -a v<version> -m v<version>
-<commit>`, then `git push origin v<version>`. If the tag already exists locally, push it rather than
-make it again. Use the tag format the conventions name, if they name one. Where the
-host publishes releases, publish one from the pushed tag with the version's changelog
-section as its notes. On GitHub a single newline in release notes shows as a line break,
-so first join each entry onto one line in the notes file. Then run
+on it; on GitHub, `gh run list --commit <commit>`. If a run failed or is still going,
+tell the user which, and don't tag until it passes. If none is listed, wait a moment and
+list again, since a run can take time to appear after a merge; if there is still none,
+check whether the project runs CI on the main branch, and tag only if it doesn't. Then
+make an annotated tag on that commit and push it:
+`git tag -a v<version> -m v<version> <commit>`, then `git push origin v<version>`. If
+the tag already exists locally, push it rather than make it again. Use the tag format
+the conventions name, if they name one. Where the host publishes releases, publish one
+from the pushed tag with the version's changelog section as its notes. On GitHub a
+single newline in release notes shows as a line break, so first join each entry onto one
+line in the notes file. Then run
 `gh release create v<version> --verify-tag --title v<version> --notes-file <file holding
 that section>`.
 Pushing the tag and publishing the release change shared state, so run both only with
