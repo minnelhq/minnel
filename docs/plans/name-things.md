@@ -1,6 +1,6 @@
 # Plan: Name things instead of lettering them   (approved 2026-12-15)
 
-**Status:** in progress — Stage 5
+**Status:** in progress — Stage 5, the review and close
 
 ## Goal
 A reader landing mid-page can decode every reference: a section, a consistency check, an appendix
@@ -74,7 +74,7 @@ Reviewers keep the model the project's rules give them.
   section-reference check passes on each edited doc; `uv run zensical build --strict` is clean.
 
 ## Stage 5 — Plan stages by what they found, and close
-- [ ] `docs/backlog.md` and reviewer memory say what a plan stage found rather than its number;
+- [x] `docs/backlog.md` and reviewer memory say what a plan stage found rather than its number;
       delete the backlog item
 - [ ] Archive the plan and reset Now
 - Acceptance: `git grep -iE 'stage [0-9]'` outside `docs/plans/` finds no bare stage number.
@@ -144,6 +144,10 @@ at when that's clearer ("the retro (§8)"), and falls back on these:
   examples of a bare `§N`, `LICENSE §6`, the hook comment on its own `§11` syntax, and ADR bodies.
 - 2026-12-15 — Stage 4 checks, on this commit: the consistency hook is clean on every edited doc;
   `uv run zensical build --strict` found no issues.
+- 2026-12-15 — Stage 5: the plan is archived after the pre-merge review, which records its run
+  here. The stage-number grep still finds the plan skeletons (Appendix D and the scaffold's copy),
+  which show a plan's own headings, and the plan-recovery cases in `guards.sh`, which feed it
+  them; both are a plan's structure, not a citation.
 
 ## Decisions
 
