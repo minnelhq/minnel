@@ -76,6 +76,14 @@ Reviewers keep the model the project's rules give them.
   `claude plugin validate plugin` and `claude plugin validate .` passed; `uv run zensical build
   --strict` found no issues; the consistency hook, drift check included, was clean on every
   edited file.
+- 2026-12-15 — Pre-merge review, `minnel:code-reviewer`, standard (effort `medium`, inherited
+  model), 65ba1a9..9f1aa6a: 1 min 34 s, 65,850 tokens, 15 tool calls. No Critical; two Warnings
+  (the docs said the reviewer reads `CLAUDE.md`, which the trial found it rarely does; the field
+  was said to drop every rule, though managed policy and path-scoped rules still load) and three
+  Suggestions (name the field in the context architecture's subtlety; restore the empty
+  Unscheduled group; shorten the changelog line). Both Warnings and Suggestions 1 and 3 fixed;
+  Suggestion 2 skipped, since the triage removed the group with the maintainer's approval. The
+  review ran the installed reviewer, so it is no evidence about the new configuration.
 
 ## Decisions
 - 2026-12-15 — `omitClaudeMd: true` cuts the reviewer's start by 44% — because four headless
