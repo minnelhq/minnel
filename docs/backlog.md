@@ -29,6 +29,10 @@ ISO YYYY-MM-DD.
 - `/minnel:retro` drafts its `retro:` line ready to apply — feat · value L · effort L — the retro
   only proposes recording its escaped-fix count, so a retro nobody follows up leaves no record: the
   reviewer-usability plan's count was missing until a later retro recorded it.
+- Revisit `/code-review medium` before a standard review — chore · value L · effort L — it
+  shipped on a narrow trial result (one defect in four pair runs, at about twice the cost);
+  re-judge it once a few standard reviews here or in another project have recorded the pair's
+  figures.
 
 ## Parked (with reason)
 - (none)
