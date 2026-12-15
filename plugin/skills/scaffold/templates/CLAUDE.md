@@ -76,7 +76,8 @@ other, so keep them consistent.
   yourself, and new work after the last re-run against the Definition of Done. <Keep one:
   "There is no second reviewer; this is it." or "The subagent runs before the human review.">
   <Optional: "Pass `model: <alias>` when you start it.", e.g. `sonnet` (an alias, not a
-  full ID), to run it on that model; delete to run it on the main session's model.> Commit the
+  full ID), to run it on that model; delete to let `/minnel:review` run a light review on
+  Sonnet and the rest on the main session's model.> Commit the
   reviewer's memory notes (`.claude/agent-memory/`) on the branch: in a worktree,
   uncommitted notes are lost when the worktree is removed.
   <Optional: name the trivial branches that skip review, e.g. typo-only prose

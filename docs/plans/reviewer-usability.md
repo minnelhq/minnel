@@ -1,6 +1,6 @@
 # Plan: Set the reviewer apart and cut what a review costs   (approved 2026-12-15)
 
-**Status:** in progress — Stage 5 of 5
+**Status:** done — all five stages, 2026-12-15
 
 ## Goal
 Make `minnel:code-reviewer` easy to tell apart from Claude Code's built-in `/code-review`, give it
@@ -113,20 +113,27 @@ Reviewers keep the model the project's rules give them.
 - Acceptance: trial figures and the decision recorded; if it ships, one report merges the two
   sets of findings without duplicates, Check E and the validations pass.
 
-## Stage 5 — Light reviews on a cheaper model   [not started]
-- [ ] Re-run three earlier light reviews on Sonnet 5.5 and on Haiku 5.5, with the same briefs,
+## Stage 5 — Light reviews on a cheaper model   [done 2026-12-15]
+- [x] Re-run three earlier light reviews on Sonnet 5.5 and on Haiku 5.5, with the same briefs,
       and compare their findings and tokens with the recorded runs.
-- [ ] Decide on the figures, in Decisions. If neither matches, the stage ends there.
-- [ ] If one matches: `/minnel:review` passes that model for a light review, unless the
+- [x] Decide on the figures, in Decisions. If neither matches, the stage ends there.
+- [x] If one matches: `/minnel:review` passes that model for a light review, unless the
       project's working agreement names a reviewer model, which wins. Say so in the skill and
       the new appendix, and in `docs/plugin.md`.
-- [ ] Changelog line under Unreleased, if it ships.
+- [x] Changelog line under Unreleased, if it ships.
 - Acceptance: comparison recorded; if it ships, a light review runs on the chosen model and a
   working agreement's own model still wins; Check E and the validations pass.
 
 ---
 
 ## Deviations
+- Stage 5 also changes the reviewer-model placeholder in the template and the scaffold's copy,
+  and the scaffold's default for that question: both said the reviewer runs on the main
+  session's model, which no longer holds for a light review.
+- Stage 5 checks, run on the tree of the Stage 5 commit with Claude Code 2.1.346: the
+  consistency hook passed on every edited file, Check E included for Appendix R and the
+  template pair; `all-awks.sh` passed 375 cases under awk, mawk and gawk; both
+  `claude plugin validate` runs passed; `uv run zensical build --strict` passed.
 - Stage 4 ships `/code-review` for thorough reviews only, not at `medium` for standard ones: the
   trial covered two thorough reviews, and a Later item proposes a standard-review trial. The
   skill runs it only on a review of the whole branch, since it takes a branch or PR, not a
@@ -150,6 +157,22 @@ Reviewers keep the model the project's rules give them.
   passed 375 cases under awk, mawk and gawk; both `claude plugin validate` runs passed.
 
 ## Decisions
+- 2026-12-15 — Light reviews run on Sonnet, passed by `/minnel:review`; a working agreement's
+  reviewer model wins — because Sonnet 5.5 found every Warning the recorded runs found, with
+  fewer tokens at half Opus 5.5's price per token, and Haiku 5.5 did not. Replays at effort
+  `low`, Claude Code 2.1.346, each in a scratch worktree at the reviewed head, with a no-memory
+  brief, against light reviews recorded earlier on 2026-12-15 on Opus 5.5:
+  - `c701c09..039ddd9` (Opus: 35k tokens; a Warning for the stub overwriting a hook, and
+    Suggestions for an old branch failing at `exec` and a mis-scoped sentence). Sonnet: 8 s,
+    27.8k, both the Warning and the `exec` failure, as Warnings. Haiku: 18 s, 34.8k, neither;
+    a Warning that `--git-common-dir` is relative, which is false, since the path is relative
+    to the directory the command runs in.
+  - `039ddd9..6e38355` (Opus: 34k; Suggestions for `[ -x ]` skipping silently and a repeated
+    sentence). Sonnet: 12 s, 28.9k, the `[ -x ]` skip, as a Warning. Haiku: 19 s, 35.4k,
+    neither, and Bash was refused part-way.
+  - `7dd99bc^..7dd99bc` (Opus: 35.0k and 35.7k; nothing, or one wording Suggestion). Sonnet:
+    10 s, 30.7k, nothing. Haiku: did not review: it chained git commands that `claude -p`
+    refused, and stopped.
 - 2026-12-15 — Hand the bug hunt to `/code-review high` for thorough reviews — because in the
   trial the pair found real bugs the reviewer alone missed, and the reviewer's verdicts kept
   each finding once. Trial, Claude Code 2.1.346, every run on Sonnet 5.5 in `claude -p`, on the

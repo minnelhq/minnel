@@ -381,8 +381,9 @@ not this review.
    step for a light or standard review, for a re-run of new commits, and where `/code-review`
    isn't available: the reviewer then does the hunt itself.
 7. **Start `code-reviewer`** (`minnel:code-reviewer` when it comes from the plugin) at that
-   effort, with a model only where the project's working agreement names one for the
-   reviewer. Brief it with the range, the depth, the records and any `/code-review`
+   effort. For a light review, pass `model: sonnet`: on prose and docs it finds what a
+   larger model finds, at half the price per token. Where the project's working agreement
+   names a model for the reviewer, pass that one instead, at every depth. Brief it with the range, the depth, the records and any `/code-review`
    findings as written, and nothing else: it reads the diff and the Definition of Done
    itself.
 8. **Report** its findings as it grouped them (Critical, Warning, Suggestion), with each
