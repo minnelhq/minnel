@@ -13,6 +13,8 @@ versions follow SemVer.
 - The repository's consistency hook names its checks (the drift check, the line-length check and
   so on) where it lettered them A to H, and a new rule asks docs to name a section, appendix or
   check before giving its number or letter.
+- `/minnel:plan` (Appendix J) and the plugin's hook descriptions no longer cite methodology
+  section numbers, which a project using the plugin has no copy of.
 
 ### Fixed
 - `config-audit.sh` counts a file's last line when it has no final newline.

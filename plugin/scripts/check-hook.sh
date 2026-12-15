@@ -1,8 +1,8 @@
 #!/bin/sh
-# PostToolUse hook (matcher Write|Edit|MultiEdit) for the check at the moment of the edit (§6):
+# PostToolUse hook (matcher Write|Edit|MultiEdit) for the check at the moment of the edit:
 # runs the command a project declares in MINNEL_CHECK_COMMAND, set under "env" in its
 # .claude/settings.json, after each edit, so a failure reaches Claude beside the edit and a return
-# to green prompts a commit (§7).
+# to green prompts a commit.
 #
 # Unset or empty, it does nothing. The command gets the edited file's absolute path in
 # MINNEL_EDITED_FILE (empty when the input names no file), so it can check only what the edit

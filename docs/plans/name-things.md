@@ -1,6 +1,6 @@
 # Plan: Name things instead of lettering them   (approved 2026-12-15)
 
-**Status:** in progress — Stage 3
+**Status:** in progress — Stage 4
 
 ## Goal
 A reader landing mid-page can decode every reference: a section, a consistency check, an appendix
@@ -56,10 +56,10 @@ Reviewers keep the model the project's rules give them.
 - Acceptance: `git grep -E 'Checks? [A-H]\b'` finds only released changelog entries and archived
   plans; the hook, run on a doc of each kind, reports exactly what it did before.
 
-## Stage 3 — The plugin cites no section numbers
-- [ ] `plugin/skills/plan/SKILL.md` and Appendix J's copy, `hooks.json`'s description, and the
+## Stage 3 — The plugin cites no section numbers   [done 2026-12-15]
+- [x] `plugin/skills/plan/SKILL.md` and Appendix J's copy, `hooks.json`'s description, and the
       comments in `check-hook.sh` and `plan-recovery.sh` say what the section holds
-- [ ] CHANGELOG Unreleased › Changed
+- [x] CHANGELOG Unreleased › Changed
 - Acceptance: `git grep '§' -- plugin` finds nothing but the icon; the drift check is clean on
   Appendix J; `all-awks.sh` and both `claude plugin validate` runs pass.
 
@@ -128,6 +128,14 @@ at when that's clearer ("the retro (§8)"), and falls back on these:
   of this commit's tree on a doc with one fault for each Markdown check, a live plan, both sides
   of the Appendix J pair, a `.claude/` rule and a clean doc, printed identical output and exit
   codes, and every check fired. `sh -n` parses the new script.
+- 2026-12-15 — Stage 3: each citation was dropped, not swapped for a name. Each sat beside text
+  that already says what it means ("the check at the moment of the edit", "the active-plan
+  pointer"), and adopters have no methodology to look a name up in either. No behaviour changed
+  (comments, a hook description and skill wording), so there are no mutants to list.
+- 2026-12-15 — Stage 3 checks, on this commit: `plugin/scripts/tests/all-awks.sh` passed, 405
+  cases under each of awk 20200816, mawk 1.3.4 and gawk 5.4.2, no skip (1 min 38 s);
+  `claude plugin validate plugin` and `claude plugin validate .` passed; the consistency hook is
+  clean on Appendix J and the plan skill.
 
 ## Decisions
 
