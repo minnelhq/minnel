@@ -29,7 +29,7 @@ wrong commit) reach every installer.
   says a type only *suggests* the category. A `feat` touching only
   `.claude/hooks/docs-consistency.sh` is repo plumbing (no appendix embeds that hook, and it isn't
   in the plugin's `hooks.json`), so a patch is right even though `/release` maps `feat` to minor
-  (0.7.1, Check F).
+  (0.7.1, the last-updated check).
 - **Coverage.** Diff `--stat v<prev> <branch>` and map every non-internal file to an entry: repo
   `.claude/` changes that the README describes (the `close-plan` removal in 0.6.0) slip through,
   though 0.1.0 and 0.4.0 entries counted them. 0.9.1 was clean: its `v0.9.0..HEAD` stat had
@@ -43,14 +43,15 @@ wrong commit) reach every installer.
 - **Unreleased heading.** 0.5.0 to 0.7.0 renamed `## [Unreleased]` to the version; 0.7.1 onwards
   keep an empty one above (Keep a Changelog's and §8's form), which `/release` step 5 proposes
   since 0.8.0. Flag a cut that renames it. CHANGELOG has never had link reference definitions.
-- **Tags and Releases.** Tags sit on the PR's *merge* commit, not the release commit (v0.5.0 =
-  merge of #34, with fix commits after the cut). v0.6.0 is the first tag with a GitHub Release.
-  Joining each entry onto one line in the notes file is a step in `/release` (Appendix M); check a
-  release's notes against it: `gh api markdown -f mode=gfm` renders a soft break inside a list
-  item as `<br>` (2026-11-24), and so does the release page (5 `<br>` in one wrapped v0.7.0 item,
-  0 after `gh release edit` with joined notes; 2026-11-25, the coordinator's report).
-  `gh release create --verify-tag` aborts unless the tag is already on the remote, so a written
-  procedure using it needs a tag push first (gh 2.105, 2026-11-24). Tagging prose must name the
-  same commit everywhere: §8, the release skill, the DoD and the changelog line. The GitHub repo
-  is `minnelhq/minnel` for `gh api`. A "cut but not tagged" check must read the remote
-  (`git ls-remote --tags origin`, `origin/main`), as §9 says, or a local unpushed tag hides it.
+- **Tags and Releases.** Tags sit on the PR's *merge* commit, not the release commit (v0.5.0 = merge
+  of #34, with fix commits after the cut). v0.6.0 is the first tag with a GitHub Release. Joining
+  each entry onto one line in the notes file is a step in `/release` (Appendix M); check a release's
+  notes against it: `gh api markdown -f mode=gfm` renders a soft break inside a list item as `<br>`
+  (2026-11-24), and so does the release page (5 `<br>` in one wrapped v0.7.0 item, 0 after `gh
+  release edit` with joined notes; 2026-11-25, the coordinator's report). `gh release create
+  --verify-tag` aborts unless the tag is already on the remote, so a written procedure using it
+  needs a tag push first (gh 2.105, 2026-11-24). Tagging prose must name the same commit everywhere:
+  solo product discipline (§8), the release skill, the DoD and the changelog line. The GitHub repo
+  is `minnelhq/minnel` for `gh api`. A "cut but not tagged" check must read the remote (`git
+  ls-remote --tags origin`, `origin/main`), as sessions and git hygiene (§9) says, or a local
+  unpushed tag hides it.

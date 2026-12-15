@@ -20,14 +20,14 @@ phone.
   cytoscape (MIT), noted in a comment at its end (read it with `python3 -I`; the line is too long
   for grep). On an upgrade, `cmp` the vendored files against the registry tarball after checking
   its integrity hash. `.gitattributes` marks the vendor dir `binary`.
-- **Chart direction.** §8's lifecycle chart went `LR` → `TB` in b5729ea (2026-11-24): an
-  `LR` chart rendered in a short frame with labels illegible at 375 px, and the `TB` one got a
-  frame sized to the chart (the coordinator's observation on a scratch branch; I didn't see it).
-  So a `TB` chart here isn't a finding; the user's global rendered-docs rule now asks for
-  top-to-bottom past four nodes too (read 2026-11-25). Ask for a render check at desktop and 375 px.
-  The site renders offline when `site/` is served over localhost; opened as a file it doesn't.
-  §10's cadence chart (0.13.0 branch): subgraph titles were crossed by the arrows on the built
-  site, so it names cadences on edges instead.
+- **Chart direction.** Solo product discipline's (§8) lifecycle chart went `LR` → `TB` in b5729ea
+  (2026-11-24): an `LR` chart rendered in a short frame with labels illegible at 375 px, and the
+  `TB` one got a frame sized to the chart (the coordinator's observation on a scratch branch; I
+  didn't see it). So a `TB` chart here isn't a finding; the user's global rendered-docs rule now
+  asks for top-to-bottom past four nodes too (read 2026-11-25). Ask for a render check at desktop
+  and 375 px. The site renders offline when `site/` is served over localhost; opened as a file it
+  doesn't. Skills and commands' (§10) cadence chart (0.13.0 branch): subgraph titles were crossed by
+  the arrows on the built site, so it names cadences on edges instead.
 - **Redirects (2026-11-25, `docs/plugin.md` rename).** `mkdocs.yml` has a `redirects` plugin with
   `packaging-as-a-plugin.md: plugin.md`. Zensical 0.1.3 implements it natively (`zensical/config.py`
   normalises `redirect_maps`); no new dependency, and the page keeps the `#anchor`. Its first

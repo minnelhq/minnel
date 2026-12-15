@@ -1,6 +1,6 @@
 # ADR 0004 — Ship the methodology as a plugin from this repository
 
-**Status:** accepted   **Date:** 2026-11-23   **Amended:** 2026-11-23 (the git guard's settings; the `rm` match; this repo runs the plugin; raise the version only in the release commit); 2026-11-25 (settings for staging and the bash guard; the scaffold asks for conventions; the commit-msg tests); 2026-12-02 (`/minnel:accept` drops the key, since §10's test is now side effects and timing); 2026-12-15 (the bash guard drops its rm rule)
+**Status:** accepted   **Date:** 2026-11-23   **Amended:** 2026-11-23 (the git guard's settings; the `rm` match; this repo runs the plugin; raise the version only in the release commit); 2026-11-25 (settings for staging and the bash guard; the scaffold asks for conventions; the commit-msg tests); 2026-12-02 (`/minnel:accept` drops the key, since §10's test is now side effects and timing); 2026-12-15 (the bash guard drops its rm rule; the consistency hook's Check E is now its drift check)
 
 ## Context
 Adopting the methodology meant copying its drop-in artefacts (Appendices A–O) into a project.
@@ -30,10 +30,10 @@ Ship the plugin, **Minnel**, from this repository.
 - **Location.** It lives in `plugin/`. A marketplace at the repo root,
   `.claude-plugin/marketplace.json`, lists it with `"source": "./plugin"`. The document and the
   plugin share one version and one CHANGELOG.
-- **Source of truth.** The plugin files are the source. The appendices keep their embedded copies
-  so each stays readable on its own. Check E in `.claude/hooks/docs-consistency.sh` compares each
-  appendix artefact with the plugin file it ships as, and `templates/CLAUDE.template.md` with the
-  scaffold's copy, and flags any difference outside a listed set of intended ones.
+- **Source of truth.** The plugin files are the source. The appendices keep their embedded copies so
+  each stays readable on its own. The drift check in `.claude/hooks/docs-consistency.sh` compares
+  each appendix artefact with the plugin file it ships as, and `templates/CLAUDE.template.md` with
+  the scaffold's copy, and flags any difference outside a listed set of intended ones.
 - **Rituals as skills.** `/minnel:plan`, `/minnel:accept`, `/minnel:retro`, `/minnel:release` and
   `/minnel:wrap` ship as skills with `disable-model-invocation: true`. They run only when the user
   invokes them, which is what §10 asks of a ritual command. (Amended 2026-12-02: `/minnel:accept`
@@ -77,12 +77,12 @@ Ship the plugin, **Minnel**, from this repository.
   and `claude plugin validate` on `plugin` and on the root. (Amended 2026-11-25:
   `plugin/scripts/tests/commit-msg.sh` checks the Appendix Q hook, and `all-awks.sh` runs both
   suites under each installed awk.)
-- Every artefact has two copies, the appendix's and the plugin's. Check E keeps them equal, but
-  its pairs table and normalisers are code to maintain: a new artefact needs a row, and a new
-  intended difference needs a normaliser that doesn't hide real drift. (Amended: this repo also
-  kept its own copies of the rituals and reviewer in `.claude/` until PR #23. It now enables the
-  plugin in `.claude/settings.json` and runs the plugin's rituals, reviewer and guards, so what it
-  uses is what an adopter installs.)
+- Every artefact has two copies, the appendix's and the plugin's. The drift check keeps them equal,
+  but its pairs table and normalisers are code to maintain: a new artefact needs a row, and a new
+  intended difference needs a normaliser that doesn't hide real drift. (Amended: this repo also kept
+  its own copies of the rituals and reviewer in `.claude/` until PR #23. It now enables the plugin
+  in `.claude/settings.json` and runs the plugin's rituals, reviewer and guards, so what it uses is
+  what an adopter installs.)
 - The guards act on projects this repo never sees. `bash-guard` blocks `rm` with a recursive and
   a force flag in any order or cluster (`-rf`, `-fr`, `-r -f`, `--recursive --force`) where a
   command starts. It is a tripwire for slips, not a sandbox, and it will still block some
@@ -104,7 +104,7 @@ Ship the plugin, **Minnel**, from this repository.
 - **A separate plugin repository** — rejected: the document and the plugin would version apart,
   and a change to an artefact would need two pull requests in step.
 - **Appendices as the source, plugin generated from them** — rejected: it adds a build step to a
-  repo whose source has none, and the extraction would be as fragile as Check E without its
+  repo whose source has none, and the extraction would be as fragile as the drift check without its
   failure being visible in review.
 - **Appendices that point at the plugin files instead of embedding them** — rejected: an appendix
   should read on its own, on the site and in a copy made without the plugin.

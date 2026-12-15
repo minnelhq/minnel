@@ -1,16 +1,17 @@
 ---
 name: project-plugin-minnel
-description: The shipped plugin (Minnel, in plugin/), Check E pinning it to the appendices, what "ran here" means, the reviewer's own identity, and the plugin-cannot-ship-rules claim
+description: The shipped plugin (Minnel, in plugin/), the drift check pinning it to the appendices, what "ran here" means, the reviewer's own identity, and the plugin-cannot-ship-rules claim
 metadata:
   type: project
 ---
 
 The methodology ships as a plugin named **Minnel** in `plugin/`, listed by the root
 `.claude-plugin/marketplace.json` (install `minnel@minnel`). The plugin files are the source; the
-appendices keep embedded copies, and Check E in `.claude/hooks/docs-consistency.sh` flags drift
-between each pair (A, B, the three C scripts, D–H, J–N, P, Q, R, and `templates/CLAUDE.template.md` vs the
-scaffold's copy). ADR 0004 records the decisions. Install and update mechanics are in
-[[project-plugin-install]]; reviewing a release cut in [[project-release-cut-review]].
+appendices keep embedded copies, and the drift check in `.claude/hooks/docs-consistency.sh` flags
+drift between each pair (A, B, the three C scripts, D–H, J–N, P, Q, R, and
+`templates/CLAUDE.template.md` vs the scaffold's copy). ADR 0004 records the decisions. Install and
+update mechanics are in [[project-plugin-install]]; reviewing a release cut in
+[[project-release-cut-review]].
 
 **Why:** document and plugin ship under one version and one CHANGELOG, so drift between an
 appendix and its plugin file is a defect class like a dangling §N.
@@ -18,18 +19,19 @@ appendix and its plugin file is a defect class like a dangling §N.
 **How to apply:**
 - **Namespacing.** Plugin skills run as `/minnel:<name>`, agents as `minnel:<agent>`. Grep tracked
   prose for bare `/scaffold`, `/plan` etc. meant as the *plugin* skill.
-- **Check E blind spots.** Appendix H's example version headings and the prose around the D and G
-  skeletons are not compared (hook header limitations), so check those by hand.
+- **Drift-check blind spots.** Appendix H's example version headings and the prose around the
+  Appendix D and G skeletons are not compared (hook header limitations), so check those by hand.
   `disable-model-invocation: true` is compared within each J–N pair and by an every-skill check
   (which skills it skips, and how to mutation-test it: [[feedback-plugin-review]]); if the key
   returns to `drop_skill_keys`, an appendix losing it would pass again.
-- **Scripts with no appendix copy.** Check E's PAIRS pairs only the three Appendix C scripts.
-  `tests-dir-guard.sh`, `config-audit.sh`, `plan-recovery.sh` and `check-hook.sh` (0.14.0 branch)
-  have no embedded copy; Appendices B, L and C (C for both hooks) say how to wire them without it. `doctor.sh` is plugin-only, in
-  `docs/plugin.md` with no letter, as `/minnel:scaffold` is; so is `update-check.sh`, and the
-  DoD's Plugin item exempts both. A new plugin script: ask where a non-plugin adopter gets it,
-  and whether the DoD's wiring rule is met. Recount on any new script: `docs/plugin.md`
-  ("Four helper scripts…") and the docs-consistency.sh header state counts that have lagged.
+- **Scripts with no appendix copy.** The drift check's PAIRS pairs only the three Appendix C
+  scripts. `tests-dir-guard.sh`, `config-audit.sh`, `plan-recovery.sh` and `check-hook.sh` (0.14.0
+  branch) have no embedded copy; Appendices B, L and C (C for both hooks) say how to wire them
+  without it. `doctor.sh` is plugin-only, in `docs/plugin.md` with no letter, as `/minnel:scaffold`
+  is; so is `update-check.sh`, and the DoD's Plugin item exempts both. A new plugin script: ask
+  where a non-plugin adopter gets it, and whether the DoD's wiring rule is met. Recount on any new
+  script: `docs/plugin.md` ("Four helper scripts…") and the docs-consistency.sh header state counts
+  that have lagged.
 - **Counts of pairs.** Prefer prose with no PAIRS count; when prose states one, count the heredoc
   rows yourself (ADR 0004's first draft miscounted).
 - **"Has run here" claims** (plugin doc "Install this plugin", ADR 0004, and the repo-setup text in
