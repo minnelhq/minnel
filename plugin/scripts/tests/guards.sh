@@ -355,6 +355,11 @@ recover 'handling [current]. Read that stage' SessionStart "$p" 'a backslash in 
 p=$(new_proj nomark); printf '## Now\n- [r](plans/r.md)\n' > "$p/docs/backlog.md"
 plan_file "$p/docs/plans/r.md" done 'not started'
 recover 'Active plan: docs/plans/r.md, at Stage 2 — step 2 [not started].' SessionStart "$p" 'a link beside the backlog; first stage not done'
+p=$(new_proj dated); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"
+plan_file "$p/docs/plans/r.md" 'done 2026-12-15' current
+recover 'at Stage 2 — step 2 [current].' SessionStart "$p" 'a dated [done YYYY-MM-DD] marker counts as done'
+p=$(new_proj dateddone); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"; plan_file "$p/docs/plans/r.md" 'done 2026-12-15' 'done 2026-12-16'
+recover 'with every stage marked done' SessionStart "$p" 'every stage done, dated'
 p=$(new_proj alldone); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"; plan_file "$p/docs/plans/r.md" done done
 recover 'with every stage marked done' SessionStart "$p" 'every stage done'
 p=$(new_proj nostage); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"; printf '# Plan\n' > "$p/docs/plans/r.md"

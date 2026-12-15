@@ -13,7 +13,7 @@
 # path, other than a README, under a "## Now" or "## Active plan" heading: the backlog's Now
 # section (Appendix F), else CLAUDE.md's Active plan section (Appendix D). Archived plans don't
 # match. The current stage is the "## Stage" heading marked [current], else the first one not
-# marked [done].
+# marked [done] or [done YYYY-MM-DD].
 #
 # Settings: MINNEL_PLAN_RECOVERY=off turns the hook off. MINNEL_PLAN_POINTER names the pointer's
 # file, relative to the project; without either heading, the whole file is searched.
@@ -92,7 +92,7 @@ STAGE=$(awk '
   /^## Stage/ {
     s = substr($0, 4); gsub(/[ \t]+/, " ", s); sub(/ $/, "", s)
     if (s ~ /\[current\]/ && cur == "") cur = s
-    if (s !~ /\[done\]/ && open == "") open = s
+    if (s !~ /\[done( [0-9][0-9-]*)?\]/ && open == "") open = s
     any = 1
   }
   END { if (cur != "") print cur; else if (open != "") print open; else if (any) print "-" }

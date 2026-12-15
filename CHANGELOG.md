@@ -5,6 +5,10 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- The plan-recovery hook counts a stage marked `[done YYYY-MM-DD]` as done, so it names the
+  next open stage as the current one instead of the finished stage.
+
 ## [0.19.0] - 2026-12-15
 
 ### Added
