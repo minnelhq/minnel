@@ -78,6 +78,12 @@ Reviewers keep the model the project's rules give them.
   under each of awk, mawk and gawk, no skip; `claude plugin validate plugin` and
   `claude plugin validate .` passed (Claude Code 2.1.347); `uv run zensical build --strict` found
   no issues; the consistency hook, drift check included, was clean on every changed file.
+- 2026-12-15 — `/minnel:premerge` standard, da9369b..405df9a, the first standard review run as a
+  pair: `/code-review medium` ran inline in the desktop session (no separate duration or tokens)
+  and raised two nits; the reviewer (effort `medium`, model inherited) took 55 s and 44,384
+  tokens. No Critical. One Warning, `/code-review`'s first nit raised: step 6's only example
+  reads `/code-review high`, in the skill and Appendix R's copy. The reviewer rejected the second
+  nit (the docs tie the background subagent to the terminal, not the level).
 
 ## Decisions
 - 2026-12-15 — Stage 1 figures, Claude Code 2.1.347, Sonnet 5.5 throughout, user settings kept.

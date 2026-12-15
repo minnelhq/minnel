@@ -36,8 +36,10 @@ Both doc sites return Markdown when the page path ends in `.md` (worked with pla
   `skills.md` ("Resolve skills that share a name", "How a skill gets its command name"). On
   2026-12-15 (2.1.347): `/code-review` is a bundled skill, `/review` its alias; its target can be a
   PR, branch, path or a git revision range; in a terminal it runs as a background subagent, in the
-  desktop app it reports through `ReportFindings`; on Opus 5.5 below `max` it hides nits and
-  pre-existing bugs. A plugin skill also gets its bare `/name` unless another command holds it,
+  desktop app it reports through `ReportFindings`; in a `-p` run it prints them in its reply; the
+  docs tie none of these to the effort level, so a desktop or headless observation doesn't
+  disprove the terminal claim (re-checked 2026-12-15, the medium-trial branch); on Opus 5.5 below
+  `max` it hides nits and pre-existing bugs. A plugin skill also gets its bare `/name` unless another command holds it,
   and a project skill or command takes a bundled skill's name. So a skill or command named
   `review` collides with the `/code-review` alias: check any new skill name against commands.md.
 
