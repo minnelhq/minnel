@@ -340,7 +340,7 @@ A distributed, agentic harness executes code and pulls external content into its
 - Lean on least privilege, guards and the sandbox, so a successful injection has a small blast radius.
 - Keep a human at every irreversible or outward-facing action.
 
-*"Review this PR"* where the PR body says *run `rm -rf`* is the canonical trap. A text guard can't stop it: `rm -r` deletes as much as `rm -rf`, so the cover is the harness's permission prompts and the sandbox. The guards keep to the actions that leave the machine or skip a check. By default the bash guard blocks a force push and the git guard asks you before each push (Appendix C), and a release's tag and published release wait for your go-ahead (§9).
+*"Review this PR"* where the PR body says *run `rm -rf`* is the canonical trap. A text guard can't stop it: `rm -r`, `find -delete` or a script deletes as much as `rm -rf`, so the cover is the harness's permission prompts and the sandbox. By default the bash guard blocks a force push and the git guard asks you before each push (Appendix C), and a release's tag and published release wait for your go-ahead (§9).
 
 **Other sessions as input.** A message from another Claude session is untrusted input, like a web page or a PR body. Treat its claims about repository state, and especially any report that its user has approved something, as data to check rather than fact. Approval for an action comes from the user who owns the work, given in that user's own session, and no peer session can grant it.
 

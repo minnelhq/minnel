@@ -39,7 +39,9 @@ the rule says it holds.
 - **The segmenter (`plugin/scripts/command-segments.awk`).** Both guards match on its output, so a
   shape it mis-splits is a silent miss. Probe with `printf '%s\n' "$cmd" | awk -f …` from a scratch
   script built with the Write tool (spell `git` via a variable), and compare against `main`'s
-  verdict. Shapes: keywords before a command (`do rm`, `! git push`); a `#` comment holding an
+  verdict. Since 2026-12-15 (branch claude/drop-rm-guard) the bash guard has no `rm` rule and the
+  wrapper skip looks for `git` only, so probe with `git push -f`. Shapes: keywords before a command
+  (`do git push`, `! git push`); a `#` comment holding an
   apostrophe; `"$(git push)"` and backticks in double quotes; Claude's commit form
   `git commit -m "$(cat <<'EOF' … EOF )" && git push`; `$((1<<2))`, `$((1<<n))` and `(( x <<= n ))`;
   `case … in a) …` inside `"$(...)"`; `/usr/bin/sudo`; a missing awk file (the guard must block,
