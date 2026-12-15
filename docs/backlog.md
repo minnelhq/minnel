@@ -32,6 +32,11 @@ ISO YYYY-MM-DD.
 - A section on small teams, or drop "small teams" from the audience line — debt — §7 and §8 are
   written for one person; a shared backlog, plans and reviewer memory across people aren't
   covered.
+- A dreams-style consolidation of the reviewer's memory — feat — a pass, in `/minnel:retro` or
+  a skill of its own, that reads the notes beside recent review reports and proposes merged,
+  corrected and pruned notes, after the Managed Agents dreams job, which does this for a memory
+  store. Notes don't load at start (reviewer-usability Stage 2), so it buys note quality, not
+  start-up tokens.
 
 ## Parked (with reason)
 - (none)
