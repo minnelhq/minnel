@@ -1,6 +1,6 @@
 # Plan: Trial `/code-review medium` before a standard review   (approved 2026-12-15)
 
-**Status:** Stage 1 current
+**Status:** Stage 2 current
 
 ## Goal
 Find whether a standard review gains from Claude Code's `/code-review medium` run before
@@ -33,18 +33,18 @@ Reviewers keep the model the project's rules give them.
 | 2 | Opus 5.5 | Judging which findings are real and whether the pair pays. |
 | 3 | Sonnet 5.5 | A settled wording change in a skill and its appendix copy. |
 
-## Stage 1 — Run both arms on both branches   [current]
-- [ ] For each branch, a detached scratch worktree at the replayed commit; the review range runs
+## Stage 1 — Run both arms on both branches   [done]
+- [x] For each branch, a detached scratch worktree at the replayed commit; the review range runs
       from its merge base with that project's main branch.
-- [ ] Headless (`claude -p --plugin-dir` with a copy of this repo's `plugin/`), Sonnet 5.5,
+- [x] Headless (`claude -p --plugin-dir` with a copy of this repo's `plugin/`), Sonnet 5.5,
       effort `medium`, standard depth: the reviewer alone; and `/code-review medium <range>`
       (never `--fix` or `--comment`) followed by the reviewer briefed with its findings.
-- [ ] Record each run's cost, duration, subagent tokens and findings with their severities. Two
+- [x] Record each run's cost, duration, subagent tokens and findings with their severities. Two
       runs of each arm on the inline-pictures branch; one on the HTML branch, a second only if
       the arms disagree on its known bug. Remove the scratch worktrees afterwards.
 - Acceptance: every run's figures and findings in Decisions, with the Claude Code version.
 
-## Stage 2 — Judge the findings and decide   [not started]
+## Stage 2 — Judge the findings and decide   [current]
 - [ ] For each finding: real or not, against the branch's code and its later fix; whether each arm
       found each branch's known bug.
 - [ ] Ship when the pair finds a real bug the reviewer alone misses, on at least one branch, at no
@@ -61,7 +61,63 @@ Reviewers keep the model the project's rules give them.
   `uv run zensical build --strict`, and `/minnel:premerge`.
 
 ## Deviations
+- 2026-12-15 — Stage 1: plain clones of the project, not worktrees, so its own checkout stayed
+  untouched; removed after the runs.
+- 2026-12-15 — Stage 1: headless `/code-review medium` printed its findings as JSON in its reply
+  and never called ReportFindings, so the first pair runs briefed the reviewer with `null`. Those
+  reviewer runs were discarded and re-run with the printed findings; the figures below are the
+  re-runs'. In `/minnel:premerge` the findings reach the reviewer as written, so this is a quirk of
+  the harness, not of the pair.
+- 2026-12-15 — Stage 1: the reviewer's memory carried across the inline-pictures runs: the second
+  pair's reviewer read a note the first pair's had written. The reviewer alone wrote no notes.
+- 2026-12-15 — Stage 1: in every run the reviewer was refused the Definition of Done's commands
+  (tests, lint, types) by the trial's tool list, and said so; both arms alike.
+- 2026-12-15 — Stage 1: the arms disagreed on part of the HTML branch's known fix (the quote of a
+  plain original), so it had a second run of each arm.
 
 ## Decisions
+- 2026-12-15 — Stage 1 figures, Claude Code 2.1.347, Sonnet 5.5 throughout, user settings kept.
+  Cost is each headless session's `total_cost_usd`; a pair's is `/code-review`'s plus the
+  reviewer's. Tokens: the reviewer's Agent result `totalTokens`; for `/code-review`, its
+  subagent's last context.
+
+  | Run | Arm | Cost | Duration | Tokens |
+  | --- | --- | --- | --- | --- |
+  | Pictures 1 | alone | $0.31 | 44 s | 32,778 |
+  | Pictures 2 | alone | $0.22 | 35 s | 35,012 |
+  | Pictures 1 | pair | $0.25 + $0.33 = $0.58 | 33 s + 57 s | 73,652 + 44,363 |
+  | Pictures 2 | pair | $0.13 + $0.35 = $0.49 | 25 s + 65 s | 71,570 + 42,747 |
+  | HTML 1 | alone | $0.27 | 32 s | 29,632 |
+  | HTML 2 | alone | $0.28 | 57 s | 40,196 |
+  | HTML 1 | pair | $0.24 + $0.27 = $0.51 | 37 s + 38 s | 82,585 + 28,728 |
+  | HTML 2 | pair | $0.25 + $0.28 = $0.53 | 25 s + 43 s | 77,847 + 30,684 |
+
+  The pair costs 1.99 times the reviewer alone on the pictures branch ($0.53 against $0.27 on
+  average) and 1.87 times on the HTML branch ($0.52 against $0.28).
+- 2026-12-15 — Stage 1 findings, as the reviewer rated them in its report (`/code-review`'s own
+  severity in brackets, "imp." for important). Each later fix repaired several things; the table
+  marks which each run found.
+
+  | Later-fixed item | Alone 1 | Alone 2 | Pair 1 | Pair 2 |
+  | --- | --- | --- | --- | --- |
+  | Pictures: files fetched before checking `html_body` shows them | – | – | – | – |
+  | Pictures: no test of the 10 MB limit with a picture and quote | – | – | Suggestion | Suggestion |
+  | Pictures: `update_draft`'s refusal of pictures undocumented | – | – | – | – |
+  | Pictures: `SECURITY.md` line unwrapped | Warning | Warning | Suggestion | Suggestion |
+  | HTML: spacing collapses in the built HTML | Warning | Warning | Warning (imp.) | Warning (imp.) |
+  | HTML: a plain original quoted as `>` lines, not a blockquote | – | – | Suggestion (nit) | – |
+  | HTML: an empty body gets no HTML version | – | noted, held fine | – | noted, held fine |
+  | HTML: ADR 0005 still says a draft is rebuilt as plain text | – | Suggestion | – | – |
+
+  Other findings. Alone: on pictures, SVG accepted as a picture (Suggestion, run 2) and a comment
+  wanted on why the pre-signature HTML is checked (both); on HTML, the change has no changelog
+  line (run 2, Suggestion), CRLF half handled (run 1), and the cause of the wrapping unconfirmed
+  live (both). Pair: on pictures, `/code-review` raised SVG, check order, a bracketed Content-ID
+  and `exclude_defaults` dropping a future default (all nits); the reviewer rejected the first
+  three and kept the last, and added a quoted original's unmatched `cid:attN` (run 1, carried to
+  run 2 through memory). On HTML, `/code-review` raised the missing changelog line in both runs
+  (the reviewer: Warning, then Suggestion), pictures dropped without `html_body` and CRLF; the
+  reviewer rejected an undercount in `_within_limit`. The missing changelog line is real: the
+  project's main branch still has none for the change.
 
 ## Corrections
