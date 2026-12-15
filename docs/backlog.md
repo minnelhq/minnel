@@ -32,9 +32,6 @@ ISO YYYY-MM-DD.
   fixed paths or from prose today; the plan-recovery hook already finds the pointer three ways
   (the backlog's Now section, `CLAUDE.md`'s Active plan section, `MINNEL_PLAN_POINTER`), and one
   paths file would serve it and the rituals alike.
-- A section on small teams, or drop "small teams" from the audience line — debt — §7 and §8 are
-  written for one person; a shared backlog, plans and reviewer memory across people aren't
-  covered.
 - A dreams-style consolidation of the reviewer's memory — feat — a pass, in `/minnel:retro` or
   a skill of its own, that reads the notes beside recent review reports and proposes merged,
   corrected and pruned notes, after the Managed Agents dreams job, which does this for a memory

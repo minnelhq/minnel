@@ -17,6 +17,8 @@ versions follow SemVer.
   `/code-review`: a `/code-review` run is not the pre-merge review.
 - The reviewer's re-run rules move from its description into `/minnel:premerge`, and the working
   agreement in the template now starts the review with it.
+- The docs are written for solo developers and no longer name small teams as an audience: §7 and
+  §8 are written for one person.
 
 ### Removed
 - The bash guard no longer blocks a recursive, forced `rm`, since `rm -r` deleted as much and

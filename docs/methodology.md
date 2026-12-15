@@ -1,6 +1,6 @@
 # Minnel: a file-first operating model for Claude Code
 
-*A discipline for driving Claude Code, written for experienced solo developers and small teams. Last updated 2026-12-15.*
+*A discipline for driving Claude Code, written for experienced solo developers. Last updated 2026-12-15.*
 
 ---
 
