@@ -22,12 +22,25 @@ unset MINNEL_UPDATE_CHECK MINNEL_LATEST_VERSION CLAUDE_CODE_ENTRYPOINT CLAUDE_PL
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 fail=0
 
+# MINNEL_GUARDS_ONLY names the scripts whose cases run, space-separated (config-audit.sh); unset,
+# every case runs. mutate.sh sets it for a mutant of one script. Each script's section sits in an
+# `if want ...; then` block, not re-indented, so the cases read as they did. Shared fixtures
+# (the worktrees in wt_dir) are built outside the blocks. A name that matches no case fails.
+only=${MINNEL_GUARDS_ONLY:-} ran=
+want() { # script... — true when the filter is unset or names one of them
+  [ -z "$only" ] && return 0
+  local s; for s in "$@"; do case " $only " in *" $s "*) ran=1; return 0 ;; esac; done
+  return 1
+}
+[ -n "$only" ] && echo "only: $only"
+
 bash_call() { jq -cn --arg c "$1" '{tool_name:"Bash", tool_input:{command:$c}}'; }
 write_call() { jq -cn --arg a "$1" --arg f "$2" --arg c "${3:-x}" \
   '{tool_name:"Write", tool_input:{file_path:$f, content:$c}} + (if $a == "" then {} else {agent_type:$a} end)'; }
 
 check() { # expected (0, 2 or ask) script payload label [env assignment]
   local want=$1 script=$2 payload=$3 label=$4 out got
+  want "$script" || return 0
   out=$(echo "$payload" | env ${5:+"$5"} "./$script" 2>/dev/null); got=$?
   if [ "$got" = 0 ] && [ "$(echo "$out" | jq -r '.hookSpecificOutput.permissionDecision? // empty' 2>/dev/null)" = ask ]; then
     got=ask
@@ -36,6 +49,7 @@ check() { # expected (0, 2 or ask) script payload label [env assignment]
   else echo "FAIL $script  $label: want $want, got $got"; fail=1; fi
 }
 
+if want git-guard.sh bash-guard.sh tests-dir-guard.sh; then
 check 2 git-guard.sh  "$(bash_call 'git add -A')"          'git add -A'
 check 2 git-guard.sh  "$(bash_call 'git add --all')"       'git add --all'
 check 2 git-guard.sh  "$(bash_call 'git add .')"           'git add .'
@@ -173,6 +187,7 @@ check 2 bash-guard.sh "$(bash_call 'git push -f')"         'git push -f, unknown
 # Without command-segments.awk beside them, the guards block rather than pass everything.
 lone=$(mktemp -d) && cp bash-guard.sh git-guard.sh "$lone"/
 for g in bash-guard.sh git-guard.sh; do
+  want "$g" || continue
   bash_call 'ls' | "$lone/$g" 2>/dev/null
   if [ $? = 2 ]; then echo "ok   $g  blocks without command-segments.awk"
   else echo "FAIL $g  blocks without command-segments.awk"; fail=1; fi
@@ -191,6 +206,7 @@ check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/tests/..)"    
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /tmp/tests/a.py)"          'test-writer, outside project'
 check 0 tests-dir-guard.sh "$(write_call '' /proj/src/a.py)"                             'main session, src/'
 check 0 tests-dir-guard.sh "$(write_call minnel:code-reviewer /proj/src/a.py)"      'other agent, src/'
+fi
 
 # Worktrees: Claude Code runs the hook from the main checkout with CLAUDE_PROJECT_DIR set to it,
 # and test-writer edits files in a worktree that may sit outside the main checkout.
@@ -201,6 +217,7 @@ git -C "$wt_dir/main" worktree add -q "$wt_dir/outside" 2>/dev/null
 git -C "$wt_dir/main" worktree add -q "$wt_dir/main/.claude/worktrees/w" 2>/dev/null
 mkdir -p "$wt_dir/outside/src" "$wt_dir/outside/tests"
 in_main="CLAUDE_PROJECT_DIR=$wt_dir/main"
+if want git-guard.sh bash-guard.sh tests-dir-guard.sh; then
 check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/outside/tests/a.py")" 'test-writer, tests/ in a worktree outside the main checkout' "$in_main"
 check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/outside/new/tests/a.py")" 'test-writer, a new tests/ in a worktree' "$in_main"
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/outside/src/a.py")" 'test-writer, src/ in a worktree outside the main checkout' "$in_main"
@@ -227,7 +244,10 @@ check ask git-guard.sh "$(bash_call $'cd x\ngit push')"    'git push on a second
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.py $'a\nb')" 'test-writer, multi-line content, POSIXLY_CORRECT set' POSIXLY_CORRECT=1
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer $'/proj/src/a\tb.py')" 'test-writer, a tab in the path, POSIXLY_CORRECT set' POSIXLY_CORRECT=1
 
+fi
+
 # config-audit.sh: a throwaway project and home, each naming paths that exist and paths that don't.
+if want config-audit.sh; then
 audit_dir=$(mktemp -d) && mkdir -p "$audit_dir/proj/docs" "$audit_dir/proj/.claude/agent-memory/r" \
   "$audit_dir/proj/.claude/skills/x" "$audit_dir/home/.claude/rules"
 touch "$audit_dir/proj/docs/here.md" "$audit_dir/proj/.claude/skills/x/SKILL.md" "$audit_dir/proj/docs/c.json"
@@ -368,9 +388,11 @@ case "$empty_rc:$empty_out" in
   *) echo "FAIL config-audit.sh  no files: got $empty_rc"; fail=1 ;;
 esac
 rm -r "$audit_dir"
+fi
 
 # config-audit.sh from a worktree: CLAUDE_PROJECT_DIR names the main checkout, and the
 # worktree's own rules are the ones to read.
+if want config-audit.sh; then
 mkdir -p "$wt_dir/outside/.claude/rules"
 printf '%s\n' 'Gone: `docs/worktree-gone.md`' > "$wt_dir/outside/.claude/rules/wt.md"
 wt_audit=$(cd "$wt_dir/outside" && CLAUDE_PROJECT_DIR="$wt_dir/main" HOME="$wt_dir/none" sh "$OLDPWD/config-audit.sh" 2>&1)
@@ -378,10 +400,12 @@ case "$wt_audit" in
   *"wt.md:1: docs/worktree-gone.md"*) echo "ok   config-audit.sh  reads the worktree it runs in" ;;
   *) echo "FAIL config-audit.sh  reads the worktree it runs in"; fail=1 ;;
 esac
+fi
 rm -rf "$wt_dir"
 
 # plan-recovery.sh: SessionStart names the active plan and its stage; PreCompact asks the summary
 # to keep them. Each case runs against a throwaway project.
+if want plan-recovery.sh; then
 pr_dir=$(mktemp -d)
 recover() { # expected-substring|"" event project label [env assignment]
   local want=$1 event=$2 proj=$3 label=$4 out
@@ -452,9 +476,11 @@ out=$(jq -cn --arg c "$o" '{hook_event_name:"SessionStart", cwd:$c}' | CLAUDE_PR
 [[ "$out" == *"docs/plans/n.md"* ]] && echo "ok   plan-recovery.sh  a project outside git keeps its plan when cwd is in a repository" ||
   { echo "FAIL plan-recovery.sh  a project outside git keeps its plan when cwd is in a repository: got '$out'"; fail=1; }
 rm -rf "$pr_dir"
+fi
 
 # doctor.sh: each check against a throwaway project and home, with a stub claude on PATH that
 # prints the install list and marketplace list from files.
+if want doctor.sh; then
 dr_dir=$(mktemp -d); scripts=$PWD
 mkdir -p "$dr_dir/bin" "$dr_dir/home/.claude/agents" "$dr_dir/other" "$dr_dir/proj"
 printf '#!/bin/sh\ncase "$*" in\n  "plugin list --json") cat "$DR/list.json" ;;\n  "plugin marketplace list --json") cat "$DR/mkt.json" ;;\nesac\n' > "$dr_dir/bin/claude"
@@ -574,8 +600,10 @@ out=$(cd "$dr_dir/proj" && env -i HOME="$dr_dir/home" DR="$dr_dir" PATH="$dr_dir
   echo "ok   doctor.sh  no jq: warns and skips the install checks" ||
   { echo "FAIL doctor.sh  no jq: warns and skips the install checks: got rc $rc '$out'"; fail=1; }
 rm -rf "$dr_dir"
+fi
 
 # check-hook.sh: the PostToolUse check. The test command logs the folder it ran in to $CK_LOG.
+if want check-hook.sh; then
 ck_dir=$(cd -P -- "$(mktemp -d)" && pwd -P)
 mkdir -p "$ck_dir/proj/src" "$ck_dir/unrel" "$ck_dir/nogit/sub" "$ck_dir/elsewhere"
 git -C "$ck_dir/proj" init -q && git -C "$ck_dir/proj" -c user.name=t -c user.email=t@example.com \
@@ -656,9 +684,11 @@ ckhook 0 'tail-end' '' "$p" "$p/src/a.py" 'a failure with long lines keeps its l
 [ "$(awk 'length($0) > 300' "$ck_dir/ctx" | wc -l | tr -d ' ')" = 0 ] && echo "ok   check-hook.sh  a failure cuts each output line to 250 characters" ||
   { echo "FAIL check-hook.sh  a failure cuts each output line to 250 characters"; fail=1; }
 rm -rf "$ck_dir"
+fi
 
 # update-check.sh: the session-start notice of a newer release, against a throwaway plugin root
 # (version 0.13.0), data folder, and a stub git that logs each call and lists v0.14.0 as latest.
+if want update-check.sh; then
 uc_dir=$(mktemp -d); mkdir -p "$uc_dir/plugin/.claude-plugin" "$uc_dir/bin" "$uc_dir/data"
 printf '{"name":"minnel","displayName":"Minnel","version":"0.13.0","repository":"https://example.invalid/m"}\n' \
   > "$uc_dir/plugin/.claude-plugin/plugin.json"
@@ -724,6 +754,7 @@ upd '' 'no cache yet: nothing this session'
 for _ in 1 2 3 4 5; do [ -s "$cache" ] && break; sleep 1; done
 [ "$(cat "$cache" 2>/dev/null)" = 0.14.0 ]; uc_expect $? 'no data folder yet: the lookup makes it and fills the cache'
 rm -rf "$uc_dir"
+fi
 # hooks.json: the wiring the docs describe. Each compares the whole list of entries, in every
 # event, that run the script, so wiring it into a second entry or event fails too.
 wired() { # script jq-expression-per-entry: [event, expression] for every entry, any event, that runs it
@@ -732,23 +763,37 @@ wired() { # script jq-expression-per-entry: [event, expression] for every entry,
     ../hooks/hooks.json
 }
 for g in bash-guard.sh git-guard.sh; do
+  want "$g" || continue
   [ "$(wired "$g" .matcher)" = '[["PreToolUse","Bash"]]' ] && echo "ok   $g  hooks.json runs it before each Bash call" ||
     { echo "FAIL $g  hooks.json runs it before each Bash call"; fail=1; }
 done
+if want tests-dir-guard.sh; then
 [ "$(wired tests-dir-guard.sh .matcher)" = '[["PreToolUse","Write|Edit|MultiEdit"]]' ] &&
   echo "ok   tests-dir-guard.sh  hooks.json runs it before each Write, Edit and MultiEdit" ||
   { echo "FAIL tests-dir-guard.sh  hooks.json runs it before each Write, Edit and MultiEdit"; fail=1; }
+fi
 # Every hook is a command under the plugin's scripts/, its root quoted so a path with a space runs.
+if want hooks.json; then
 jq -e '[.hooks[][] | .hooks[] | .type == "command" and ((.command // "") | startswith("\"${CLAUDE_PLUGIN_ROOT}\"/scripts/"))] | all' \
   ../hooks/hooks.json >/dev/null && echo "ok   hooks.json  every hook runs a quoted \${CLAUDE_PLUGIN_ROOT}/scripts/ command" ||
   { echo "FAIL hooks.json  every hook runs a quoted \${CLAUDE_PLUGIN_ROOT}/scripts/ command"; fail=1; }
+fi
+if want plan-recovery.sh; then
 [ "$(wired plan-recovery.sh .matcher)" = '[["SessionStart","startup|resume|clear|compact|fork"],["PreCompact",null]]' ] &&
   echo "ok   plan-recovery.sh  hooks.json runs it at each session start and before a compaction" ||
   { echo "FAIL plan-recovery.sh  hooks.json runs it at each session start and before a compaction"; fail=1; }
+fi
+if want update-check.sh; then
 [ "$(wired update-check.sh .matcher)" = '[["SessionStart","startup"]]' ]
 uc_expect $? 'hooks.json runs it at startup only'
+fi
+if want check-hook.sh; then
 [ "$(wired check-hook.sh '.matcher, (.hooks[] | .timeout)')" = '[["PostToolUse","Write|Edit|MultiEdit",120]]' ] &&
   echo "ok   check-hook.sh  hooks.json runs it after Write, Edit and MultiEdit, with a 120-second timeout" ||
   { echo "FAIL check-hook.sh  hooks.json runs it after Write, Edit and MultiEdit, with a 120-second timeout"; fail=1; }
+fi
 
+if [ -n "$only" ] && [ -z "$ran" ]; then
+  printf 'FAIL MINNEL_GUARDS_ONLY names no script with cases here: %s\n' "$only"; exit 2
+fi
 exit $fail
