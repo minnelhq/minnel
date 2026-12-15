@@ -403,9 +403,9 @@ if [ -e "$hooks/commit-msg" ]; then
 else
   mkdir -p "$hooks" && printf '%s\n' '#!/bin/sh' \
     'f="$(git rev-parse --show-toplevel)/.githooks/commit-msg"' \
-    '[ -x "$f" ] || exit 0' \
+    '[ -e "$f" ] || exit 0' \
     'exec "$f" "$@"' > "$hooks/commit-msg" && chmod +x "$hooks/commit-msg"
 fi
 ```
 
-The stub sits in the clone's shared git directory, so it serves every worktree, and each worktree runs its own copy of the hook. A worktree on a branch from before the hook has no copy, and commits there go unchecked. If the project already uses a hook manager, put the script where that manager keeps its hooks (for Husky, `.husky/commit-msg`) rather than in a directory it generates. If a `commit-msg` hook exists already, merge the two by hand. Each clone runs the `git config` line, or the stub command, once.
+The stub sits in the clone's shared git directory, so it serves every worktree, and each worktree runs its own copy of the hook. A worktree on a branch from before the hook has no copy, and commits there go unchecked. A copy that has lost its execute bit fails the commit, so the lapse shows. If the project already uses a hook manager, put the script where that manager keeps its hooks (for Husky, `.husky/commit-msg`) rather than in a directory it generates. If `.githooks/` or the manager already holds a `commit-msg`, merge the two by hand. Each clone runs the `git config` line, or the stub command, once.

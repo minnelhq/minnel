@@ -118,10 +118,11 @@ Set up this project for the methodology, filled in with its conventions. The tem
      `core.hooksPath`: it would stop the global hooks running here. Give me instead a command
      that writes `$(git rev-parse --git-common-dir)/hooks/commit-msg` as an `sh` stub and makes
      it executable. The stub finds `.githooks/commit-msg` under `git rev-parse --show-toplevel`,
-     exits 0 if it isn't there and executable (a worktree on a branch from before the hook), and
-     otherwise `exec`s it, passing its arguments on. The hook stays tracked, and each worktree
-     runs its own copy. The command checks for that file first: if it exists already, it writes
-     nothing and says so, and you ask me to merge the two.
+     exits 0 if it isn't there (a worktree on a branch from before the hook), and otherwise
+     `exec`s it, passing its arguments on, so a copy without its execute bit fails the commit.
+     The hook stays tracked, and each worktree runs its own copy. The command checks for that
+     file first: if it exists already, it writes nothing and says so, and you ask me to merge
+     the two.
    - If the global `commit-msg` doesn't run the repository's hook, or there isn't one, say that
      a local `core.hooksPath` stops the global hooks running in this repository, and ask me
      whether to set it.
