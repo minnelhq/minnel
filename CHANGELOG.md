@@ -5,9 +5,12 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.21.2] - 2026-12-15
+
 ### Changed
 - The methodology's commands table (§10) lists `/minnel:premerge` beside the six rituals, in the
-  order they run, and solo-developer discipline (§7) points to Appendix R for the re-run rules.
+  order they run, and solo-developer discipline (§7) points to the premerge skill (Appendix R)
+  for the re-run rules.
 - Version and trial detail in the methodology's subagent roster (§4) moved to the field notes, and
   its model and effort advice is split into two paragraphs.
 - The methodology opens with a map of how its sections fit, and solo product discipline (§8) has
