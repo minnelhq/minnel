@@ -45,4 +45,17 @@ Cases the wording tends to skip:
 - A new record line's format should be shown, not just named ("a dated `retro:` line" had
   no example until dad1203).
 
+- A window's end bound needs a command as its start does (2026-12-15, "before the next plan's
+  file was added"). `git log --diff-filter=A -- docs/plans/archive/` lists each archive move as
+  an add (the source path is outside the pathspec, so no rename pairs); on `docs/plans/` with
+  default rename detection the moves show as R. Plans added straight into the archive (8eee7ac)
+  and release plans also count as "the next plan".
+  "Keep rename detection on" in prose isn't enough: `-c diff.renames=false` lists the plan's
+  own archive move as the add; put `-M` in the quoted command. "Oldest" by date isn't "first
+  to reach main" when plan branches overlap; `--topo-order` doesn't fix that either.
+- Check an example built from real hashes against the repo: the retro skill's example
+  "since 3ebf668, up to daf5b3f" ran backwards (daf5b3f is 3ebf668's ancestor; 2026-12-15).
+- Check a recorded retro line's own claims: "repairs X (released in vN)" — verify with
+  `git tag --contains X --sort=v:refname | head -1` (2214645 was written as v0.10.0, is v0.6.0).
+
 Related: [[feedback-plan-ritual-defects]] item 25 (a ritual's procedure read as a program).
