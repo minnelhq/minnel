@@ -151,3 +151,11 @@ Reviewers keep the model the project's rules give them.
   (released in v0.6.0), and 146393a came from its branch's review
 - 2026-12-15 — Line lengths were measured with plain awk, which counts an em-dash as three
   columns, so lines the hook's check passes were reported as over 100.
+- 2026-12-15 — retro after 0.21.2: 3 escaped of 7 fixes since e910ec2; 1427694 repairs 2214645
+  (released in v0.6.0), 2bd722e repairs 5f6a14f (v0.17.0), and da08c7d repairs ff920cd (v0.5.0)
+  and 3d2c767 (v0.13.0); f27e67c, 146393a, f51d9f8 and 40e50ad came from their branches' reviews
+- 2026-12-15 — The retro change's example `retro:` line gave its window backwards (since
+  3ebf668, up to daf5b3f), though daf5b3f comes first; the review's re-run caught it.
+- 2026-12-15 — A retro line said 2214645 first shipped in v0.10.0, read from the first line of
+  `git tag --contains`, which sorts tags as text; `git describe --contains` gives v0.6.0. The
+  review caught it.
