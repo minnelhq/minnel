@@ -15,6 +15,8 @@ The job is to engineer a repeatable environment around the model. The model's **
 
 Everything below follows from that. The second point matters most when nothing else checks the work. Without a CI pipeline or a second reviewer, hooks and a review subagent are the checks you have. With CI, hooks move some of those checks to the moment of the edit, where the agent can still act on them.
 
+**How the sections fit.** Context architecture (§1) and plans (§3) say what lives in which file. The core loop (§2) is the working rhythm. The subagent roster (§4), the model and mode matrix (§5), hooks (§6) and solo-developer discipline (§7) supply its tools and checks, and skills and commands (§10) turn its steps into commands. Solo product discipline (§8) and sessions and git hygiene (§9) cover the work around the code, from the backlog to parallel sessions. The trust boundary (§11) is the security stance. To watch the loop run once before reading the parts, start with [the worked example](worked-example.md).
+
 > **Versioning note.** Claude Code's surface moves quickly and several features below are version-gated (forks, nested subagents, the `opusplan` setting, `.claude/rules/`). Confirm against your installed version with `claude --version` and the `/help` and `/hooks` menus before relying on any specific mechanic. The [field notes](field-notes.md) record the version-dependent detail, with when it was seen.
 
 ---
@@ -221,7 +223,13 @@ The product-owner and scrum-master roles don't vanish when you work alone; they 
 
 Four things are worth folding in. Everything else (standups on a cadence, story points, velocity, burndown) is coordination machinery you no longer need, and re-adding it as solo ritual is negative-value busywork.
 
-**Definition of Done: the highest-value import, and it matters *more* with an agent.** Claude declares victory the instant something builds unless the bar is pinned down. Keep a project-wide DoD in `.claude/rules/` (Appendix E) and per-stage acceptance criteria in the plan file, so the **Accept** stage checks against an explicit list rather than a vibe.
+The footprint is small by design: two artefacts (`docs/backlog.md` and a root `CHANGELOG.md`), one rules file (the DoD), and two habits already wired into the core loop (§2). Anything heavier rebuilds the ceremony you were right to leave behind.
+
+### Definition of Done
+
+**The highest-value import, and it matters *more* with an agent.** Claude declares victory the instant something builds unless the bar is pinned down. Keep a project-wide DoD in `.claude/rules/` (Appendix E) and per-stage acceptance criteria in the plan file, so the **Accept** stage checks against an explicit list rather than a vibe.
+
+### Backlog, changelog and releases
 
 **A backlog as a persisted, ordered file.** The value is the externalised queue, not the ceremony: priorities out of your head, and a place to point the agent at "the next thing". Keep `docs/backlog.md` (Appendix F): each item tagged type/value/effort with a one-line *why now*. Keep the prioritisation *thinking*; drop the estimation theatre.
 
@@ -247,11 +255,13 @@ The dotted edges are the rituals that read the backlog.
 
 **Close a release with a tag, and a published release where the host has them.** Tag the commit that put the release on the main branch once CI has passed on it; the next `/release` reads the commits since that tag. Where the host publishes releases, publish one from the tag with the version's changelog section as its notes, so people watching the repository hear of it. Both change shared state, so they have one owner who confirms them with the user (§9). Run `/release <version>` again once the release is merged and it proposes both (Appendix M).
 
+### Retro
+
 **The retro is the one ceremony that pays for itself, because here the process *is* the product you're tuning.** Every time you correct Claude twice for the same thing, that's a defect ticket against your configuration. `/wrap` records each session's corrections in the plan, so the retro (Appendix L) reads the whole plan's. It also counts escaped defects: `fix` commits that repair work already on the main branch before their own branch began, counted up to the next plan so each fix counts once. That number is a rough measure of what the review gate lets through, and the retro records it in the plan as a dated `retro:` line. The output is concrete: a `CLAUDE.md` line, a `.claude/rules/` entry, a hook, a subagent. Configuration that only grows turns into the dumping ground that context architecture (§1) warns about, so the retro also prunes. It proposes deleting, merging or rewriting the rules and memories the finished plan made obsolete, those that repeat each other or the Definition of Done, those naming what no longer holds, and those that contradict another scope (§1). Run it at plan boundaries, not on a calendar.
 
-**Impediment removal becomes context engineering, and the lost role tension can be bought back.** An agent's blockers are removable: missing context (→ the plan, an architecture doc, a `CLAUDE.md` gap), missing tools (→ an MCP server or permission rule), ambiguous spec (→ tighter acceptance criteria). The genuine *loss* solo is independence: you're both judge and advocate. That's when the magpie problem bites, the interesting refactor over the valuable feature. Buy the missing seat back by casting Claude as sceptic at the **Challenge** stage: "argue this isn't worth building", "find the holes in these criteria".
+### Impediments and the lost role tension
 
-The footprint is small by design: two artefacts (`docs/backlog.md` and a root `CHANGELOG.md`), one rules file (the DoD), and two habits already wired into the core loop (§2). Anything heavier rebuilds the ceremony you were right to leave behind.
+**Impediment removal becomes context engineering, and the lost role tension can be bought back.** An agent's blockers are removable: missing context (→ the plan, an architecture doc, a `CLAUDE.md` gap), missing tools (→ an MCP server or permission rule), ambiguous spec (→ tighter acceptance criteria). The genuine *loss* solo is independence: you're both judge and advocate. That's when the magpie problem bites, the interesting refactor over the valuable feature. Buy the missing seat back by casting Claude as sceptic at the **Challenge** stage: "argue this isn't worth building", "find the holes in these criteria".
 
 ---
 
