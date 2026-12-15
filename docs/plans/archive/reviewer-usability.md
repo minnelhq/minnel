@@ -232,3 +232,5 @@ Reviewers keep the model the project's rules give them.
   `/code-review` could cost more than it saves, and a cheaper model could miss findings.
 
 ## Corrections
+- 2026-12-15 — retro: 1 escaped of 4 fixes since 534b56d, up to the next plan at daf5b3f;
+  f623372 repairs e533267's small-teams audience text
