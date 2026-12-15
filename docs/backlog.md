@@ -13,6 +13,13 @@ ISO YYYY-MM-DD.
 
 ## Next
 
+### 0.21.2
+- `/minnel:retro` counts escaped fixes up to the next plan's start, and drafts its `retro:` line
+  ready to apply — fix · value M · effort L — the count runs from a plan's file to now, so a retro
+  of an older plan also counts the next plan's fixes; two retros on 2026-12-15 had to stop the
+  count at the next plan by hand. Drafting the line means a retro nobody follows up still leaves a
+  record: the omitClaudeMd plan had none until a later retro added one.
+
 ## Later / maybe
 - A paths file (for example `.claude/minnel.json`) naming the DoD, backlog, plans folder,
   active-plan pointer and changelog, read by the rituals and hooks — feat · value L · effort M —
@@ -26,9 +33,6 @@ ISO YYYY-MM-DD.
   review's findings are stored, so it has no input. Those notes don't load at start (the
   reviewer-usability plan found only their index does), so this buys note quality, not start-up
   tokens.
-- `/minnel:retro` drafts its `retro:` line ready to apply — feat · value L · effort L — the retro
-  only proposes recording its escaped-fix count, so a retro nobody follows up leaves no record: the
-  reviewer-usability plan's count was missing until a later retro recorded it.
 - Revisit `/code-review medium` before a standard review — chore · value L · effort L — it
   shipped on a narrow trial result (one defect in four pair runs, at about twice the cost);
   re-judge it once a few standard reviews here or in another project have recorded the pair's
