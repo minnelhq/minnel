@@ -9,17 +9,11 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- `docs/plans/omit-claude-md-trial.md`
+- (none — no active plan)
 
 ## Next
 
 ### 0.21.0
-- Trial `omitClaudeMd: true` on `minnel:code-reviewer` — feat · value M · effort L — every subagent
-  loads the `CLAUDE.md` files and rules of every level, most of a light review's 24k-token start;
-  the reviewer would read the project's `CLAUDE.md` and rules itself instead. Measure tokens and
-  check it still flags a broken invariant (the archived reviewer-usability plan measured the start
-  at 23,869 tokens). Every review pays this cost, so measure it before the `/code-review medium`
-  trial, which adds its cost on top.
 - Trial `/code-review medium` before a standard review — feat · value M · effort L —
   `/minnel:premerge` runs `/code-review high` only for a thorough review, the one depth the
   reviewer-usability trial covered; a standard review may gain the same, at a cost that needs

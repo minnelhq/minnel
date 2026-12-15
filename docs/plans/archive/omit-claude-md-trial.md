@@ -1,6 +1,6 @@
 # Plan: Trial `omitClaudeMd: true` on the reviewer   (approved 2026-12-15)
 
-**Status:** Stage 3 current
+**Status:** done — all three stages, 2026-12-15
 
 ## Goal
 Find whether `omitClaudeMd: true` makes `minnel:code-reviewer` cheaper to start without losing
@@ -54,13 +54,13 @@ Reviewers keep the model the project's rules give them.
 - Acceptance: four runs recorded with what each flagged; pass when B flags both breaches in both
   runs, as A does.
 
-## Stage 3 — Ship or park   [current]
-- [ ] If B saves a clear share of the start and passes Stage 2: `omitClaudeMd: true` and the
-      reading step in `plugin/agents/code-reviewer.md` and Appendix B's copy in
+## Stage 3 — Ship or park   [done 2026-12-15]
+- [x] If B saves a clear share of the start and passes Stage 2: `omitClaudeMd: true` and the
+      reading step in `plugin/agents/code-reviewer.md` and Appendix A's copy in
       `docs/appendices/subagents.md`; one sentence on what the reviewer loads, with the 2.1.271
       minimum, in the methodology; a CHANGELOG line; delete the backlog item.
-- [ ] Otherwise: move the item to Parked with the figures as its reason.
-- Acceptance: the Definition of Done's plugin item, the drift check clean on Appendix B,
+- [x] Not needed: shipped (Decisions).
+- Acceptance: the Definition of Done's plugin item, the drift check clean on Appendix A,
   `uv run zensical build --strict`, and `/minnel:premerge`.
 
 ## Deviations
@@ -71,6 +71,11 @@ Reviewers keep the model the project's rules give them.
   commit-type breach was missed by A, so it could not show a loss. Its pass criterion ("B flags
   both breaches in both runs, as A does") was met by no copy, A included, so Stage 2 judges B
   against A instead.
+- 2026-12-15 — Checks on this commit's tree, Claude Code 2.1.347: `plugin/scripts/tests/all-awks.sh`
+  ok under awk 20200816, mawk 1.3.4 and gawk 5.4.2, 410 cases each, no skip or FAIL;
+  `claude plugin validate plugin` and `claude plugin validate .` passed; `uv run zensical build
+  --strict` found no issues; the consistency hook, drift check included, was clean on every
+  edited file.
 
 ## Decisions
 - 2026-12-15 — `omitClaudeMd: true` cuts the reviewer's start by 44% — because four headless
@@ -95,5 +100,9 @@ Reviewers keep the model the project's rules give them.
   Seeded starts: A 23,280 to 23,289 tokens, C and D 14,224 to 14,256; final context A 31,591 to
   35,890, C and D 20,881 to 24,212. At low effort the reviewer reads the Definition of Done and
   rarely `CLAUDE.md`, whatever the step says.
+
+- 2026-12-15 — Ship it with D's reading step — because the start falls 44% and no seeded breach
+  the full start caught was lost; the step names `CLAUDE.md` though light reviews rarely open it,
+  since it costs nothing and may help at deeper reviews. Approved by the maintainer.
 
 ## Corrections
