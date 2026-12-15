@@ -21,7 +21,11 @@ ISO YYYY-MM-DD.
   must wait for it.
 
 ### Unscheduled
-- (none)
+- A faster `mutate.sh`: run only the mutated script's cases, and mutants in parallel — chore ·
+  value M · effort M — each mutant re-runs all of `guards.sh` (400 cases, about 24 s on a Mac,
+  most of it starting processes), one after another, so 14 mutants of `config-audit.sh` took about
+  6 minutes on 2026-12-15. `guards.sh` has no filter by script today, and each mutant already
+  gets its own copy of `plugin/`.
 
 ## Later / maybe
 - Trial `/code-review medium` before a standard review — feat · value M · effort L —
