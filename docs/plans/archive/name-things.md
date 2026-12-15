@@ -168,3 +168,4 @@ at when that's clearer ("the retro (§8)"), and falls back on these:
 ## Decisions
 
 ## Corrections
+- 2026-12-15 — retro: 1 escaped of 3 fixes since 3ebf668
