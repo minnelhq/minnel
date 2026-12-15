@@ -14,11 +14,12 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### 0.20.0
-- Live runs of `/minnel:premerge` in the desktop app, and of a thorough review in an interactive
-  session — chore · value M · effort L — 0.19.0 shipped the skill. Stage 3 of the archived
-  reviewer-usability plan asked for a desktop run, and only `claude -p` has run the thorough path,
-  where `/code-review` runs in the foreground; in a terminal it runs in the background and the skill
-  must wait for it.
+- A live run of a thorough `/minnel:premerge` in an interactive terminal session —
+  chore · value M · effort L — there `/code-review` runs in the background and the skill must wait
+  for its findings before it starts the reviewer. The desktop app ran it twice on 2026-12-15 (Claude
+  Code 2.1.345, Minnel 0.19.0, the archived retro-auto-memory plan's two reviews): `/code-review`
+  ran in the foreground, as under `claude -p`, and the report gave the reviewer's ratings beside the
+  app's own list of findings.
 
 ### Unscheduled
 - Name things instead of lettering them — debt · value M · effort M — a reader landing
