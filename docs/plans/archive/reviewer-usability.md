@@ -1,6 +1,6 @@
 # Plan: Set the reviewer apart and cut what a review costs   (approved 2026-12-15)
 
-**Status:** done — all five stages, 2026-12-15
+**Status:** done — all five stages, 2026-12-15; two live runs moved to the backlog
 
 ## Goal
 Make `minnel:code-reviewer` easy to tell apart from Claude Code's built-in `/code-review`, give it
@@ -69,16 +69,16 @@ Reviewers keep the model the project's rules give them.
   reviewer relied on in the last month is lost without a reason in Decisions; if the notes turn
   out not to be the cost, Decisions says what is, and the stage ends there.
 
-## Stage 3 — A `/minnel:review` skill   [done 2026-12-15]
+## Stage 3 — A `/minnel:premerge` skill   [done 2026-12-15]
 - [x] Decide whether Claude may run it unasked. It reports and changes nothing, like
       `/minnel:accept`, and the working agreement asks Claude to run the review before a merge,
       so the default is no `disable-model-invocation` key. Record the decision; if so, add
-      `review` to `CLAUDE_RUN_SKILLS` in the consistency hook and update the "six of its eight
+      `premerge` to `CLAUDE_RUN_SKILLS` in the consistency hook and update the "six of its eight
       skills" count — files: `.claude/hooks/docs-consistency.sh`, `docs/plugin.md`
 - [x] Write the skill: work out the range from the merge base; propose a depth with its reason;
       gather the recorded check results from the plan or PR description; start
       `minnel:code-reviewer` with them; report its duration and tokens — files:
-      `plugin/skills/review/SKILL.md`
+      `plugin/skills/premerge/SKILL.md`
 - [x] Move the procedure in the agent's description (depth, re-runs, records) into the skill, so
       the description fits on a line in `/agents`. Same edit in Appendix A — files:
       `plugin/agents/code-reviewer.md`, `docs/appendices/subagents.md`
@@ -90,7 +90,7 @@ Reviewers keep the model the project's rules give them.
       `plugin/README.md`, `README.md`, and the working agreement's review rule in the template
       and the scaffold's copy, if it names how to start the review.
 - [x] Changelog line under Unreleased.
-- Acceptance: on a sample branch, `/minnel:review` starts the reviewer on the right range at the
+- Acceptance: on a sample branch, `/minnel:premerge` starts the reviewer on the right range at the
   proposed depth and reports duration and tokens; Check E passes for the new appendix and
   Appendix A; `all-awks.sh` and both `claude plugin validate` runs pass; the strict site build
   passes; one live run in the CLI and the desktop app recorded with the Claude Code version.
@@ -102,12 +102,12 @@ Reviewers keep the model the project's rules give them.
       against `/code-review` at the matching level plus the reviewer briefed with its findings
       and told to skip its generic code checks. Compare findings and tokens.
 - [x] Decide on the figures, in Decisions. If it doesn't pay, the stage ends there.
-- [x] If it pays (for thorough reviews only; Deviations): `/minnel:review` runs `/code-review` at
+- [x] If it pays (for thorough reviews only; Deviations): `/minnel:premerge` runs `/code-review` at
       `medium` for a standard review and `high` for a thorough one, on the branch range and never
       with `--fix`, and passes its findings into the brief; a light review doesn't run it. Without
       the built-in, the reviewer does the hunt as now. The agent's prompt skips its generic code
       checks when given `/code-review` findings, in both copies — files:
-      `plugin/skills/review/SKILL.md`, the new appendix, `plugin/agents/code-reviewer.md`,
+      `plugin/skills/premerge/SKILL.md`, the new appendix, `plugin/agents/code-reviewer.md`,
       `docs/appendices/subagents.md`
 - [x] Changelog line under Unreleased, if it ships.
 - Acceptance: trial figures and the decision recorded; if it ships, one report merges the two
@@ -117,7 +117,7 @@ Reviewers keep the model the project's rules give them.
 - [x] Re-run three earlier light reviews on Sonnet 5.5 and on Haiku 5.5, with the same briefs,
       and compare their findings and tokens with the recorded runs.
 - [x] Decide on the figures, in Decisions. If neither matches, the stage ends there.
-- [x] If one matches: `/minnel:review` passes that model for a light review, unless the
+- [x] If one matches: `/minnel:premerge` passes that model for a light review, unless the
       project's working agreement names a reviewer model, which wins. Say so in the skill and
       the new appendix, and in `docs/plugin.md`.
 - [x] Changelog line under Unreleased, if it ships.
@@ -127,6 +127,18 @@ Reviewers keep the model the project's rules give them.
 ---
 
 ## Deviations
+- All five stages shipped on one branch, together with the commit-msg hook and bash-guard work
+  already on it, in place of a branch per stage: they were done in one session, and the
+  review covered them as one range.
+- The skill was renamed from `review` to `premerge` after the review below: Claude Code uses
+  `/review` as an alias of its built-in `/code-review`, so the bare name would have run the bug
+  hunt, and an Appendix R copy at `.claude/commands/review.md` would have taken it over. This
+  file uses the new name throughout, except where the Stage 3 live run quotes what ran.
+- Review of c48596f..440c06a: thorough (`effort: high`), Opus 5.5, 5 min 37 s, 139k tokens, 46
+  tool calls. No Critical; six Warnings: the name clash; `/code-review` takes a range; nothing
+  made the reviewer wait for a background `/code-review`; "only reports" against the run's
+  record; two stale stance passages in §4 and §10; and this plan's state. Five Suggestions on
+  wording and layout. All fixed in the commit after it, the Warnings with wording of my own.
 - Stage 5 also changes the reviewer-model placeholder in the template and the scaffold's copy,
   and the scaffold's default for that question: both said the reviewer runs on the main
   session's model, which no longer holds for a light review.
@@ -136,28 +148,31 @@ Reviewers keep the model the project's rules give them.
   `claude plugin validate` runs passed; `uv run zensical build --strict` passed.
 - Stage 4 ships `/code-review` for thorough reviews only, not at `medium` for standard ones: the
   trial covered two thorough reviews, and a Later item proposes a standard-review trial. The
-  skill runs it only on a review of the whole branch, since it takes a branch or PR, not a
-  commit range.
+  skill first ran it only on a review of the whole branch, on the belief that it takes a branch
+  or PR and not a commit range; the review below found the docs say it takes a range, and the
+  skill now passes the review's range.
 - Stage 4 checks, run on the tree of the Stage 4 commit with Claude Code 2.1.346: the
   consistency hook passed on every edited file, Check E included for Appendices A and R;
   `all-awks.sh` passed 375 cases under awk, mawk and gawk; both `claude plugin validate` runs
   passed; `uv run zensical build --strict` passed.
 - Stage 3 checks, run on the tree of the Stage 3 commit with Claude Code 2.1.346: the consistency
   hook (this worktree's copy, which holds the new Check E row) passed on every edited file, and
-  failed as it should on a one-word change to `plugin/skills/review/SKILL.md` alone;
+  failed as it should on a one-word change to `plugin/skills/premerge/SKILL.md` alone;
   `all-awks.sh` passed 375 cases under awk, mawk and gawk; both `claude plugin validate` runs
   passed; `uv run zensical build --strict` passed.
-- Stage 3 live run in the CLI, Claude Code 2.1.346 with `--plugin-dir ./plugin`:
-  `/minnel:review light 7dd99bc^..7dd99bc` reviewed that range at light, found no Critical or
+- Stage 3 live run in the CLI, Claude Code 2.1.346 with `--plugin-dir ./plugin`, when the skill
+  was still named `review`: `/minnel:review light 7dd99bc^..7dd99bc` reviewed that range at light, found no Critical or
   Warning, and reported 9.0 s and 34,935 tokens; the `-p` session as a whole cost $0.30 on
-  Sonnet 5.5. The desktop-app run is pending: it needs the edited copy installed as
-  `CONTRIBUTING.md` describes, which changes the maintainer's installs.
+  Sonnet 5.5. The desktop-app run, and a thorough run in an interactive session, where
+  `/code-review` runs in the background, are left to the backlog: the desktop run needs the
+  edited copy installed as `CONTRIBUTING.md` describes, which changes the maintainer's
+  installs.
 - Stage 1 checks, run on the tree of the Stage 1 commit with Claude Code 2.1.346: the consistency
   hook on the four edited files passed; `uv run zensical build --strict` passed; `all-awks.sh`
   passed 375 cases under awk, mawk and gawk; both `claude plugin validate` runs passed.
 
 ## Decisions
-- 2026-12-15 — Light reviews run on Sonnet, passed by `/minnel:review`; a working agreement's
+- 2026-12-15 — Light reviews run on Sonnet, passed by `/minnel:premerge`; a working agreement's
   reviewer model wins — because Sonnet 5.5 found every Warning the recorded runs found, with
   fewer tokens at half Opus 5.5's price per token, and Haiku 5.5 did not. Replays at effort
   `low`, Claude Code 2.1.346, each in a scratch worktree at the reviewed head, with a no-memory
@@ -191,9 +206,10 @@ Reviewers keep the model the project's rules give them.
     #22 $0.52, 102 s, 65.4k. It confirmed, re-rated or rejected each and added the Definition
     of Done findings. Pair total: $0.88 and $0.94, 1.5 to 1.8 times the reviewer alone. Skipping
     the generic checks did not cut the reviewer's own tokens.
-- 2026-12-15 — Claude may run `/minnel:review` unasked: no `disable-model-invocation` key, and
-  `review` joins `CLAUDE_RUN_SKILLS` — because it reports and changes no file, like
-  `/minnel:accept`, and the working agreement asks Claude to run the review before each merge.
+- 2026-12-15 — Claude may run `/minnel:premerge` unasked: no `disable-model-invocation` key, and
+  `premerge` joins `CLAUDE_RUN_SKILLS` — because it changes no file except the plan's record of
+  the run, and never edits a PR, much as `/minnel:accept` only reports; and the working agreement
+  asks Claude to run the review before each merge.
   It is a skill, not a ritual: the "six rituals" counts stay, and the skill count goes to nine.
 - 2026-12-15 — The appendix is R, in `skills-and-commands.md`, the next free letter.
 - 2026-12-15 — Stage 2 ends after measuring: the memory notes aren't the start-up cost — because

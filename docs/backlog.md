@@ -9,15 +9,18 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- `docs/plans/reviewer-usability.md`
+- (none — no active plan)
 
 ## Next
 
 ### Unscheduled
-- (none)
+- Live runs of `/minnel:premerge` in the desktop app, and of a thorough review in an interactive
+  session — chore — the Definition of Done asks for a desktop run, and only `claude -p`
+  has run the thorough path, where `/code-review` runs in the foreground; in a terminal it runs
+  in the background and the skill must wait for it (the archived reviewer-usability plan).
 
 ## Later / maybe
-- Trial `/code-review medium` before a standard review — feat — `/minnel:review` runs
+- Trial `/code-review medium` before a standard review — feat — `/minnel:premerge` runs
   `/code-review high` only for a thorough review, the one depth the reviewer-usability trial
   covered; a standard review may gain the same, at a cost that needs measuring.
 - Trial `omitClaudeMd: true` on `minnel:code-reviewer` — feat — every subagent loads the
