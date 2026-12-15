@@ -18,6 +18,16 @@ ISO YYYY-MM-DD.
   session — chore — Stage 3 of the archived reviewer-usability plan asked for a desktop run, and
   only `claude -p` has run the thorough path, where `/code-review` runs in the foreground; in a
   terminal it runs in the background and the skill must wait for it.
+- `/minnel:retro` consolidates memory as a dream does, but proposes each change first — feat ·
+  value M · effort M — it has two gaps. Nothing in Minnel prunes Claude Code's auto-memory folder
+  (`~/.claude/projects/<project>/memory/`, or `autoMemoryDirectory`; worktrees share one):
+  `config-audit.sh` would list it, and the retro would apply its checks and flag a `MEMORY.md` past
+  the 200-line or 25 KB load limit. The reviewer's notes get only the audit's checks: the retro
+  could also read them beside recent review reports and propose merged, corrected and pruned
+  notes, after the Managed Agents dreams job. Those notes don't load at start (reviewer-usability
+  Stage 2), so that half buys note quality, not start-up tokens. Document both in §1 and
+  Appendix L. Claude Code's own consolidation, auto-dream, is undocumented, behind a rollout flag
+  (anthropics/claude-code#112310) and deletes without asking (anthropics/claude-code#47959).
 
 ## Later / maybe
 - Trial `/code-review medium` before a standard review — feat — `/minnel:premerge` runs
@@ -32,11 +42,6 @@ ISO YYYY-MM-DD.
   fixed paths or from prose today; the plan-recovery hook already finds the pointer three ways
   (the backlog's Now section, `CLAUDE.md`'s Active plan section, `MINNEL_PLAN_POINTER`), and one
   paths file would serve it and the rituals alike.
-- A dreams-style consolidation of the reviewer's memory — feat — a pass, in `/minnel:retro` or
-  a skill of its own, that reads the notes beside recent review reports and proposes merged,
-  corrected and pruned notes, after the Managed Agents dreams job, which does this for a memory
-  store. Notes don't load at start (reviewer-usability Stage 2), so it buys note quality, not
-  start-up tokens.
 
 ## Parked (with reason)
 - (none)
