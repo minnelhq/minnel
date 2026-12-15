@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-15
+
 ### Added
 - `/minnel:premerge` (Appendix R) starts the pre-merge review at a depth sized to the change. A
   thorough review runs the built-in `/code-review high` first; a light one runs on Sonnet, unless
