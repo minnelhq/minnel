@@ -13,14 +13,6 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### 0.20.0
-- A live run of a thorough `/minnel:premerge` in an interactive terminal session —
-  chore · value M · effort L — there `/code-review` runs in the background and the skill must wait
-  for its findings before it starts the reviewer. The desktop app ran it twice on 2026-12-15 (Claude
-  Code 2.1.345, Minnel 0.19.0, the archived retro-auto-memory plan's two reviews): `/code-review`
-  ran in the foreground, as under `claude -p`, and the report gave the reviewer's ratings beside the
-  app's own list of findings.
-
 ### Unscheduled
 - (none)
 
