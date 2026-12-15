@@ -59,17 +59,17 @@ config:
 ---
 flowchart TB
   subgraph before [Before you build]
-    direction LR
     explore[Explore] --> plan[Plan] --> challenge[Challenge] --> persist[Persist plan]
     challenge -. rethink .-> plan
   end
-  subgraph build [Build]
-    direction LR
-    execute[Execute] --> review[Review] --> accept[Accept] --> status[Update status]
+  subgraph build [Build, stage by stage]
+    execute[Execute] --> accept[Accept] --> status[Update status]
+    execute -- last stage --> review[Review the final diff] --> accept
     accept -. not done .-> execute
+    status -. next stage .-> execute
   end
-  before --> build
-  build -. plan end .-> retro[Retro: config changes]
+  persist --> execute
+  status -. plan end .-> retro[Retro: config changes]
 ```
 
 | Stage | Mechanism |
@@ -182,11 +182,11 @@ One tool call meets the first two tiers in turn:
 config:
   layout: dagre
 ---
-flowchart LR
-  call[Tool call] --> guard{PreToolUse guard}
-  guard -- "exit 2: reason to Claude" --> blocked[Blocked]
-  guard -- "ask: reason to you" --> you{You}
-  guard -- no decision --> perms{Permissions}
+flowchart TB
+  call[Tool call] --> guard{{PreToolUse guard}}
+  guard -- exit 2 --> blocked[Blocked, reason to Claude]
+  guard -- ask --> you{{You}}
+  guard -- no decision --> perms{{Permissions}}
   perms -- denied --> blocked
   perms -- prompt --> you
   perms -- allowed --> run[Tool runs]
@@ -308,7 +308,8 @@ config:
 ---
 flowchart TB
   plan["/plan"] --> execute[Execute] --> accept["/accept, run by Claude"]
-  accept -. next task .-> plan
+  execute -- last stage --> premerge["/premerge"] --> accept
+  accept -. next stage .-> execute
   accept -- session ends --> wrap["/wrap records corrections"]
   wrap -- plan ends --> retro["/retro reads them"]
   retro -- release due --> triage["/triage"] --> release["/release"]
