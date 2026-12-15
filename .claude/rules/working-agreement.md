@@ -17,9 +17,9 @@ other, so keep them consistent.
 - **One plan file, status folded in.** Each plan is a sequence of Stages worked through
   in order; status (current stage, ticked steps, deviations, decisions) lives in the
   same file. After a compaction or restart, resume from the active plan.
-- **Review before merge.** Run the `minnel:code-reviewer` subagent once on the final branch diff
-  before merging to the main branch; there is no second reviewer. Re-run it only where its
-  description says. Here its "code" means the plugin and the template, and a published doc is one
+- **Review before merge.** Run the `minnel:code-reviewer` subagent with `/minnel:review` once on
+  the final branch diff before merging to the main branch; there is no second reviewer. Re-run it
+  only where that skill says. Here its "code" means the plugin and the template, and a published doc is one
   the Definition of Done's doc-site item names. Check any other fix against its finding yourself,
   and new work after the last re-run against the Definition of Done.
   Skip it for a trivial branch: one that touches nothing outside `docs/backlog.md`, `docs/plans/`

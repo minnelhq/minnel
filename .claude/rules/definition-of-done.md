@@ -24,7 +24,7 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
 0003.)
 
 - [ ] **British English throughout** — spelling, ISO `YYYY-MM-DD` dates, `£`/`€` before figures.
-- [ ] **Internal consistency** — every `§N` cross-reference and appendix letter (A–Q) touched
+- [ ] **Internal consistency** — every `§N` cross-reference and appendix letter (A–R) touched
       by the change resolves to the right target; nothing dangling or mis-lettered. When a
       number or letter moved, every reference to it moved too.
 - [ ] **No contradiction or duplication** — new guidance does not conflict with, or silently
@@ -93,7 +93,7 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       `permissions`, and any publish or deploy step is gated as the docs say (the Pages deploy
       runs on a push to `main` or a manual run on `main`, never on a pull request; ADR 0005).
 - [ ] **`minnel:code-reviewer` subagent run on the final branch diff before merge**, with no
-      Critical findings outstanding, as its description and the working agreement in
+      Critical findings outstanding, as `/minnel:review` and the working agreement in
       `.claude/rules/working-agreement.md` say (that file names a trivial branch). Until the
       branch is ready to merge, report this item as *pending*, not FAIL. Before it runs, record
       each command this list names that you ran (all-awks, the validations, the site build) with

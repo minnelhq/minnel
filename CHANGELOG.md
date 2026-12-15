@@ -5,12 +5,19 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- `/minnel:review` (Appendix R) starts the pre-merge review: it works out the branch's range,
+  proposes a depth, passes the recorded checks to `minnel:code-reviewer` and reports its tokens.
+  The consistency hook compares the skill with Appendix R.
+
 ### Changed
 - `/minnel:scaffold` and Appendix Q keep a global hooks dispatcher running: the tracked
   `commit-msg` hook is reached through a stub in `.git/hooks` instead of a local `core.hooksPath`.
 
 - `minnel:code-reviewer`'s description and the plugin docs set it apart from Claude Code's built-in
   `/code-review`: a `/code-review` run is not the pre-merge review.
+- The reviewer's re-run rules move from its description into `/minnel:review`, and the working
+  agreement in the template now starts the review with it.
 
 ### Removed
 - The bash guard no longer blocks a recursive, forced `rm`, since `rm -r` deleted as much and

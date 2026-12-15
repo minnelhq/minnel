@@ -1,6 +1,6 @@
 # Plan: Set the reviewer apart and cut what a review costs   (approved 2026-12-15)
 
-**Status:** in progress — Stage 3 of 5
+**Status:** in progress — Stage 4 of 5
 
 ## Goal
 Make `minnel:code-reviewer` easy to tell apart from Claude Code's built-in `/code-review`, give it
@@ -69,27 +69,27 @@ Reviewers keep the model the project's rules give them.
   reviewer relied on in the last month is lost without a reason in Decisions; if the notes turn
   out not to be the cost, Decisions says what is, and the stage ends there.
 
-## Stage 3 — A `/minnel:review` skill   [not started]
-- [ ] Decide whether Claude may run it unasked. It reports and changes nothing, like
+## Stage 3 — A `/minnel:review` skill   [done 2026-12-15]
+- [x] Decide whether Claude may run it unasked. It reports and changes nothing, like
       `/minnel:accept`, and the working agreement asks Claude to run the review before a merge,
       so the default is no `disable-model-invocation` key. Record the decision; if so, add
       `review` to `CLAUDE_RUN_SKILLS` in the consistency hook and update the "six of its eight
       skills" count — files: `.claude/hooks/docs-consistency.sh`, `docs/plugin.md`
-- [ ] Write the skill: work out the range from the merge base; propose a depth with its reason;
+- [x] Write the skill: work out the range from the merge base; propose a depth with its reason;
       gather the recorded check results from the plan or PR description; start
       `minnel:code-reviewer` with them; report its duration and tokens — files:
       `plugin/skills/review/SKILL.md`
-- [ ] Move the procedure in the agent's description (depth, re-runs, records) into the skill, so
+- [x] Move the procedure in the agent's description (depth, re-runs, records) into the skill, so
       the description fits on a line in `/agents`. Same edit in Appendix A — files:
       `plugin/agents/code-reviewer.md`, `docs/appendices/subagents.md`
-- [ ] A new appendix for the command, with the `add-section` skill, since letters are
+- [x] A new appendix for the command, with the `add-section` skill, since letters are
       append-only; add its Check E pair — files: `docs/appendices/skills-and-commands.md`,
       `docs/appendices/README.md`, `.claude/hooks/docs-consistency.sh`, and every A–Q range
       the skill finds
-- [ ] Name the command where the plugin's skills are listed: `docs/plugin.md`,
+- [x] Name the command where the plugin's skills are listed: `docs/plugin.md`,
       `plugin/README.md`, `README.md`, and the working agreement's review rule in the template
       and the scaffold's copy, if it names how to start the review.
-- [ ] Changelog line under Unreleased.
+- [x] Changelog line under Unreleased.
 - Acceptance: on a sample branch, `/minnel:review` starts the reviewer on the right range at the
   proposed depth and reports duration and tokens; Check E passes for the new appendix and
   Appendix A; `all-awks.sh` and both `claude plugin validate` runs pass; the strict site build
@@ -126,11 +126,26 @@ Reviewers keep the model the project's rules give them.
 ---
 
 ## Deviations
+- Stage 3 checks, run on the tree of the Stage 3 commit with Claude Code 2.1.346: the consistency
+  hook (this worktree's copy, which holds the new Check E row) passed on every edited file, and
+  failed as it should on a one-word change to `plugin/skills/review/SKILL.md` alone;
+  `all-awks.sh` passed 375 cases under awk, mawk and gawk; both `claude plugin validate` runs
+  passed; `uv run zensical build --strict` passed.
+- Stage 3 live run in the CLI, Claude Code 2.1.346 with `--plugin-dir ./plugin`:
+  `/minnel:review light 7dd99bc^..7dd99bc` reviewed that range at light, found no Critical or
+  Warning, and reported 9.0 s and 34,935 tokens; the `-p` session as a whole cost $0.30 on
+  Sonnet 5.5. The desktop-app run is pending: it needs the edited copy installed as
+  `CONTRIBUTING.md` describes, which changes the maintainer's installs.
 - Stage 1 checks, run on the tree of the Stage 1 commit with Claude Code 2.1.346: the consistency
   hook on the four edited files passed; `uv run zensical build --strict` passed; `all-awks.sh`
   passed 375 cases under awk, mawk and gawk; both `claude plugin validate` runs passed.
 
 ## Decisions
+- 2026-12-15 — Claude may run `/minnel:review` unasked: no `disable-model-invocation` key, and
+  `review` joins `CLAUDE_RUN_SKILLS` — because it reports and changes no file, like
+  `/minnel:accept`, and the working agreement asks Claude to run the review before each merge.
+  It is a skill, not a ritual: the "six rituals" counts stay, and the skill count goes to nine.
+- 2026-12-15 — The appendix is R, in `skills-and-commands.md`, the next free letter.
 - 2026-12-15 — Stage 2 ends after measuring: the memory notes aren't the start-up cost — because
   a `memory: project` subagent loads only the first 200 lines or 25 KB of its `MEMORY.md` (4.5 KB
   here) and reads the notes on demand (Claude Code docs, sub-agents and memory pages, fetched

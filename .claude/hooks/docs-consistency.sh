@@ -117,9 +117,9 @@ esac
 # Blank-line runs are squeezed on both sides. Every pair is compared on each
 # relevant edit, so a change to either side surfaces the drift. Each plugin skill
 # must also keep disable-model-invocation: true, which the docs promise, except the
-# ones Claude may run (accept per §10, doctor per docs/plugin.md), named in
+# ones Claude may run (accept per §10, doctor and review per docs/plugin.md), named in
 # CLAUDE_RUN_SKILLS.
-CLAUDE_RUN_SKILLS=" accept doctor "
+CLAUDE_RUN_SKILLS=" accept doctor review "
 fence_part() { # file marker
   if [ "$2" = whole ]; then cat "$1"; return; fi
   awk -v m="$2" '!found { if (index($0, m)) found = 1; next }
@@ -169,6 +169,7 @@ docs/appendices/skills-and-commands.md|`.claude/commands/retro.md`|-|plugin/skil
 docs/appendices/skills-and-commands.md|`.claude/commands/release.md`|-|plugin/skills/release/SKILL.md|whole|drop_skill_keys|Appendix M
 docs/appendices/skills-and-commands.md|`.claude/commands/wrap.md`|-|plugin/skills/wrap/SKILL.md|whole|drop_skill_keys|Appendix N
 docs/appendices/skills-and-commands.md|`.claude/commands/triage.md`|-|plugin/skills/triage/SKILL.md|whole|drop_skill_keys|Appendix P
+docs/appendices/skills-and-commands.md|`.claude/commands/review.md`|-|plugin/skills/review/SKILL.md|whole|drop_skill_keys|Appendix R
 templates/CLAUDE.template.md|whole|-|plugin/skills/scaffold/templates/CLAUDE.md|whole|-|CLAUDE template
 PAIRS
   for sk in "$ROOT"/plugin/skills/*/SKILL.md; do  # every plugin skill, frontmatter only

@@ -1,6 +1,6 @@
 # Methodology appendices — skills and commands
 
-Drop-in skill and command definitions for the methodology — the example skill and the six ritual commands. Companion to `../methodology.md`; the full index is in this directory's `README.md`.
+Drop-in skill and command definitions for the methodology — the example skill, the six ritual commands and the review command. Companion to `../methodology.md`; the full index is in this directory's `README.md`.
 
 ## Appendix I — example skill
 
@@ -332,4 +332,64 @@ Triage the backlog in `docs/backlog.md`. Draft only: do not edit files until I a
    names a private blocker in general terms.
 7. Present the draft as changes to the backlog, one line of reason each, followed by the
    roadmap. I choose what to apply.
+```
+
+## Appendix R — `/review` command
+
+The plugin ships this as the `review` skill, `plugin/skills/review/SKILL.md`. It starts the Appendix A reviewer, so the re-run rules live here rather than in the agent's description. Claude may run it unasked: it reports and changes no file, and the working agreement asks for the review before every merge. The skill version takes an optional depth and range (`/minnel:review thorough`), which the plugin declares with `argument-hint`.
+
+`.claude/commands/review.md`
+
+```markdown
+---
+description: Start Minnel's pre-merge review of the branch. Works out the range, proposes a depth, passes the recorded check results to the code-reviewer subagent, and reports its findings with duration and tokens. Run it before merging a branch, and to re-run the review after fixes.
+---
+
+Start the pre-merge review of this branch: the `code-reviewer` subagent, checking the branch
+against the Definition of Done. This skill only reports. Fix what the review finds as a
+separate step. Claude Code's built-in `/code-review` is a separate tool, and a run of it is
+not this review.
+
+1. **The range.** Find the main branch (`git symbolic-ref --short refs/remotes/origin/HEAD`,
+   else `main`) and the merge base with `git merge-base`. A first review covers
+   `<merge base>..HEAD`. A re-run covers only the commits since the last run:
+   `<head it reviewed>..HEAD`, from the run's record (step 7). Use a range the user named
+   instead. Name any uncommitted change: the review covers commits, so commit it first or
+   say it is left out.
+2. **Whether to run it.** Skip the review on a branch the project's working agreement names
+   as trivial, and say so. For a re-run, follow the re-run rules below; when they say no
+   re-run is due, say why and stop.
+3. **The depth.** Propose one, with its reason in one line, unless the user named one:
+   - light (effort `low`) for prose, config, docs and a release cut;
+   - standard (effort `medium`) for an ordinary code change;
+   - thorough (effort `high`, and ask the subagent for a thorough review) when the change
+     touches a hook, guard or script, security or data handling, or an invariant, or is
+     large.
+
+   When the change fits more than one, take the deepest. Tiers the project sets in its
+   working agreement or Definition of Done win over these.
+4. **The recorded checks.** Find the commands the Definition of Done names that the author
+   already ran: in the active plan's Deviations, else the PR description
+   (`gh pr view --json body`). Pass each record as written, with its result and the commit
+   it ran on, so the reviewer can cite it rather than run the command again.
+5. **Tell the user** the depth and a rough time, taken from earlier runs recorded in the plan,
+   the PR description or this session. Say when it is a guess.
+6. **Start `code-reviewer`** (`minnel:code-reviewer` when it comes from the plugin) at that
+   effort, with a model only where the project's working agreement names one for the
+   reviewer. Brief it with the range, the depth and the records, and nothing else: it reads
+   the diff and the Definition of Done itself.
+7. **Report** its findings as it grouped them (Critical, Warning, Suggestion), then its
+   duration and tokens as the subagent's result gives them. Record the run beside the
+   checks (range, depth, duration, tokens, outcome), so a re-run can start from its head.
+
+Re-run rules:
+- A fix for a Critical finding always gets a re-run.
+- Otherwise re-run at most once on a branch: after a Warning fix that changes code or
+  published docs, or after commits that aren't fixes for its findings or the reviewer's
+  memory. Skip it when the new commits would count as a trivial branch on their own, or
+  when a Warning fix to prose takes the wording its finding suggested verbatim.
+- When the report says the change needed more depth than the run gave it, re-run once on
+  the same range at the depth it names. That re-run doesn't count as the once-at-most one.
+- After the last run, check each later fix against its finding yourself, and later new work
+  against the Definition of Done.
 ```
