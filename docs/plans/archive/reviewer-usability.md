@@ -149,7 +149,7 @@ Reviewers keep the model the project's rules give them.
 - Stage 4 ships `/code-review` for thorough reviews only, not at `medium` for standard ones: the
   trial covered two thorough reviews, and a Later item proposes a standard-review trial. The
   skill first ran it only on a review of the whole branch, on the belief that it takes a branch
-  or PR and not a commit range; the review below found the docs say it takes a range, and the
+  or PR and not a commit range; the review above found the docs say it takes a range, and the
   skill now passes the review's range.
 - Stage 4 checks, run on the tree of the Stage 4 commit with Claude Code 2.1.346: the
   consistency hook passed on every edited file, Check E included for Appendices A and R;

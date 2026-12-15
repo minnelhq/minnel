@@ -8,7 +8,8 @@ versions follow SemVer.
 ### Added
 - `/minnel:premerge` (Appendix R) starts the pre-merge review at a depth sized to the change. A
   thorough review runs the built-in `/code-review high` first; a light one runs on Sonnet, unless
-  the working agreement names the reviewer's model.
+  the working agreement names the reviewer's model. The consistency hook compares the skill with
+  Appendix R.
 
 ### Changed
 - `/minnel:scaffold` and Appendix Q keep a global hooks dispatcher running: the tracked
@@ -17,12 +18,14 @@ versions follow SemVer.
   `/code-review`: a `/code-review` run is not the pre-merge review.
 - The reviewer's re-run rules move from its description into `/minnel:premerge`, and the working
   agreement in the template now starts the review with it.
-- The docs are written for solo developers and no longer name small teams as an audience: §7 and
-  §8 are written for one person.
 
 ### Removed
 - The bash guard no longer blocks a recursive, forced `rm`, since `rm -r` deleted as much and
   got through. It still blocks a force push, `DROP TABLE` and skipping git hooks.
+
+### Fixed
+- The audience line no longer names small teams, which the docs don't cover: §7 and §8 are
+  written for one person.
 
 ## [0.18.0] - 2026-12-14
 

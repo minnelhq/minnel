@@ -15,9 +15,9 @@ ISO YYYY-MM-DD.
 
 ### Unscheduled
 - Live runs of `/minnel:premerge` in the desktop app, and of a thorough review in an interactive
-  session — chore — the Definition of Done asks for a desktop run, and only `claude -p`
-  has run the thorough path, where `/code-review` runs in the foreground; in a terminal it runs
-  in the background and the skill must wait for it (the archived reviewer-usability plan).
+  session — chore — Stage 3 of the archived reviewer-usability plan asked for a desktop run, and
+  only `claude -p` has run the thorough path, where `/code-review` runs in the foreground; in a
+  terminal it runs in the background and the skill must wait for it.
 
 ## Later / maybe
 - Trial `/code-review medium` before a standard review — feat — `/minnel:premerge` runs
