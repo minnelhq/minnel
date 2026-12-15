@@ -147,3 +147,7 @@ Reviewers keep the model the project's rules give them.
 - 2026-12-15 — The trial harness read `/code-review`'s findings from ReportFindings, which a `-p`
   run doesn't call, so the first pair runs briefed the reviewer with `null`; their reviewer halves
   were re-run.
+- 2026-12-15 — retro after 0.21.1: 1 escaped of 3 fixes since e910ec2; 1427694 repairs 2214645
+  (released in v0.10.0), and 146393a came from its branch's review
+- 2026-12-15 — Line lengths were measured with plain awk, which counts an em-dash as three
+  columns, so lines the hook's check passes were reported as over 100.
