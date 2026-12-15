@@ -118,3 +118,7 @@ Reviewers keep the model the project's rules give them.
   since it costs nothing and may help at deeper reviews. Approved by the maintainer.
 
 ## Corrections
+- 2026-12-15 — retro: 0 escaped of 1 fix since 9fd2223, up to the next plan at e910ec2; c82284e
+  came from its branch's review
+- 2026-12-15 — Archiving the plan with `git mv` staged the rename, and the next commit swept it in
+  twice; split with `git reset --soft`.

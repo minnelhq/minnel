@@ -88,6 +88,7 @@ Reviewers keep the model the project's rules give them.
   is due. Checks on f27e67c: all-awks passed, 410 cases under each of awk, mawk and gawk, no
   skip; both `claude plugin validate` runs passed; `uv run zensical build --strict` found no
   issues; the consistency hook, drift check included, was clean on both changed files.
+- 2026-12-15 — Stage 3: the park step was skipped, since the trial shipped.
 
 ## Decisions
 - 2026-12-15 — Stage 1 figures, Claude Code 2.1.347, Sonnet 5.5 throughout, user settings kept.
@@ -142,3 +143,7 @@ Reviewers keep the model the project's rules give them.
   revisit it with the next standard reviews' figures.
 
 ## Corrections
+- 2026-12-15 — retro: 0 escaped of 1 fix since e910ec2; f27e67c came from its branch's review
+- 2026-12-15 — The trial harness read `/code-review`'s findings from ReportFindings, which a `-p`
+  run doesn't call, so the first pair runs briefed the reviewer with `null`; their reviewer halves
+  were re-run.

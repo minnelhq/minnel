@@ -12,7 +12,7 @@ gitignored local-only working notes may be present (not a defect), and `.claude/
 of the plugin's rituals, guards or agents. The plugin doc (`docs/plugin.md`) does not
 discuss licensing.
 
-Since `omitClaudeMd: true` (branch `chore/triage-after-0.20.0`, 2026-12-15) the reviewer starts
+Since `omitClaudeMd: true` (0.21.0) the reviewer starts
 without any `CLAUDE.md` or unconditional rule, so read `CLAUDE.md` (Invariants, Conventions: commit
 types) and `.claude/rules/working-agreement.md` yourself every review; path-scoped rules
 (DoD, house voice) load once you read a `.md`. The trial found low-effort runs skip `CLAUDE.md`
