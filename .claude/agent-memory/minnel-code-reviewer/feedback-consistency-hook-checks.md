@@ -1,6 +1,6 @@
 ---
 name: feedback-consistency-hook-checks
-description: Shapes of docs-consistency.sh's individual checks (C, D, F, G, H), its known gaps, and check-count drift
+description: Shapes of docs-consistency.sh's repo-link, date-format, last-updated, line-length and ignored-path checks, its known gaps, and check-count drift
 metadata:
   type: feedback
 ---

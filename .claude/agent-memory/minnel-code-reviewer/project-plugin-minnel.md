@@ -19,8 +19,8 @@ appendix and its plugin file is a defect class like a dangling §N.
 **How to apply:**
 - **Namespacing.** Plugin skills run as `/minnel:<name>`, agents as `minnel:<agent>`. Grep tracked
   prose for bare `/scaffold`, `/plan` etc. meant as the *plugin* skill.
-- **Drift-check blind spots.** Appendix H's example version headings and the prose around the D and
-  G skeletons are not compared (hook header limitations), so check those by hand.
+- **Drift-check blind spots.** Appendix H's example version headings and the prose around the
+  Appendix D and G skeletons are not compared (hook header limitations), so check those by hand.
   `disable-model-invocation: true` is compared within each J–N pair and by an every-skill check
   (which skills it skips, and how to mutation-test it: [[feedback-plugin-review]]); if the key
   returns to `drop_skill_keys`, an appendix losing it would pass again.

@@ -60,7 +60,7 @@
 # links to relative paths; reference-style links, absolute "/..." paths, scheme
 # links (anything with a colon), and links inside fenced code blocks are not checked.
 # (4) The drift check compares only the artefact itself: the prose the scaffold wraps around
-# the D and G skeletons, and Appendix H's example versions, are never compared.
+# the Appendix D and G skeletons, and Appendix H's example versions, are never compared.
 # (5) In a desktop-app or EnterWorktree session Claude Code runs the main checkout's copy of
 # this script, so a change to it, and to its PAIRS table, takes effect only once the main
 # checkout has it: until then a branch that renames a paired file sees "missing" drift.

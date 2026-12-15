@@ -15,8 +15,8 @@ versions follow SemVer.
   check before giving its number or letter.
 - `/minnel:plan` (Appendix J) and the plugin's hook descriptions no longer cite methodology
   section numbers, which a project using the plugin has no copy of.
-- The methodology, field notes and plugin guide name each section they cite before its number, as in
-  "the core loop (§2)".
+- The methodology, field notes and plugin guide no longer use a bare `§N` as a noun: such a
+  citation names its section first, as in "the core loop (§2)".
 
 ### Fixed
 - `config-audit.sh` counts a file's last line when it has no final newline.
