@@ -96,12 +96,13 @@ the plugin's `scripts/config-audit.sh`, which lists each configuration and memor
 each memory note over 5 KB and every path they name that no longer exists. It writes nothing and
 runs only when the retro asks, so it costs no context in other sessions. Given the folder of Claude
 Code's auto memory, which the retro passes when Claude's context names one, it audits that folder's
-notes too, and flags its `MEMORY.md` once it passes the 200 lines or 25 KB that load at session
-start. Without the plugin, copy `plugin/scripts/config-audit.sh` from this repository to
-`.claude/scripts/config-audit.sh`, keep it executable, and replace `${CLAUDE_PLUGIN_ROOT}` with
-`${CLAUDE_PROJECT_DIR}/.claude` in both places below. Claude Code's `/doctor prompt-audit` (v2.1.283
-or later) audits `CLAUDE.md`, rules, skills and commands without the retro; the retro's sweep adds
-agent memory, auto memory and what the finished plan made obsolete.
+notes too when it holds a `MEMORY.md`, and flags its `MEMORY.md` once it passes the 200 lines or 25
+KB that load at session start. Without the plugin, copy `plugin/scripts/config-audit.sh` from this
+repository to `.claude/scripts/config-audit.sh`, keep it executable, and replace
+`${CLAUDE_PLUGIN_ROOT}` with `${CLAUDE_PROJECT_DIR}/.claude` in both places below. Claude Code's
+`/doctor prompt-audit` (v2.1.283 or later) audits `CLAUDE.md`, rules, skills and commands without
+the retro; the retro's sweep adds agent memory, auto memory and what the finished plan made
+obsolete.
 
 `.claude/commands/retro.md`
 
