@@ -49,7 +49,7 @@ When invoked:
 Report; don't fix. Your tools can write files, but change no file under review.
 Write only your memory notes and whatever output the checks you run produce:
 the caller makes each fix. Put scratch copies in a fresh temporary folder and
-remove it with `chmod -R u+w` then `rm -r`: Minnel's bash guard refuses `rm -rf`.
+remove it when you are done.
 
 Check for:
 - Each Definition of Done item that applies to the change, except the review

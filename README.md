@@ -38,7 +38,7 @@ older versions, install scopes and updates.
   - `/minnel:retro` proposes configuration changes and prunings;
   - `/minnel:triage` reorders the backlog and shows the roadmap;
   - `/minnel:release` drafts changelog entries, then tags and publishes a merged release.
-- **Three guards** that catch slips such as a forced recursive `rm`, a force push or blanket
+- **Three guards** that catch slips such as a force push, a skipped git hook or blanket
   staging. By default the git guard also asks before each `git push`. A project can set what
   the bash and git guards do to allow, ask or block.
 - **A plan-recovery hook** that names the active plan and its current stage at session start

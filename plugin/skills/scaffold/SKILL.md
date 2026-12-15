@@ -50,7 +50,7 @@ Set up this project for the methodology, filled in with its conventions. The tem
       session's, which it inherits). Skip this question when the working
       agreement is in `.claude/rules/working-agreement.md`.
    10. Each guard: allow, ask or block. Defaults: blanket staging block, commits allow,
-       pushes ask, and block for the bash guard (forced recursive `rm`, force push,
+       pushes ask, and block for the bash guard (force push,
        `DROP TABLE`, `--no-verify`).
    11. The check command the plugin's check hook runs after each edit, or none. It runs before
        Claude's next step, so it must take seconds. The command gets the edited file's path in

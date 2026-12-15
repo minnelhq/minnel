@@ -9,6 +9,10 @@ versions follow SemVer.
 - `/minnel:scaffold` and Appendix Q keep a global hooks dispatcher running: the tracked
   `commit-msg` hook is reached through a stub in `.git/hooks` instead of a local `core.hooksPath`.
 
+### Removed
+- The bash guard no longer blocks a recursive, forced `rm`, since `rm -r` deleted as much and
+  got through. It still blocks a force push, `DROP TABLE` and skipping git hooks.
+
 ## [0.18.0] - 2026-12-14
 
 ### Added

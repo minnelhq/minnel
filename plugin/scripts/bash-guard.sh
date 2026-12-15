@@ -29,9 +29,6 @@ block() {
   exit 2
 }
 
-# rm with a recursive and a force flag, in any order or cluster.
-printf '%s\n' "$SEGMENTS" | grep -E '^rm ' | grep -E ' (-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)( |$)' |
-  grep -E ' (-[a-zA-Z]*f[a-zA-Z]*|--force)( |$)' > /dev/null && block "a recursive, forced rm"
 # A force push (--force, -f or a +refspec). --force-with-lease passes to the git guard's prompt.
 printf '%s\n' "$SEGMENTS" | grep -E '^git push ' |
   grep -E ' (--force|-[a-zA-Z]*f[a-zA-Z]*|\+[^ ]+)( |$)' > /dev/null && block "a force push"
