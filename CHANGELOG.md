@@ -5,9 +5,12 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-15
+
 ### Added
-- `/minnel:retro` audits Claude Code's auto-memory folder as well, and flags a `MEMORY.md` past
-  the 200 lines or 25 KB that load at session start.
+- `/minnel:retro` audits Claude Code's auto-memory folder as well, when the folder holds a
+  `MEMORY.md`, and flags a `MEMORY.md` past the 200 lines or 25 KB that load at session start.
+  The context architecture (§1) gives auto memory the same discipline as agent memory.
 
 ### Changed
 - The repository's consistency hook names its checks (the drift check, the line-length check and
@@ -21,7 +24,8 @@ versions follow SemVer.
 ### Fixed
 - `config-audit.sh` counts a file's last line when it has no final newline.
 - The plan-recovery hook counts a stage marked `[done YYYY-MM-DD]` as done, so it names the
-  next open stage as the current one instead of the finished stage.
+  next open stage as the current one instead of the finished stage. The plan skeleton
+  (Appendix D) shows the dated marker.
 
 ## [0.19.0] - 2026-12-15
 
