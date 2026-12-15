@@ -52,20 +52,21 @@ Reviewers keep the model the project's rules give them.
   a mutant fails; the script still writes nothing and exits 0.
 
 ## Stage 2 — The retro and the docs   [current]
-- [ ] The retro passes the auto-memory folder its context names, if any, reads its files with
+- [x] The retro passes the auto-memory folder its context names, if any, reads its files with
       the others, and proposes changes there like anywhere else; with no folder named it says so
       and goes on. `allowed-tools` becomes `Bash(${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh *)`
       — files: `plugin/skills/retro/SKILL.md`, Appendix L in
       `docs/appendices/skills-and-commands.md`
-- [ ] Appendix L's opening paragraph: the audit also reads the folder Claude passes
-- [ ] §1's memory paragraph: auto memory gets the same discipline; its `MEMORY.md` loads up to
+- [x] Appendix L's opening paragraph: the audit also reads the folder Claude passes
+- [x] §1's memory paragraph: auto memory gets the same discipline; its `MEMORY.md` loads up to
       200 lines or 25 KB each session; the retro audits it — files: `docs/methodology.md`
-- [ ] `plugin/README.md` and `docs/plugin.md`, where they describe the audit
-- [ ] Delete the backlog item; add an Unreleased line to `CHANGELOG.md`
+- [x] `plugin/README.md` and `docs/plugin.md`, where they describe the audit
+- [x] Delete the backlog item; add an Unreleased line to `CHANGELOG.md`
 - Acceptance: the consistency hook is clean (Check E); `claude plugin validate plugin` and
   `claude plugin validate .` pass; `uv run zensical build --strict` is clean; a live
   `/minnel:retro` run with the edited plugin lists the auto-memory folder and proposes changes
   without making them, recorded with the Claude Code version.
+- [ ] Live `/minnel:retro` run with `claude --plugin-dir ./plugin` (pending: yours to run)
 
 ---
 
@@ -88,6 +89,13 @@ Reviewers keep the model the project's rules give them.
   - not pinned, with reason: dropping `sort` (it only keeps the order stable between runs); the
     guard alone or `find`'s argument alone switched to `$MEM_ARG` (each is covered by the other:
     `find -L ""` lists nothing, and the guard stops `find` when no folder was found).
+- 2026-12-15, Stage 2 — checks on this commit: `all-awks.sh` passed 400 cases under awk
+  (20200816), mawk 1.3.4 and gawk 5.4.2; `claude plugin validate plugin` and
+  `claude plugin validate .` passed; `uv run zensical build --strict` found no issues; the
+  consistency hook was clean on each edited doc.
+- 2026-12-15, Stage 2 — the live run is left to you: a `claude -p` session started from this one
+  may run without auto memory (the memory page says a session started by another Claude Code
+  session can't turn it back on), so its context wouldn't name the folder.
 
 ## Decisions
 - 2026-12-15 — Claude passes the auto-memory folder to the audit; the script doesn't work it out

@@ -26,8 +26,8 @@ methodology's artefacts so a project can adopt them without copying files by han
   conventions and writes the project files a plugin cannot ship, filled in with them; and
   `/minnel:doctor`, which checks how the plugin is installed and wired for the project.
   `/minnel:retro` proposes additions to the project's configuration and prunings of it, starting
-  from `config-audit.sh`, a read-only script that lists each rule and memory file's length and
-  the paths they name that no longer exist.
+  from `config-audit.sh`, a read-only script that lists each rule and memory file's length,
+  Claude Code's auto memory included, and the paths they name that no longer exist.
 
 ## Install
 

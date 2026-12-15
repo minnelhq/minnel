@@ -19,16 +19,6 @@ ISO YYYY-MM-DD.
   reviewer-usability plan asked for a desktop run, and only `claude -p` has run the thorough path,
   where `/code-review` runs in the foreground; in a terminal it runs in the background and the skill
   must wait for it.
-- `/minnel:retro` consolidates memory as a dream does, but proposes each change first — feat ·
-  value M · effort M — it has two gaps. Nothing in Minnel prunes Claude Code's auto-memory folder
-  (`~/.claude/projects/<project>/memory/`, or `autoMemoryDirectory`; worktrees share one):
-  `config-audit.sh` would list it, and the retro would apply its checks and flag a `MEMORY.md` past
-  the 200-line or 25 KB load limit. The reviewer's notes get only the audit's checks: the retro
-  could also read them beside recent review reports and propose merged, corrected and pruned
-  notes, after the Managed Agents dreams job. Those notes don't load at start (reviewer-usability
-  Stage 2), so that half buys note quality, not start-up tokens. Document both in §1 and
-  Appendix L. Claude Code's own consolidation, auto-dream, is undocumented, behind a rollout flag
-  (anthropics/claude-code#112310) and deletes without asking (anthropics/claude-code#47959).
 
 ### Unscheduled
 - (none)
