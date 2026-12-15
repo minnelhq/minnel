@@ -356,8 +356,15 @@ p=$(new_proj nomark); printf '## Now\n- [r](plans/r.md)\n' > "$p/docs/backlog.md
 plan_file "$p/docs/plans/r.md" done 'not started'
 recover 'Active plan: docs/plans/r.md, at Stage 2 — step 2 [not started].' SessionStart "$p" 'a link beside the backlog; first stage not done'
 p=$(new_proj dated); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"
-plan_file "$p/docs/plans/r.md" 'done 2026-12-15' current
-recover 'at Stage 2 — step 2 [current].' SessionStart "$p" 'a dated [done YYYY-MM-DD] marker counts as done'
+plan_file "$p/docs/plans/r.md" 'done 2026-12-15' 'not started'
+recover 'at Stage 2 — step 2 [not started].' SessionStart "$p" 'a dated [done YYYY-MM-DD] marker counts as done'
+p=$(new_proj notdone); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"
+plan_file "$p/docs/plans/r.md" 'done-ish' 'not started'
+recover 'at Stage 1 — step 1 [done-ish].' SessionStart "$p" '[done-ish] is not done'
+plan_file "$p/docs/plans/r.md" 'done 2026-12-15 extra' 'not started'
+recover 'at Stage 1 — step 1 [done 2026-12-15 extra].' SessionStart "$p" 'text after the date is not a done marker'
+plan_file "$p/docs/plans/r.md" 'done -' 'not started'
+recover 'at Stage 1 — step 1 [done -].' SessionStart "$p" 'a done marker needs a digit to start its date'
 p=$(new_proj dateddone); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"; plan_file "$p/docs/plans/r.md" 'done 2026-12-15' 'done 2026-12-16'
 recover 'with every stage marked done' SessionStart "$p" 'every stage done, dated'
 p=$(new_proj alldone); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"; plan_file "$p/docs/plans/r.md" done done
