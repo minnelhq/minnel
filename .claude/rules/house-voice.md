@@ -60,4 +60,4 @@ appendix, consistency check or plan stage.
 Before committing prose, scan for: an em-dash a comma would replace, a "not X but Y", a default
 triad, an opening hedge, three same-length sentences in a row, and a spliced line far longer or
 shorter than its neighbours (reflow the paragraph). Fix what you find. In the hard-wrapped files,
-the consistency hook's Check G flags a line over 100 columns.
+the consistency hook's line-length check flags a line over 100 columns.

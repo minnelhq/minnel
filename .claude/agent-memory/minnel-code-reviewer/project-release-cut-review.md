@@ -29,7 +29,7 @@ wrong commit) reach every installer.
   says a type only *suggests* the category. A `feat` touching only
   `.claude/hooks/docs-consistency.sh` is repo plumbing (no appendix embeds that hook, and it isn't
   in the plugin's `hooks.json`), so a patch is right even though `/release` maps `feat` to minor
-  (0.7.1, Check F).
+  (0.7.1, the last-updated check).
 - **Coverage.** Diff `--stat v<prev> <branch>` and map every non-internal file to an entry: repo
   `.claude/` changes that the README describes (the `close-plan` removal in 0.6.0) slip through,
   though 0.1.0 and 0.4.0 entries counted them. 0.9.1 was clean: its `v0.9.0..HEAD` stat had

@@ -11,7 +11,7 @@ that does, in the same commit.
 
 For the bash and git guards, and `command-segments.awk`, which both read commands through:
 
-- in `docs/appendices/hooks.md`: Appendix C's intro, the guard's copy and caption (Check E
+- in `docs/appendices/hooks.md`: Appendix C's intro, the guard's copy and caption (the drift check
   compares the copy), and the Appendix Q paragraph on `--no-verify`
 - §6, §9 and §11 in `docs/methodology.md`, and Appendix O's "Guards wired" item
   (`docs/appendices/skeletons.md`)

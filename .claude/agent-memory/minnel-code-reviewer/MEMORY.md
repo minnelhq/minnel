@@ -7,16 +7,16 @@
 - [Repo-artefact defects](feedback-repo-artefact-defects.md) — ADRs, local-notes folder, retired copies, reviewer checks, scaffold templates (incl. retiring tailored copies)
 - [Reviewing the bash hooks](feedback-hook-script-review.md) — shebang and shell portability, BSD grep `\b`, testing grep, INT traps
 - [Hook gating and roots](feedback-hook-gating-review.md) — scope-gate order, fail-open cases, the worktree-session root, scope drift in describers
-- [Consistency-hook checks](feedback-consistency-hook-checks.md) — Checks C, D, F, G, H shapes, known gaps, check-count drift
+- [Consistency-hook checks](feedback-consistency-hook-checks.md) — repo-link, date-format, last-updated, line-length and ignored-path check shapes, known gaps, check-count drift
 - [Plan archiving convention](project-plan-archiving.md) — completed plans move to docs/plans/archive/; where it's documented and why generic docs/plans/ refs stay correct
 - [Doc-site (Zensical)](project-doc-site.md) — shared quick start, uv build and lock, push-to-main deploy gating, fenced links unparsed, minnelhq/minnel move
 - [Doc-site rendering](project-doc-site-rendering.md) — vendored Mermaid and CDN fallback, chart direction, native redirects, external assets, checking a render offline
 - [House voice guide](project-house-voice.md) — .claude/rules/house-voice.md: its scope; `*.md` path matching, voice-pass slips and the GitHub-vs-site heading-anchor trap
-- [Minnel plugin and Check E](project-plugin-minnel.md) — Check E blind spots, scripts without appendix copies, release lag, who I am, plugin-cannot-ship-rules
+- [Minnel plugin and the drift check](project-plugin-minnel.md) — drift-check blind spots, scripts without appendix copies, release lag, who I am, plugin-cannot-ship-rules
 - [Plugin install and update](project-plugin-install.md) — version vs SHA, update scopes, install minimums, loosening user-only skills
 - [Reviewing a release cut](project-release-cut-review.md) — release commit shape and shortened entries, bump choice, changelog coverage, tags and Release notes
 - [Review from git objects](feedback-review-from-archive.md) — shared checkout gets switched mid-review; use git archive, check merge-tree vs origin/main
-- [Reviewing the plugin and Check E](feedback-plugin-review.md) — mutation-test Check E, normalisers, skill lists, CI logs, packaging, validator warnings
+- [Reviewing the plugin and the drift check](feedback-plugin-review.md) — mutation-test the drift check, normalisers, skill lists, CI logs, packaging, validator warnings
 - [Reviewing the guards](feedback-guard-review.md) — tests-dir path and symlink escapes, git-guard decisions, hook-skipping rule, segmenter
 - [Reviewing the plugin scripts](feedback-plugin-scripts-review.md) — plan-recovery, doctor, shells and echo, all-awks
 - [Reviewing config-audit.sh](feedback-config-audit-review.md) — path-check mutants, the 5 KB note-size check's left-out mutants, MEMORY.md isn't a note

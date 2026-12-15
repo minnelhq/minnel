@@ -9,6 +9,11 @@ versions follow SemVer.
 - `/minnel:retro` audits Claude Code's auto-memory folder as well, and flags a `MEMORY.md` past
   the 200 lines or 25 KB that load at session start.
 
+### Changed
+- The repository's consistency hook names its checks (the drift check, the line-length check and
+  so on) where it lettered them A to H, and a new rule asks docs to name a section, appendix or
+  check before giving its number or letter.
+
 ### Fixed
 - `config-audit.sh` counts a file's last line when it has no final newline.
 

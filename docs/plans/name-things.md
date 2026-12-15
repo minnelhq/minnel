@@ -1,6 +1,6 @@
 # Plan: Name things instead of lettering them   (approved 2026-12-15)
 
-**Status:** in progress — Stage 2
+**Status:** in progress — Stage 3
 
 ## Goal
 A reader landing mid-page can decode every reference: a section, a consistency check, an appendix
@@ -47,12 +47,12 @@ Reviewers keep the model the project's rules give them.
 - Acceptance: the rule reads on its own to someone who hasn't seen the backlog item; no name
   clashes with an existing term (`git grep` each).
 
-## Stage 2 — The hook's checks by name
-- [ ] `docs-consistency.sh`: each section header and comment uses the name; one header comment
+## Stage 2 — The hook's checks by name   [done 2026-12-15]
+- [x] `docs-consistency.sh`: each section header and comment uses the name; one header comment
       maps names to the old letters, which released changelog entries keep. No behaviour change
-- [ ] Every mention outside the script: `house-voice.md`, `guard-changes.md`, ADR 0004 (with a
+- [x] Every mention outside the script: `house-voice.md`, `guard-changes.md`, ADR 0004 (with a
       dated amendment line), reviewer memory
-- [ ] CHANGELOG Unreleased › Changed
+- [x] CHANGELOG Unreleased › Changed
 - Acceptance: `git grep -E 'Checks? [A-H]\b'` finds only released changelog entries and archived
   plans; the hook, run on a doc of each kind, reports exactly what it did before.
 
@@ -120,6 +120,14 @@ at when that's clearer ("the retro (§8)"), and falls back on these:
   `plugin/`.
 - 2026-12-15 — the branch, `refactor/name-checks`, starts from `feat/retro-auto-memory` (PR 89,
   which carries this backlog item), to be rebased onto `main` once 89 merges.
+- 2026-12-15 — Stage 2: the hook's letter-prefixed shell names went too (`check_e` is
+  `check_drift`, `d_re` is `date_re`, and so on), since a reader of the script meets them before
+  the comments. Three letter mentions stay on purpose: the hook's header line mapping the names to
+  Checks A to H, ADR 0004's dated amendment record, and the backlog item this plan deletes.
+- 2026-12-15 — Stage 2 check: the hook from before the change and after it, run in a scratch copy
+  of this commit's tree on a doc with one fault for each Markdown check, a live plan, both sides
+  of the Appendix J pair, a `.claude/` rule and a clean doc, printed identical output and exit
+  codes, and every check fired. `sh -n` parses the new script.
 
 ## Decisions
 

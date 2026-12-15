@@ -34,7 +34,7 @@ list"), and §1's table row links to it; keep the two in step.
 - The working-agreement wording ("apply alongside these; neither scope automatically overrides
   the other, so keep them consistent") lives in this repo's `.claude/rules/working-agreement.md`
   (moved from `CLAUDE.md` 2026-12-02), `templates/CLAUDE.template.md` and the scaffold's template
-  copy (Check E pair). Grep `apply alongside` to catch a stranded copy, and check each names
+  copy (drift-check pair). Grep `apply alongside` to catch a stranded copy, and check each names
   both `~/.claude/CLAUDE.md` and `~/.claude/rules/`, as §1 does (all three did on 2026-12-02).
 - Since 2026-12-02 (branch feat/working-agreement-in-rules) §1's "Keep a Working agreement"
   paragraph lets a project keep it in `.claude/rules/working-agreement.md` (no `paths`; the memory
