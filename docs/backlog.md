@@ -21,6 +21,14 @@ ISO YYYY-MM-DD.
   must wait for it.
 
 ### Unscheduled
+- Name things instead of lettering them — debt · value M · effort M — a reader landing
+  mid-page can't decode "Check E", a bare "§8" or "reviewer-usability Stage 2". Give the
+  consistency hook's checks names and use them outside the script (about 45 mentions: the
+  changelog, reviewer memory, `house-voice.md`, ADR 0004, plans); keep § numbers and appendix
+  letters, but always after a name ("the retro (§8)"); drop § numbers from the plugin's skills
+  and agents, which adopters read without `methodology.md`; say what a plan stage found rather
+  than its number. Add the rule to `house-voice.md` first. Released changelog entries and
+  archived plans stay as records.
 - A faster `mutate.sh`: run only the mutated script's cases, and mutants in parallel — chore ·
   value M · effort M — each mutant re-runs all of `guards.sh` (400 cases, about 24 s on a Mac,
   most of it starting processes), one after another, so 14 mutants of `config-audit.sh` took about
