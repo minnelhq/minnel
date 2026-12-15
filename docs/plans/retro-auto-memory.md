@@ -1,0 +1,91 @@
+# Plan: The retro prunes Claude Code's auto memory   (approved 2026-12-15)
+
+**Status:** in progress — Stage 1 of 2
+
+## Goal
+`/minnel:retro` applies its prune checks to Claude Code's auto-memory folder as well as to the
+rules and agent memory, and proposes each change rather than making it. §1 says so.
+
+Why: auto memory writes notes to a folder outside the checkout
+(`~/.claude/projects/<project>/memory/`, or `autoMemoryDirectory`; worktrees of one repository
+share it). The first 200 lines or 25 KB of its `MEMORY.md` load in every session; topic files are
+read on demand. Nothing in Minnel prunes
+it: `config-audit.sh` lists `CLAUDE.md`, rules and agent memory only. Claude Code documents no
+consolidation command: `/memory` toggles auto memory and opens the folder, and `/doctor
+prompt-audit` doesn't cover it.
+
+Docs checked 2026-12-15 (the memory, settings-reference, env-vars, hooks and permissions pages):
+the path pattern, worktree sharing, `autoMemoryDirectory` (any settings scope, an absolute or
+`~/` path), the 200-line and 25 KB load, topic files on demand, and `autoMemoryEnabled` and
+`CLAUDE_CODE_DISABLE_AUTO_MEMORY`. How `<project>` is derived from the repository is not
+documented, and no environment variable or hook field gives the folder.
+
+## Out of scope
+- Consolidating the reviewer's notes from review reports: no report is stored (see Decisions).
+- Deriving the auto-memory folder in the script, or reading settings files for
+  `autoMemoryDirectory`.
+- Applying any prune automatically.
+- Cutting a release or raising the plugin version.
+
+## Models
+A suggestion per stage, from what each asks for; these are judgements, not measured runs.
+Reviewers keep the model the project's rules give them.
+
+| Stage | Model | Why |
+|---|---|---|
+| 1 | Opus 5.5 | A plugin script with many cases to get subtly wrong. Sonnet 5.5 if the argument handling turns out trivial. |
+| 2 | Sonnet 5.5 | A settled design in prose that must match exactly in two places (Check E). |
+
+---
+
+## Stage 1 — `config-audit.sh` reads an auto-memory folder   [current]
+- [ ] Take an optional first argument, an auto-memory folder. When it is a directory, list its
+      Markdown files (none under a `.git/` inside it) in the line counts, shown as `~/…` — files:
+      `plugin/scripts/config-audit.sh`
+- [ ] Apply the 5 KB check to its topic notes, and flag its `MEMORY.md` when it is over 200 lines
+      or 25 KB, the part that loads at start
+- [ ] Check its paths as a project file's: a relative path resolves against the project
+- [ ] A missing, empty or non-directory argument adds nothing; the script still exits 0
+- [ ] `guards.sh` cases for each behaviour; `mutate.sh` on each new line, with the mutant list in
+      Deviations — files: `plugin/scripts/tests/guards.sh`
+- Acceptance: `all-awks.sh` passes under awk, mawk and gawk; every new behaviour has a case that
+  a mutant fails; the script still writes nothing and exits 0.
+
+## Stage 2 — The retro and the docs   [not started]
+- [ ] The retro passes the auto-memory folder its context names, if any, reads its files with
+      the others, and proposes changes there like anywhere else; with no folder named it says so
+      and goes on. `allowed-tools` becomes `Bash(${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh *)`
+      — files: `plugin/skills/retro/SKILL.md`, Appendix L in
+      `docs/appendices/skills-and-commands.md`
+- [ ] Appendix L's opening paragraph: the audit also reads the folder Claude passes
+- [ ] §1's memory paragraph: auto memory gets the same discipline; its `MEMORY.md` loads up to
+      200 lines or 25 KB each session; the retro audits it — files: `docs/methodology.md`
+- [ ] `plugin/README.md` and `docs/plugin.md`, where they describe the audit
+- [ ] Delete the backlog item; add an Unreleased line to `CHANGELOG.md`
+- Acceptance: the consistency hook is clean (Check E); `claude plugin validate plugin` and
+  `claude plugin validate .` pass; `uv run zensical build --strict` is clean; a live
+  `/minnel:retro` run with the edited plugin lists the auto-memory folder and proposes changes
+  without making them, recorded with the Claude Code version.
+
+---
+
+## Deviations
+- 2026-12-15, before Stage 1 — the branch starts from `chore/backlog-retro-auto-memory`, not
+  main, since that branch isn't merged yet. Rebase onto main once it is.
+
+## Decisions
+- 2026-12-15 — Claude passes the auto-memory folder to the audit; the script doesn't work it out
+  — because how `<project>` is derived isn't documented, three settings can move the folder, and
+  no environment variable or hook field gives it. Claude's context names the folder while auto
+  memory is on: seen in the system prompt on Claude Code 2.1.347, not documented.
+- 2026-12-15 — drop the backlog item's second half, consolidating the reviewer's notes beside
+  recent review reports — because no review report is stored, only summaries in plans and pull
+  requests, and merging or pruning notes is already in the retro's checks.
+- 2026-12-15 — no new check beyond the `MEMORY.md` load limit — because the line counts, the
+  5 KB check and the dead-path check carry over. Claude Code already asks Claude to rewrite an
+  index that overflows when it writes one, so the limit catches an index that grew another way.
+- 2026-12-15 — keep the script change rather than only telling the retro to read the folder —
+  because the retro starts from the audit's output; without it the size and path checks rest on
+  Claude reading every note.
+
+## Corrections
