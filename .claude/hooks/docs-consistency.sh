@@ -2,30 +2,34 @@
 # docs-consistency.sh — PostToolUse hook (matcher: Edit|Write|MultiEdit).
 #
 # Catches, at edit time, eight defect classes the code-reviewer keeps finding by
-# hand in the product docs:
-#   A) dangling cross-references — a §N or "Appendix X" that points at no real
-#      heading (sections validated against methodology.md, appendices against
-#      docs/appendices/*.md);
-#   B) US spellings — the house style is British (-ise); a curated, exact-word
-#      list flags the unambiguous American forms;
-#   C) broken intra-repo links — a [text](path) whose target file does not exist,
-#      resolved relative to the edited file (fenced code blocks are skipped);
-#   D) non-ISO dates — the repo's date format is ISO YYYY-MM-DD, so a numeric
-#      d/m/y or m/d/y date, a slashed or unpadded y/m/d date, a written date
-#      and, on a "Last updated" line, a dotted date or a month and year are
-#      flagged (fenced code blocks skipped, as for C);
-#   E) appendix–plugin drift — each pair in the PAIRS table below must match once the
-#      intended differences are normalised away. Plugin files with no row (helper scripts
-#      the appendices only name, plugin-only scripts and skills, the tests) aren't compared;
-#   F) a stale "Last updated" line — an edited doc whose "Last updated YYYY-MM-DD"
-#      is older than today's date (backtick-fenced code blocks skipped);
-#   G) an over-long line in a hard-wrapped file — over 100 columns in CHANGELOG.md,
-#      CONTRIBUTING.md, README.md, plugin/README.md, docs/index.md,
+# hand in the product docs, one named check each (released changelog entries call
+# them Checks A to H, in this order):
+#   cross-reference check: dangling cross-references — a §N or "Appendix X" that
+#      points at no real heading (sections validated against methodology.md,
+#      appendices against docs/appendices/*.md);
+#   spelling check: US spellings — the house style is British (-ise); a curated,
+#      exact-word list flags the unambiguous American forms;
+#   repo-link check: broken intra-repo links — a [text](path) whose target file does
+#      not exist, resolved relative to the edited file (fenced code blocks skipped);
+#   date-format check: non-ISO dates — the repo's date format is ISO YYYY-MM-DD, so
+#      a numeric d/m/y or m/d/y date, a slashed or unpadded y/m/d date, a written
+#      date and, on a "Last updated" line, a dotted date or a month and year are
+#      flagged (fenced code blocks skipped, as for the repo-link check);
+#   drift check: appendix–plugin drift — each pair in the PAIRS table below must
+#      match once the intended differences are normalised away. Plugin files with
+#      no row (helper scripts the appendices only name, plugin-only scripts and
+#      skills, the tests) aren't compared;
+#   last-updated check: a stale "Last updated" line — an edited doc whose "Last
+#      updated YYYY-MM-DD" is older than today's date (backtick-fenced code blocks
+#      skipped);
+#   line-length check: an over-long line in a hard-wrapped file — over 100 columns
+#      in CHANGELOG.md, CONTRIBUTING.md, README.md, plugin/README.md, docs/index.md,
 #      docs/worked-example.md, docs/backlog.md or a live plan (backtick-fenced code
 #      blocks and table rows skipped); and
-#   H) a tracked file naming a gitignored path — a docs/... path that git ignores,
-#      or that sits in a folder git ignores. Private notes stay unnamed in tracked
-#      files, and reading the ignore rules keeps this script from naming them too.
+#   ignored-path check: a tracked file naming a gitignored path — a docs/... path
+#      that git ignores, or that sits in a folder git ignores. Private notes stay
+#      unnamed in tracked files, and reading the ignore rules keeps this script from
+#      naming them too.
 #
 # The edited file arrives as .tool_input.file_path in the JSON on stdin (the
 # field is identical for Edit, Write and MultiEdit). PostToolUse runs after the
@@ -33,14 +37,15 @@
 # feedback. Exit 0 when the file is clean or out of scope.
 #
 # Scope: docs/**/*.md (except gitignored files and docs/plans/), README.md,
-# CONTRIBUTING.md, CHANGELOG.md, templates/*.md. Check E also runs on edits
-# under plugin/ (any file type), and only Checks E, G and H run there. Only Check H
-# runs on CLAUDE.md and the Markdown under .claude/ (rules, skills, agents and the
-# reviewer's memory notes, which the reviewer writes and which are committed): quoted
-# config and tool names there trip the spelling list. docs/plans/ gets Check H on
-# any plan and Check G on a live one, since plans and meta-docs legitimately discuss
-# references that don't resolve yet. Out: LICENSE/NOTICE (intentionally American),
-# non-Markdown outside plugin/.
+# CONTRIBUTING.md, CHANGELOG.md, templates/*.md. The drift check also runs on
+# edits under plugin/ (any file type), and only the drift, line-length and
+# ignored-path checks run there. Only the ignored-path check runs on CLAUDE.md and
+# the Markdown under .claude/ (rules, skills, agents and the reviewer's memory
+# notes, which the reviewer writes and which are committed): quoted config and
+# tool names there trip the spelling list. docs/plans/ gets the ignored-path check
+# on any plan and the line-length check on a live one, since plans and meta-docs
+# legitimately discuss references that don't resolve yet. Out: LICENSE/NOTICE
+# (intentionally American), non-Markdown outside plugin/.
 #
 # Root: CLAUDE_PROJECT_DIR, unless the edited file sits in another worktree of the same
 # repository; then that worktree. A desktop-app worktree session, or one that entered a
@@ -49,19 +54,19 @@
 #
 # Known limitations: (1) runs per-file — a single batch that adds "## 11." to
 # methodology.md *and* a §11 reference elsewhere may flag the reference until
-# methodology.md's own edit lands; a re-edit clears it. (2) Check A matches the
+# methodology.md's own edit lands; a re-edit clears it. (2) The cross-reference check matches the
 # singular "Appendix X"; plural "Appendices A & C" forms are skipped (safe
-# under-flagging, not a block). (3) Check C resolves only inline [text](path)
+# under-flagging, not a block). (3) The repo-link check resolves only inline [text](path)
 # links to relative paths; reference-style links, absolute "/..." paths, scheme
 # links (anything with a colon), and links inside fenced code blocks are not checked.
-# (4) Check E compares only the artefact itself: the prose the scaffold wraps around
-# the D and G skeletons, and Appendix H's example versions, are never compared.
+# (4) The drift check compares only the artefact itself: the prose the scaffold wraps around
+# the Appendix D and G skeletons, and Appendix H's example versions, are never compared.
 # (5) In a desktop-app or EnterWorktree session Claude Code runs the main checkout's copy of
 # this script, so a change to it, and to its PAIRS table, takes effect only once the main
 # checkout has it: until then a branch that renames a paired file sees "missing" drift.
 # (6) The root switch falls back to the old skip, silently, for a file reached through a
 # symlinked path and under git older than 2.31 (no --path-format).
-# (7) Check H reads only paths with docs/ as a component (relative, ./ or ../, or
+# (7) The ignored-path check reads only paths with docs/ as a component (relative, ./ or ../, or
 # absolute); a path that doesn't pass through docs/, such as a link written from inside
 # docs/ as local/notes.md, is not checked. In a clone without the ignored folder, its bare
 # name isn't flagged: a folder-only ignore rule matches a missing path only below it.
@@ -104,7 +109,7 @@ case "$FILE" in
   *)         REL="$FILE" ;;
 esac
 
-# --- Check E: appendix–plugin drift (runs before the Markdown-only gate) ---
+# --- Drift check: appendix–plugin drift (runs before the Markdown-only gate) ---
 # Each PAIRS row: left file | left part | left normaliser | right file | right part |
 # right normaliser | label. A part is "whole" or a marker: the first fenced block after
 # the first line containing the marker. Normalisers remove the intended differences:
@@ -138,19 +143,19 @@ normalise() { # mode, stdin
     *)               cat ;;
   esac | awk 'NF || !b { print } { b = !NF }'
 }
-check_e() {
-  e_out=""
+check_drift() {
+  drift_out=""
   while IFS='|' read -r lf lp ln rf rp rn label; do
     [ -n "$lf" ] || continue
     if [ ! -f "$ROOT/$lf" ] || [ ! -f "$ROOT/$rf" ]; then
-      e_out="${e_out}  drift: ${label} — missing ${lf} or ${rf}\n"; continue
+      drift_out="${drift_out}  drift: ${label} — missing ${lf} or ${rf}\n"; continue
     fi
     left=$(fence_part "$ROOT/$lf" "$lp" | normalise "$ln")
     right=$(fence_part "$ROOT/$rf" "$rp" | normalise "$rn")
     if [ -z "$left" ] || [ -z "$right" ]; then  # a moved marker must not pass as empty == empty
-      e_out="${e_out}  drift: ${label} — nothing extracted from ${lf} or ${rf}; check the PAIRS marker\n"; continue
+      drift_out="${drift_out}  drift: ${label} — nothing extracted from ${lf} or ${rf}; check the PAIRS marker\n"; continue
     fi
-    [ "$left" = "$right" ] || e_out="${e_out}  drift: ${label} — ${lf} and ${rf} differ; change both together\n"
+    [ "$left" = "$right" ] || drift_out="${drift_out}  drift: ${label} — ${lf} and ${rf} differ; change both together\n"
   done <<'PAIRS'
 docs/appendices/subagents.md|`.claude/agents/code-reviewer.md`|-|plugin/agents/code-reviewer.md|whole|-|Appendix A
 docs/appendices/subagents.md|`.claude/agents/test-writer.md`|drop_hooks|plugin/agents/test-writer.md|whole|-|Appendix B
@@ -178,16 +183,16 @@ PAIRS
     case "$CLAUDE_RUN_SKILLS" in *" $sk_name "*) continue ;; esac
     awk 'NR == 1 && /^---$/ { fm = 1; next } fm && /^---$/ { exit } fm && /^disable-model-invocation: true$/ { found = 1 }
       END { exit !found }' "$sk" ||
-      e_out="${e_out}  drift: ${sk#"$ROOT"/} lacks disable-model-invocation: true in its frontmatter\n"
+      drift_out="${drift_out}  drift: ${sk#"$ROOT"/} lacks disable-model-invocation: true in its frontmatter\n"
   done
 }
-# --- Check G: no line over 100 columns in the hard-wrapped files ---
+# --- Line-length check: no line over 100 columns in the hard-wrapped files ---
 # These files wrap at 100 columns; swapping a sentence in without reflowing leaves a
 # spliced line far longer than its neighbours. The narrative docs keep one paragraph
 # per line, so they are out of scope. awk runs in the C locale and drops UTF-8
 # continuation bytes before measuring, so an em-dash counts as one column in every
 # awk. Backtick-fenced blocks and table rows are skipped.
-G_MAX=100
+LINE_MAX=100
 hard_wrapped() { # rel path
   case "$1" in
     docs/plans/archive/*) return 1 ;;
@@ -195,14 +200,14 @@ hard_wrapped() { # rel path
   esac
   return 1
 }
-check_g() { # prints one finding per line
-  LC_ALL=C awk -v max="$G_MAX" '
+check_line_length() { # prints one finding per line
+  LC_ALL=C awk -v max="$LINE_MAX" '
     /^[[:space:]]*```/ { f = !f; next }
     f || /^[[:space:]]*\|/ { next }
     { s = $0; gsub(/[\200-\277]/, "", s)
       if (length(s) > max) printf "  %d-column line, over %d — reflow the paragraph (line %d)\n", length(s), max, NR }' "$FILE"
 }
-# --- Check H: no tracked file names a gitignored path ---
+# --- Ignored-path check: no tracked file names a gitignored path ---
 # A path counts as ignored when git ignores it or any folder above it: git refuses to
 # answer for a path beyond a symlink (as a linked notes folder in a worktree is), but
 # answers for the link itself. Fails open without git.
@@ -213,47 +218,47 @@ ignored() { # repo-relative path
     case "$i_p" in */*) i_p=${i_p%/*} ;; *) return 1 ;; esac
   done
 }
-check_h() {
-  h_out=""
+check_ignored() {
+  ignored_out=""
   command -v git >/dev/null 2>&1 || return 0
-  h_paths=$(grep -IoE '(^|[^A-Za-z0-9_-])docs/[A-Za-z0-9_./-]*[A-Za-z0-9_-]' "$FILE" 2>/dev/null |
+  ignored_paths=$(grep -IoE '(^|[^A-Za-z0-9_-])docs/[A-Za-z0-9_./-]*[A-Za-z0-9_-]' "$FILE" 2>/dev/null |
     sed 's|^[^d]*||' | sort -u)
-  while IFS= read -r h_p; do
-    [ -n "$h_p" ] || continue
-    ignored "$h_p" &&
-      h_out="${h_out}  gitignored path named: ${h_p} — say it in general terms, or leave it out\n"
+  while IFS= read -r ignored_p; do
+    [ -n "$ignored_p" ] || continue
+    ignored "$ignored_p" &&
+      ignored_out="${ignored_out}  gitignored path named: ${ignored_p} — say it in general terms, or leave it out\n"
   done <<EOF
-$h_paths
+$ignored_paths
 EOF
 }
 
-g_findings=""
+length_findings=""
 if hard_wrapped "$REL"; then
-  g_out=$(check_g)
-  [ -z "$g_out" ] || g_findings="${g_out}\n"
+  length_out=$(check_line_length)
+  [ -z "$length_out" ] || length_findings="${length_out}\n"
 fi
 
 case "$REL" in
-  CLAUDE.md|.claude/*.md)        # only Check H runs on Claude's instructions, rules and memory
+  CLAUDE.md|.claude/*.md)        # only the ignored-path check runs on Claude's instructions, rules and memory
     command -v git >/dev/null 2>&1 && ignored "$REL" && exit 0
-    check_h
-    if [ -n "$h_out" ]; then
-      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$h_out"; } >&2
+    check_ignored
+    if [ -n "$ignored_out" ]; then
+      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$ignored_out"; } >&2
       exit 2
     fi
     exit 0 ;;
 esac
 
-e_findings=""
+drift_findings=""
 case "$REL" in
   docs/appendices/*|plugin/*|templates/CLAUDE.template.md)
-    if [ -d "$ROOT/plugin" ]; then check_e; e_findings=$e_out; fi ;;
+    if [ -d "$ROOT/plugin" ]; then check_drift; drift_findings=$drift_out; fi ;;
 esac
 case "$REL" in
-  plugin/*)                      # only Checks E, G and H apply to plugin files
-    check_h
-    if [ -n "$e_findings$g_findings$h_out" ]; then
-      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$e_findings$g_findings$h_out"; } >&2
+  plugin/*)                      # only the drift, line-length and ignored-path checks apply to plugin files
+    check_ignored
+    if [ -n "$drift_findings$length_findings$ignored_out" ]; then
+      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$drift_findings$length_findings$ignored_out"; } >&2
       exit 2
     fi
     exit 0 ;;
@@ -272,9 +277,9 @@ if command -v git >/dev/null 2>&1; then
 fi
 case "$REL" in
   docs/plans/*)                  # plans/meta-docs legitimately discuss refs that don't resolve yet
-    check_h                        # but name no ignored path, and live plans are hard-wrapped (G)
-    if [ -n "$g_findings$h_out" ]; then
-      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$g_findings$h_out"; } >&2
+    check_ignored                        # but name no ignored path, and live plans are hard-wrapped
+    if [ -n "$length_findings$ignored_out" ]; then
+      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$length_findings$ignored_out"; } >&2
       exit 2
     fi
     exit 0 ;;
@@ -284,10 +289,10 @@ case "$REL" in
   *) exit 0 ;;
 esac
 
-check_h
-findings="$e_findings$g_findings$h_out"
+check_ignored
+findings="$drift_findings$length_findings$ignored_out"
 
-# --- Check A: §N / Appendix-X cross-references resolve to real headings ---
+# --- Cross-reference check: §N / Appendix-X cross-references resolve to real headings ---
 # Sections are defined in methodology.md; appendices live in docs/appendices/*.md.
 # Each source is optional: if it can't be read, that half of the check is skipped
 # (fail-open) rather than flagging every reference.
@@ -318,7 +323,7 @@ if [ -n "$valid_appendices" ]; then
   done
 fi
 
-# --- Check B: US spellings (curated, unambiguous; exact-word match) ---
+# --- Spelling check: US spellings (curated, unambiguous; exact-word match) ---
 US='color|colors|behavior|behaviors|behavioral|center|centers|centered|organize|organizes|organized|organizing|organization|organizations|recognize|recognizes|recognized|recognizing|prioritize|prioritizes|prioritized|prioritization|summarize|summarizes|summarized|optimize|optimizes|optimized|optimization|standardize|standardized|specialize|specialized|normalize|normalized|analyze|analyzes|analyzed|customize|customized|customization|catalog|catalogs|favor|favors|honor|honors|labor|neighbor|neighbors|fulfill|fulfills|fulfillment|gray|artifact|artifacts|modeling|traveled|traveling|canceled|defense|offense'
 us_hits=$(grep -noiE "\b(${US})\b" "$FILE" 2>/dev/null || true)
 while IFS= read -r hit; do
@@ -330,14 +335,14 @@ done <<EOF
 $us_hits
 EOF
 
-# --- Check C: intra-repo markdown links resolve to existing files ---
+# --- Repo-link check: intra-repo markdown links resolve to existing files ---
 # Inline [text](path) / ![alt](path) whose target is a relative path must point at a
 # file or directory that exists, resolved against the edited file's directory. Fenced
 # code blocks are blanked first (line numbers preserved) so example links inside them
 # aren't flagged — this is what lets the docs narrate dangling-link samples safely.
 DIR=$(dirname "$FILE")
 stripped=$(awk '/^[[:space:]]*```/ { f = !f; print ""; next } { if (f) print ""; else print }' "$FILE")
-c_hits=$(printf '%s\n' "$stripped" | grep -noE '\]\([^)]*\)' 2>/dev/null || true)
+link_hits=$(printf '%s\n' "$stripped" | grep -noE '\]\([^)]*\)' 2>/dev/null || true)
 while IFS= read -r hit; do
   [ -n "$hit" ] || continue
   ln=${hit%%:*}
@@ -353,10 +358,10 @@ while IFS= read -r hit; do
   esac
   [ -e "$DIR/$target" ] || findings="${findings}  broken link '${target}' — no such file (line ${ln})\n"
 done <<EOF
-$c_hits
+$link_hits
 EOF
 
-# --- Check D: dates are ISO YYYY-MM-DD ---
+# --- Date-format check: dates are ISO YYYY-MM-DD ---
 # Any other full date is ambiguous or off-style, so flag it:
 #   - numeric day-month-year or month-day-year: with slashes and a 2- or 4-digit
 #     year (5/11/2026, 25/11/26), or with hyphens and a 4-digit year (25-11-2026);
@@ -371,33 +376,33 @@ EOF
 # 10-12-14 passes. The numeric patterns are bounded so they don't match inside an
 # ISO date, a version or a path. Known limits: month names are case-sensitive,
 # and of two dates on one line only the first is reported. $stripped (from
-# Check C) blanks fenced code blocks, and the patterns are digits and month names
+# the repo-link check) blanks fenced code blocks, and the patterns are digits and month names
 # only, so the "DD/MM/YYYY" format token never matches.
-d_months='January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec'
-d_re="(^|[^0-9A-Za-z.:/-])[0-9]{1,2}(/[0-9]{1,2}/([0-9]{4}|[0-9]{2})|-[0-9]{1,2}-[0-9]{4})(\$|[^0-9A-Za-z/-])"
-d_re="${d_re}|(^|[^0-9A-Za-z.:/-])[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}(\$|[^0-9/])"
-d_re="${d_re}|(^|[^0-9A-Za-z.:/-])[0-9]{4}-([0-9]-[0-9]{1,2}|[0-9]{2}-[0-9])(\$|[^0-9])"
-d_re="${d_re}|(^|[^0-9A-Za-z])[0-9]{1,2}(st|nd|rd|th)? (${d_months})\.?,? [0-9]{4}"
-d_re="${d_re}|(^|[^A-Za-z])(${d_months})\.? [0-9]{1,2}(st|nd|rd|th)?,? [0-9]{4}"
-d_re="${d_re}|Last updated ([0-9]{1,2}\.[0-9]{1,2}\.([0-9]{4}|[0-9]{2})(\$|[^0-9])|(${d_months})\.?,? [0-9]{4})"
-d_hits=$(printf '%s\n' "$stripped" | grep -noE "$d_re" 2>/dev/null || true)
+date_months='January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec'
+date_re="(^|[^0-9A-Za-z.:/-])[0-9]{1,2}(/[0-9]{1,2}/([0-9]{4}|[0-9]{2})|-[0-9]{1,2}-[0-9]{4})(\$|[^0-9A-Za-z/-])"
+date_re="${date_re}|(^|[^0-9A-Za-z.:/-])[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}(\$|[^0-9/])"
+date_re="${date_re}|(^|[^0-9A-Za-z.:/-])[0-9]{4}-([0-9]-[0-9]{1,2}|[0-9]{2}-[0-9])(\$|[^0-9])"
+date_re="${date_re}|(^|[^0-9A-Za-z])[0-9]{1,2}(st|nd|rd|th)? (${date_months})\.?,? [0-9]{4}"
+date_re="${date_re}|(^|[^A-Za-z])(${date_months})\.? [0-9]{1,2}(st|nd|rd|th)?,? [0-9]{4}"
+date_re="${date_re}|Last updated ([0-9]{1,2}\.[0-9]{1,2}\.([0-9]{4}|[0-9]{2})(\$|[^0-9])|(${date_months})\.?,? [0-9]{4})"
+date_hits=$(printf '%s\n' "$stripped" | grep -noE "$date_re" 2>/dev/null || true)
 while IFS= read -r hit; do
   [ -n "$hit" ] || continue
   ln=${hit%%:*}
   date=$(printf '%s' "${hit#*:}" | sed -e 's/^Last updated //' -e 's/^[^0-9A-Za-z]*//' -e 's/[^0-9A-Za-z]*$//')
   findings="${findings}  non-ISO date '${date}' — use YYYY-MM-DD (line ${ln})\n"
 done <<EOF
-$d_hits
+$date_hits
 EOF
 
-# --- Check F: an edited doc's "Last updated" date is today's ---
+# --- Last-updated check: an edited doc's "Last updated" date is today's ---
 # The narrative docs carry "Last updated YYYY-MM-DD" in their subtitle; editing one
 # without moving the date has slipped past review more than once. ISO dates sort as
 # strings, so the older of two sorts first. $stripped skips backtick-fenced blocks
 # (not ~~~ fences or inline code). A date ahead of the local clock passes, since a doc
 # dated in a later timezone can be. The finding says a spelling-only edit may keep it.
 today=$(date +%Y-%m-%d)
-f_hits=$(printf '%s\n' "$stripped" | grep -noE 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2}' 2>/dev/null || true)
+updated_hits=$(printf '%s\n' "$stripped" | grep -noE 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2}' 2>/dev/null || true)
 while IFS= read -r hit; do
   [ -n "$hit" ] || continue
   ln=${hit%%:*}
@@ -407,14 +412,14 @@ while IFS= read -r hit; do
   [ "$oldest" = "$date" ] || continue
   findings="${findings}  stale 'Last updated ${date}' — move it to ${today}, unless the edit only fixed spelling (line ${ln})\n"
 done <<EOF
-$f_hits
+$updated_hits
 EOF
 
 if [ -n "$findings" ]; then
   {
     echo "docs-consistency: issues in ${REL}:"
     printf '%b' "$findings"
-    echo "Fix these, or proceed if a flag is a false positive. § refs must resolve to methodology.md sections, Appendix refs to docs/appendices/ headings, and [text](path) links to existing files; prose is British English; dates are ISO YYYY-MM-DD, and an edited doc's \"Last updated\" line is today's; appendix copies match the plugin files they ship as; hard-wrapped files stay within ${G_MAX} columns; no tracked file names a gitignored path."
+    echo "Fix these, or proceed if a flag is a false positive. § refs must resolve to methodology.md sections, Appendix refs to docs/appendices/ headings, and [text](path) links to existing files; prose is British English; dates are ISO YYYY-MM-DD, and an edited doc's \"Last updated\" line is today's; appendix copies match the plugin files they ship as; hard-wrapped files stay within ${LINE_MAX} columns; no tracked file names a gitignored path."
   } >&2
   exit 2
 fi

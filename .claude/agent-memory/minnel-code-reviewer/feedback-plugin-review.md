@@ -1,35 +1,34 @@
 ---
 name: feedback-plugin-review
-description: How to review the Minnel plugin (plugin/, .claude-plugin/) and the consistency hook's Check E that pins it to the appendices — test by mutation, not by reading
+description: How to review the Minnel plugin (plugin/, .claude-plugin/) and the consistency hook's drift check that pins it to the appendices — test by mutation, not by reading
 metadata:
   type: feedback
 ---
 
-The plugin's artefacts are pinned to the appendices by Check E in
-`.claude/hooks/docs-consistency.sh` (see [[project-plugin-minnel]], [[feedback-hook-script-review]]).
-The DoD's Plugin and hook-safety items list the commands to run and the quoting rule; this file
-covers how to probe Check E and the packaging around the scripts. Probes for the guards are in
-[[feedback-guard-review]], for the other plugin scripts in [[feedback-plugin-scripts-review]], and
-for the Appendix Q hook in [[feedback-commit-msg-review]].
+The plugin's artefacts are pinned to the appendices by the drift check in
+`.claude/hooks/docs-consistency.sh` (see [[project-plugin-minnel]],
+[[feedback-hook-script-review]]). The DoD's Plugin and hook-safety items list the commands to run
+and the quoting rule; this file covers how to probe the drift check and the packaging around the
+scripts. Probes for the guards are in [[feedback-guard-review]], for the other plugin scripts in
+[[feedback-plugin-scripts-review]], and for the Appendix Q hook in [[feedback-commit-msg-review]].
 
-- **Mutation-test Check E in a scratch copy, never by reading the awk.** Extract the branch with
-  `git archive` into a fresh `mktemp -d` folder, `git init` there so the check-ignore gate works,
-  mutate one side, and pipe a synthetic payload into the hook under `dash` with
-  `CLAUDE_PROJECT_DIR` set to the copy; expect exit 2. Cases: an extra frontmatter key on the
-  plugin side, a body line on either side, a key added after B's `hooks:` block, a blank line
-  inside that block (must stay 0), a skill outside `CLAUDE_RUN_SKILLS` losing
-  `disable-model-invocation: true`.
+- **Mutation-test the drift check in a scratch copy, never by reading the awk.** Extract the branch
+  with `git archive` into a fresh `mktemp -d` folder, `git init` there so the check-ignore gate
+  works, mutate one side, and pipe a synthetic payload into the hook under `dash` with
+  `CLAUDE_PROJECT_DIR` set to the copy; expect exit 2. Cases: an extra frontmatter key on the plugin
+  side, a body line on either side, a key added after B's `hooks:` block, a blank line inside that
+  block (must stay 0), a skill outside `CLAUDE_RUN_SKILLS` losing `disable-model-invocation: true`.
 - **Normalisers should be one-sided and deny-list shaped.** One that keeps only allow-listed
   fields, or runs on both sides, hides drift. Ask which side a new one runs on and what it would
   hide. The plugin-side settings normaliser is marker-bounded: code between the markers is
-  invisible to Check E, so read that block by eye.
-- **Hard-coded skill lists drift.** Prefer a glob over `plugin/skills/*/SKILL.md`, and check
-  "every plugin skill" wording against what a loop covers. Since the 0.13.0 branch (2026-12-02)
-  the every-skill check skips the skills named in `CLAUDE_RUN_SKILLS` (`accept` and `doctor`, which
+  invisible to the drift check, so read that block by eye.
+- **Hard-coded skill lists drift.** Prefer a glob over `plugin/skills/*/SKILL.md`, and check "every
+  plugin skill" wording against what a loop covers. Since the 0.13.0 branch (2026-12-02) the
+  every-skill check skips the skills named in `CLAUDE_RUN_SKILLS` (`accept` and `doctor`, which
   Claude may run; doctor isn't in §10, so prose saying "the ones §10 lets Claude run" or "except
-  `/accept`" under-counts): check that list against §10, `docs/plugin.md`, the changelog line and
-  the skills' frontmatter, and that a skill left off it
-  still fails when it loses the key.
+  `/accept`" under-counts): check that list against skills and commands (§10), `docs/plugin.md`, the
+  changelog line and the skills' frontmatter, and that a skill left off it still fails when it loses
+  the key.
 - **Guards CI (`.github/workflows/guards.yml`).** Read the job logs (`gh run view --job <id> --log`),
   not the tick: the awk check step should print `mawk …` / `GNU Awk …` and the tests 0 `FAIL`.
   Older mawk (20200120) is untested, and lacks `{n,m}` and `[[:class:]]`; re-grep for them if the
@@ -49,5 +48,5 @@ for the Appendix Q hook in [[feedback-commit-msg-review]].
 **Why:** the plugin's correctness lives in shell and awk that prose review misses; the defects
 found so far (normalisers hiding drift, guard path escapes, unquoted plugin root) were only
 visible by executing edge cases.
-**How to apply:** any diff touching `plugin/`, `.claude-plugin/`, Check E, a paired appendix, or
-`.github/workflows/guards.yml`.
+**How to apply:** any diff touching `plugin/`, `.claude-plugin/`, the drift check, a paired
+appendix, or `.github/workflows/guards.yml`.

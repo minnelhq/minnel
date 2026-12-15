@@ -11,10 +11,10 @@ that does, in the same commit.
 
 For the bash and git guards, and `command-segments.awk`, which both read commands through:
 
-- in `docs/appendices/hooks.md`: Appendix C's intro, the guard's copy and caption (Check E
+- in `docs/appendices/hooks.md`: Appendix C's intro, the guard's copy and caption (the drift check
   compares the copy), and the Appendix Q paragraph on `--no-verify`
-- §6, §9 and §11 in `docs/methodology.md`, and Appendix O's "Guards wired" item
-  (`docs/appendices/skeletons.md`)
+- hooks (§6), sessions and git hygiene (§9) and the trust boundary (§11) in
+  `docs/methodology.md`, and Appendix O's "Guards wired" item (`docs/appendices/skeletons.md`)
 - `docs/plugin.md`'s guard items under "Install this plugin", `plugin/README.md` and the
   README's guards entry
 - the scaffold's guard question (`plugin/skills/scaffold/SKILL.md`), and the descriptions in
@@ -22,9 +22,10 @@ For the bash and git guards, and `command-segments.awk`, which both read command
   `.claude-plugin/marketplace.json`
 
 For the test-directory guard: Appendix B's `test-writer` definition
-(`docs/appendices/subagents.md`), the `test-writer` row in §4's roster, §6's subagent-hook
-paragraph and `docs/plugin.md`'s test-directory guard item (both list the directories),
-`plugin/README.md`'s guards bullet and the description in `plugin/hooks/hooks.json`.
+(`docs/appendices/subagents.md`), the `test-writer` row in the subagent roster (§4), the
+subagent-hook paragraph in hooks (§6) and `docs/plugin.md`'s test-directory guard item (both list
+the directories), `plugin/README.md`'s guards bullet and the description in
+`plugin/hooks/hooks.json`.
 
 Then grep for the guard's stance as well as its name, since the prose often paraphrases it
 ("destructive commands", "blanket staging", "test directories").

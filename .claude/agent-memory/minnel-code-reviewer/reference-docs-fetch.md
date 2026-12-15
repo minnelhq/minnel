@@ -21,14 +21,14 @@ Both doc sites return Markdown when the page path ends in `.md` (worked with pla
   flags and behaviour, e.g. `### plugin update` → "Which scope the command updates").
   `plugins-reference.md` (no slash) is the manifest/variables reference, not the CLI.
 
-- Subagents: `https://code.claude.com/docs/en/sub-agents.md` (`### Choose a model`); model
-  config: `https://code.claude.com/docs/en/model-config.md` (env-var table, `opusplan`). On
-  2026-12-09 they said: the model comes from the first of the Agent tool's per-invocation
-  `model` (an alias only, not a full ID or `inherit`), the definition's `model` (including
-  `inherit`), `CLAUDE_CODE_SUBAGENT_MODEL`, the main conversation's. So the env var does nothing
-  for a `model: inherit` agent such as the reviewer, unless `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`.
-  An inheriting subagent takes the model the session is using when it starts (model-config,
-  `/model` switch paragraph); what that is under `opusplan` is inferred, not stated. §4 said
+- Subagents: `https://code.claude.com/docs/en/sub-agents.md` (`### Choose a model`); model config:
+  `https://code.claude.com/docs/en/model-config.md` (env-var table, `opusplan`). On 2026-12-09 they
+  said: the model comes from the first of the Agent tool's per-invocation `model` (an alias only,
+  not a full ID or `inherit`), the definition's `model` (including `inherit`),
+  `CLAUDE_CODE_SUBAGENT_MODEL`, the main conversation's. So the env var does nothing for a `model:
+  inherit` agent such as the reviewer, unless `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`. An inheriting
+  subagent takes the model the session is using when it starts (model-config, `/model` switch
+  paragraph); what that is under `opusplan` is inferred, not stated. The subagent roster (§4) said
   "set `CLAUDE_CODE_SUBAGENT_MODEL` for one run" until 2026-12-09, when it moved to the
   per-invocation alias; flag the env var if it comes back as a way to change the reviewer.
 
@@ -41,4 +41,5 @@ Both doc sites return Markdown when the page path ends in `.md` (worked with pla
   and a project skill or command takes a bundled skill's name. So a skill or command named
   `review` collides with the `/code-review` alias: check any new skill name against commands.md.
 
-Save fetched pages in the scratchpad and grep them there. Re-fetch rather than trusting the IDs above: §5's example IDs go stale with each model release.
+Save fetched pages in the scratchpad and grep them there. Re-fetch rather than trusting the IDs
+above: the model and mode matrix's (§5) example IDs go stale with each model release.

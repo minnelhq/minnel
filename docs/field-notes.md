@@ -1,12 +1,12 @@
 # Field notes
 
-*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-12.*
+*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-15.*
 
 The [methodology](methodology.md) states the practice. These notes hold the detail that changes with Claude Code's version, and the step-by-step procedures the methodology points to. Claude Code moves quickly, so check a note against your installed version (`claude --version`) and the [Claude Code docs](https://code.claude.com/docs/en/overview) before relying on it.
 
 ## Context and memory
 
-These support §1.
+These support context architecture (§1).
 
 ### User rules with a paths list
 
@@ -22,7 +22,7 @@ Observed on v2.1.332 (2026-12-02). A session in a worktree writes a subagent's `
 
 ## Models
 
-These support §4 and §5.
+These support the subagent roster (§4) and the model and mode matrix (§5).
 
 ### A subagent's model and effort
 
@@ -47,7 +47,7 @@ Recorded 2026-06-19, updated 2026-11-24. The model aliases are `opus`, `sonnet`,
 
 ## Hooks
 
-These support §6.
+These support hooks (§6).
 
 ### Hooks in a worktree
 
@@ -55,7 +55,7 @@ Recorded 2026-12-02. In a worktree session (one the desktop app starts, or one t
 
 ## Worktrees and sessions
 
-These support §9.
+These support sessions and git hygiene (§9).
 
 ### Worktree defaults
 
@@ -78,7 +78,7 @@ Recorded 2026-11-22. `git worktree list` shows which branch each checkout holds,
 3. Commit there.
 4. Only then `git restore` the shared checkout. It discards the originals, so run it only after the comparison passes.
 
-Each step needs approval, as §11 describes.
+Each step needs approval, as the trust boundary (§11) describes.
 
 ### Session recap
 

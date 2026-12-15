@@ -1,5 +1,5 @@
 #!/bin/sh
-# SessionStart and PreCompact hook for plan recovery (§3): names the active plan and its current
+# SessionStart and PreCompact hook for plan recovery: names the active plan and its current
 # stage, so picking the work up after a compaction or a restart doesn't rest on the model choosing
 # to re-read the plan.
 #
@@ -45,7 +45,7 @@ fi
 pointer() {
   awk -v whole="$2" '
     function plan(s) {
-      # The first plan path on the line, skipping a README: the pointer may live there (§3).
+      # The first plan path on the line, skipping a README: the pointer may live there.
       while (match(s, /(docs\/)?plans\/[A-Za-z0-9._-]+\.md/)) {
         p = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
         if (p !~ /\/README\.md$/) return p

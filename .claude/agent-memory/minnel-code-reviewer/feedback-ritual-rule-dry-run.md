@@ -38,7 +38,7 @@ Cases the wording tends to skip:
   pre-branch once CLAUDE.md's reflow is skipped); only the body and the made-stale clause
   settle it as caught.
 - Where the result is recorded: a count line in a section whose skeleton defines it as
-  something else (Corrections = what you corrected Claude on; Check E pair in
+  something else (Corrections = what you corrected Claude on; drift-check pair in
   `docs/appendices/skeletons.md` and the scaffold's `plans-README.md`).
 - The window: check the author's dry-run window is the one the rule picks (the body used
   v0.15.1 while the rule's no-plan fallback would pick v0.16.0).
