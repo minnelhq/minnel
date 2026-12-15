@@ -9,6 +9,8 @@ versions follow SemVer.
 - `minnel:code-reviewer` starts without `CLAUDE.md` files (`omitClaudeMd`, Claude Code 2.1.271 or
   later), cutting a light review's start by about 44%; it reads the project's Definition of Done
   itself, and your user-level `CLAUDE.md` and unconditional rules no longer reach it at start.
+- `/minnel:premerge` runs Claude Code's `/code-review medium` before a standard review, as it runs
+  `/code-review high` before a thorough one, and the reviewer judges its findings.
 
 ## [0.20.0] - 2026-12-15
 

@@ -13,12 +13,6 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### 0.21.0
-- Trial `/code-review medium` before a standard review — feat · value M · effort L —
-  `/minnel:premerge` runs `/code-review high` only for a thorough review, the one depth the
-  reviewer-usability trial covered; a standard review may gain the same, at a cost that needs
-  measuring.
-
 ## Later / maybe
 - A paths file (for example `.claude/minnel.json`) naming the DoD, backlog, plans folder,
   active-plan pointer and changelog, read by the rituals and hooks — feat · value L · effort M —
