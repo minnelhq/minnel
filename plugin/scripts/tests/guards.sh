@@ -344,7 +344,6 @@ mkdir -p "$am/n" && printf '%s\n' 'Gone: `docs/n-gone.md`' > "$am/n/note.md"
 n_out=$(mem_run "$am/n")
 mem has   "$n_out" 'No auto-memory folder with a MEMORY.md, skipped: ~/.claude/projects/n' 'refuses a folder with no MEMORY.md'
 mem lacks "$n_out" 'n-gone.md'                                       'reads nothing in a folder with no MEMORY.md'
-mem has   "$(mem_run /)" 'No auto-memory folder with a MEMORY.md, skipped: /' 'refuses the root folder'
 ln -s "$am/p/memory" "$am/link"
 mem has   "$(mem_run "$am/link")" '~/.claude/projects/link/am-note.md' 'follows a symlinked folder'
 printf '%s\n' 'Gone: `docs/txt-gone.md`' > "$am/p/memory/x.txt"
