@@ -1,6 +1,6 @@
 # Plan: Trial `/code-review medium` before a standard review   (approved 2026-12-15)
 
-**Status:** Stage 2 current
+**Status:** Stage 3 current
 
 ## Goal
 Find whether a standard review gains from Claude Code's `/code-review medium` run before
@@ -44,15 +44,15 @@ Reviewers keep the model the project's rules give them.
       the arms disagree on its known bug. Remove the scratch worktrees afterwards.
 - Acceptance: every run's figures and findings in Decisions, with the Claude Code version.
 
-## Stage 2 — Judge the findings and decide   [current]
-- [ ] For each finding: real or not, against the branch's code and its later fix; whether each arm
+## Stage 2 — Judge the findings and decide   [done]
+- [x] For each finding: real or not, against the branch's code and its later fix; whether each arm
       found each branch's known bug.
-- [ ] Ship when the pair finds a real bug the reviewer alone misses, on at least one branch, at no
+- [x] Ship when the pair finds a real bug the reviewer alone misses, on at least one branch, at no
       more than about twice the reviewer alone's cost. Park otherwise, with the figures.
 - Acceptance: a decision in Decisions, with the findings behind it.
 
-## Stage 3 — Ship or park   [not started]
-- [ ] If it ships: `plugin/skills/premerge/SKILL.md` step 6 and Appendix R's copy in
+## Stage 3 — Ship or park   [current]
+- [x] If it ships: `plugin/skills/premerge/SKILL.md` step 6 and Appendix R's copy in
       `docs/appendices/skills-and-commands.md` run `/code-review medium` for a standard review;
       any doc that says only a thorough review runs it changes too (grep the stance); a CHANGELOG
       line; delete the backlog item.
@@ -74,6 +74,10 @@ Reviewers keep the model the project's rules give them.
   (tests, lint, types) by the trial's tool list, and said so; both arms alike.
 - 2026-12-15 — Stage 1: the arms disagreed on part of the HTML branch's known fix (the quote of a
   plain original), so it had a second run of each arm.
+- 2026-12-15 — Stage 3 checks on be5b9b9: `plugin/scripts/tests/all-awks.sh` passed, 410 cases
+  under each of awk, mawk and gawk, no skip; `claude plugin validate plugin` and
+  `claude plugin validate .` passed (Claude Code 2.1.347); `uv run zensical build --strict` found
+  no issues; the consistency hook, drift check included, was clean on every changed file.
 
 ## Decisions
 - 2026-12-15 — Stage 1 figures, Claude Code 2.1.347, Sonnet 5.5 throughout, user settings kept.
@@ -119,5 +123,12 @@ Reviewers keep the model the project's rules give them.
   (the reviewer: Warning, then Suggestion), pictures dropped without `html_body` and CRLF; the
   reviewer rejected an undercount in `_within_limit`. The missing changelog line is real: the
   project's main branch still has none for the change.
+- 2026-12-15 — Stage 2: ship, approved by the maintainer. The criterion is met, narrowly: the
+  pair found a real defect the reviewer alone missed (a plain original quoted as `>` lines, which
+  the later fix repaired) in one of four pair runs, at 1.87 to 1.99 times the reviewer alone's
+  cost. It also raised a missing test the later fix added in both pictures runs, where the
+  reviewer alone raised it in neither, and the reviewer alone caught stale ADR wording once that
+  the pair missed. Neither arm found the pictures branch's main bug. Marginal: a later retro may
+  revisit it with the next standard reviews' figures.
 
 ## Corrections
