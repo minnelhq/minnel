@@ -9,6 +9,9 @@ versions follow SemVer.
 - `/minnel:scaffold` and Appendix Q keep a global hooks dispatcher running: the tracked
   `commit-msg` hook is reached through a stub in `.git/hooks` instead of a local `core.hooksPath`.
 
+- `minnel:code-reviewer`'s description and the plugin docs set it apart from Claude Code's built-in
+  `/code-review`: a `/code-review` run is not the pre-merge review.
+
 ### Removed
 - The bash guard no longer blocks a recursive, forced `rm`, since `rm -r` deleted as much and
   got through. It still blocks a force push, `DROP TABLE` and skipping git hooks.

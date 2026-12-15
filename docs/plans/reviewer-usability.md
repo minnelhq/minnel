@@ -1,6 +1,6 @@
 # Plan: Set the reviewer apart and cut what a review costs   (approved 2026-12-15)
 
-**Status:** not started — Stage 1 of 5
+**Status:** in progress — Stage 2 of 5
 
 ## Goal
 Make `minnel:code-reviewer` easy to tell apart from Claude Code's built-in `/code-review`, give it
@@ -38,16 +38,16 @@ Reviewers keep the model the project's rules give them.
 
 ---
 
-## Stage 1 — Set the reviewer apart from `/code-review`   [not started]
-- [ ] Open the agent's description with what only it does, a pre-merge review against the
+## Stage 1 — Set the reviewer apart from `/code-review`   [done 2026-12-15]
+- [x] Open the agent's description with what only it does, a pre-merge review against the
       Definition of Done, in place of "Expert code review specialist", and say a bug hunt is
       `/code-review`'s job. Same edit in Appendix A's copy — files:
       `plugin/agents/code-reviewer.md`, `docs/appendices/subagents.md`
-- [ ] A short paragraph in `docs/plugin.md` on when to use the reviewer and when the built-in
+- [x] A short paragraph in `docs/plugin.md` on when to use the reviewer and when the built-in
       `/code-review`, saying a `/code-review` run is not the pre-merge review. Name
       `/engineering:code-review` there too, once its plugin is confirmed public; otherwise say
       other plugins may add a `/code-review` of their own — files: `docs/plugin.md`
-- [ ] Changelog line under Unreleased — files: `CHANGELOG.md`
+- [x] Changelog line under Unreleased — files: `CHANGELOG.md`
 - Acceptance: the description's first sentence says what sets the reviewer apart; Check E passes
   for Appendix A; the consistency hook passes on `docs/plugin.md`; the strict site build passes.
 
@@ -125,8 +125,13 @@ Reviewers keep the model the project's rules give them.
 ---
 
 ## Deviations
+- Stage 1 checks, run on the tree of the Stage 1 commit with Claude Code 2.1.346: the consistency
+  hook on the four edited files passed; `uv run zensical build --strict` passed; `all-awks.sh`
+  passed 375 cases under awk, mawk and gawk; both `claude plugin validate` runs passed.
 
 ## Decisions
+- 2026-12-15 — Name `/engineering:code-review` in `docs/plugin.md` — because its plugin is public:
+  `anthropics/knowledge-work-plugins`, Apache-2.0, plugin name `engineering`, version 1.2.1.
 - 2026-12-15 — Keep the agent's name — because a rename orphans adopters' reviewer memory and
   breaks the working agreements that cite it; Stage 1 and Stage 3 separate the two reviewers
   instead.
