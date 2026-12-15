@@ -1,6 +1,6 @@
 # Plan: Name things instead of lettering them   (approved 2026-12-15)
 
-**Status:** in progress — Stage 4
+**Status:** in progress — Stage 5
 
 ## Goal
 A reader landing mid-page can decode every reference: a section, a consistency check, an appendix
@@ -63,13 +63,13 @@ Reviewers keep the model the project's rules give them.
 - Acceptance: `git grep '§' -- plugin` finds nothing but the icon; the drift check is clean on
   Appendix J; `all-awks.sh` and both `claude plugin validate` runs pass.
 
-## Stage 4 — Narrative docs name before they number
-- [ ] Each bare `§N` in `methodology.md`, `field-notes.md`, `worked-example.md`, `plugin.md`,
+## Stage 4 — Narrative docs name before they number   [done 2026-12-15]
+- [x] Each bare `§N` in `methodology.md`, `field-notes.md`, `worked-example.md`, `plugin.md`,
       `README.md`, `docs/index.md`, the appendices' prose, `CLAUDE.md`, `.claude/rules/`, the
       `add-section` skill and reviewer memory gains its name; `LICENSE §6` stays
-- [ ] The `add-section` skill says to update a section's name wherever it is cited when the
+- [x] The `add-section` skill says to update a section's name wherever it is cited when the
       section is retitled
-- [ ] CHANGELOG Unreleased › Changed
+- [x] CHANGELOG Unreleased › Changed
 - Acceptance: every remaining `§N` follows a name or is exempt, checked by hand from a grep; the
   section-reference check passes on each edited doc; `uv run zensical build --strict` is clean.
 
@@ -136,6 +136,14 @@ at when that's clearer ("the retro (§8)"), and falls back on these:
   cases under each of awk 20200816, mawk 1.3.4 and gawk 5.4.2, no skip (1 min 38 s);
   `claude plugin validate plugin` and `claude plugin validate .` passed; the consistency hook is
   clean on Appendix J and the plan skill.
+- 2026-12-15 — Stage 4: a parenthesised `(§N)` or `(see §N)` after the words it points from
+  counts as a pointer and stays; only a `§N` standing as a noun gained its name. That left 6 lines
+  in `methodology.md`, 3 in `plugin.md`, 5 in `field-notes.md`, 1 in Appendix O, 2 in
+  `guard-changes.md` and about 45 in reviewer memory; `README.md`, `docs/index.md`,
+  `worked-example.md`, `CLAUDE.md` and the working agreement had none. Left as written: quoted
+  examples of a bare `§N`, `LICENSE §6`, the hook comment on its own `§11` syntax, and ADR bodies.
+- 2026-12-15 — Stage 4 checks, on this commit: the consistency hook is clean on every edited doc;
+  `uv run zensical build --strict` found no issues.
 
 ## Decisions
 

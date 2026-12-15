@@ -190,7 +190,7 @@ All notable, user-facing changes. Format: Keep a Changelog; versions follow SemV
 
 ## Appendix O — security checklist
 
-Run when you add a tool, plugin or MCP server, change permissions, or before you distribute — not every task. Each item is the actionable form of a thread in §11.
+Run when you add a tool, plugin or MCP server, change permissions, or before you distribute — not every task. Each item is the actionable form of a thread in the trust boundary (§11).
 
 - [ ] **Secrets** — none in tracked files, `CLAUDE.md`, or pasted context; keys in environment / OS keychain / secret manager; `.gitignore` and the gitignored local-notes convention cover private material; `/security-review` clean on the diff, and the `code-reviewer` finds no secrets or personal data in the diff or commit messages.
 - [ ] **Least privilege** — each subagent's `tools` list is the minimum it needs; permission mode is `acceptEdits` on a branch or worktree, not `bypassPermissions`; deny rules cover the paths and commands that must never run; Bash sandboxing in force where available.

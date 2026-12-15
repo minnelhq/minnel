@@ -18,6 +18,9 @@ stale count ("sixteen") or range ("A–R"), so those are on you.
   letter. Never renumber or re-letter to keep things tidy — the number/letter is an
   identifier, not a sort key (ADR 0001). An appendix goes in its thematic file under
   `docs/appendices/`; its letter need not match the file order.
+- **Names travel with numbers.** Docs cite a section by name before its number ("the core
+  loop (§2)"; `.claude/rules/name-before-number.md`). When you retitle a section or appendix,
+  `git grep` its `§N` or letter and update the name beside each hit: no check catches a stale name.
 - Sections live in `docs/methodology.md` (before the appendices pointer at the end);
   appendices live in `docs/appendices/*.md`, grouped by type, indexed by `docs/appendices/README.md`.
 
