@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.21.1] - 2026-12-15
+
 ### Fixed
 - `/minnel:wrap` offers to commit a plan's archive move next, since the move is staged at once and
   a later commit would otherwise sweep it in.
