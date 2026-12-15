@@ -8,7 +8,9 @@ commit-msg.sh for the scaffold's commit-msg hook, guards.sh for everything else.
 
     caught    a case failed, so the suite covers the line
     survived  every case passed: nothing pins what OLD did
-    timeout   the suite ran past the time limit; counted as caught, since it didn't pass
+    timeout   the suite ran past the time limit: unknown, since a slow run under load times out
+              too. Re-run it with MINNEL_MUTATE_JOBS=1 or a larger MINNEL_MUTATE_TIMEOUT; one
+              that still times out makes a script hang, so list it as caught (timeout)
 
 For a mutant of scripts/<name>.sh, guards.sh runs only that script's cases
 (MINNEL_GUARDS_ONLY=<name>.sh); any other FILE gets the whole suite. Mutants run in parallel,
@@ -24,8 +26,8 @@ that run, so a typo doesn't wait behind it.
 Usage: plugin/scripts/tests/mutate.sh FILE OLD NEW [OLD NEW]...
   FILE is relative to plugin/ (scripts/check-hook.sh). OLD and NEW are fixed strings, not
   patterns, and OLD must appear exactly once in FILE. NEW may be empty, to delete OLD.
-Exits 0 when every mutant is caught, 1 when one survives, 2 on a usage error, an OLD that
-doesn't appear exactly once, or a suite that fails unchanged; 130 when interrupted.
+Exits 0 when every mutant is caught, 1 when one survives or times out, 2 on a usage error, an
+OLD that doesn't appear exactly once, or a suite that fails unchanged; 130 when interrupted.
 Python 3.11 or later, standard library only; the suites need what they always need (bash, jq,
 git).
 """
@@ -219,7 +221,10 @@ def main(argv: list[str]) -> int:
         print(f"{len(mutants)} mutants: {counts['caught']} caught, {counts['survived']} survived,"
               f" {counts['timeout']} timed out; {round(time.monotonic() - started)} s,"
               f" {jobs} at a time, {cases}")
-        return 1 if counts["survived"] else 0
+        if counts["timeout"]:
+            print("A timeout isn't a catch: re-run those mutants with MINNEL_MUTATE_JOBS=1 or a"
+                  " larger MINNEL_MUTATE_TIMEOUT.")
+        return 1 if counts["survived"] or counts["timeout"] else 0
     except KeyboardInterrupt:
         runner.stop_all()
         return 130
