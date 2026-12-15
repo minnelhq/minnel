@@ -18,8 +18,10 @@
 #
 # An optional argument names Claude Code's auto-memory folder (~/.claude/projects/<project>/memory/
 # or autoMemoryDirectory). How <project> is derived isn't documented and nothing exports the
-# folder, so Claude passes the one its context names. Its Markdown files, none under a .git/ in
-# it, join the line counts and the 5 KB check, and their paths are checked as a project file's.
+# folder, so Claude passes the one its context names. A folder without a MEMORY.md is skipped
+# with one line, so a wrong argument (/, ~/, the projects/ folder above it) isn't walked whole.
+# Its Markdown files, none under a .git/ in it, join the line counts and the 5 KB check, and
+# their paths are checked as a project file's.
 # Its MEMORY.md is flagged when it passes what loads at session start: 200 lines or 25 KB (taken
 # as 25,000 bytes, since the docs don't say 1,000 or 1,024).
 #
@@ -42,7 +44,7 @@ MEM_ARG=${1:-}
 case "$MEM_ARG" in \~/*) MEM_ARG="${HOME:-}/${MEM_ARG#??}" ;; esac   # a quoted ~/ path
 while [ "${MEM_ARG%/}" != "$MEM_ARG" ] && [ "$MEM_ARG" != / ]; do MEM_ARG=${MEM_ARG%/}; done
 MEM_DIR=
-[ -n "$MEM_ARG" ] && [ -d "$MEM_ARG" ] && MEM_DIR=$MEM_ARG
+[ -n "$MEM_ARG" ] && [ -d "$MEM_ARG" ] && [ -f "$MEM_ARG/MEMORY.md" ] && MEM_DIR=$MEM_ARG
 
 list_files() { # scope dir-or-file ... — prints "scope<TAB>path" for each Markdown file
   scope=$1; shift
@@ -130,14 +132,12 @@ if [ -n "$big" ]; then printf '%s\n' "$big"; else echo "  none"; fi
 if [ -n "$MEM_DIR" ]; then
   echo "Auto-memory index past what loads (200 lines or 25 KB):"
   idx="$MEM_DIR/MEMORY.md"
-  if [ -f "$idx" ]; then
-    lines=$(awk 'END { print NR }' "$idx"); bytes=$(wc -c < "$idx" | tr -d ' ')
-    if [ "$lines" -gt 200 ] || [ "$bytes" -gt 25000 ]; then
-      printf '  %s  (%s lines, %s bytes)\n' "$(show "$idx")" "$lines" "$bytes"
-    else echo "  none"; fi
+  lines=$(awk 'END { print NR }' "$idx"); bytes=$(wc -c < "$idx" | tr -d ' ')
+  if [ "$lines" -gt 200 ] || [ "$bytes" -gt 25000 ]; then
+    printf '  %s  (%s lines, %s bytes)\n' "$(show "$idx")" "$lines" "$bytes"
   else echo "  none"; fi
 elif [ -n "$MEM_ARG" ]; then
-  printf 'Auto-memory folder not found, skipped: %s\n' "$(show "$MEM_ARG")"
+  printf 'No auto-memory folder with a MEMORY.md, skipped: %s\n' "$(show "$MEM_ARG")"
 fi
 
 exists() { # scope file path — true when the path resolves

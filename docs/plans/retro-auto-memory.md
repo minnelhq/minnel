@@ -105,6 +105,12 @@ Reviewers keep the model the project's rules give them.
   out survived: `find -L` → `find`, `*.md` dropped, the `/` guard removed; the 201-line index
   with no final newline counted as 200); 3 Suggestions (bound the folder argument, duplicate
   listing on overlap, a folder named `-…`). Reviewer: 4 min 52 s, 92,625 tokens.
+- 2026-12-15 — review fixes: a folder without a `MEMORY.md` is refused with one line ("No
+  auto-memory folder with a MEMORY.md, skipped: <path>"), which bounds a wrong argument such as
+  `/` or `~/`; cases for a symlinked folder, a non-Markdown file and `/`. Mutants: `find -L` →
+  `find`, `*.md` dropped and the `/` guard removed are caught; dropping the `MEMORY.md` check
+  makes the `/` case walk the whole filesystem, so the suite never passes (caught by hanging;
+  stopped by hand).
 
 ## Decisions
 - 2026-12-15 — Claude passes the auto-memory folder to the audit; the script doesn't work it out

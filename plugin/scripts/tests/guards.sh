@@ -340,18 +340,26 @@ mem has   "$q_out" '  ~/.claude/projects/q/MEMORY.md  (150 lines, 30000 bytes)' 
 mem lacks "$q_out" 'KB  ~/.claude/projects/q/MEMORY.md'              'skips the auto-memory index in the 5 KB check'
 mkdir -p "$am/u" && awk 'BEGIN { for (i = 1; i <= 201; i++) printf "%s%s", (i > 1 ? "\n" : ""), "- a line" }' > "$am/u/MEMORY.md"
 mem has   "$(mem_run "$am/u")" '  ~/.claude/projects/u/MEMORY.md  (201 lines,' 'counts an index'"'"'s unterminated last line'
-mkdir -p "$am/n"
-mem lacks "$(mem_run "$am/n")" 'No such file'                        'a folder with no MEMORY.md'
+mkdir -p "$am/n" && printf '%s\n' 'Gone: `docs/n-gone.md`' > "$am/n/note.md"
+n_out=$(mem_run "$am/n")
+mem has   "$n_out" 'No auto-memory folder with a MEMORY.md, skipped: ~/.claude/projects/n' 'refuses a folder with no MEMORY.md'
+mem lacks "$n_out" 'n-gone.md'                                       'reads nothing in a folder with no MEMORY.md'
+mem has   "$(mem_run /)" 'No auto-memory folder with a MEMORY.md, skipped: /' 'refuses the root folder'
+ln -s "$am/p/memory" "$am/link"
+mem has   "$(mem_run "$am/link")" '~/.claude/projects/link/am-note.md' 'follows a symlinked folder'
+printf '%s\n' 'Gone: `docs/txt-gone.md`' > "$am/p/memory/x.txt"
+txt_out=$(mem_run "$am/p/memory")
+mem lacks "$txt_out" 'x.txt'                                         'lists only Markdown files'
 mem has   "$(mem_run "$am/e")" 'Auto-memory index past what loads (200 lines or 25 KB):
   none'                                                                'an index at 200 lines and 25,000 bytes is not over'
 mem has   "$(mem_run "$am/q/")" '  ~/.claude/projects/q/MEMORY.md  (150' 'a trailing slash on the folder'
 mem has   "$(mem_run '~/.claude/projects/e')" '~/.claude/projects/e/MEMORY.md' 'a quoted ~/ folder'
-mem has   "$(mem_run "$am/none")" 'Auto-memory folder not found, skipped: ~/.claude/projects/none' 'names a folder that is not there'
+mem has   "$(mem_run "$am/none")" 'No auto-memory folder with a MEMORY.md, skipped: ~/.claude/projects/none' 'names a folder that is not there'
 none_out=$(mem_run "$am/none"); none_rc=$?
 mem lacks "$none_out" 'Auto-memory index'                            'no index check without a folder'
 [ "$none_rc" = 0 ] && echo "ok   config-audit.sh  exits 0 with a missing folder" || { echo "FAIL config-audit.sh  exits 0 with a missing folder: got $none_rc"; fail=1; }
 file_out=$(mem_run "$am/p/memory/am-note.md")
-mem has   "$file_out" 'Auto-memory folder not found, skipped:'      'a file is not a folder'
+mem has   "$file_out" 'No auto-memory folder with a MEMORY.md, skipped:' 'a file is not a folder'
 mem lacks "$file_out" '  ~/.claude/projects/p/memory/am-note.md'      'a file passed as the folder is not listed'
 mem has   "$(mem_run '')" 'Paths that no longer exist:'               'an empty argument is no argument'
 mem lacks "$(mem_run '')" 'Auto-memory'                               'an empty argument adds nothing'
