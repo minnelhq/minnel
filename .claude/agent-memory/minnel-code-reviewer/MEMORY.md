@@ -1,7 +1,7 @@
 - [Repo shape and review focus](project-repo-shape.md) — what this repo is and the load-bearing invariants to check every review
 - [Changelog defects](feedback-changelog-defects.md) — over-claims, status lines, category
 - [Claim-consistency defects](feedback-claim-consistency-defects.md) — pointers, paths, counts, reconciliations, Claude Code claims, diagrams, DoD rule placement; why and how to apply
-- [Carrier-drift defects](feedback-carrier-drift-defects.md) — review-cadence carriers and guard stance prose drifting apart
+- [Carrier-drift defects](feedback-carrier-drift-defects.md) — review-cadence, guard-stance and reviewer-model carriers drifting apart
 - [Plan and ritual defects](feedback-plan-ritual-defects.md) — convention scope, backlog invariants and reorders, acceptance greps, procedures as programs
 - [Prose-pass defects](feedback-prose-pass-defects.md) — rebound pronouns, one-way doors, front-page compression, splices
 - [Repo-artefact defects](feedback-repo-artefact-defects.md) — ADRs, local-notes folder, retired copies, reviewer checks, scaffold templates (incl. retiring tailored copies)
@@ -25,6 +25,6 @@
 - [Reviewing the update notice](feedback-update-check-review.md) — update-check.sh mutations, test races, notice vs doctor source, docs facts
 - [Reviewing the commit-msg hook](feedback-commit-msg-review.md) — real commits, Husky's sh -e, merge titles, signing, config isolation
 - [Memory-scope precedence and loading](project-memory-scope-precedence.md) — §1 table loading column and no-precedence note, working agreement in CLAUDE.md or a rules file
-- [Fetching docs as Markdown](reference-docs-fetch.md) — curl URLs for Claude Code commands, plugin CLI, hooks, subagent model precedence, models
+- [Fetching docs as Markdown](reference-docs-fetch.md) — curl URLs for Claude Code commands, plugin CLI, hooks, subagent model precedence, models, /code-review and name clashes
 - [Dry-running a ritual's git rule](feedback-ritual-rule-dry-run.md) — re-apply a commit-classifying step; insertions, mixed blame, merge style, self-reference
 - [Session-concurrency guidance](project-session-concurrency-guidance.md) — §9/§11 shared-checkout, approval; field notes on .worktreeinclude and agent memory lost with a worktree

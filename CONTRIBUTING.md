@@ -36,7 +36,7 @@ guards. Remove the install, marketplace and folder afterwards.
 The Markdown has no build or test step. The `PostToolUse`
 [consistency hook](.claude/hooks/docs-consistency.sh), a script Claude Code runs after each edit,
 flags US spellings, full dates not in ISO `YYYY-MM-DD`, broken intra-repo links, and dangling §
-cross-references and appendix letters (A–Q). It also flags a stale "Last updated" line, an
+cross-references and appendix letters (A–R). It also flags a stale "Last updated" line, an
 appendix that has drifted from the plugin file it ships as, a line over 100 columns in a
 hard-wrapped file such as this one or `CHANGELOG.md`, and a `docs/` path that git ignores, so
 private notes stay unnamed. Review covers the rest.

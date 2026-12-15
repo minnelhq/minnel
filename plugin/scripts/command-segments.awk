@@ -5,9 +5,8 @@
 # - A heredoc's body and a # comment are data, so they are skipped.
 # - ; & | ( ) { } ` and a newline end a command; find's -exec, -execdir, -ok and -okdir start one.
 # - Shell keywords (if, then, do, !, coproc, ...), VAR=value words and wrappers (sudo, env, xargs,
-#   timeout, ...) before rm or git are dropped, a path is stripped from rm and git, and git's
-#   global options are dropped, so "sudo /bin/rm -rf d" reads "rm -rf d" and "git -C d push"
-#   reads "git push".
+#   timeout, ...) before git are dropped, a path is stripped from the command, and git's global
+#   options are dropped, so "sudo /usr/bin/git -C d push" reads "git push".
 # It reads text, not a shell. A variable, an alias, a command inside sh -c '...' or eval, and
 # a script fed to a shell as a heredoc all get past it.
 { text = text $0 "\n" }
@@ -101,7 +100,7 @@ function emit(line,    t, k, i, j, cmd, rest) {
   i = 1
   while (i <= k && (t[i] ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || t[i] ~ /^(if|then|else|elif|do|while|until|coproc|!)$/)) i++
   if (i <= k && base(t[i]) ~ /^(sudo|doas|env|command|builtin|exec|nohup|nice|ionice|time|timeout|stdbuf|xargs)$/)
-    while (i <= k && base(t[i]) !~ /^(rm|git)$/) i++
+    while (i <= k && base(t[i]) != "git") i++
   if (i > k) return
   cmd = base(t[i++])
   if (cmd == "git")

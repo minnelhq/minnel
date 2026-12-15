@@ -1,6 +1,6 @@
 # ADR 0004 — Ship the methodology as a plugin from this repository
 
-**Status:** accepted   **Date:** 2026-11-23   **Amended:** 2026-11-23 (the git guard's settings; the `rm` match; this repo runs the plugin; raise the version only in the release commit); 2026-11-25 (settings for staging and the bash guard; the scaffold asks for conventions; the commit-msg tests); 2026-12-02 (`/minnel:accept` drops the key, since §10's test is now side effects and timing)
+**Status:** accepted   **Date:** 2026-11-23   **Amended:** 2026-11-23 (the git guard's settings; the `rm` match; this repo runs the plugin; raise the version only in the release commit); 2026-11-25 (settings for staging and the bash guard; the scaffold asks for conventions; the commit-msg tests); 2026-12-02 (`/minnel:accept` drops the key, since §10's test is now side effects and timing); 2026-12-15 (the bash guard drops its rm rule)
 
 ## Context
 Adopting the methodology meant copying its drop-in artefacts (Appendices A–O) into a project.
@@ -88,7 +88,9 @@ Ship the plugin, **Minnel**, from this repository.
   command starts. It is a tripwire for slips, not a sandbox, and it will still block some
   legitimate clean-ups; the message tells the user to run the command themselves. Revisiting the
   default is on the backlog. (Amended: the guard first matched `rm -rf` anywhere in the text, so a
-  `grep` pattern or a commit message tripped it, and `rm -fr` got past.)
+  `grep` pattern or a commit message tripped it, and `rm -fr` got past.) (Amended 2026-12-15:
+  the rule was dropped. It matched the `rm -rf` habit, not the deletion: `rm -r`,
+  `find -delete` or a script removed as much and got through.)
 - `test-writer`, the bash and git guards, and the scaffold ship without the use the other pieces
   have had in this repo, so they go against the "Recommended sequencing" advice in the packaging
   doc. The doc says which pieces have had less use. (Amended: the guards have run here since this

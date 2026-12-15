@@ -10,9 +10,9 @@ lives in the skeletons file, with its kind.
 - **[skeletons.md](skeletons.md)** — D plan file, E Definition of Done, F backlog, G ADR,
   H changelog, O security checklist
 - **[skills-and-commands.md](skills-and-commands.md)** — I example skill, J /plan, K /accept,
-  L /retro, M /release, N /wrap, P /triage
+  L /retro, M /release, N /wrap, P /triage, R /premerge
 
-The plugin in `plugin/` ships Appendices A and B, the Appendix C guards, J–N and P, and its
+The plugin in `plugin/` ships Appendices A and B, the Appendix C guards, J–N, P and R, and its
 `/minnel:scaffold` skill writes D–H into a project (see
 [Minnel as a plugin](../plugin.md)). It ships the Appendix Q hook beside the scaffold's
 templates. I and O stay as documentation.

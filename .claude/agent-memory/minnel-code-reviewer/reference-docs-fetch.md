@@ -32,4 +32,13 @@ Both doc sites return Markdown when the page path ends in `.md` (worked with pla
   "set `CLAUDE_CODE_SUBAGENT_MODEL` for one run" until 2026-12-09, when it moved to the
   per-invocation alias; flag the env var if it comes back as a way to change the reviewer.
 
+- `/code-review`: `https://code.claude.com/docs/en/code-review-local.md`; name clashes in
+  `skills.md` ("Resolve skills that share a name", "How a skill gets its command name"). On
+  2026-12-15 (2.1.347): `/code-review` is a bundled skill, `/review` its alias; its target can be a
+  PR, branch, path or a git revision range; in a terminal it runs as a background subagent, in the
+  desktop app it reports through `ReportFindings`; on Opus 5.5 below `max` it hides nits and
+  pre-existing bugs. A plugin skill also gets its bare `/name` unless another command holds it,
+  and a project skill or command takes a bundled skill's name. So a skill or command named
+  `review` collides with the `/code-review` alias: check any new skill name against commands.md.
+
 Save fetched pages in the scratchpad and grep them there. Re-fetch rather than trusting the IDs above: §5's example IDs go stale with each model release.

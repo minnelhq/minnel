@@ -1,6 +1,6 @@
 # Built with Zensical, which reads this MkDocs-format config as-is (ADR 0003).
 site_name: Minnel
-site_description: A file-first Claude Code operating model for solo developers and small teams.
+site_description: A file-first Claude Code operating model for solo developers.
 repo_url: https://github.com/minnelhq/minnel
 repo_name: minnelhq/minnel
 

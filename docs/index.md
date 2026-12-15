@@ -1,7 +1,7 @@
 # Minnel
 
 A file-first way of working with [Claude Code](https://code.claude.com/docs/en/overview), for
-experienced solo developers and small teams.
+experienced solo developers.
 
 Long Claude Code sessions lose things. Compaction, which summarises a long conversation to free
 context, can drop the plan. A restart forgets what was decided, and a rule in `CLAUDE.md` holds

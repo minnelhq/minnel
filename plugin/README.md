@@ -9,7 +9,7 @@ methodology's artefacts so a project can adopt them without copying files by han
 - Two subagents: `minnel:code-reviewer`, which reviews a branch's final diff before merge and
   reports findings without fixing them, and `minnel:test-writer`, which writes behaviour-driven
   tests.
-- Three guard hooks: `bash-guard` (forced recursive `rm`, force push, `DROP TABLE`, skipping
+- Three guard hooks: `bash-guard` (force push, `DROP TABLE`, skipping
   git hooks with `--no-verify`), `git-guard` (blanket staging, `git commit -a` included; by
   default it also asks before each push) and a test-directory guard for `test-writer`. They
   catch slips, not a determined command. A project can set what the bash and git guards do to
@@ -20,8 +20,9 @@ methodology's artefacts so a project can adopt them without copying files by han
   command, shows Claude a failure, and says when the check passes again.
 - An update notice at startup when a newer release is out. `MINNEL_UPDATE_CHECK=off` turns it
   off.
-- Eight skills: the rituals `/minnel:plan`, `/minnel:accept`, `/minnel:retro`, `/minnel:release`,
-  `/minnel:wrap` and `/minnel:triage`; `/minnel:scaffold`, which asks for the project's
+- Nine skills: the rituals `/minnel:plan`, `/minnel:accept`, `/minnel:retro`, `/minnel:release`,
+  `/minnel:wrap` and `/minnel:triage`; `/minnel:premerge`, which starts `minnel:code-reviewer` on
+  the branch at a depth sized to the change; `/minnel:scaffold`, which asks for the project's
   conventions and writes the project files a plugin cannot ship, filled in with them; and
   `/minnel:doctor`, which checks how the plugin is installed and wired for the project.
   `/minnel:retro` proposes additions to the project's configuration and prunings of it, starting

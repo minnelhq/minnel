@@ -99,23 +99,17 @@ check ask git-guard.sh "$(bash_call 'git commit -am x')"   'git commit -am, stag
 check 0 git-guard.sh  "$(bash_call 'git commit -am x')"    'git commit -am, staging allow' MINNEL_GIT_GUARD_STAGING=allow
 check ask git-guard.sh "$(bash_call 'git add -A && git push')" 'git add -A then push, staging allow' MINNEL_GIT_GUARD_STAGING=allow
 
-check 2 bash-guard.sh "$(bash_call 'rm -rf /tmp/x')"       'rm -rf'
+check 0 bash-guard.sh "$(bash_call 'rm -rf /tmp/x')"       'rm -rf: the guard has no rm rule'
 check 2 bash-guard.sh "$(bash_call 'git push --force')"    'git push --force'
 check 0 bash-guard.sh "$(bash_call 'ls -la')"              'ls -la'
-# rm's flags in any order, and rm behind a wrapper, a path or -exec.
-check 2 bash-guard.sh "$(bash_call 'rm -fr x')"            'rm -fr'
-check 2 bash-guard.sh "$(bash_call 'rm -r -f x')"          'rm -r -f'
-check 2 bash-guard.sh "$(bash_call 'rm --recursive --force x')" 'rm --recursive --force'
-check 2 bash-guard.sh "$(bash_call 'rm -Rf x')"            'rm -Rf'
-check 2 bash-guard.sh "$(bash_call 'cd /tmp && rm -rf x')" 'rm -rf after &&'
-check 2 bash-guard.sh "$(bash_call 'sudo -u root rm -rf x')" 'sudo -u root rm -rf'
-check 2 bash-guard.sh "$(bash_call 'xargs -0 rm -rf')"     'xargs -0 rm -rf'
-check 2 bash-guard.sh "$(bash_call 'timeout 5 rm -rf x')"  'timeout 5 rm -rf'
-check 2 bash-guard.sh "$(bash_call 'find . -name x -exec rm -rf {} +')" 'find -exec rm -rf'
-check 2 bash-guard.sh "$(bash_call '/bin/rm -rf x')"       '/bin/rm -rf'
-check 2 bash-guard.sh "$(bash_call '\rm -rf x')"           '\rm -rf'
-check 0 bash-guard.sh "$(bash_call 'rm -r x')"             'rm -r without -f'
-check 0 bash-guard.sh "$(bash_call 'rm -f x')"             'rm -f without -r'
+# git behind a command, a wrapper, a path or -exec.
+check 2 bash-guard.sh "$(bash_call 'cd /tmp && git push -f')" 'git push -f after &&'
+check 2 bash-guard.sh "$(bash_call 'sudo -u root git push -f')" 'sudo -u root git push -f'
+check 2 bash-guard.sh "$(bash_call 'xargs -0 git push -f')" 'xargs -0 git push -f'
+check 2 bash-guard.sh "$(bash_call 'timeout 5 git push -f')" 'timeout 5 git push -f'
+check 2 bash-guard.sh "$(bash_call 'find . -name x -exec git push -f {} +')" 'find -exec git push -f'
+check 2 bash-guard.sh "$(bash_call '/usr/bin/git push -f')" '/usr/bin/git push -f'
+check 2 bash-guard.sh "$(bash_call '\git push -f')"        '\git push -f'
 # Force pushes; --force-with-lease passes to the git guard, which asks.
 check 2 bash-guard.sh "$(bash_call 'git push -f')"         'git push -f'
 check 2 bash-guard.sh "$(bash_call 'git push origin +main')" 'git push +refspec'
@@ -147,35 +141,34 @@ check 0 bash-guard.sh "$(bash_call 'git commit --no-edit')" 'git commit --no-edi
 check 0 bash-guard.sh "$(bash_call 'git push -n')"         'git push -n, a dry run'
 check 0 bash-guard.sh "$(bash_call 'echo git commit --no-verify')" 'git commit --no-verify as an argument'
 # Mentions aren't commands (the false positives seen on 2026-11-23).
-check 0 bash-guard.sh "$(bash_call "grep -E '\\brm -rf\\b' f")" 'rm -rf as a grep pattern'
-check 0 bash-guard.sh "$(bash_call 'echo rm -rf x')"       'rm -rf as an argument'
-check 0 bash-guard.sh "$(bash_call $'python3 - <<\'EOF\'\ns = "rm -rf"\nEOF')" 'rm -rf in a heredoc'
-check 2 bash-guard.sh "$(bash_call $'cat <<EOF > f\nit\'s fine\nEOF\nrm -rf x')" 'rm -rf after a heredoc'
-# rm behind a keyword, after a comment, or in a command substitution still blocks.
-check 2 bash-guard.sh "$(bash_call 'for d in a b; do rm -rf "$d"; done')" 'rm -rf after do'
+check 0 bash-guard.sh "$(bash_call "grep -E '\\bgit push -f\\b' f")" 'git push -f as a grep pattern'
+check 0 bash-guard.sh "$(bash_call 'echo git push -f')"    'git push -f as an argument'
+check 0 bash-guard.sh "$(bash_call $'python3 - <<\'EOF\'\ns = "git push -f"\nEOF')" 'git push -f in a heredoc'
+check 2 bash-guard.sh "$(bash_call $'cat <<EOF > f\nit\'s fine\nEOF\ngit push -f')" 'git push -f after a heredoc'
+# git behind a keyword, after a comment, or in a command substitution still blocks.
+check 2 bash-guard.sh "$(bash_call 'for r in a b; do git push -f "$r"; done')" 'git push -f after do'
 check 2 bash-guard.sh "$(bash_call '! git push -f')"       'git push -f after !'
-check 2 bash-guard.sh "$(bash_call $'# it\'s a cleanup\nrm -rf build')" 'rm -rf after a comment with an apostrophe'
-check 2 bash-guard.sh "$(bash_call 'echo "$(rm -rf x)"')"  'rm -rf in "$(...)"'
-check 2 bash-guard.sh "$(bash_call 'x=$((1<<2)); rm -rf x')" 'rm -rf after a shift in $((...))'
-check 2 bash-guard.sh "$(bash_call $'echo $((1<<n))\nrm -rf x')" 'rm -rf after a shift by a variable'
-check 2 bash-guard.sh "$(bash_call $'(( x <<= n ))\nrm -rf x')" 'rm -rf after <<='
-check 2 bash-guard.sh "$(bash_call 'coproc rm -rf x')"     'rm -rf after coproc'
-check 2 bash-guard.sh "$(bash_call '/usr/bin/env rm -rf x')" 'rm -rf behind /usr/bin/env'
+check 2 bash-guard.sh "$(bash_call $'# it\'s a cleanup\ngit push -f')" 'git push -f after a comment with an apostrophe'
+check 2 bash-guard.sh "$(bash_call 'echo "$(git push -f)"')" 'git push -f in "$(...)"'
+check 2 bash-guard.sh "$(bash_call 'x=$((1<<2)); git push -f')" 'git push -f after a shift in $((...))'
+check 2 bash-guard.sh "$(bash_call $'echo $((1<<n))\ngit push -f')" 'git push -f after a shift by a variable'
+check 2 bash-guard.sh "$(bash_call $'(( x <<= n ))\ngit push -f')" 'git push -f after <<='
+check 2 bash-guard.sh "$(bash_call 'coproc git push -f')"  'git push -f after coproc'
+check 2 bash-guard.sh "$(bash_call '/usr/bin/env git push -f')" 'git push -f behind /usr/bin/env'
 check 0 bash-guard.sh "$(bash_call 'echo "$(( 1 + 2 ))"; echo ${#a}')" 'arithmetic and ${#...}'
 # DROP TABLE sits inside an argument, so it matches anywhere, a mention included.
 check 2 bash-guard.sh "$(bash_call 'psql -c "DROP TABLE x"')" 'DROP TABLE in psql -c'
 check 2 bash-guard.sh "$(bash_call 'git commit -m "explain DROP TABLE"')" 'accepted false positive: DROP TABLE in a message'
 # Accepted misses: the guard reads text, not a shell, so these get past it.
-check 0 bash-guard.sh "$(bash_call "sh -c 'rm -rf x'")"    'accepted miss: rm inside sh -c'
-check 0 bash-guard.sh "$(bash_call 'eval "rm -rf x"')"     'accepted miss: rm inside eval'
-check 0 bash-guard.sh "$(bash_call $'bash <<EOF\nrm -rf x\nEOF')" 'accepted miss: rm in a script fed as a heredoc'
-check 0 bash-guard.sh "$(bash_call 'echo "$(case a in a) rm -rf x;; esac)"')" 'accepted miss: a case pattern inside "$(...)"'
-check 0 bash-guard.sh "$(bash_call 'rm -rf x')"            'rm -rf, bash guard allow' MINNEL_BASH_GUARD=allow
-check ask bash-guard.sh "$(bash_call 'rm -rf x')"          'rm -rf, bash guard ask' MINNEL_BASH_GUARD=ask
+check 0 bash-guard.sh "$(bash_call "sh -c 'git push -f'")" 'accepted miss: git push inside sh -c'
+check 0 bash-guard.sh "$(bash_call 'eval "git push -f"')"  'accepted miss: git push inside eval'
+check 0 bash-guard.sh "$(bash_call $'bash <<EOF\ngit push -f\nEOF')" 'accepted miss: git push in a script fed as a heredoc'
+check 0 bash-guard.sh "$(bash_call 'echo "$(case a in a) git push -f;; esac)"')" 'accepted miss: a case pattern inside "$(...)"'
+check 0 bash-guard.sh "$(bash_call 'git push -f')"         'git push -f, bash guard allow' MINNEL_BASH_GUARD=allow
 check ask bash-guard.sh "$(bash_call 'git push --force')"  'git push --force, bash guard ask' MINNEL_BASH_GUARD=ask
 check 0 bash-guard.sh "$(bash_call 'ls -la')"              'ls -la, bash guard ask' MINNEL_BASH_GUARD=ask
-check 2 bash-guard.sh "$(bash_call 'rm -rf x')"            'rm -rf, bash guard block' MINNEL_BASH_GUARD=block
-check 2 bash-guard.sh "$(bash_call 'rm -rf x')"            'rm -rf, unknown setting' MINNEL_BASH_GUARD=0
+check 2 bash-guard.sh "$(bash_call 'git push -f')"         'git push -f, bash guard block' MINNEL_BASH_GUARD=block
+check 2 bash-guard.sh "$(bash_call 'git push -f')"         'git push -f, unknown setting' MINNEL_BASH_GUARD=0
 
 # Without command-segments.awk beside them, the guards block rather than pass everything.
 lone=$(mktemp -d) && cp bash-guard.sh git-guard.sh "$lone"/
@@ -229,7 +222,7 @@ check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/nogit/tests
 
 # With POSIXLY_CORRECT set, macOS bash's echo expands the payload's \n and \t, the JSON stops
 # parsing and a guard reading it with echo lets the call through. The guards read it with printf.
-check 2 bash-guard.sh "$(bash_call $'cd x\nrm -rf build')" 'rm -rf on a second line, POSIXLY_CORRECT set' POSIXLY_CORRECT=1
+check 2 bash-guard.sh "$(bash_call $'cd x\ngit push -f')" 'git push -f on a second line, POSIXLY_CORRECT set' POSIXLY_CORRECT=1
 check ask git-guard.sh "$(bash_call $'cd x\ngit push')"    'git push on a second line, POSIXLY_CORRECT set' POSIXLY_CORRECT=1
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.py $'a\nb')" 'test-writer, multi-line content, POSIXLY_CORRECT set' POSIXLY_CORRECT=1
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer $'/proj/src/a\tb.py')" 'test-writer, a tab in the path, POSIXLY_CORRECT set' POSIXLY_CORRECT=1

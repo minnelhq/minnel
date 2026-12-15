@@ -1,7 +1,7 @@
 # Minnel
 
 A file-first way of working with [Claude Code](https://code.claude.com/docs/en/overview), for
-experienced solo developers and small teams.
+experienced solo developers.
 
 Long Claude Code sessions lose things. Compaction, which summarises a long conversation to free
 context, can drop the plan. A restart forgets what was decided, and a rule in `CLAUDE.md` holds
@@ -38,7 +38,7 @@ older versions, install scopes and updates.
   - `/minnel:retro` proposes configuration changes and prunings;
   - `/minnel:triage` reorders the backlog and shows the roadmap;
   - `/minnel:release` drafts changelog entries, then tags and publishes a merged release.
-- **Three guards** that catch slips such as a forced recursive `rm`, a force push or blanket
+- **Three guards** that catch slips such as a force push, a skipped git hook or blanket
   staging. By default the git guard also asks before each `git push`. A project can set what
   the bash and git guards do to allow, ask or block.
 - **A plan-recovery hook** that names the active plan and its current stage at session start
@@ -51,7 +51,8 @@ older versions, install scopes and updates.
 - **An update notice** at startup when a newer release is out, pointing to the doctor for the
   update command.
 - **Two subagents**: `minnel:code-reviewer`, which reviews a branch before merge, and
-  `minnel:test-writer`, which writes behaviour-driven tests.
+  `minnel:test-writer`, which writes behaviour-driven tests. `/minnel:premerge` starts the review:
+  it works out the range and depth, and says when to re-run it.
 
 ## Without the plugin
 

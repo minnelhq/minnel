@@ -26,7 +26,7 @@ the rule says it holds.
   empty settings, a commit-then-push chain under each setting. `guards.sh` inherits the caller's
   environment, so an exported `MINNEL_GIT_GUARD_*` skews its default cases unless it unsets them.
 - **When the guards change**, check each pattern still has a way to fire (`DROP TABLE` lives in an
-  argument; `rm -rf` also runs via `xargs`, `find -exec`, `/bin/rm`, `\rm`), that the tests pin the
+  argument; `git push` also runs via `sudo`, `xargs`, `find -exec`, `/usr/bin/git`, `\git`), that the tests pin the
   accepted misses as documented passes, and that a flag check stops at `;`, `&&`, `|`.
 - **The bash guard's hook-skipping rule (shipped in 0.9.0, 2026-11-25).**
   ` --no-veri(fy?)?( |$)` on any `git` segment, plus a `git commit` `-n` cluster with a
@@ -39,7 +39,9 @@ the rule says it holds.
 - **The segmenter (`plugin/scripts/command-segments.awk`).** Both guards match on its output, so a
   shape it mis-splits is a silent miss. Probe with `printf '%s\n' "$cmd" | awk -f …` from a scratch
   script built with the Write tool (spell `git` via a variable), and compare against `main`'s
-  verdict. Shapes: keywords before a command (`do rm`, `! git push`); a `#` comment holding an
+  verdict. Since 2026-12-15 (branch claude/drop-rm-guard) the bash guard has no `rm` rule and the
+  wrapper skip looks for `git` only, so probe with `git push -f`. Shapes: keywords before a command
+  (`do git push`, `! git push`); a `#` comment holding an
   apostrophe; `"$(git push)"` and backticks in double quotes; Claude's commit form
   `git commit -m "$(cat <<'EOF' … EOF )" && git push`; `$((1<<2))`, `$((1<<n))` and `(( x <<= n ))`;
   `case … in a) …` inside `"$(...)"`; `/usr/bin/sudo`; a missing awk file (the guard must block,

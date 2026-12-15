@@ -6,9 +6,9 @@ Drop-in project hooks for the methodology. Companion to `../methodology.md`; the
 
 The plugin ships the two guards as `plugin/scripts/bash-guard.sh` and `plugin/scripts/git-guard.sh`, wired in `plugin/hooks/hooks.json`. The copies below hard-code their defaults at the top of each script; the plugin's copies add per-project settings for each, which [Minnel as a plugin](../plugin.md) lists.
 
-Both guards read the command through `command-segments.awk`, which splits a command line into the commands it runs. So they match `rm` or `git push` where a command starts, not where a quoted string, a `grep` pattern, a comment or a heredoc mentions it. Keep the three files in one directory: without `command-segments.awk` beside them, the guards block every `Bash` call and say why.
+Both guards read the command through `command-segments.awk`, which splits a command line into the commands it runs. So they match `git push` or `git commit` where a command starts, not where a quoted string, a `grep` pattern, a comment or a heredoc mentions it. Keep the three files in one directory: without `command-segments.awk` beside them, the guards block every `Bash` call and say why.
 
-The guards are tripwires. They catch the slips an agent makes in passing: a blanket `git add`, a push nobody approved, a forced recursive delete. They read text, not a shell, so a determined command gets past them: one hidden in a variable or an alias, or run through `sh -c` or `eval`. The plugin's `plugin/scripts/tests/guards.sh` lists these accepted misses beside the cases the guards catch.
+The guards are tripwires. They catch the slips an agent makes in passing: a blanket `git add`, a push nobody approved, a skipped git hook. They read text, not a shell, so a determined command gets past them: one hidden in a variable or an alias, or run through `sh -c` or `eval`. The plugin's `plugin/scripts/tests/guards.sh` lists these accepted misses beside the cases the guards catch.
 
 `.claude/settings.json` (excerpt)
 
@@ -65,7 +65,7 @@ The plugin's plan-recovery hook (§3) is `plugin/scripts/plan-recovery.sh`, whic
 }
 ```
 
-`.claude/hooks/bash-guard.sh` — block a forced recursive delete, a force push, `DROP TABLE` and skipping git hooks with `--no-verify`
+`.claude/hooks/bash-guard.sh` — block a force push, `DROP TABLE` and skipping git hooks with `--no-verify`
 
 ```bash
 #!/bin/bash
@@ -94,9 +94,6 @@ block() {
   exit 2
 }
 
-# rm with a recursive and a force flag, in any order or cluster.
-printf '%s\n' "$SEGMENTS" | grep -E '^rm ' | grep -E ' (-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)( |$)' |
-  grep -E ' (-[a-zA-Z]*f[a-zA-Z]*|--force)( |$)' > /dev/null && block "a recursive, forced rm"
 # A force push (--force, -f or a +refspec). --force-with-lease passes to the git guard's prompt.
 printf '%s\n' "$SEGMENTS" | grep -E '^git push ' |
   grep -E ' (--force|-[a-zA-Z]*f[a-zA-Z]*|\+[^ ]+)( |$)' > /dev/null && block "a force push"
@@ -182,9 +179,8 @@ exit 0
 # - A heredoc's body and a # comment are data, so they are skipped.
 # - ; & | ( ) { } ` and a newline end a command; find's -exec, -execdir, -ok and -okdir start one.
 # - Shell keywords (if, then, do, !, coproc, ...), VAR=value words and wrappers (sudo, env, xargs,
-#   timeout, ...) before rm or git are dropped, a path is stripped from rm and git, and git's
-#   global options are dropped, so "sudo /bin/rm -rf d" reads "rm -rf d" and "git -C d push"
-#   reads "git push".
+#   timeout, ...) before git are dropped, a path is stripped from the command, and git's global
+#   options are dropped, so "sudo /usr/bin/git -C d push" reads "git push".
 # It reads text, not a shell. A variable, an alias, a command inside sh -c '...' or eval, and
 # a script fed to a shell as a heredoc all get past it.
 { text = text $0 "\n" }
@@ -278,7 +274,7 @@ function emit(line,    t, k, i, j, cmd, rest) {
   i = 1
   while (i <= k && (t[i] ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || t[i] ~ /^(if|then|else|elif|do|while|until|coproc|!)$/)) i++
   if (i <= k && base(t[i]) ~ /^(sudo|doas|env|command|builtin|exec|nohup|nice|ionice|time|timeout|stdbuf|xargs)$/)
-    while (i <= k && base(t[i]) !~ /^(rm|git)$/) i++
+    while (i <= k && base(t[i]) != "git") i++
   if (i > k) return
   cmd = base(t[i++])
   if (cmd == "git")
@@ -394,4 +390,18 @@ chmod +x .githooks/commit-msg
 git config core.hooksPath .githooks
 ```
 
-`core.hooksPath` replaces `.git/hooks` and any global hooks path, so move any hooks already there into `.githooks/`. If the project already uses a hook manager, put the script where that manager keeps its hooks (for Husky, `.husky/commit-msg`) rather than in a directory it generates. If a `commit-msg` hook exists already, merge the two by hand. Each clone runs the `git config` line once.
+With `core.hooksPath` set, git no longer runs `.git/hooks` or any global hooks path in this repository, so move any hooks already in `.git/hooks` into `.githooks/`. Global hooks can't move, since they are personal. When the global path holds a dispatcher that goes on to run the repository's own hook from `.git/hooks`, leave `core.hooksPath` unset and add a stub there that runs the tracked script instead. The command stops if a `commit-msg` is there already; merge the two by hand.
+
+```sh
+hooks="$(git rev-parse --git-common-dir)/hooks"
+if [ -e "$hooks/commit-msg" ]; then
+  echo "$hooks/commit-msg exists already: merge by hand" >&2
+else
+  mkdir -p "$hooks" && printf '%s\n' '#!/bin/sh' \
+    'f="$(git rev-parse --show-toplevel)/.githooks/commit-msg"' \
+    '[ -e "$f" ] || exit 0' \
+    'exec "$f" "$@"' > "$hooks/commit-msg" && chmod +x "$hooks/commit-msg"
+fi
+```
+
+The stub sits in the clone's shared git directory, so it serves every worktree, and each worktree runs its own copy of the hook. A worktree on a branch from before the hook has no copy, and commits there go unchecked. A copy that has lost its execute bit fails the commit, so the lapse shows. If the project already uses a hook manager, put the script where that manager keeps its hooks (for Husky, `.husky/commit-msg`) rather than in a directory it generates. If `.githooks/` or the manager already holds a `commit-msg`, merge the two by hand. Each clone runs the `git config` line, or the stub command, once.

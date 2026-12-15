@@ -28,7 +28,8 @@ Set up this project for the methodology, filled in with its conventions. The tem
    - a notes folder named in `.gitignore`, confirmed with `git check-ignore`;
    - whether this repository sets `core.hooksPath` (`git config --local core.hooksPath`), and
      whether a global one is set; whether a `commit-msg` hook is already active
-     (`git rev-parse --git-path hooks/commit-msg` gives its path); and whether
+     (`git rev-parse --git-path hooks/commit-msg` gives its path), and with a global one, whether
+     `$(git rev-parse --git-common-dir)/hooks/commit-msg` exists too; and whether
      `.claude/settings.json` exists;
    - whether `.claude/rules/working-agreement.md` exists, which means the project keeps its
      working agreement there.
@@ -45,11 +46,12 @@ Set up this project for the methodology, filled in with its conventions. The tem
    8. Where the active-plan pointer lives (default: the backlog's Now section).
    9. The review gate: no second reviewer, or a human review after the subagent's; which
       branches count as trivial and skip review, if any; and the model the reviewer runs on,
-      as an alias such as `sonnet` or `opus`, not a full model ID (default: the main
-      session's, which it inherits). Skip this question when the working
+      as an alias such as `sonnet` or `opus`, not a full model ID (default: Sonnet for a
+      light review, which `/minnel:premerge` passes, else the main session's, which it
+      inherits). Skip this question when the working
       agreement is in `.claude/rules/working-agreement.md`.
    10. Each guard: allow, ask or block. Defaults: blanket staging block, commits allow,
-       pushes ask, and block for the bash guard (forced recursive `rm`, force push,
+       pushes ask, and block for the bash guard (force push,
        `DROP TABLE`, `--no-verify`).
    11. The check command the plugin's check hook runs after each edit, or none. It runs before
        Claude's next step, so it must take seconds. The command gets the edited file's path in
@@ -107,9 +109,24 @@ Set up this project for the methodology, filled in with its conventions. The tem
    - For a commit style other than Conventional Commits, `SUBJECT` to a pattern for that style,
      and `REQUIRE_CHANGELOG=no` unless the style has `feat` and `fix` types. Show me both.
 
-   Don't run `git config` yourself. If the repository sets no `core.hooksPath`, give me
-   `git config core.hooksPath .githooks` to run, and say that for this repository it replaces
-   `.git/hooks` and any global hooks path, so hooks from either need moving into `.githooks/`.
+   Don't run `git config` or write under the git directory yourself. If the repository sets no
+   `core.hooksPath`, tell me how to make git run `.githooks/commit-msg`:
+   - With no global hooks path, give me `git config core.hooksPath .githooks` to run, and say
+     that for this repository it replaces `.git/hooks`, so hooks there need moving into
+     `.githooks/`.
+   - With a global one, read its `commit-msg`. If it goes on to run the repository's own hook
+     from the git directory's `hooks/`, as a dispatcher does, don't propose a local
+     `core.hooksPath`: it would stop the global hooks running here. Give me instead a command
+     that writes `$(git rev-parse --git-common-dir)/hooks/commit-msg` as an `sh` stub and makes
+     it executable. The stub finds `.githooks/commit-msg` under `git rev-parse --show-toplevel`,
+     exits 0 if it isn't there (a worktree on a branch from before the hook), and otherwise
+     `exec`s it, passing its arguments on, so a copy without its execute bit fails the commit.
+     The hook stays tracked, and each worktree runs its own copy. The command checks for that
+     file first: if it exists already, it writes nothing and says so, and you ask me to merge
+     the two.
+   - If the global `commit-msg` doesn't run the repository's hook, or there isn't one, say that
+     a local `core.hooksPath` stops the global hooks running in this repository, and ask me
+     whether to set it.
 7. Report, file by file, what you wrote, what you skipped, and the placeholders I still need to
    fill, the invariants first. If you left the Working agreement section out of `CLAUDE.md`,
    say so and name `.claude/rules/working-agreement.md` as the reason.
