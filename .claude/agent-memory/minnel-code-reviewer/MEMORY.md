@@ -21,7 +21,7 @@
 - [Reviewing the plugin scripts](feedback-plugin-scripts-review.md) — plan-recovery, doctor, shells and echo, all-awks
 - [Reviewing config-audit.sh](feedback-config-audit-review.md) — path-check mutants, the 5 KB note-size check's left-out mutants, MEMORY.md isn't a note
 - [Reviewing the check hook](feedback-check-hook-review.md) — check-hook.sh probes, doctor main-checkout matching, subfolder-project root class
-- [Reviewing mutants and mutate.sh](feedback-mutate-runner-review.md) — DoD mutant-list rule, mutants authors leave out, mutate.sh probes
+- [Reviewing mutants and mutate.sh](feedback-mutate-runner-review.md) — DoD mutant-list rule, mutants authors leave out, probing the mutate.py runner and its filter
 - [Reviewing the update notice](feedback-update-check-review.md) — update-check.sh mutations, test races, notice vs doctor source, docs facts
 - [Reviewing the commit-msg hook](feedback-commit-msg-review.md) — real commits, Husky's sh -e, merge titles, signing, config isolation
 - [Memory-scope precedence and loading](project-memory-scope-precedence.md) — §1 table loading column and no-precedence note, working agreement in CLAUDE.md or a rules file

@@ -129,6 +129,22 @@ Reviewers keep the model the project's rules give them.
   Checks on this commit: `all-awks.sh` passes under awk, mawk and gawk (no skip); `claude plugin
   validate plugin` and `claude plugin validate .` pass; `uv run zensical build --strict` reports
   no issues.
+- 2026-12-15 — review re-run of 73e3955..c136c01, thorough, after `/code-review high` (6
+  findings, run inline). Reviewer: no Critical; 2 Warnings, both `/code-review` findings it
+  confirmed (`mutate.sh` gave Python 3.9 a traceback; a timed-out mutant counted as caught, which
+  it re-rated from nit); Suggestions on `plugin-tests.md`'s scope, `CONTRIBUTING.md`'s filter
+  sentence, Appendix L's `config-audit.sh` paragraph and interrupt windows in `mutate.py`. It added
+  one mutant, `[ -f "$MEM_ARG/MEMORY.md" ]` → `[ -e ... ]`, which survives: it differs only when
+  `MEMORY.md` is a folder, which nothing claims. 8 min 34 s, 112,520 tokens.
+- 2026-12-15 — fixes after that run, checked against their findings (no further run is due):
+  `mutate.sh` checks for Python 3.11 before it starts `mutate.py` (a 3.9 `python3` now prints the
+  version message and exits 2); a timed-out mutant fails the run, and one that still times out at
+  one job is listed as caught (timeout); `plugin-tests.md` covers only scripts that read, walk or
+  write files; `CONTRIBUTING.md` limits the filter to `scripts/*.sh`; Appendix L says the folder
+  must hold a `MEMORY.md`. Interrupt windows, text-mode reads, the SIGTERM exit code and the
+  worktree fixture left as they are. Checks on this commit: `all-awks.sh` passes under awk, mawk and
+  gawk (405 cases each, no skip); both validations pass; `uv run zensical build --strict` reports no
+  issues; the consistency hook is clean on the edited docs.
 
 ## Decisions
 - 2026-12-15 — Claude passes the auto-memory folder to the audit; the script doesn't work it out
