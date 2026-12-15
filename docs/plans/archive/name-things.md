@@ -1,6 +1,6 @@
 # Plan: Name things instead of lettering them   (approved 2026-12-15)
 
-**Status:** in progress — Stage 5, the review and close
+**Status:** done — all five stages, 2026-12-15
 
 ## Goal
 A reader landing mid-page can decode every reference: a section, a consistency check, an appendix
@@ -73,10 +73,10 @@ Reviewers keep the model the project's rules give them.
 - Acceptance: every remaining `§N` follows a name or is exempt, checked by hand from a grep; the
   section-reference check passes on each edited doc; `uv run zensical build --strict` is clean.
 
-## Stage 5 — Plan stages by what they found, and close
+## Stage 5 — Plan stages by what they found, and close   [done 2026-12-15]
 - [x] `docs/backlog.md` and reviewer memory say what a plan stage found rather than its number;
       delete the backlog item
-- [ ] Archive the plan and reset Now
+- [x] Archive the plan and reset Now
 - Acceptance: `git grep -iE 'stage [0-9]'` outside `docs/plans/` finds no bare stage number.
 
 ## Names
@@ -114,10 +114,10 @@ at when that's clearer ("the retro (§8)"), and falls back on these:
 
 ## Deviations
 - 2026-12-15 — Stage 1: the rule lives in its own file, `.claude/rules/name-before-number.md`,
-  with `house-voice.md` pointing at it. `house-voice.md` loads only for root, `docs/` and
-  `plugin/README.md` Markdown, so a rule that also covers `.claude/` and the plugin's scripts
-  would never load where it applies. The rule file loads for any Markdown, `.claude/` and
-  `plugin/`.
+  with `house-voice.md` pointing at it. `house-voice.md` loads only for Markdown (its `*.md`
+  pattern matches at any depth, as the review found in Claude Code's memory docs), and the rule
+  also covers the hook, the plugin's scripts and `hooks.json`. The rule file loads for any
+  Markdown and for any file under `.claude/` and `plugin/`.
 - 2026-12-15 — the branch, `refactor/name-checks`, starts from `feat/retro-auto-memory` (PR 89,
   which carries this backlog item), to be rebased onto `main` once 89 merges.
 - 2026-12-15 — Stage 2: the hook's letter-prefixed shell names went too (`check_e` is
@@ -148,6 +148,22 @@ at when that's clearer ("the retro (§8)"), and falls back on these:
   here. The stage-number grep still finds the plan skeletons (Appendix D and the scaffold's copy),
   which show a plan's own headings, and the plan-recovery cases in `guards.sh`, which feed it
   them; both are a plan's structure, not a citation.
+- 2026-12-15 — review: `/minnel:premerge`, thorough, range de2a0f8..7112cb0, in the desktop app
+  (Claude Code 2.1.345, Minnel 0.19.0). `/code-review high` ran first, in the foreground, with 7
+  findings; then `minnel:code-reviewer` at high effort. No Critical. Warnings: the rule forbids the
+  parenthesised pointers, plan stages and ADR amendments the branch kept (code-review 1, 3 and 4
+  together); the changelog line over-claims and is spliced (code-review 5, raised from nit).
+  Suggestions: "the D and G skeletons" (code-review 7); the Stage 1 deviation's reason for a
+  separate rule file is wrong; plan-recovery misreads a dated `[done …]` (code-review 2,
+  pre-existing, out of scope). Code-review 6 rejected. The reviewer took 4 min 1 s and 116,423
+  tokens over 40 tool calls; `/code-review` ran inline, with no separate figures.
+- 2026-12-15 — review fixes, checked against their findings, no re-run due (a rule file and a
+  changelog line taking the suggested wording): the rule states its three allowances (a
+  parenthesised pointer, a plan's own stages, an ADR amendment) and its examples follow it; the
+  changelog line says no bare `§N` is used as a noun; the hook and a memory note name the
+  Appendix D and G skeletons; the Stage 1 deviation gives the true reason for a separate rule
+  file. The plan-recovery suggestion is fixed in PR 90. The rule now quotes "Check E" as an
+  example of what not to write, a fourth deliberate letter mention.
 
 ## Decisions
 
