@@ -79,7 +79,7 @@ flowchart TB
 | Challenge | Adversarial pass *before* you commit to the plan: cast Claude as a sceptic ("what's this missing? why might it not be worth doing?"). The cheap synthesis of the role tension you lose solo (see §8) |
 | Persist | Write the approved plan to `docs/plans/<name>.md` *before* execution (see §3) |
 | Execute | Drop to an edit-capable mode on a feature branch or worktree |
-| Review | Your `code-reviewer` subagent (§4), once on the branch's final diff before merge (§7), not after every task |
+| Review | Your `code-reviewer` subagent (§4) on the branch's final diff, before the last stage's Accept and the merge (§7). Start it with `/premerge` (Appendix R) |
 | Accept | Deliberately check the increment against the Definition of Done (see §8) before calling it done. Codify as `/accept` (Appendix K), which Claude runs before it reports a stage done (§10) |
 | Update status | Advance the current stage and record outcome/decisions in the same plan file |
 
@@ -208,7 +208,7 @@ A few things that matter more when few people, or none, check your work:
 - **One concern per branch or worktree.** `isolation: worktree` gives a subagent an isolated checkout that is auto-discarded if it makes no changes. Use it to try an approach without polluting your working tree.
 - **Commit at every green checkpoint.** The `PostToolUse` check (§6) says when it passes again after a failure. Your undo granularity is your safety net: rewind covers in-session mistakes, and commits cover the rest (§9).
 - **Treat `CLAUDE.md` and the memory directory as a living spec, not an archive.** A contradicted instruction is worse than a missing one. Prune as context architecture (§1) says; the retro proposes the prunings (§8).
-- **Run the review subagent on every branch that isn't trivial.** Without a PR reviewer it is your only second reader. With one, it runs first, so the person reads a diff already checked against the project's invariants and Definition of Done. Run it once on the branch's final diff before every merge to your main branch, except on branches your working agreement names as trivial in advance, such as typo fixes in prose. Running it after every edit adds cost without catching more, since the final diff holds every edit. Re-run it only as the premerge skill says (Appendix R): on the new commits, or once more on the same range at a deeper level when its report says a run was too shallow. Record the commands you ran with their commit; while the files they check are unchanged, the reviewer cites the record rather than run them again (Appendix E). Check any other fix against its finding yourself, and new work after the last re-run against the Definition of Done.
+- **Run the review subagent on every branch that isn't trivial.** Without a PR reviewer it is your only second reader. With one, it runs first, so the person reads a diff already checked against the project's invariants and Definition of Done. Run it once on the branch's final diff before every merge to your main branch, except on branches your working agreement names as trivial in advance, such as typo fixes in prose. Running it after every edit adds cost without catching more, since the final diff holds every edit. The premerge skill (Appendix R) says when to re-run it and what to check yourself after its last run, and the Definition of Done (Appendix E) has you record the checks you ran, so the reviewer cites them rather than run them again.
 - **Give Claude something to verify against.** A failing test, a type checker, a build command in `CLAUDE.md`. Verification loops are what turn "looks right" into "is right".
 
 ---
@@ -290,14 +290,15 @@ This is the cleanest home for the institutional knowledge that currently lives o
 
 **Custom slash commands make the methodology's discipline muscle memory.** Right now the loop depends on you remembering to follow it. A command is a saved prompt in `.claude/commands/<name>.md`, invoked as `/<name>`, that can take arguments (`$ARGUMENTS`) and run bash or reference files. Codify the rituals as commands. One keystroke instead of a remembered intention is the difference between a methodology you follow and one you mean to.
 
-The six ritual commands map onto the loop (§2) and the session lifecycle (§9), and run in this order:
+The six ritual commands, with the review command beside them, map onto the loop (§2) and the session lifecycle (§9), and run in this order:
 
 | Command | Run when | Where in the rhythm | Drop-in |
 |---|---|---|---|
 | `/plan` | starting a non-trivial task | before execution: Explore → Plan → Challenge | Appendix J |
 | `/accept` | an increment looks finished; Claude runs it too | the Accept gate, before anyone calls it done | Appendix K |
-| `/retro` | a plan has finished, or the same correction has recurred | at a plan or phase boundary | Appendix L |
+| `/premerge` | a branch's last stage is built; Claude runs it too | the review, before that stage's Accept and the merge | Appendix R |
 | `/wrap` | closing the session, and with it a finished plan | session end | Appendix N |
+| `/retro` | a plan has finished, or the same correction has recurred | at a plan or phase boundary | Appendix L |
 | `/triage` | Next no longer matches what you'd pick up | between plans, and before a release | Appendix P |
 | `/release` | cutting a version, and again once the release merges | event-driven, off the per-task loop | Appendix M |
 
