@@ -14,7 +14,19 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### Unscheduled
-- (none)
+- Open `minnel:code-reviewer`'s description with what sets it apart (a pre-merge review against
+  the Definition of Done), not "Expert code review specialist", and add a short paragraph to
+  `docs/plugin.md` on when to use it and when Claude Code's built-in `/code-review`, saying a
+  `/code-review` run is not the pre-merge review — fix — M value, L effort — users take the two
+  for one, since their names are close and only `/code-review` shows when they type `/`.
+- A `/minnel:review` skill that starts `minnel:code-reviewer`: it works out the range from the
+  merge base, proposes a depth with its reason, gathers the recorded check results, and reports
+  the run's duration and tokens. The procedure now in the agent's description (depth, re-runs,
+  records) moves into the skill, so the description fits on a line in `/agents`. Keep the agent's
+  name: a rename would orphan each adopter's reviewer memory, whose folder carries the name, and
+  break the working agreements that cite it — feat — H value, M effort — the reviewer has no
+  command, so `/code-review` is the only review users find, and the long description is written
+  for Claude, not for them.
 
 ## Later / maybe
 - A paths file (for example `.claude/minnel.json`) naming the DoD, backlog, plans folder,
