@@ -353,7 +353,7 @@ not this review.
 1. **The range.** Find the main branch (`git symbolic-ref --short refs/remotes/origin/HEAD`,
    else `main`) and the merge base with `git merge-base`. A first review covers
    `<merge base>..HEAD`. A re-run covers only the commits since the last run:
-   `<head it reviewed>..HEAD`, from the run's record (step 7). Use a range the user named
+   `<head it reviewed>..HEAD`, from the run's record (step 8). Use a range the user named
    instead. Name any uncommitted change: the review covers commits, so commit it first or
    say it is left out.
 2. **Whether to run it.** Skip the review on a branch the project's working agreement names
@@ -374,12 +374,20 @@ not this review.
    it ran on, so the reviewer can cite it rather than run the command again.
 5. **Tell the user** the depth and a rough time, taken from earlier runs recorded in the plan,
    the PR description or this session. Say when it is a guess.
-6. **Start `code-reviewer`** (`minnel:code-reviewer` when it comes from the plugin) at that
+6. **The bug hunt, for a thorough review.** When the review is thorough and covers the whole
+   branch, first run Claude Code's built-in `/code-review high` on it: the PR number when one
+   is open, else the branch name. Never pass `--fix` or `--comment`. It hunts for bugs in the
+   code, and the reviewer then judges its findings beside the Definition of Done. Skip this
+   step for a light or standard review, for a re-run of new commits, and where `/code-review`
+   isn't available: the reviewer then does the hunt itself.
+7. **Start `code-reviewer`** (`minnel:code-reviewer` when it comes from the plugin) at that
    effort, with a model only where the project's working agreement names one for the
-   reviewer. Brief it with the range, the depth and the records, and nothing else: it reads
-   the diff and the Definition of Done itself.
-7. **Report** its findings as it grouped them (Critical, Warning, Suggestion), then its
-   duration and tokens as the subagent's result gives them. Record the run beside the
+   reviewer. Brief it with the range, the depth, the records and any `/code-review`
+   findings as written, and nothing else: it reads the diff and the Definition of Done
+   itself.
+8. **Report** its findings as it grouped them (Critical, Warning, Suggestion), with each
+   `/code-review` finding once, as the reviewer rated it, then the durations and tokens of
+   both runs as their results give them. Record the run beside the
    checks (range, depth, duration, tokens, outcome), so a re-run can start from its head.
 
 Re-run rules:

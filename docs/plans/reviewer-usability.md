@@ -1,6 +1,6 @@
 # Plan: Set the reviewer apart and cut what a review costs   (approved 2026-12-15)
 
-**Status:** in progress — Stage 4 of 5
+**Status:** in progress — Stage 5 of 5
 
 ## Goal
 Make `minnel:code-reviewer` easy to tell apart from Claude Code's built-in `/code-review`, give it
@@ -95,20 +95,21 @@ Reviewers keep the model the project's rules give them.
   Appendix A; `all-awks.sh` and both `claude plugin validate` runs pass; the strict site build
   passes; one live run in the CLI and the desktop app recorded with the Claude Code version.
 
-## Stage 4 — Hand the bug hunt to the built-in `/code-review`   [not started]
-- [ ] Check `/code-review` in the current Claude Code: its targets, levels, output, and whether
+## Stage 4 — Hand the bug hunt to the built-in `/code-review`   [done 2026-12-15]
+- [x] Check `/code-review` in the current Claude Code: its targets, levels, output, and whether
       it starts subagents at `medium` and `high`. Record the version.
-- [ ] Trial on two merged branches, one script change and one guard change: the reviewer alone,
+- [x] Trial on two merged branches, one script change and one guard change: the reviewer alone,
       against `/code-review` at the matching level plus the reviewer briefed with its findings
       and told to skip its generic code checks. Compare findings and tokens.
-- [ ] Decide on the figures, in Decisions. If it doesn't pay, the stage ends there.
-- [ ] If it pays: `/minnel:review` runs `/code-review` at `medium` for a standard review and
-      `high` for a thorough one, on the branch range and never with `--fix`, and passes its
-      findings into the brief; a light review doesn't run it. Without the built-in, the reviewer
-      does the hunt as now. The agent's prompt skips its generic code checks when given
-      `/code-review` findings, in both copies — files: `plugin/skills/review/SKILL.md`, the new
-      appendix, `plugin/agents/code-reviewer.md`, `docs/appendices/subagents.md`
-- [ ] Changelog line under Unreleased, if it ships.
+- [x] Decide on the figures, in Decisions. If it doesn't pay, the stage ends there.
+- [x] If it pays (for thorough reviews only; Deviations): `/minnel:review` runs `/code-review` at
+      `medium` for a standard review and `high` for a thorough one, on the branch range and never
+      with `--fix`, and passes its findings into the brief; a light review doesn't run it. Without
+      the built-in, the reviewer does the hunt as now. The agent's prompt skips its generic code
+      checks when given `/code-review` findings, in both copies — files:
+      `plugin/skills/review/SKILL.md`, the new appendix, `plugin/agents/code-reviewer.md`,
+      `docs/appendices/subagents.md`
+- [x] Changelog line under Unreleased, if it ships.
 - Acceptance: trial figures and the decision recorded; if it ships, one report merges the two
   sets of findings without duplicates, Check E and the validations pass.
 
@@ -126,6 +127,14 @@ Reviewers keep the model the project's rules give them.
 ---
 
 ## Deviations
+- Stage 4 ships `/code-review` for thorough reviews only, not at `medium` for standard ones: the
+  trial covered two thorough reviews, and a Later item proposes a standard-review trial. The
+  skill runs it only on a review of the whole branch, since it takes a branch or PR, not a
+  commit range.
+- Stage 4 checks, run on the tree of the Stage 4 commit with Claude Code 2.1.346: the
+  consistency hook passed on every edited file, Check E included for Appendices A and R;
+  `all-awks.sh` passed 375 cases under awk, mawk and gawk; both `claude plugin validate` runs
+  passed; `uv run zensical build --strict` passed.
 - Stage 3 checks, run on the tree of the Stage 3 commit with Claude Code 2.1.346: the consistency
   hook (this worktree's copy, which holds the new Check E row) passed on every edited file, and
   failed as it should on a one-word change to `plugin/skills/review/SKILL.md` alone;
@@ -141,6 +150,24 @@ Reviewers keep the model the project's rules give them.
   passed 375 cases under awk, mawk and gawk; both `claude plugin validate` runs passed.
 
 ## Decisions
+- 2026-12-15 — Hand the bug hunt to `/code-review high` for thorough reviews — because in the
+  trial the pair found real bugs the reviewer alone missed, and the reviewer's verdicts kept
+  each finding once. Trial, Claude Code 2.1.346, every run on Sonnet 5.5 in `claude -p`, on the
+  whole diff of two merged branches replayed as uncommitted changes in scratch worktrees: #77
+  (a check-hook script change) and #22 (a git-guard change). `/code-review`'s description says
+  only `max` and `ultra` start many reviewer subagents. It takes a diff, branch, path or PR, at
+  a level from `low` to `max`, and reports findings with a severity.
+  - Reviewer alone at `high`: #77 $0.49, 110 s, 63.6k subagent tokens; #22 $0.62, 128 s,
+    73.9k. Both missed a script bug: #77's hook reports green after a different file passes,
+    and #22's `-a` check blocks a commit whose message holds ` -a`.
+  - `/code-review high`: #77 $0.31, 64 s; #22 $0.42, 97 s. It found those bugs and the
+    uncapped command echo, but none of the stale doc claims, missing live run or untested
+    budget the reviewer flagged, and it raised two findings the reviewer later rejected or
+    downgraded.
+  - Reviewer briefed with them and told to skip its generic checks: #77 $0.57, 145 s, 69.7k;
+    #22 $0.52, 102 s, 65.4k. It confirmed, re-rated or rejected each and added the Definition
+    of Done findings. Pair total: $0.88 and $0.94, 1.5 to 1.8 times the reviewer alone. Skipping
+    the generic checks did not cut the reviewer's own tokens.
 - 2026-12-15 — Claude may run `/minnel:review` unasked: no `disable-model-invocation` key, and
   `review` joins `CLAUDE_RUN_SKILLS` — because it reports and changes no file, like
   `/minnel:accept`, and the working agreement asks Claude to run the review before each merge.

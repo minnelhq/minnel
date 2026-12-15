@@ -8,7 +8,8 @@ versions follow SemVer.
 ### Added
 - `/minnel:review` (Appendix R) starts the pre-merge review: it works out the branch's range,
   proposes a depth, passes the recorded checks to `minnel:code-reviewer` and reports its tokens.
-  The consistency hook compares the skill with Appendix R.
+  The consistency hook compares the skill with Appendix R. A thorough review runs the built-in
+  `/code-review high` first and has the reviewer judge its findings.
 
 ### Changed
 - `/minnel:scaffold` and Appendix Q keep a global hooks dispatcher running: the tracked

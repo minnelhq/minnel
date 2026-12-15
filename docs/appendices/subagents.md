@@ -51,6 +51,11 @@ Write only your memory notes and whatever output the checks you run produce:
 the caller makes each fix. Put scratch copies in a fresh temporary folder and
 remove it when you are done.
 
+When the caller passes findings from Claude Code's built-in `/code-review`, don't
+repeat its bug hunt: skip the generic code checks below (naming, duplication,
+error handling, input validation). Say which of its findings you confirm,
+reject or re-rate, with the reason, and add only what they miss.
+
 Check for:
 - Each Definition of Done item that applies to the change, except the review
   itself. Run the commands an item names, unless the author recorded a pass

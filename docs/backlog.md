@@ -17,6 +17,9 @@ ISO YYYY-MM-DD.
 - (none)
 
 ## Later / maybe
+- Trial `/code-review medium` before a standard review — feat — `/minnel:review` runs
+  `/code-review high` only for a thorough review, the one depth the reviewer-usability trial
+  covered; a standard review may gain the same, at a cost that needs measuring.
 - Trial `omitClaudeMd: true` on `minnel:code-reviewer` — feat — every subagent loads the
   `CLAUDE.md` files and rules of every level, most of a light review's 24k-token start; the
   reviewer would read the project's `CLAUDE.md` and rules itself instead. Measure tokens and
