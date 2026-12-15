@@ -107,10 +107,28 @@ Reviewers keep the model the project's rules give them.
   listing on overlap, a folder named `-…`). Reviewer: 4 min 52 s, 92,625 tokens.
 - 2026-12-15 — review fixes: a folder without a `MEMORY.md` is refused with one line ("No
   auto-memory folder with a MEMORY.md, skipped: <path>"), which bounds a wrong argument such as
-  `/` or `~/`; cases for a symlinked folder, a non-Markdown file and `/`. Mutants: `find -L` →
-  `find`, `*.md` dropped and the `/` guard removed are caught; dropping the `MEMORY.md` check
-  makes the `/` case walk the whole filesystem, so the suite never passes (caught by hanging;
-  stopped by hand).
+  `/` or `~/`; cases for a symlinked folder and a non-Markdown file. Mutants: `find -L` → `find`,
+  `*.md` dropped and the `MEMORY.md` check dropped are caught. A first case passed the real `/`:
+  with the `MEMORY.md` check dropped, `find -L /` walked the whole disk until stopped by hand. That
+  case is gone and `.claude/rules/plugin-tests.md` keeps cases inside their throwaway folders; the
+  `/` guard survives, with the reason that it only bounds a real system path.
+- 2026-12-15 — mutation runs made faster on this branch, as the backlog item proposed, since its
+  review re-run covers `guards.sh` anyway. `guards.sh` runs one script's cases when
+  `MINNEL_GUARDS_ONLY` names it; `mutate.sh` now starts `mutate.py` (Python 3.11+, standard
+  library), which sets that filter for a mutant of `scripts/<name>.sh`, runs mutants one per CPU
+  (`MINNEL_MUTATE_JOBS`), stops one past a timeout (`MINNEL_MUTATE_TIMEOUT`, default ten times
+  the unchanged run, at least 30 s) and points the suites' temp folders inside its own. Python
+  because the parallel runs, timeout and clean-up on interrupt are short and clear there; the
+  suites stay bash. Measured on this Mac: the 19 `config-audit.sh` mutants above, same results
+  (16 caught; survivors `[ -d ]` → `[ -e ]`, now equivalent behind the `MEMORY.md` check, `sort`
+  and the `/` guard), 29 s at 8 jobs and 80 s at 1, against about 6 minutes for 14 before; a
+  `command-segments.awk` mutant still runs the whole suite (52 s). A full `guards.sh` run prints
+  the same lines as before. Stopping a run by SIGINT or SIGTERM, during the unchanged run or a
+  mutant, exits 130 with no suite left running and no folder left behind; the suites' `mktemp -d`
+  now names a template under `$TMPDIR`, since macOS's mktemp ignores `TMPDIR` without one.
+  Checks on this commit: `all-awks.sh` passes under awk, mawk and gawk (no skip); `claude plugin
+  validate plugin` and `claude plugin validate .` pass; `uv run zensical build --strict` reports
+  no issues.
 
 ## Decisions
 - 2026-12-15 — Claude passes the auto-memory folder to the audit; the script doesn't work it out

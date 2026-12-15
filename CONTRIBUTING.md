@@ -67,6 +67,15 @@ keep, in the plan's Deviations, or in the PR description when there is no plan:
 plugin/scripts/tests/mutate.sh scripts/check-hook.sh 'command -v jq >/dev/null 2>&1 || exit 0' ''
 ```
 
+The runner needs Python 3.11 or later. A mutant of one script runs only that script's cases;
+mutants run in parallel, one per CPU unless `MINNEL_MUTATE_JOBS` says otherwise, and a mutant
+whose suite runs past `MINNEL_MUTATE_TIMEOUT` seconds is stopped and counted as caught. To run
+one script's cases by hand, name it in `MINNEL_GUARDS_ONLY`:
+
+```sh
+MINNEL_GUARDS_ONLY=check-hook.sh plugin/scripts/tests/guards.sh
+```
+
 Before merging a change to a published doc, `mkdocs.yml`, `pyproject.toml`, `uv.lock` or
 `.github/workflows/docs.yml`, build the site strictly, as CI does (see below for the setup):
 

@@ -21,6 +21,9 @@ unset MINNEL_UPDATE_CHECK MINNEL_LATEST_VERSION CLAUDE_CODE_ENTRYPOINT CLAUDE_PL
 # The throwaway repositories below ignore the caller's git config (commit signing, a global hook).
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 fail=0
+# Throwaway folders go under $TMPDIR, named in the template because macOS's mktemp ignores it
+# otherwise. mutate.sh points TMPDIR into its own run folder, so a suite it stops leaves nothing.
+scratch() { local t=${TMPDIR:-/tmp}; mktemp -d "${t%/}/minnel-test.XXXXXX"; }
 
 # MINNEL_GUARDS_ONLY names the scripts whose cases run, space-separated (config-audit.sh); unset,
 # every case runs. mutate.sh sets it for a mutant of one script. Each script's section sits in an
@@ -185,7 +188,7 @@ check 2 bash-guard.sh "$(bash_call 'git push -f')"         'git push -f, bash gu
 check 2 bash-guard.sh "$(bash_call 'git push -f')"         'git push -f, unknown setting' MINNEL_BASH_GUARD=0
 
 # Without command-segments.awk beside them, the guards block rather than pass everything.
-lone=$(mktemp -d) && cp bash-guard.sh git-guard.sh "$lone"/
+lone=$(scratch) && cp bash-guard.sh git-guard.sh "$lone"/
 for g in bash-guard.sh git-guard.sh; do
   want "$g" || continue
   bash_call 'ls' | "$lone/$g" 2>/dev/null
@@ -210,7 +213,7 @@ fi
 
 # Worktrees: Claude Code runs the hook from the main checkout with CLAUDE_PROJECT_DIR set to it,
 # and test-writer edits files in a worktree that may sit outside the main checkout.
-wt_dir=$(mktemp -d) && mkdir -p "$wt_dir/main/tests" "$wt_dir/other/tests"
+wt_dir=$(scratch) && mkdir -p "$wt_dir/main/tests" "$wt_dir/other/tests"
 git -C "$wt_dir/main" init -q && git -C "$wt_dir/main" -c user.name=t -c user.email=t@example.com \
   commit -q --allow-empty -m init && git -C "$wt_dir/other" init -q
 git -C "$wt_dir/main" worktree add -q "$wt_dir/outside" 2>/dev/null
@@ -248,7 +251,7 @@ fi
 
 # config-audit.sh: a throwaway project and home, each naming paths that exist and paths that don't.
 if want config-audit.sh; then
-audit_dir=$(mktemp -d) && mkdir -p "$audit_dir/proj/docs" "$audit_dir/proj/.claude/agent-memory/r" \
+audit_dir=$(scratch) && mkdir -p "$audit_dir/proj/docs" "$audit_dir/proj/.claude/agent-memory/r" \
   "$audit_dir/proj/.claude/skills/x" "$audit_dir/home/.claude/rules"
 touch "$audit_dir/proj/docs/here.md" "$audit_dir/proj/.claude/skills/x/SKILL.md" "$audit_dir/proj/docs/c.json"
 printf '%s\n' 'Gone: `docs/gone.md`, @docs/imported.md, `docs/gone_node.py::test_x`' \
@@ -406,7 +409,7 @@ rm -rf "$wt_dir"
 # plan-recovery.sh: SessionStart names the active plan and its stage; PreCompact asks the summary
 # to keep them. Each case runs against a throwaway project.
 if want plan-recovery.sh; then
-pr_dir=$(mktemp -d)
+pr_dir=$(scratch)
 recover() { # expected-substring|"" event project label [env assignment]
   local want=$1 event=$2 proj=$3 label=$4 out
   out=$(jq -cn --arg e "$event" --arg c "$proj" '{hook_event_name:$e, cwd:$c}' |
@@ -481,7 +484,7 @@ fi
 # doctor.sh: each check against a throwaway project and home, with a stub claude on PATH that
 # prints the install list and marketplace list from files.
 if want doctor.sh; then
-dr_dir=$(mktemp -d); scripts=$PWD
+dr_dir=$(scratch); scripts=$PWD
 mkdir -p "$dr_dir/bin" "$dr_dir/home/.claude/agents" "$dr_dir/other" "$dr_dir/proj"
 printf '#!/bin/sh\ncase "$*" in\n  "plugin list --json") cat "$DR/list.json" ;;\n  "plugin marketplace list --json") cat "$DR/mkt.json" ;;\nesac\n' > "$dr_dir/bin/claude"
 chmod +x "$dr_dir/bin/claude"
@@ -604,7 +607,7 @@ fi
 
 # check-hook.sh: the PostToolUse check. The test command logs the folder it ran in to $CK_LOG.
 if want check-hook.sh; then
-ck_dir=$(cd -P -- "$(mktemp -d)" && pwd -P)
+ck_dir=$(cd -P -- "$(scratch)" && pwd -P)
 mkdir -p "$ck_dir/proj/src" "$ck_dir/unrel" "$ck_dir/nogit/sub" "$ck_dir/elsewhere"
 git -C "$ck_dir/proj" init -q && git -C "$ck_dir/proj" -c user.name=t -c user.email=t@example.com \
   commit -q --allow-empty -m init && git -C "$ck_dir/unrel" init -q
@@ -689,7 +692,7 @@ fi
 # update-check.sh: the session-start notice of a newer release, against a throwaway plugin root
 # (version 0.13.0), data folder, and a stub git that logs each call and lists v0.14.0 as latest.
 if want update-check.sh; then
-uc_dir=$(mktemp -d); mkdir -p "$uc_dir/plugin/.claude-plugin" "$uc_dir/bin" "$uc_dir/data"
+uc_dir=$(scratch); mkdir -p "$uc_dir/plugin/.claude-plugin" "$uc_dir/bin" "$uc_dir/data"
 printf '{"name":"minnel","displayName":"Minnel","version":"0.13.0","repository":"https://example.invalid/m"}\n' \
   > "$uc_dir/plugin/.claude-plugin/plugin.json"
 cat > "$uc_dir/bin/git" <<'EOF'
