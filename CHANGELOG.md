@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-15
+
 ### Changed
 - `minnel:code-reviewer` starts without `CLAUDE.md` files (`omitClaudeMd`, Claude Code 2.1.271 or
   later), cutting a light review's start by about 44%; it reads the project's Definition of Done
