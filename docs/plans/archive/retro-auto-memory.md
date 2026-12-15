@@ -162,3 +162,5 @@ Reviewers keep the model the project's rules give them.
   Claude reading every note.
 
 ## Corrections
+- 2026-12-15 — retro: 0 escaped of 3 fixes since daf5b3f, up to the next plan at 3ebf668;
+  b249302 came from its branch's review, though its per-file count repairs 4ddcaf3e
