@@ -15,6 +15,8 @@ The job is to engineer a repeatable environment around the model. The model's **
 
 Everything below follows from that. The second point matters most when nothing else checks the work. Without a CI pipeline or a second reviewer, hooks and a review subagent are the checks you have. With CI, hooks move some of those checks to the moment of the edit, where the agent can still act on them.
 
+**How the sections fit.** Context architecture (§1) and plans (§3) say what lives in which file. The core loop (§2) is the working rhythm. The subagent roster (§4), the model and mode matrix (§5), hooks (§6) and solo-developer discipline (§7) supply its tools and checks, and skills and commands (§10) turn its steps into commands. Solo product discipline (§8) and sessions and git hygiene (§9) cover the work around the code, from the backlog to parallel sessions. The trust boundary (§11) is the security stance. To watch the loop run once before reading the parts, start with [the worked example](worked-example.md).
+
 > **Versioning note.** Claude Code's surface moves quickly and several features below are version-gated (forks, nested subagents, the `opusplan` setting, `.claude/rules/`). Confirm against your installed version with `claude --version` and the `/help` and `/hooks` menus before relying on any specific mechanic. The [field notes](field-notes.md) record the version-dependent detail, with when it was seen.
 
 ---
@@ -42,7 +44,7 @@ The governing distinction is **always-loaded vs loaded-on-demand**. `CLAUDE.md` 
 
 **Keep a Working agreement in `CLAUDE.md` or a rules file.** Beside the invariants, a project keeps a short *Working agreement*: the how-we-work rules (plan discipline, review-before-merge, verify-don't-assume) that the sections below justify. It can sit in `CLAUDE.md`, or in `.claude/rules/working-agreement.md` with no `paths` frontmatter so it loads at launch too; keep one copy. The reviewer and the Definition of Done (Appendices A and E) accept either place. Rules that hold in every repository (worktree hygiene, verify-before-asserting) go in `~/.claude/CLAUDE.md` or `~/.claude/rules/`; rules that name the project's commands, branches or subagents stay in the project. The canonical text is in [the template](https://github.com/minnelhq/minnel/blob/main/templates/CLAUDE.template.md), and this document explains its rules rather than reproducing them.
 
-**Treat the memory directory like `CLAUDE.md`, not a journal.** Agent memory (the `memory:` scope, §4) earns the same discipline as every layer above: only the non-obvious, one fact per entry, and nothing the repo, git history or `CLAUDE.md` already records. A *stale* memory is worse than `CLAUDE.md` drift, because it surfaces as authoritative background you may not think to question. Prune one that a correction contradicts, and re-verify one that names a file, flag or version before acting on it. Recall also costs context, so a speculative pile of memories taxes every session that triggers them. Claude Code's [auto memory](https://code.claude.com/docs/en/memory) earns the same: its notes live in a folder outside the checkout, one per repository, and the first 200 lines or 25 KB of its `MEMORY.md` load in every session. The retro prunes both kinds of memory along with the rule files (§8). A reviewer that keeps memory also prunes as it goes: it updates or deletes a note a finding contradicts, and splits or trims one past about 5 KB (Appendix A); the retro's audit lists any note it missed. A reviewer's `project`-scope notes live in the checkout, so commit them on the branch whose review wrote them: in a worktree, uncommitted notes go when the worktree does ([field notes](field-notes.md#agent-memory-in-a-worktree)).
+**Treat the memory directory like `CLAUDE.md`, not a journal.** Agent memory (the `memory:` scope, §4) earns the same discipline as every layer above: only the non-obvious, one fact per entry, and nothing the repo, git history or `CLAUDE.md` already records. A *stale* memory is worse than `CLAUDE.md` drift, because it surfaces as authoritative background you may not think to question. Prune one that a correction contradicts, and re-verify one that names a file, flag or version before acting on it. Recall also costs context, so a speculative pile of memories taxes every session that triggers them. Claude Code's [auto memory](https://code.claude.com/docs/en/memory) earns the same: its notes live in a folder outside the checkout, one per repository, and the first 200 lines or 25 KB of its `MEMORY.md` load in every session. The retro prunes both kinds of memory along with the rule files (§8), and a reviewer that keeps memory prunes its own as it goes (Appendix A). Commit a reviewer's `project`-scope notes on the branch whose review wrote them: in a worktree, uncommitted notes go when the worktree does ([field notes](field-notes.md#agent-memory-in-a-worktree)).
 
 **The tool surface is context too.** Every connected MCP server puts its tool definitions into the same scarce window as `CLAUDE.md`, and a chatty server's schemas can rival a long instructions file. Most tools won't fire on most turns, so they shouldn't sit in context up front. Claude Code's **Tool Search** defers them by default, loading only tool *names* until Claude reaches for one ([field notes](field-notes.md#tool-search) cover its settings). Deferral shrinks the *resting* cost, not the *catalogue*: a server you never use is better disabled (`disabledMcpjsonServers`, or left unconnected) than deferred. That is also least privilege (§11): the narrowest tool surface is the cheapest context and the smallest attack surface, and `mcp__<server>__<tool>` allow/deny rules in `settings.json` narrow what a connected server can do.
 
@@ -59,17 +61,17 @@ config:
 ---
 flowchart TB
   subgraph before [Before you build]
-    direction LR
     explore[Explore] --> plan[Plan] --> challenge[Challenge] --> persist[Persist plan]
     challenge -. rethink .-> plan
   end
-  subgraph build [Build]
-    direction LR
-    execute[Execute] --> review[Review] --> accept[Accept] --> status[Update status]
+  subgraph build [Build, stage by stage]
+    execute[Execute] --> accept[Accept] --> status[Update status]
+    execute -- last stage --> review[Review the final diff] --> accept
     accept -. not done .-> execute
+    status -. next stage .-> execute
   end
-  before --> build
-  build -. plan end .-> retro[Retro: config changes]
+  persist --> execute
+  status -. plan end .-> retro[Retro: config changes]
 ```
 
 | Stage | Mechanism |
@@ -79,7 +81,7 @@ flowchart TB
 | Challenge | Adversarial pass *before* you commit to the plan: cast Claude as a sceptic ("what's this missing? why might it not be worth doing?"). The cheap synthesis of the role tension you lose solo (see §8) |
 | Persist | Write the approved plan to `docs/plans/<name>.md` *before* execution (see §3) |
 | Execute | Drop to an edit-capable mode on a feature branch or worktree |
-| Review | Your `code-reviewer` subagent (§4), once on the branch's final diff before merge (§7), not after every task |
+| Review | Your `code-reviewer` subagent (§4) on the branch's final diff, before the last stage's Accept and the merge (§7). Start it with `/premerge` (Appendix R) |
 | Accept | Deliberately check the increment against the Definition of Done (see §8) before calling it done. Codify as `/accept` (Appendix K), which Claude runs before it reports a stage done (§10) |
 | Update status | Advance the current stage and record outcome/decisions in the same plan file |
 
@@ -137,10 +139,12 @@ Only `name` and `description` are required. The most common mistake is writing t
 - `permissionMode` — `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions`, or `plan`.
 - `memory` — `user`, `project`, or `local`; a persistent learnings directory. `project` is the sensible default so review patterns version with the repo. Setting it turns on Read, Write and Edit so the agent can keep its notes, whatever `tools` lists. With auto memory off, the field does nothing.
 - `effort` — `low`, `medium`, `high`, `xhigh`, `max` (availability depends on model).
-- `omitClaudeMd: true` — starts the subagent without the user, project and local `CLAUDE.md` files and their unconditional rules (Claude Code 2.1.271 or later). Managed policy files still load, and path-scoped rules load once it reads matching files. `code-reviewer` sets it and is told to read the project's `CLAUDE.md` and Definition of Done itself; at low effort it reliably reads only the Definition of Done, so put what a review must check there. In a trial of light reviews on Claude Code 2.1.347 its start fell from about 25,500 tokens to 14,250, and on two seeded commits it caught every breach the full start caught.
+- `omitClaudeMd: true` — starts the subagent without the user, project and local `CLAUDE.md` files and their unconditional rules (Claude Code 2.1.271 or later). Managed policy files still load, and path-scoped rules load once it reads matching files. `code-reviewer` sets it and is told to read the project's `CLAUDE.md` and Definition of Done itself; at low effort it reliably reads only the Definition of Done, so put what a review must check there. A light review starts with about 44% fewer tokens and, in a trial, caught the same breaches ([field notes](field-notes.md#a-reviewer-that-skips-claudemd)).
 - `isolation: worktree` — runs the subagent in an isolated copy of the repo, auto-discarded if it makes no changes.
 
-**A recommendation that diverges from common advice:** default custom agents to `model: inherit`, and pin a model only where the task has a clear cost/capability shape (Haiku for mechanical search, Sonnet for analysis). Pinning Opus on a reviewer that runs on every branch is a quiet money sink. For the *sole* reviewer, `inherit` also keeps a standard or thorough review exactly as capable as whatever produced the diff, so your one gate never falls *below* the generator there. A light review is the exception: `/premerge` (Appendix R) passes `sonnet` for one, since on prose and docs Sonnet found what a larger model found in a trial, and a model your working agreement names wins over both. But `inherit` can't rise *above* a cheap generator, and a same-model reviewer shares the author's blind spots. So pin a stronger or different model (or have Claude pass a `model` alias when it starts the reviewer, as the template's optional review line does) when you want the review to exceed or diverge from the generator, as on a high-risk diff written on a cheaper model. Effort is set the other way: the reviewer pins `effort: low`, below most sessions, so a light review of prose, config, docs or a release cut stays cheap. Have Claude pass `effort: medium` for an ordinary code change, and `effort: high` with a request for a thorough review when the diff touches a hook, guard or script, security or data handling, or an invariant, or is large. Passing effort for one run needs Claude Code 2.1.292 or later; before that, every review runs at `low`. `CLAUDE_CODE_EFFORT_LEVEL`, where set, beats both ([field notes](field-notes.md#a-subagents-model-and-effort)). The reviewer opens its report by saying whether the change needed more depth than the run gave it. Claude tells you the depth and a rough time before a review, and the review's duration and tokens after it.
+**Default custom agents to `model: inherit`, against common advice.** Pin a model only where the task has a clear cost/capability shape (Haiku for mechanical search, Sonnet for analysis). Pinning Opus on a reviewer that runs on every branch is a quiet money sink. For the *sole* reviewer, `inherit` also keeps a standard or thorough review exactly as capable as whatever produced the diff, so your one gate never falls *below* the generator there. A light review is the exception: `/premerge` (Appendix R) passes `sonnet` for one, since on prose and docs Sonnet found what a larger model found in a trial, and a model your working agreement names wins over both. But `inherit` can't rise *above* a cheap generator, and a same-model reviewer shares the author's blind spots. So pin a stronger or different model (or have Claude pass a `model` alias when it starts the reviewer, as the template's optional review line does) when you want the review to exceed or diverge from the generator, as on a high-risk diff written on a cheaper model.
+
+**Effort is set the other way.** The reviewer pins `effort: low`, below most sessions, so a light review of prose, config, docs or a release cut stays cheap. Have Claude pass `effort: medium` for an ordinary code change, and `effort: high` with a request for a thorough review when the diff touches a hook, guard or script, security or data handling, or an invariant, or is large. [Field notes](field-notes.md#a-subagents-model-and-effort) give the Claude Code version that passing effort needs, and the environment variable that overrides both. The reviewer opens its report by saying whether the change needed more depth than the run gave it. Claude tells you the depth and a rough time before a review, and the review's duration and tokens after it.
 
 See Appendix A and B for drop-in definitions.
 
@@ -182,11 +186,11 @@ One tool call meets the first two tiers in turn:
 config:
   layout: dagre
 ---
-flowchart LR
-  call[Tool call] --> guard{PreToolUse guard}
-  guard -- "exit 2: reason to Claude" --> blocked[Blocked]
-  guard -- "ask: reason to you" --> you{You}
-  guard -- no decision --> perms{Permissions}
+flowchart TB
+  call[Tool call] --> guard{{PreToolUse guard}}
+  guard -- exit 2 --> blocked[Blocked, reason to Claude]
+  guard -- ask --> you{{You}}
+  guard -- no decision --> perms{{Permissions}}
   perms -- denied --> blocked
   perms -- prompt --> you
   perms -- allowed --> run[Tool runs]
@@ -208,7 +212,7 @@ A few things that matter more when few people, or none, check your work:
 - **One concern per branch or worktree.** `isolation: worktree` gives a subagent an isolated checkout that is auto-discarded if it makes no changes. Use it to try an approach without polluting your working tree.
 - **Commit at every green checkpoint.** The `PostToolUse` check (§6) says when it passes again after a failure. Your undo granularity is your safety net: rewind covers in-session mistakes, and commits cover the rest (§9).
 - **Treat `CLAUDE.md` and the memory directory as a living spec, not an archive.** A contradicted instruction is worse than a missing one. Prune as context architecture (§1) says; the retro proposes the prunings (§8).
-- **Run the review subagent on every branch that isn't trivial.** Without a PR reviewer it is your only second reader. With one, it runs first, so the person reads a diff already checked against the project's invariants and Definition of Done. Run it once on the branch's final diff before every merge to your main branch, except on branches your working agreement names as trivial in advance, such as typo fixes in prose. Running it after every edit adds cost without catching more, since the final diff holds every edit. Re-run it only as the premerge skill says (Appendix R): on the new commits, or once more on the same range at a deeper level when its report says a run was too shallow. Record the commands you ran with their commit; while the files they check are unchanged, the reviewer cites the record rather than run them again (Appendix E). Check any other fix against its finding yourself, and new work after the last re-run against the Definition of Done.
+- **Run the review subagent on every branch that isn't trivial.** Without a PR reviewer it is your only second reader. With one, it runs first, so the person reads a diff already checked against the project's invariants and Definition of Done. Run it once on the branch's final diff before every merge to your main branch, except on branches your working agreement names as trivial in advance, such as typo fixes in prose. Running it after every edit adds cost without catching more, since the final diff holds every edit. The premerge skill (Appendix R) says when to re-run it and what to check yourself after its last run, and the Definition of Done (Appendix E) has you record the checks you ran, so the reviewer cites them rather than run them again.
 - **Give Claude something to verify against.** A failing test, a type checker, a build command in `CLAUDE.md`. Verification loops are what turn "looks right" into "is right".
 
 ---
@@ -219,7 +223,13 @@ The product-owner and scrum-master roles don't vanish when you work alone; they 
 
 Four things are worth folding in. Everything else (standups on a cadence, story points, velocity, burndown) is coordination machinery you no longer need, and re-adding it as solo ritual is negative-value busywork.
 
-**Definition of Done: the highest-value import, and it matters *more* with an agent.** Claude declares victory the instant something builds unless the bar is pinned down. Keep a project-wide DoD in `.claude/rules/` (Appendix E) and per-stage acceptance criteria in the plan file, so the **Accept** stage checks against an explicit list rather than a vibe.
+The footprint is small by design: two artefacts (`docs/backlog.md` and a root `CHANGELOG.md`), one rules file (the DoD), and two habits already wired into the core loop (§2). Anything heavier rebuilds the ceremony you were right to leave behind.
+
+### Definition of Done
+
+**The highest-value import, and it matters *more* with an agent.** Claude declares victory the instant something builds unless the bar is pinned down. Keep a project-wide DoD in `.claude/rules/` (Appendix E) and per-stage acceptance criteria in the plan file, so the **Accept** stage checks against an explicit list rather than a vibe.
+
+### Backlog, changelog and releases
 
 **A backlog as a persisted, ordered file.** The value is the externalised queue, not the ceremony: priorities out of your head, and a place to point the agent at "the next thing". Keep `docs/backlog.md` (Appendix F): each item tagged type/value/effort with a one-line *why now*. Keep the prioritisation *thinking*; drop the estimation theatre.
 
@@ -245,11 +255,13 @@ The dotted edges are the rituals that read the backlog.
 
 **Close a release with a tag, and a published release where the host has them.** Tag the commit that put the release on the main branch once CI has passed on it; the next `/release` reads the commits since that tag. Where the host publishes releases, publish one from the tag with the version's changelog section as its notes, so people watching the repository hear of it. Both change shared state, so they have one owner who confirms them with the user (§9). Run `/release <version>` again once the release is merged and it proposes both (Appendix M).
 
+### Retro
+
 **The retro is the one ceremony that pays for itself, because here the process *is* the product you're tuning.** Every time you correct Claude twice for the same thing, that's a defect ticket against your configuration. `/wrap` records each session's corrections in the plan, so the retro (Appendix L) reads the whole plan's. It also counts escaped defects: `fix` commits that repair work already on the main branch before their own branch began, counted up to the next plan so each fix counts once. That number is a rough measure of what the review gate lets through, and the retro records it in the plan as a dated `retro:` line. The output is concrete: a `CLAUDE.md` line, a `.claude/rules/` entry, a hook, a subagent. Configuration that only grows turns into the dumping ground that context architecture (§1) warns about, so the retro also prunes. It proposes deleting, merging or rewriting the rules and memories the finished plan made obsolete, those that repeat each other or the Definition of Done, those naming what no longer holds, and those that contradict another scope (§1). Run it at plan boundaries, not on a calendar.
 
-**Impediment removal becomes context engineering, and the lost role tension can be bought back.** An agent's blockers are removable: missing context (→ the plan, an architecture doc, a `CLAUDE.md` gap), missing tools (→ an MCP server or permission rule), ambiguous spec (→ tighter acceptance criteria). The genuine *loss* solo is independence: you're both judge and advocate. That's when the magpie problem bites, the interesting refactor over the valuable feature. Buy the missing seat back by casting Claude as sceptic at the **Challenge** stage: "argue this isn't worth building", "find the holes in these criteria".
+### Impediments and the lost role tension
 
-The footprint is small by design: two artefacts (`docs/backlog.md` and a root `CHANGELOG.md`), one rules file (the DoD), and two habits already wired into the core loop (§2). Anything heavier rebuilds the ceremony you were right to leave behind.
+**Impediment removal becomes context engineering, and the lost role tension can be bought back.** An agent's blockers are removable: missing context (→ the plan, an architecture doc, a `CLAUDE.md` gap), missing tools (→ an MCP server or permission rule), ambiguous spec (→ tighter acceptance criteria). The genuine *loss* solo is independence: you're both judge and advocate. That's when the magpie problem bites, the interesting refactor over the valuable feature. Buy the missing seat back by casting Claude as sceptic at the **Challenge** stage: "argue this isn't worth building", "find the holes in these criteria".
 
 ---
 
@@ -290,14 +302,15 @@ This is the cleanest home for the institutional knowledge that currently lives o
 
 **Custom slash commands make the methodology's discipline muscle memory.** Right now the loop depends on you remembering to follow it. A command is a saved prompt in `.claude/commands/<name>.md`, invoked as `/<name>`, that can take arguments (`$ARGUMENTS`) and run bash or reference files. Codify the rituals as commands. One keystroke instead of a remembered intention is the difference between a methodology you follow and one you mean to.
 
-The six ritual commands map onto the loop (§2) and the session lifecycle (§9), and run in this order:
+The six ritual commands, with the review command beside them, map onto the loop (§2) and the session lifecycle (§9), and run in this order:
 
 | Command | Run when | Where in the rhythm | Drop-in |
 |---|---|---|---|
 | `/plan` | starting a non-trivial task | before execution: Explore → Plan → Challenge | Appendix J |
 | `/accept` | an increment looks finished; Claude runs it too | the Accept gate, before anyone calls it done | Appendix K |
-| `/retro` | a plan has finished, or the same correction has recurred | at a plan or phase boundary | Appendix L |
+| `/premerge` | a branch's last stage is built; Claude runs it too | the review, before that stage's Accept and the merge | Appendix R |
 | `/wrap` | closing the session, and with it a finished plan | session end | Appendix N |
+| `/retro` | a plan has finished, or the same correction has recurred | at a plan or phase boundary | Appendix L |
 | `/triage` | Next no longer matches what you'd pick up | between plans, and before a release | Appendix P |
 | `/release` | cutting a version, and again once the release merges | event-driven, off the per-task loop | Appendix M |
 
@@ -308,7 +321,8 @@ config:
 ---
 flowchart TB
   plan["/plan"] --> execute[Execute] --> accept["/accept, run by Claude"]
-  accept -. next task .-> plan
+  execute -- last stage --> premerge["/premerge"] --> accept
+  accept -. next stage .-> execute
   accept -- session ends --> wrap["/wrap records corrections"]
   wrap -- plan ends --> retro["/retro reads them"]
   retro -- release due --> triage["/triage"] --> release["/release"]

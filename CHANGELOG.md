@@ -5,10 +5,20 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- The methodology's commands table (§10) lists `/minnel:premerge` beside the six rituals, in the
+  order they run, and solo-developer discipline (§7) points to Appendix R for the re-run rules.
+- Version and trial detail in the methodology's subagent roster (§4) moved to the field notes, and
+  its model and effort advice is split into two paragraphs.
+- The methodology opens with a map of how its sections fit, and solo product discipline (§8) has
+  subheadings that show in the page's contents.
+
 ### Fixed
 - `/minnel:retro` counts escaped fixes only up to the next plan's start, so each fix counts in one
   plan's retro, and writes its dated `retro:` line into the plan itself, so a retro nobody follows
   up still leaves its count.
+- The methodology's core-loop, hooks and rituals charts run top to bottom so they read on a
+  phone, and show the pre-merge review on a branch's last stage rather than after every task.
 
 ## [0.21.1] - 2026-12-15
 
