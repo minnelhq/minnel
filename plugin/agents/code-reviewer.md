@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Minnel's pre-merge review, which checks a branch against the project's Definition of Done and working agreement; for a bug hunt alone, use Claude Code's built-in `/code-review`, which is not this review. Start it with the `review` skill (`/minnel:review`), which works out the range and depth and says when to re-run it. Reports findings and leaves the fixes to the caller. Runs a light review at low effort unless started at `medium` or `high`.
+description: Minnel's pre-merge review, which checks a branch against the project's Definition of Done and working agreement; for a bug hunt alone, use Claude Code's built-in `/code-review`, which is not this review. Start it with the `premerge` skill (`/minnel:premerge`), which works out the range and depth and says when to re-run it. Reports findings and leaves the fixes to the caller. Runs a light review at low effort unless started at `medium` or `high`.
 tools: Read, Grep, Glob, Bash
 model: inherit
 effort: low

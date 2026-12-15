@@ -51,7 +51,7 @@ older versions, install scopes and updates.
 - **An update notice** at startup when a newer release is out, pointing to the doctor for the
   update command.
 - **Two subagents**: `minnel:code-reviewer`, which reviews a branch before merge, and
-  `minnel:test-writer`, which writes behaviour-driven tests. `/minnel:review` starts the review:
+  `minnel:test-writer`, which writes behaviour-driven tests. `/minnel:premerge` starts the review:
   it works out the range and depth, and says when to re-run it.
 
 ## Without the plugin

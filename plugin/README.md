@@ -21,7 +21,7 @@ methodology's artefacts so a project can adopt them without copying files by han
 - An update notice at startup when a newer release is out. `MINNEL_UPDATE_CHECK=off` turns it
   off.
 - Nine skills: the rituals `/minnel:plan`, `/minnel:accept`, `/minnel:retro`, `/minnel:release`,
-  `/minnel:wrap` and `/minnel:triage`; `/minnel:review`, which starts `minnel:code-reviewer` on
+  `/minnel:wrap` and `/minnel:triage`; `/minnel:premerge`, which starts `minnel:code-reviewer` on
   the branch at a depth sized to the change; `/minnel:scaffold`, which asks for the project's
   conventions and writes the project files a plugin cannot ship, filled in with them; and
   `/minnel:doctor`, which checks how the plugin is installed and wired for the project.

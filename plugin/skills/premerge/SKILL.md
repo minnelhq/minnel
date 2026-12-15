@@ -1,20 +1,20 @@
 ---
-name: review
+name: premerge
 description: Start Minnel's pre-merge review of the branch. Works out the range, proposes a depth, passes the recorded check results to the code-reviewer subagent, and reports its findings with duration and tokens. Run it before merging a branch, and to re-run the review after fixes.
 argument-hint: "[light|standard|thorough] [range]"
 ---
 
 Start the pre-merge review of this branch: the `code-reviewer` subagent, checking the branch
-against the Definition of Done. This skill only reports. Fix what the review finds as a
-separate step. Claude Code's built-in `/code-review` is a separate tool, and a run of it is
-not this review.
+against the Definition of Done. It changes no file except the record of the run in the
+active plan, and never edits a PR. Fix what the review finds as a separate step. Claude
+Code's built-in `/code-review` is a separate tool, and a run of it is not this review.
 
 1. **The range.** Find the main branch (`git symbolic-ref --short refs/remotes/origin/HEAD`,
    else `main`) and the merge base with `git merge-base`. A first review covers
-   `<merge base>..HEAD`. A re-run covers only the commits since the last run:
-   `<head it reviewed>..HEAD`, from the run's record (step 8). Use a range the user named
-   instead. Name any uncommitted change: the review covers commits, so commit it first or
-   say it is left out.
+   `<merge base>..HEAD`. A re-run covers only the commits since the last run,
+   `<head it reviewed>..HEAD`, from the run's record (step 8), except a deeper re-run, which
+   repeats the last run's range. Use a range the user named instead. Name any uncommitted
+   change: the review covers commits, so commit it first or say it is left out.
 2. **Whether to run it.** Skip the review on a branch the project's working agreement names
    as trivial, and say so. For a re-run, follow the re-run rules below; when they say no
    re-run is due, say why and stop.
@@ -33,22 +33,27 @@ not this review.
    it ran on, so the reviewer can cite it rather than run the command again.
 5. **Tell the user** the depth and a rough time, taken from earlier runs recorded in the plan,
    the PR description or this session. Say when it is a guess.
-6. **The bug hunt, for a thorough review.** When the review is thorough and covers the whole
-   branch, first run Claude Code's built-in `/code-review high` on it: the PR number when one
-   is open, else the branch name. Never pass `--fix` or `--comment`. It hunts for bugs in the
-   code, and the reviewer then judges its findings beside the Definition of Done. Skip this
-   step for a light or standard review, for a re-run of new commits, and where `/code-review`
-   isn't available: the reviewer then does the hunt itself.
+6. **The bug hunt, for a thorough review.** When the review is thorough, first run Claude
+   Code's built-in `/code-review high` on the step 1 range, as a revision range
+   (`/code-review high <base>..HEAD`), so it sees the local commits a PR target would miss.
+   Never pass `--fix` or `--comment`. It hunts for bugs in the code, and the reviewer then
+   judges its findings beside the Definition of Done. Wait for its findings before step 7:
+   in a terminal it runs as a background subagent, and they arrive when it completes. Skip
+   this step for a light or standard review, and where `/code-review` isn't available: the
+   reviewer then does the hunt itself.
 7. **Start `code-reviewer`** (`minnel:code-reviewer` when it comes from the plugin) at that
-   effort. For a light review, pass `model: sonnet`: on prose and docs it finds what a
-   larger model finds, at half the price per token. Where the project's working agreement
-   names a model for the reviewer, pass that one instead, at every depth. Brief it with the range, the depth, the records and any `/code-review`
-   findings as written, and nothing else: it reads the diff and the Definition of Done
-   itself.
+   effort. For a light review, pass `model: sonnet`: in a trial on prose and docs it found
+   what a larger model found, for fewer tokens at a lower price. Where the project's working
+   agreement names a model for the reviewer, pass that one instead, at every depth. Brief it
+   with the range, the depth, the records and any `/code-review` findings as written, and
+   nothing else: it reads the diff and the Definition of Done itself.
 8. **Report** its findings as it grouped them (Critical, Warning, Suggestion), with each
    `/code-review` finding once, as the reviewer rated it, then the durations and tokens of
-   both runs as their results give them. Record the run beside the
-   checks (range, depth, duration, tokens, outcome), so a re-run can start from its head.
+   both runs as their results give them. In the desktop app, `/code-review` also lists its
+   own findings at its own severities: say that the ratings in the report are the
+   reviewer's. Record the run (range, depth, duration, tokens, outcome) in the active plan's
+   Deviations, so a re-run can start from its head. With no active plan, give the user the
+   record to add to the PR description.
 
 Re-run rules:
 - A fix for a Critical finding always gets a re-run.
