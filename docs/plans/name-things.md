@@ -1,0 +1,90 @@
+# Plan: Name things instead of lettering them   (approved 2026-12-15)
+
+**Status:** in progress — Stage 1
+
+## Goal
+A reader landing mid-page can decode every reference: a section, a consistency check, an appendix
+or a plan stage is named before any number or letter ("the retro (§8)"), and the consistency
+hook's checks have names in place of letters. Released changelog entries and archived plans stay
+as records.
+
+Why: "Check E", a bare "§8" or "reviewer-usability Stage 2" mean nothing without the file they
+point into. The hook's letters appear only in its comments, yet the docs, rules, ADR 0004 and the
+reviewer's memory cite them. The plugin's skills and hooks cite `§N` although adopters read them
+without `methodology.md`.
+
+Found 2026-12-15: about 250 `§N` mentions outside the archive, an estimated 70 of them bare; 9 in
+`plugin/` (`skills/plan/SKILL.md`, which the drift check pairs with Appendix J; `hooks.json`'s
+description; comments in `check-hook.sh` and `plan-recovery.sh`). Check letters outside the hook:
+`house-voice.md`, `guard-changes.md`, ADR 0004 and about 25 lines of reviewer memory; every
+changelog mention is in a released entry.
+
+## Out of scope
+- Renumbering sections or re-lettering appendices.
+- The section-reference check's behaviour.
+- Released changelog entries, archived plans, ADR bodies beyond ADR 0004's check letters, and
+  `LICENSE`.
+
+## Models
+A suggestion per stage, from what each asks for; these are judgements, not measured runs.
+Reviewers keep the model the project's rules give them.
+
+| Stage | Model | Why |
+|---|---|---|
+| 1 | Opus 5.5 | The names are a design choice everything else follows. |
+| 2 | Sonnet 5.5 | Settled names, grep-checkable. Opus 5.5 if the hook's comments need restructuring. |
+| 3 | Sonnet 5.5 | Nine mentions; the drift check verifies the Appendix J copy. |
+| 4 | Opus 5.5 | An estimated 70 bare references, each a wording judgement. Sonnet 5.5 if Stage 1's names cover them. |
+| 5 | Sonnet 5.5 | A handful of lines. |
+
+---
+
+## Stage 1 — The rule and the names
+- [ ] `house-voice.md` gains the rule: name before number or letter; no bare `§N`, check letter
+      or stage number in prose; the plugin cites no `§`; records stay as written; headings,
+      tables of sections and the section-reference check's own syntax are exempt
+- [ ] Names for the hook's checks, and a short name for each methodology section, recorded below
+- Acceptance: the rule reads on its own to someone who hasn't seen the backlog item; no name
+  clashes with an existing term (`git grep` each).
+
+## Stage 2 — The hook's checks by name
+- [ ] `docs-consistency.sh`: each section header and comment uses the name; one header comment
+      maps names to the old letters, which released changelog entries keep. No behaviour change
+- [ ] Every mention outside the script: `house-voice.md`, `guard-changes.md`, ADR 0004 (with a
+      dated amendment line), reviewer memory
+- [ ] CHANGELOG Unreleased › Changed
+- Acceptance: `git grep -E 'Checks? [A-H]\b'` finds only released changelog entries and archived
+  plans; the hook, run on a doc of each kind, reports exactly what it did before.
+
+## Stage 3 — The plugin cites no section numbers
+- [ ] `plugin/skills/plan/SKILL.md` and Appendix J's copy, `hooks.json`'s description, and the
+      comments in `check-hook.sh` and `plan-recovery.sh` say what the section holds
+- [ ] CHANGELOG Unreleased › Changed
+- Acceptance: `git grep '§' -- plugin` finds nothing but the icon; the drift check is clean on
+  Appendix J; `all-awks.sh` and both `claude plugin validate` runs pass.
+
+## Stage 4 — Narrative docs name before they number
+- [ ] Each bare `§N` in `methodology.md`, `field-notes.md`, `worked-example.md`, `plugin.md`,
+      `README.md`, `docs/index.md`, the appendices' prose, `CLAUDE.md`, `.claude/rules/`, the
+      `add-section` skill and reviewer memory gains its name; `LICENSE §6` stays
+- [ ] The `add-section` skill says to update a section's name wherever it is cited when the
+      section is retitled
+- [ ] CHANGELOG Unreleased › Changed
+- Acceptance: every remaining `§N` follows a name or is exempt, checked by hand from a grep; the
+  section-reference check passes on each edited doc; `uv run zensical build --strict` is clean.
+
+## Stage 5 — Plan stages by what they found, and close
+- [ ] `docs/backlog.md` and reviewer memory say what a plan stage found rather than its number;
+      delete the backlog item
+- [ ] Archive the plan and reset Now
+- Acceptance: `git grep -iE 'stage [0-9]'` outside `docs/plans/` finds no bare stage number.
+
+## Names
+
+## Deviations
+- 2026-12-15 — the branch, `refactor/name-checks`, starts from `feat/retro-auto-memory` (PR 89,
+  which carries this backlog item), to be rebased onto `main` once 89 merges.
+
+## Decisions
+
+## Corrections
