@@ -281,7 +281,9 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
    - Clear the active-plan pointer where CLAUDE.md says it lives (by default the
      backlog's Now section), so it names no plan.
    - Create docs/plans/archive/ if it is missing, then move the file there with `git mv`.
-     If the plan was never committed, use `mv` and then `git add` the new path.
+     It stages the move at once: commit it next, with the plan's other closing edits,
+     before you stage anything else. If the plan was never committed, use `mv` and then
+     `git add` the new path.
 3. Pointer summary: one line naming which artefacts this session touched and where
    things landed — not a re-narration of the work.
 4. Suggest a session name mirroring the active plan, or the one just closed (e.g.
