@@ -1,6 +1,6 @@
 # Plan: The retro prunes Claude Code's auto memory   (approved 2026-12-15)
 
-**Status:** in progress — Stage 2 of 2
+**Status:** in progress — both stages done
 
 ## Goal
 `/minnel:retro` applies its prune checks to Claude Code's auto-memory folder as well as to the
@@ -51,7 +51,7 @@ Reviewers keep the model the project's rules give them.
 - Acceptance: `all-awks.sh` passes under awk, mawk and gawk; every new behaviour has a case that
   a mutant fails; the script still writes nothing and exits 0.
 
-## Stage 2 — The retro and the docs   [current]
+## Stage 2 — The retro and the docs   [done 2026-12-15]
 - [x] The retro passes the auto-memory folder its context names, if any, reads its files with
       the others, and proposes changes there like anywhere else; with no folder named it says so
       and goes on. `allowed-tools` becomes `Bash(${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh *)`
@@ -66,7 +66,7 @@ Reviewers keep the model the project's rules give them.
   `claude plugin validate .` pass; `uv run zensical build --strict` is clean; a live
   `/minnel:retro` run with the edited plugin lists the auto-memory folder and proposes changes
   without making them, recorded with the Claude Code version.
-- [ ] Live `/minnel:retro` run with `claude --plugin-dir ./plugin` (pending: yours to run)
+- [x] Live `/minnel:retro` run with `claude --plugin-dir ./plugin`
 
 ---
 
@@ -96,6 +96,10 @@ Reviewers keep the model the project's rules give them.
 - 2026-12-15, Stage 2 — the live run is left to you: a `claude -p` session started from this one
   may run without auto memory (the memory page says a session started by another Claude Code
   session can't turn it back on), so its context wouldn't name the folder.
+- 2026-12-15, Stage 2 — live run: `/minnel:retro` in the CLI with `claude --plugin-dir ./plugin`,
+  Claude Code 2.1.347, Sonnet 5.5. The audit read the auto-memory folder: the retro flagged a
+  topic note there over 5 KB and proposed splitting it, and it applied nothing. The start-up
+  update check still said "0.17.0 installed, 0.18.0 latest" with the edited copy loaded.
 
 ## Decisions
 - 2026-12-15 — Claude passes the auto-memory folder to the audit; the script doesn't work it out
