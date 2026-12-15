@@ -22,6 +22,7 @@ The plugin's `/minnel:scaffold` skill writes this skeleton into a project's `doc
 
 ---
 
+<!-- Stage markers: [done], [current], [not started]. A date may follow done: [done YYYY-MM-DD]. -->
 ## Stage 1 — <name>   [done]
 - [x] <step> — files: <paths>
 - [x] <step>

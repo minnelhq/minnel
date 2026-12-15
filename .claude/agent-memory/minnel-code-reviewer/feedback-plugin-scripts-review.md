@@ -16,6 +16,9 @@ Split from [[feedback-plugin-review]] on 2026-12-02.
   the project is a repo and cwd shares its `--git-common-dir`, pinned by the "project outside git
   keeps its plan" case (mutation-checked 2026-12-02). Since the 0.13.0 branch its SessionStart
   line with a stage also asks for the accept skill before the stage is marked done (pinned).
+  Stage-marker regex (2026-12-15, dated `[done YYYY-MM-DD]` fix): the closing `\]` and the
+  leading digit of the date are pinned by no case (mutants survive; the `\]` gap predates the fix).
+  A "dated before [current]" case can't pin the regex, since `[current]` wins; use `[not started]`.
 - **`config-audit.sh`**: probes moved to [[feedback-config-audit-review]] on 2026-12-12.
 - **`doctor.sh`** (`/minnel:doctor`, the 0.13.0 branch, 2026-12-02). Takes its root from cwd's
   checkout as config-audit does, but on review no case covered that: deleting the `ROOT=$TOP`
