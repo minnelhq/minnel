@@ -9,7 +9,7 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- docs/plans/retro-auto-memory.md
+- (none — no active plan)
 
 ## Next
 

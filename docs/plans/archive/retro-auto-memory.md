@@ -1,6 +1,6 @@
 # Plan: The retro prunes Claude Code's auto memory   (approved 2026-12-15)
 
-**Status:** in progress — both stages done
+**Status:** done — both stages, 2026-12-15; the branch also made mutation runs faster
 
 ## Goal
 `/minnel:retro` applies its prune checks to Claude Code's auto-memory folder as well as to the
