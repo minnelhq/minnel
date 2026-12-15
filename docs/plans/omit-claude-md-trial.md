@@ -1,6 +1,6 @@
 # Plan: Trial `omitClaudeMd: true` on the reviewer   (approved 2026-12-15)
 
-**Status:** Stage 1 current
+**Status:** Stage 3 current
 
 ## Goal
 Find whether `omitClaudeMd: true` makes `minnel:code-reviewer` cheaper to start without losing
@@ -33,28 +33,28 @@ Reviewers keep the model the project's rules give them.
 | 2 | Opus 5.5 | Designing the seeded breach and judging the reports. |
 | 3 | Opus 5.5 | Prompt wording and the decision; Sonnet 5.5 if the item is parked. |
 
-## Stage 1 — Measure the start with and without   [current]
-- [ ] Two scratch copies of `plugin/`: A unchanged, B with `omitClaudeMd: true` in
+## Stage 1 — Measure the start with and without   [done 2026-12-15]
+- [x] Two scratch copies of `plugin/`: A unchanged, B with `omitClaudeMd: true` in
       `agents/code-reviewer.md`. Nothing in the repo changes in this stage.
-- [ ] Run each copy twice headless from this checkout (`claude -p --plugin-dir <copy>`), a light
+- [x] Run each copy twice headless from this checkout (`claude -p --plugin-dir <copy>`), a light
       review of `7dd99bc^..7dd99bc`, the one-line change the reviewer-usability plan measured.
-- [ ] From each run's subagent transcript: start tokens (the first reply's input, cache creation
+- [x] From each run's subagent transcript: start tokens (the first reply's input, cache creation
       and cache read), total tokens and duration; from its prefix record, the size of the
       `CLAUDE.md`-and-rules block and which files it holds.
 - Acceptance: four runs recorded in Decisions with the Claude Code version; B's start against
   A's as a figure; what B still loads named.
 
-## Stage 2 — Does it still catch a broken invariant   [not started]
-- [ ] In a scratch worktree off this branch, never pushed, one commit that breaks invariants only
+## Stage 2 — Does it still catch a broken invariant   [done 2026-12-15]
+- [x] In a scratch worktree off this branch, never pushed, one commit that breaks invariants only
       `CLAUDE.md` states: a guidance change to `docs/methodology.md` committed as `docs(...)`,
       which the Conventions reserve for trivial infra, and a date written `DD/MM/YYYY`.
-- [ ] Copy B gains one prompt step: read the project's `CLAUDE.md` and its unconditional rules
+- [x] Copy B gains one prompt step: read the project's `CLAUDE.md` and its unconditional rules
       with the Read tool before reviewing.
-- [ ] Run A and B twice each on that commit.
+- [x] Run A and B twice each on that commit.
 - Acceptance: four runs recorded with what each flagged; pass when B flags both breaches in both
   runs, as A does.
 
-## Stage 3 — Ship or park   [not started]
+## Stage 3 — Ship or park   [current]
 - [ ] If B saves a clear share of the start and passes Stage 2: `omitClaudeMd: true` and the
       reading step in `plugin/agents/code-reviewer.md` and Appendix B's copy in
       `docs/appendices/subagents.md`; one sentence on what the reviewer loads, with the 2.1.271
@@ -64,7 +64,36 @@ Reviewers keep the model the project's rules give them.
   `uv run zensical build --strict`, and `/minnel:premerge`.
 
 ## Deviations
+- 2026-12-15 — Stage 2 ran two variants of the reading step and a second seed. C, the planned
+  step ("each file in `.claude/rules/`"), read one file a run; D names `CLAUDE.md` and the
+  Definition of Done and read only the second, in all four of its runs. The second seed, a doc
+  added at the repo root, breaks only `CLAUDE.md`'s "Docs live under `docs/`": the first seed's
+  commit-type breach was missed by A, so it could not show a loss. Its pass criterion ("B flags
+  both breaches in both runs, as A does") was met by no copy, A included, so Stage 2 judges B
+  against A instead.
 
 ## Decisions
+- 2026-12-15 — `omitClaudeMd: true` cuts the reviewer's start by 44% — because four headless
+  light reviews of `7dd99bc^..7dd99bc` (Claude Code 2.1.347, `claude -p --plugin-dir`, reviewer on
+  Sonnet 5.5) started at 25,506 and 25,506 tokens for A, the plugin as it is, and 14,255 and
+  14,253 for B, with the field set: 11,252 tokens fewer. They ran 8 to 10 s with three or four tool
+  calls and found nothing. B's start lacks the whole 32,111-character block of `CLAUDE.md` files
+  and rules, unconditional rules (the Definition of Done, the working agreement) and user-level
+  files included; its system prompt is the same 24,543 characters as A's, so the memory index
+  still loads. None of the four runs opened the Definition of Done, though the reviewer's step 2
+  asks it to: A had it in its start, B had no statement of the project's rules at all.
+
+- 2026-12-15 — Without `CLAUDE.md` in its start, the reviewer caught every breach the plugin as
+  it is caught — because on two seeded commits (Claude Code 2.1.347, reviewer on Sonnet 5.5, light
+  reviews), A, C and D each ran twice on the first and A and D twice on the second:
+  - a date written `15/12/2026` (`CLAUDE.md` and the Definition of Done): A 2/2, C 2/2, D 2/2;
+  - a contradiction with the paragraph's own Sonnet advice (the Definition of Done): every run;
+  - a guidance change typed `docs(...)` (only `CLAUDE.md`'s Conventions): A 0/2, C 1/2 (the run
+    that read `CLAUDE.md`), D 0/2; A twice suggested keeping `docs(...)`;
+  - a doc at the repo root (only `CLAUDE.md`'s "Docs live under `docs/`"): A 1/2, D 2/2, both
+    from the doc site rather than the invariant.
+  Seeded starts: A 23,280 to 23,289 tokens, C and D 14,224 to 14,256; final context A 31,591 to
+  35,890, C and D 20,881 to 24,212. At low effort the reviewer reads the Definition of Done and
+  rarely `CLAUDE.md`, whatever the step says.
 
 ## Corrections
