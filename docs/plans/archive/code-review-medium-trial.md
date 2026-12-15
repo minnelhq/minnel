@@ -1,6 +1,6 @@
 # Plan: Trial `/code-review medium` before a standard review   (approved 2026-12-15)
 
-**Status:** Stage 3 current
+**Status:** done — all three stages, 2026-12-15
 
 ## Goal
 Find whether a standard review gains from Claude Code's `/code-review medium` run before
@@ -33,7 +33,7 @@ Reviewers keep the model the project's rules give them.
 | 2 | Opus 5.5 | Judging which findings are real and whether the pair pays. |
 | 3 | Sonnet 5.5 | A settled wording change in a skill and its appendix copy. |
 
-## Stage 1 — Run both arms on both branches   [done]
+## Stage 1 — Run both arms on both branches   [done 2026-12-15]
 - [x] For each branch, a detached scratch worktree at the replayed commit; the review range runs
       from its merge base with that project's main branch.
 - [x] Headless (`claude -p --plugin-dir` with a copy of this repo's `plugin/`), Sonnet 5.5,
@@ -44,14 +44,14 @@ Reviewers keep the model the project's rules give them.
       the arms disagree on its known bug. Remove the scratch worktrees afterwards.
 - Acceptance: every run's figures and findings in Decisions, with the Claude Code version.
 
-## Stage 2 — Judge the findings and decide   [done]
+## Stage 2 — Judge the findings and decide   [done 2026-12-15]
 - [x] For each finding: real or not, against the branch's code and its later fix; whether each arm
       found each branch's known bug.
 - [x] Ship when the pair finds a real bug the reviewer alone misses, on at least one branch, at no
       more than about twice the reviewer alone's cost. Park otherwise, with the figures.
 - Acceptance: a decision in Decisions, with the findings behind it.
 
-## Stage 3 — Ship or park   [current]
+## Stage 3 — Ship or park   [done 2026-12-15]
 - [x] If it ships: `plugin/skills/premerge/SKILL.md` step 6 and Appendix R's copy in
       `docs/appendices/skills-and-commands.md` run `/code-review medium` for a standard review;
       any doc that says only a thorough review runs it changes too (grep the stance); a CHANGELOG
