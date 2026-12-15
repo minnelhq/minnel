@@ -84,6 +84,10 @@ Reviewers keep the model the project's rules give them.
   tokens. No Critical. One Warning, `/code-review`'s first nit raised: step 6's only example
   reads `/code-review high`, in the skill and Appendix R's copy. The reviewer rejected the second
   nit (the docs tie the background subagent to the terminal, not the level).
+- 2026-12-15 — The Warning fixed in f27e67c with the reviewer's wording verbatim, so no re-run
+  is due. Checks on f27e67c: all-awks passed, 410 cases under each of awk, mawk and gawk, no
+  skip; both `claude plugin validate` runs passed; `uv run zensical build --strict` found no
+  issues; the consistency hook, drift check included, was clean on both changed files.
 
 ## Decisions
 - 2026-12-15 — Stage 1 figures, Claude Code 2.1.347, Sonnet 5.5 throughout, user settings kept.
