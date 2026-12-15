@@ -18,9 +18,9 @@ correction that recurred, propose the single most durable fix and say where it b
 Count the escaped defects: the `fix` commits, merges left out, that reached the main
 branch since the plan's file was added (`git log --follow --diff-filter=A` on it), up to
 the next plan's file if one has been added since, so each fix counts in one plan's
-retro. The next plan's is the oldest commit in `git log --diff-filter=A --format=%h
+retro. The next plan's is the oldest commit in `git log -M --diff-filter=A --format=%h
 <added>..<main> -- docs/plans/`, where `<added>` is the commit that added this plan; any
-plan counts, a release plan included. Keep git's rename detection on, so an archive move
+plan counts, a release plan included. `-M` keeps rename detection on, so an archive move
 doesn't read as an add. With no plan, count since the last release tag. A fix escaped
 when the defect it repairs was already on the main branch before the fix's own branch
 began. It was caught when its own branch introduced the defect, including older text
@@ -37,10 +37,10 @@ Report "N escaped of M fixes since <ref>", adding "up to <ref>" when the next pl
 file ends the count, each escaped fix with the commit it repaired, beside the count
 recorded in the Corrections of the plan archived before this one, if any. Then add the
 count to the plan's Corrections yourself, as a dated `retro:` line in the report's
-words, such as `- 2026-12-11 — retro: 2 escaped of 5 fixes since 3ebf668, up to
-daf5b3f`: it is a record, not a correction, so it needs no review first. Skip it when
-the plan already has a `retro:` line with the same count and range. With no plan,
-report the count and write no line.
+words, such as `- 2026-12-15 — retro: 2 escaped of 5 fixes since daf5b3f, up to
+3ebf668`: it is a record, not a correction, so it needs no review first. Skip it when
+the plan already has a `retro:` line with the same count and range. With no plan, report
+the count and write no line.
 
 Then prune. Run `${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh` with one argument,
 the folder your context names for Claude Code's auto memory in this project. If your
