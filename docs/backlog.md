@@ -13,18 +13,13 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### Unscheduled
-- (none)
-
-## Later / maybe
+### 0.21.0
 - Trial `/code-review medium` before a standard review — feat · value M · effort L —
   `/minnel:premerge` runs `/code-review high` only for a thorough review, the one depth the
   reviewer-usability trial covered; a standard review may gain the same, at a cost that needs
   measuring.
-- Trial `omitClaudeMd: true` on `minnel:code-reviewer` — feat · value M · effort L — every subagent
-  loads the `CLAUDE.md` files and rules of every level, most of a light review's 24k-token start;
-  the reviewer would read the project's `CLAUDE.md` and rules itself instead. Measure tokens and
-  check it still flags a broken invariant (the archived reviewer-usability plan measured the start).
+
+## Later / maybe
 - A paths file (for example `.claude/minnel.json`) naming the DoD, backlog, plans folder,
   active-plan pointer and changelog, read by the rituals and hooks — feat · value L · effort M —
   they find these from fixed paths or from prose today; the plan-recovery hook already finds the
@@ -33,10 +28,13 @@ ISO YYYY-MM-DD.
 - `/minnel:premerge` records each finding, and `/minnel:retro` consolidates the reviewer's notes
   against them — feat · value L · effort L — the run's record in Deviations (range, depth, duration,
   tokens, outcome) gains one line per finding: severity, file and a short description. The retro
-  could then merge, correct and prune the reviewer's notes beside recent findings, after the Managed
-  Agents dreams job; today no review's findings are stored, so it has no input. Those notes don't
-  load at start (the reviewer-usability plan found only their index does), so this buys note
-  quality, not start-up tokens.
+  could then merge, correct and prune the reviewer's notes beside recent findings; today no
+  review's findings are stored, so it has no input. Those notes don't load at start (the
+  reviewer-usability plan found only their index does), so this buys note quality, not start-up
+  tokens.
+- `/minnel:retro` drafts its `retro:` line ready to apply — feat · value L · effort L — the retro
+  only proposes recording its escaped-fix count, so a retro nobody follows up leaves no record: the
+  reviewer-usability plan's count was missing until a later retro recorded it.
 
 ## Parked (with reason)
 - (none)
