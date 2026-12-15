@@ -124,8 +124,9 @@ correction that recurred, propose the single most durable fix and say where it b
 - a new or amended subagent or skill.
 
 Count the escaped defects: the `fix` commits, merges left out, that reached the main
-branch since the plan's file was added (`git log --follow --diff-filter=A` on it), or
-since the last release tag when there is no plan. A fix escaped when the defect it
+branch since the plan's file was added (`git log --follow --diff-filter=A` on it), and
+before the next plan's file was added if one has been since, so each fix counts in one
+plan's retro; with no plan, since the last release tag. A fix escaped when the defect it
 repairs was already on the main branch before the fix's own branch began. It was caught
 when its own branch introduced the defect, including older text that branch made stale,
 as a fix from that branch's review does. Read the fix's body first: where it says what
@@ -136,11 +137,13 @@ updated" line, a reflow). This needs merge commits: where the main branch has no
 (squash or rebase merges), say so and report only the `fix` commits and what each
 repairs. If the commit style has no `fix` type, say so and skip the count.
 
-Report "N escaped of M fixes since <ref>", each escaped fix with the commit it repaired,
-beside the count recorded in the Corrections of the plan archived before this one, if
-any. Propose recording this count as a dated `retro:` line in the plan's Corrections,
-such as `- 2026-12-11 — retro: 2 escaped of 5 fixes since v0.15.1`: a record, not a
-correction.
+Report "N escaped of M fixes since <ref>", adding "up to <ref>" when the next plan's
+file ends the count, each escaped fix with the commit it repaired, beside the count
+recorded in the Corrections of the plan archived before this one, if any. Then add the
+count to the plan's Corrections yourself, as a dated `retro:` line such as
+`- 2026-12-11 — retro: 2 escaped of 5 fixes since v0.15.1`: it is a record, not a
+correction, so it needs no review first. Skip it when the plan already has a `retro:`
+line with the same count and range.
 
 Then prune. Run `${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh` with one argument,
 the folder your context names for Claude Code's auto memory in this project. If your
@@ -161,8 +164,8 @@ memory note over 5 KB, and a trim of an auto-memory index past what loads. In an
 active plan, also propose deleting each Corrections entry that a proposed fix settles;
 an archived plan keeps its entries as a record.
 
-Output the count, then a short list of concrete changes only — no narrative. Do not
-apply them; I will review first.
+Output the count, then a short list of concrete changes only — no narrative. Apart
+from the `retro:` line, do not apply them; I will review first.
 ```
 
 ## Appendix M — `/release` command

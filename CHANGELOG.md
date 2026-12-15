@@ -5,6 +5,11 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- `/minnel:retro` counts escaped fixes only up to the next plan's start, so each fix counts in one
+  plan's retro, and writes its dated `retro:` line into the plan itself, so a retro nobody follows
+  up still leaves its count.
+
 ## [0.21.1] - 2026-12-15
 
 ### Fixed
