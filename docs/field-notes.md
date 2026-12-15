@@ -28,6 +28,10 @@ These support the subagent roster (§4) and the model and mode matrix (§5).
 
 Recorded 2026-12-12, from the [sub-agents docs](https://code.claude.com/docs/en/sub-agents) (Claude Code 2.1.334). A subagent's model is the first of: the `model` Claude passes for that run (an alias, not a full ID or `inherit`), the definition's `model` field (`inherit` included), `CLAUDE_CODE_SUBAGENT_MODEL`, and the main conversation's model. So that variable never reaches an agent whose definition says `model: inherit`; `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` (2.1.257 or later) makes it ignore definitions. Effort runs the other way round at the top: `CLAUDE_CODE_EFFORT_LEVEL` beats the `effort` Claude passes for a run (2.1.292 or later), which beats the definition's `effort` field. A plugin agent honours both fields; plugins drop only `hooks`, `mcpServers` and `permissionMode`.
 
+### A reviewer that skips CLAUDE.md
+
+Observed on v2.1.347 (2026-12-15), in a trial of light reviews in this repository. With `omitClaudeMd: true`, the reviewer's start fell from about 25,500 tokens to 14,250, and on two seeded commits it caught every breach the full start caught.
+
 ### How long a review takes
 
 Observed 2026-12-11 and 2026-12-12 on Claude Code 2.1.334, with the reviewer on Opus 5.5 in this repository. Each time is a whole headless `claude -p` session that ran one review:

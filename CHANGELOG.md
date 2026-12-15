@@ -8,6 +8,8 @@ versions follow SemVer.
 ### Changed
 - The methodology's commands table (§10) lists `/minnel:premerge` beside the six rituals, in the
   order they run, and solo-developer discipline (§7) points to Appendix R for the re-run rules.
+- Version and trial detail in the methodology's subagent roster (§4) moved to the field notes, and
+  its model and effort advice is split into two paragraphs.
 
 ### Fixed
 - `/minnel:retro` counts escaped fixes only up to the next plan's start, so each fix counts in one
