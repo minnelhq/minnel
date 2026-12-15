@@ -52,6 +52,9 @@ carries real weight. State the claim, or drop it.
 
 **No emoji. No decorative bold.** Bold a term on first definition at most.
 
+**Name before you number.** `.claude/rules/name-before-number.md` says how to cite a section,
+appendix, consistency check or plan stage.
+
 ## Self-test
 
 Before committing prose, scan for: an em-dash a comma would replace, a "not X but Y", a default

@@ -1,6 +1,6 @@
 # Plan: Name things instead of lettering them   (approved 2026-12-15)
 
-**Status:** in progress — Stage 1
+**Status:** in progress — Stage 2
 
 ## Goal
 A reader landing mid-page can decode every reference: a section, a consistency check, an appendix
@@ -39,11 +39,11 @@ Reviewers keep the model the project's rules give them.
 
 ---
 
-## Stage 1 — The rule and the names
-- [ ] `house-voice.md` gains the rule: name before number or letter; no bare `§N`, check letter
+## Stage 1 — The rule and the names   [done 2026-12-15]
+- [x] `house-voice.md` gains the rule: name before number or letter; no bare `§N`, check letter
       or stage number in prose; the plugin cites no `§`; records stay as written; headings,
       tables of sections and the section-reference check's own syntax are exempt
-- [ ] Names for the hook's checks, and a short name for each methodology section, recorded below
+- [x] Names for the hook's checks, and a short name for each methodology section, recorded below
 - Acceptance: the rule reads on its own to someone who hasn't seen the backlog item; no name
   clashes with an existing term (`git grep` each).
 
@@ -80,8 +80,44 @@ Reviewers keep the model the project's rules give them.
 - Acceptance: `git grep -iE 'stage [0-9]'` outside `docs/plans/` finds no bare stage number.
 
 ## Names
+The consistency hook's checks, with the letters released changelog entries keep:
+
+| Letter | Name | What it checks |
+|---|---|---|
+| A | cross-reference check | each `§N` and `Appendix X` resolves to a heading |
+| B | spelling check | curated US spellings |
+| C | repo-link check | an intra-repo Markdown link resolves to a file |
+| D | date-format check | dates are ISO `YYYY-MM-DD` |
+| E | drift check | an appendix artefact matches its plugin copy |
+| F | last-updated check | an edited doc's "Last updated" date is today's |
+| G | line-length check | no line over 100 columns in the hard-wrapped files |
+| H | ignored-path check | no tracked file names a gitignored path |
+
+"Repo-link" keeps it apart from Zensical's own link checking, which `mkdocs.yml` mentions.
+
+The methodology's sections, by the words of their headings. A citation names the thing it points
+at when that's clearer ("the retro (§8)"), and falls back on these:
+
+| § | Name |
+|---|---|
+| 1 | context architecture |
+| 2 | the core loop |
+| 3 | plans |
+| 4 | the subagent roster |
+| 5 | the model and mode matrix |
+| 6 | hooks |
+| 7 | solo-developer discipline |
+| 8 | solo product discipline |
+| 9 | sessions and git hygiene |
+| 10 | skills and commands |
+| 11 | the trust boundary |
 
 ## Deviations
+- 2026-12-15 — Stage 1: the rule lives in its own file, `.claude/rules/name-before-number.md`,
+  with `house-voice.md` pointing at it. `house-voice.md` loads only for root, `docs/` and
+  `plugin/README.md` Markdown, so a rule that also covers `.claude/` and the plugin's scripts
+  would never load where it applies. The rule file loads for any Markdown, `.claude/` and
+  `plugin/`.
 - 2026-12-15 — the branch, `refactor/name-checks`, starts from `feat/retro-auto-memory` (PR 89,
   which carries this backlog item), to be rebased onto `main` once 89 merges.
 
