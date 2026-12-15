@@ -5,7 +5,8 @@
 # Run from anywhere: plugin/scripts/tests/commit-msg.sh
 CDPATH= cd -- "$(dirname -- "$0")/../../skills/scaffold/templates" || exit 1
 HOOK="$PWD/commit-msg"
-tmp=$(mktemp -d) || exit 1
+# Under $TMPDIR, named in the template because macOS's mktemp ignores it otherwise.
+tmp=$(t=${TMPDIR:-/tmp}; mktemp -d "${t%/}/minnel-test.XXXXXX") || exit 1
 trap 'rm -r "$tmp"' EXIT
 trap 'exit 130' INT; trap 'exit 143' TERM
 # Ignore the caller's global and system git config (a core.hooksPath, signing or colour

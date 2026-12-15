@@ -27,7 +27,8 @@ the prompt). The site build runs in the extracted copy itself with
 `uv run --locked zensical build --strict --clean` (see [[project-doc-site]]).
 
 **Worktree-isolated sessions.** Expect only read-only `git` to run without approval: scripts,
-`mktemp -d`, `git archive -o`, `mutate.sh` and `curl` have all needed it (last 2026-12-12). Then
+`mktemp -d`, `git archive -o`, `mutate.sh` and `curl` have all needed it (2026-12-12; on
+2026-12-15 `git archive | tar`, scripts and `mutate.sh` all ran, so try first). Then
 cite the author's records, derive mutant outcomes by reading, and say so in the report. Where
 commands do run, keep each one plain: a compound command, or one naming a `*-guard.sh` path or
 an absolute path under `~/src/github/…`, is refused as "too complex to verify", so put probes in

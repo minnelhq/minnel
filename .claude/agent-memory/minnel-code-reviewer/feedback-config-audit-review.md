@@ -28,6 +28,13 @@ Split from [[feedback-plugin-scripts-review]] on 2026-12-12, when that note pass
   case per scope for notes, but its only big `MEMORY.md` fixture was project-scope: narrowing the
   skip to `"$ROOT"/.claude/agent-memory/*/MEMORY.md` survived. Same lesson, one level down: a
   skip rule needs a fixture in each scope too.
+- **Auto-memory folder argument (feat/retro-auto-memory, reviewed 2026-12-15).** The author's 16
+  mutants left out three that survived: `find -L` → `find` on the folder (no fixture passes a
+  symlinked folder, and BSD find doesn't descend a symlink named on its command line), `-name
+  '*.md'` dropped (no non-Markdown file in the fixture), and the slash loop's `!= /` guard (no
+  case passes `/`, which `find -L /` then walks whole). `wc -l` misses an unterminated last line,
+  so an index of exactly 201 lines without a final newline isn't flagged. Ask for a fixture with
+  a symlink, a non-matching file and a degenerate argument whenever a `find` gains a new root.
 
 **Why:** the audit is a heuristic over arbitrary paths, and its defects showed only under
 mutation or an odd root, never by reading.

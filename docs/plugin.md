@@ -117,7 +117,8 @@ plugin/
         ├── guards.sh        # the guards, the audit, the hooks and the doctor
         ├── commit-msg.sh    # the commit-msg hook in throwaway repositories
         ├── all-awks.sh      # runs both under each installed awk
-        └── mutate.sh        # checks a case notices each behaviour removed
+        ├── mutate.sh        # checks a case notices each behaviour removed
+        └── mutate.py        # the runner mutate.sh starts
 ```
 
 A plugin can also bundle `commands/`, `.mcp.json` (MCP servers), `.lsp.json`, `monitors/`, `output-styles/` and `bin/` (executables added to `PATH`); consult the plugin component reference for the full auto-discovered set.

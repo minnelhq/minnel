@@ -24,14 +24,21 @@ and [[feedback-plugin-scripts-review]] for which lines to mutate.
   when built in a script with a `NL` variable. `wired()` now compares [event, expr] over every
   event for each script, and one `jq -e … | all` case pins every hook's type and quoted root; a
   new hook script needs its own `wired()` line.
-- **Probing mutate.sh:** build a stub plugin (`scripts/tests/guards.sh` that logs the copy's
-  target and exits by a grep) and run mutate.sh from it under sh, dash, bash and each awk; it
-  passed backslashes, `&`, `%`, newlines and >9 pairs on 2026-12-02. Traps found then: `status`
-  is read-only in zsh; `./skills/...commit-msg` routes to guards.sh (false "survived"); each
-  mutant re-copies the live tree, so an edit mid-run gives a false "caught" or a silent exit 2.
-- **Signals:** INT to the group exits 130 and TERM to the pid 143 after the running suite ends,
-  both removing the temp dir (dash, 2026-12-02). A suite run takes about 20 s; budget a minute
-  per three mutants. Running scripts from the scratchpad: see [[feedback-review-from-archive]].
+- **The runner (since c136c01, 2026-12-15):** `mutate.sh` is a shim that execs `mutate.py`
+  (Python 3.11+). A mutant of `scripts/<name>.sh` runs only that script's `guards.sh` cases via
+  `MINNEL_GUARDS_ONLY`; anything else (`command-segments.awk`, `hooks/hooks.json`, the commit-msg
+  template) runs a whole suite. Mutants run in parallel (`MINNEL_MUTATE_JOBS`) with a timeout
+  (`MINNEL_MUTATE_TIMEOUT`, default 10x the unchanged run, min 30 s). Filtering can only turn a
+  catch into a false "survived", never a false "caught"; a timeout is the false-"caught" risk.
+- **Probing it:** run `guards.sh` whole and with `MINNEL_GUARDS_ONLY=<each script>`, and diff the
+  lines whose second field names that script: on 2026-12-15 the nine filters partitioned all 350
+  lines exactly. Grep `plugin/scripts/*.sh` for calls to sibling scripts (none then), since such a
+  case would sit in the caller's block. Probe with `set -m` in the probe script, or `kill -INT` to
+  a background job is ignored. On 2026-12-15 INT and TERM both exited 130 with no suite or
+  folder left; a filtered config-audit run takes about 4 s, three mutants 9 s at 8 jobs.
+- **Old shell runner (to 73e3955):** traps found 2026-12-02: `status` is read-only in zsh;
+  `./skills/...commit-msg` routed to guards.sh; INT exited 130 and TERM 143. Running scripts from
+  the scratchpad: see [[feedback-review-from-archive]].
 
 **Why:** the rule only saves reviewer time if the list is complete and readable; mutate.sh's own
 correctness decides whether "caught" means anything.
