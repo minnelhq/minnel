@@ -303,6 +303,54 @@ audit lacks 'KB  .claude/agent-memory/r/MEMORY.md'            'skips a memory in
 audit lacks 'KB  .claude/agent-memory-local/r/MEMORY.md'      'skips a local memory index'
 audit lacks 'KB  ~/.claude/agent-memory/a/MEMORY.md'          'skips a user memory index'
 audit lacks 'KB  .claude/agent-memory/r/edge.md'              'a note of exactly 5 KB is not over'
+audit lacks 'projects/'                                         'no argument: no auto-memory folder'
+audit lacks 'Auto-memory'                                       'no argument: no auto-memory lines'
+
+# config-audit.sh with an auto-memory folder: p is over 200 lines, q over 25 KB, e at both limits.
+am="$audit_dir/home/.claude/projects"
+mkdir -p "$am/p/memory/.git" "$am/q" "$am/e"
+awk 'BEGIN { for (i = 0; i < 201; i++) print "- [n](n.md) — a line" }' > "$am/p/memory/MEMORY.md"
+printf '%s\n' 'Gone: `docs/am-note-gone.md`, `~/.claude/am-home-gone.md`. Live: `docs/c.json`' \
+  > "$am/p/memory/am-note.md"
+big_text > "$am/p/memory/am-big.md"
+printf '%s\n' 'Gone: `docs/in-dot-git.md`' > "$am/p/memory/.git/inside.md"
+awk 'BEGIN { for (i = 0; i < 150; i++) printf "%0199d\n", 0 }' > "$am/q/MEMORY.md"
+awk 'BEGIN { for (i = 0; i < 200; i++) printf "%0124d\n", 0 }' > "$am/e/MEMORY.md"
+mem_run() { CLAUDE_PROJECT_DIR="$audit_dir/proj" HOME="$audit_dir/home" sh ./config-audit.sh "$1" 2>&1; }
+mem() { # has|lacks output text label
+  case "$2" in *"$3"*) found=has ;; *) found=lacks ;; esac
+  if [ "$found" = "$1" ]; then echo "ok   config-audit.sh  $4"
+  else echo "FAIL config-audit.sh  $4: output $found '$3'"; fail=1; fi
+}
+p_out=$(mem_run "$am/p/memory"); p_rc=$?
+[ "$p_rc" = 0 ] && echo "ok   config-audit.sh  exits 0 with a folder" || { echo "FAIL config-audit.sh  exits 0 with a folder: got $p_rc"; fail=1; }
+mem has   "$p_out" '~/.claude/projects/p/memory/am-note.md'         'lists an auto-memory note'
+mem has   "$p_out" '     1  ~/.claude/projects/p/memory/am-note.md'  'counts an auto-memory note'"'"'s lines'
+mem lacks "$p_out" 'inside.md'                                       'skips a .git/ in the folder'
+mem has   "$p_out" 'am-note.md:1: docs/am-note-gone.md'              'a missing relative path in auto memory'
+mem has   "$p_out" 'am-note.md:1: ~/.claude/am-home-gone.md'         'a missing ~/ path in auto memory'
+mem lacks "$p_out" 'docs/c.json'                                     'a relative path that resolves in the project'
+mem has   "$p_out" 'KB  ~/.claude/projects/p/memory/am-big.md'       'flags an auto-memory note over 5 KB'
+mem has   "$p_out" '  ~/.claude/projects/p/memory/MEMORY.md  (201 lines,' 'flags an index over 200 lines'
+mem has   "$p_out" '.claude/agents/old.md'                           'still audits the project with a folder'
+q_out=$(mem_run "$am/q")
+mem has   "$q_out" '  ~/.claude/projects/q/MEMORY.md  (150 lines, 30000 bytes)' 'flags an index over 25 KB'
+mem lacks "$q_out" 'KB  ~/.claude/projects/q/MEMORY.md'              'skips the auto-memory index in the 5 KB check'
+mkdir -p "$am/n"
+mem lacks "$(mem_run "$am/n")" 'No such file'                        'a folder with no MEMORY.md'
+mem has   "$(mem_run "$am/e")" 'Auto-memory index past what loads (200 lines or 25 KB):
+  none'                                                                'an index at 200 lines and 25,000 bytes is not over'
+mem has   "$(mem_run "$am/q/")" '  ~/.claude/projects/q/MEMORY.md  (150' 'a trailing slash on the folder'
+mem has   "$(mem_run '~/.claude/projects/e')" '~/.claude/projects/e/MEMORY.md' 'a quoted ~/ folder'
+mem has   "$(mem_run "$am/none")" 'Auto-memory folder not found, skipped: ~/.claude/projects/none' 'names a folder that is not there'
+none_out=$(mem_run "$am/none"); none_rc=$?
+mem lacks "$none_out" 'Auto-memory index'                            'no index check without a folder'
+[ "$none_rc" = 0 ] && echo "ok   config-audit.sh  exits 0 with a missing folder" || { echo "FAIL config-audit.sh  exits 0 with a missing folder: got $none_rc"; fail=1; }
+file_out=$(mem_run "$am/p/memory/am-note.md")
+mem has   "$file_out" 'Auto-memory folder not found, skipped:'      'a file is not a folder'
+mem lacks "$file_out" '  ~/.claude/projects/p/memory/am-note.md'      'a file passed as the folder is not listed'
+mem has   "$(mem_run '')" 'Paths that no longer exist:'               'an empty argument is no argument'
+mem lacks "$(mem_run '')" 'Auto-memory'                               'an empty argument adds nothing'
 empty_out=$(CLAUDE_PROJECT_DIR="$audit_dir/none" HOME="$audit_dir/none" sh ./config-audit.sh 2>&1); empty_rc=$?
 case "$empty_rc:$empty_out" in
   0:*"  none"*) echo "ok   config-audit.sh  no files: exits 0 and reports none" ;;

@@ -16,6 +16,13 @@
 # This is a heuristic: read each hit before acting on it, since a note may name an old path on
 # purpose.
 #
+# An optional argument names Claude Code's auto-memory folder (~/.claude/projects/<project>/memory/
+# or autoMemoryDirectory). How <project> is derived isn't documented and nothing exports the
+# folder, so Claude passes the one its context names. Its Markdown files, none under a .git/ in
+# it, join the line counts and the 5 KB check, and their paths are checked as a project file's.
+# Its MEMORY.md is flagged when it passes what loads at session start: 200 lines or 25 KB (taken
+# as 25,000 bytes, since the docs don't say 1,000 or 1,024).
+#
 # Run it by hand or from /retro; it is not a hook, so it costs no context until asked for.
 # POSIX sh, writes nothing, and always exits 0: a missing directory or tool means less output.
 
@@ -31,6 +38,12 @@ if [ -n "$TOP" ] && [ "$TOP" != "$ROOT" ]; then
 fi
 USER_DIR="${HOME:-}/.claude"
 
+MEM_ARG=${1:-}
+case "$MEM_ARG" in \~/*) MEM_ARG="${HOME:-}/${MEM_ARG#??}" ;; esac   # a quoted ~/ path
+while [ "${MEM_ARG%/}" != "$MEM_ARG" ] && [ "$MEM_ARG" != / ]; do MEM_ARG=${MEM_ARG%/}; done
+MEM_DIR=
+[ -n "$MEM_ARG" ] && [ -d "$MEM_ARG" ] && MEM_DIR=$MEM_ARG
+
 list_files() { # scope dir-or-file ... — prints "scope<TAB>path" for each Markdown file
   scope=$1; shift
   for p in "$@"; do
@@ -45,6 +58,8 @@ files=$( {
   list_files project "$ROOT/CLAUDE.md" "$ROOT/.claude/CLAUDE.md" "$ROOT/CLAUDE.local.md" \
     "$ROOT/.claude/rules" "$ROOT/.claude/agent-memory" "$ROOT/.claude/agent-memory-local"
   [ -n "${HOME:-}" ] && list_files user "$USER_DIR/CLAUDE.md" "$USER_DIR/rules" "$USER_DIR/agent-memory"
+  [ -n "$MEM_DIR" ] && find -L "$MEM_DIR" -name .git -prune -o -type f -name '*.md' -print 2>/dev/null |
+    sort | sed 's|^|memory	|'
 } )
 
 show() { # absolute path -> path as printed: relative to the project, or ~/ for the user's
@@ -94,11 +109,13 @@ done
 # A memory note past 5 KB (about 60 lines at 80 columns) is due a split or a trim (Appendix A).
 big_notes() {
   printf '%s\n' "$files" | while IFS='	' read -r scope f; do
-    case "$f" in
-      */MEMORY.md) continue ;;
-      "$ROOT"/.claude/agent-memory/*|"$ROOT"/.claude/agent-memory-local/*|"$USER_DIR"/agent-memory/*) ;;
-      *) continue ;;
-    esac
+    case "$f" in */MEMORY.md) continue ;; esac
+    if [ "$scope" != memory ]; then
+      case "$f" in
+        "$ROOT"/.claude/agent-memory/*|"$ROOT"/.claude/agent-memory-local/*|"$USER_DIR"/agent-memory/*) ;;
+        *) continue ;;
+      esac
+    fi
     b=$(wc -c < "$f" | tr -d ' ')
     [ "$b" -gt 5120 ] && printf '%6s KB  %s\n' "$(( (b + 1023) / 1024 ))" "$(show "$f")"
   done
@@ -106,6 +123,20 @@ big_notes() {
 echo "Memory notes over 5 KB:"
 big=$(big_notes)
 if [ -n "$big" ]; then printf '%s\n' "$big"; else echo "  none"; fi
+
+# Auto memory loads only the first 200 lines or 25 KB of its MEMORY.md at session start.
+if [ -n "$MEM_DIR" ]; then
+  echo "Auto-memory index past what loads (200 lines or 25 KB):"
+  idx="$MEM_DIR/MEMORY.md"
+  if [ -f "$idx" ]; then
+    lines=$(wc -l < "$idx" | tr -d ' '); bytes=$(wc -c < "$idx" | tr -d ' ')
+    if [ "$lines" -gt 200 ] || [ "$bytes" -gt 25000 ]; then
+      printf '  %s  (%s lines, %s bytes)\n' "$(show "$idx")" "$lines" "$bytes"
+    else echo "  none"; fi
+  else echo "  none"; fi
+elif [ -n "$MEM_ARG" ]; then
+  printf 'Auto-memory folder not found, skipped: %s\n' "$(show "$MEM_ARG")"
+fi
 
 exists() { # scope file path — true when the path resolves
   case "$3" in

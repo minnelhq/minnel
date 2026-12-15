@@ -1,6 +1,6 @@
 # Plan: The retro prunes Claude Code's auto memory   (approved 2026-12-15)
 
-**Status:** in progress — Stage 1 of 2
+**Status:** in progress — Stage 2 of 2
 
 ## Goal
 `/minnel:retro` applies its prune checks to Claude Code's auto-memory folder as well as to the
@@ -38,20 +38,20 @@ Reviewers keep the model the project's rules give them.
 
 ---
 
-## Stage 1 — `config-audit.sh` reads an auto-memory folder   [current]
-- [ ] Take an optional first argument, an auto-memory folder. When it is a directory, list its
+## Stage 1 — `config-audit.sh` reads an auto-memory folder   [done 2026-12-15]
+- [x] Take an optional first argument, an auto-memory folder. When it is a directory, list its
       Markdown files (none under a `.git/` inside it) in the line counts, shown as `~/…` — files:
       `plugin/scripts/config-audit.sh`
-- [ ] Apply the 5 KB check to its topic notes, and flag its `MEMORY.md` when it is over 200 lines
+- [x] Apply the 5 KB check to its topic notes, and flag its `MEMORY.md` when it is over 200 lines
       or 25 KB, the part that loads at start
-- [ ] Check its paths as a project file's: a relative path resolves against the project
-- [ ] A missing, empty or non-directory argument adds nothing; the script still exits 0
-- [ ] `guards.sh` cases for each behaviour; `mutate.sh` on each new line, with the mutant list in
+- [x] Check its paths as a project file's: a relative path resolves against the project
+- [x] A missing, empty or non-directory argument adds nothing; the script still exits 0
+- [x] `guards.sh` cases for each behaviour; `mutate.sh` on each new line, with the mutant list in
       Deviations — files: `plugin/scripts/tests/guards.sh`
 - Acceptance: `all-awks.sh` passes under awk, mawk and gawk; every new behaviour has a case that
   a mutant fails; the script still writes nothing and exits 0.
 
-## Stage 2 — The retro and the docs   [not started]
+## Stage 2 — The retro and the docs   [current]
 - [ ] The retro passes the auto-memory folder its context names, if any, reads its files with
       the others, and proposes changes there like anywhere else; with no folder named it says so
       and goes on. `allowed-tools` becomes `Bash(${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh *)`
@@ -72,6 +72,22 @@ Reviewers keep the model the project's rules give them.
 ## Deviations
 - 2026-12-15, before Stage 1 — the branch starts from `chore/backlog-retro-auto-memory`, not
   main, since that branch isn't merged yet. Rebase onto main once it is.
+- 2026-12-15, Stage 1 — an argument that isn't a directory prints one line, "Auto-memory folder
+  not found, skipped: <path>", rather than nothing, so the retro can say why the folder is
+  missing. A quoted `~/` argument is expanded, and a trailing slash dropped.
+- 2026-12-15, Stage 1 — `MEMORY.md`'s 25 KB is taken as 25,000 bytes: the docs don't say 1,000
+  or 1,024, and the lower figure flags an index that might be cut.
+- 2026-12-15, Stage 1 — `mutate.sh scripts/config-audit.sh` on the tree committed with this
+  entry: 16 mutants, 13 caught after two cases were added, 3 left with a reason:
+  - caught: the `~/` expansion removed; the trailing-slash strip removed (after its case moved to
+    a flagged index); `-d` → `-e`; the `.git` prune removed; the 5 KB check limited to agent
+    memory again (`if true`); `-gt 200` → `-ge 200`; `-gt 25000` → `-ge 25000`; the line test
+    removed; the byte test removed; the not-found line removed (`elif false`); the index let into
+    the 5 KB check; `if [ -f "$idx" ]` → `if true`; listing whatever was passed
+    (`$MEM_DIR` → `$MEM_ARG` in the guard and `find` together).
+  - not pinned, with reason: dropping `sort` (it only keeps the order stable between runs); the
+    guard alone or `find`'s argument alone switched to `$MEM_ARG` (each is covered by the other:
+    `find -L ""` lists nothing, and the guard stops `find` when no folder was found).
 
 ## Decisions
 - 2026-12-15 — Claude passes the auto-memory folder to the audit; the script doesn't work it out
