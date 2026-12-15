@@ -1,0 +1,136 @@
+# Plan: Set the reviewer apart and cut what a review costs   (approved 2026-12-15)
+
+**Status:** not started — Stage 1 of 5
+
+## Goal
+Make `minnel:code-reviewer` easy to tell apart from Claude Code's built-in `/code-review`, give it
+a command of its own, and lower what each review costs without losing findings.
+
+Why: users take the two reviewers for one. Their names are close, and only the `/code-review`
+commands show when a user types `/`; the engineering plugin adds a third,
+`/engineering:code-review`. The reviewer's description is written for Claude, not for the user
+who reads it in `/agents`. And a light review spends most of its tokens before it reads the diff:
+on 2026-12-15, light reviews of small diffs used 34–35k tokens with one or two tool calls, and a
+thorough one used 82k.
+
+Each stage merges on its own branch. Write the status as it will read after that merge (Appendix
+D): the stage's last commit names the next stage.
+
+## Out of scope
+- Renaming the agent. A rename would orphan each adopter's reviewer memory, whose folder carries
+  the name, and break the working agreements that cite it.
+- Dollar figures in review reports: prices change, and on a subscription the tokens count against
+  usage limits rather than being billed.
+- The engineering plugin's `/engineering:code-review`, beyond naming it in the docs.
+- Cutting a release or raising the plugin version.
+
+## Models
+A suggestion per stage, from what each asks for; these are judgements, not measured runs.
+Reviewers keep the model the project's rules give them.
+
+| Stage | Model | Why |
+|---|---|---|
+| 1 | Sonnet 5.5 | Settled wording in two places, checked by Check E and the consistency hook. A wider rewrite of the description would move it to Opus 5.5. |
+| 2 | Opus 5.5 | Measuring is mechanical, but pruning memory turns on judging which notes still hold. If the start-up cost turns out not to come from the notes, the stage shrinks and Sonnet 5.5 would do. |
+| 3 | Opus 5.5 | A new skill and appendix letter, with design choices: who may run it, what moves out of the description. |
+| 4 | Opus 5.5 | A trial with a go/no-go decision on its figures. |
+| 5 | Opus 5.5 | Judging whether a cheaper model's findings match is the stage; the edits that follow are small. |
+
+---
+
+## Stage 1 — Set the reviewer apart from `/code-review`   [not started]
+- [ ] Open the agent's description with what only it does, a pre-merge review against the
+      Definition of Done, in place of "Expert code review specialist", and say a bug hunt is
+      `/code-review`'s job. Same edit in Appendix A's copy — files:
+      `plugin/agents/code-reviewer.md`, `docs/appendices/subagents.md`
+- [ ] A short paragraph in `docs/plugin.md` on when to use the reviewer and when the built-in
+      `/code-review`, saying a `/code-review` run is not the pre-merge review. Name
+      `/engineering:code-review` there too, once its plugin is confirmed public; otherwise say
+      other plugins may add a `/code-review` of their own — files: `docs/plugin.md`
+- [ ] Changelog line under Unreleased — files: `CHANGELOG.md`
+- Acceptance: the description's first sentence says what sets the reviewer apart; Check E passes
+  for Appendix A; the consistency hook passes on `docs/plugin.md`; the strict site build passes.
+
+## Stage 2 — Measure and cut the reviewer's start-up context   [not started]
+- [ ] Find what a reviewer run loads before it reads the diff: the agent prompt, the
+      `CLAUDE.md` files and rules, and its memory (the index alone or every note). Check
+      Claude Code's docs for how `memory: project` loads notes, and record the version.
+- [ ] Measure a baseline: a low-effort review of a one-line Markdown change, tokens as the app
+      reports them. Run it twice, and record both figures with the Claude Code version.
+- [ ] If the notes are a large share: merge and prune this repo's 31 notes (about 110 KB on
+      2026-12-15), keeping every defect class that still holds, and update the index — files:
+      `.claude/agent-memory/minnel-code-reviewer/`
+- [ ] If loading every note is how memory works, add a total budget for notes to the agent's
+      memory guidance beside its 5 KB per note, in both copies — files:
+      `plugin/agents/code-reviewer.md`, `docs/appendices/subagents.md`
+- [ ] Measure again the same way, and record the figures in Decisions.
+- Acceptance: before and after figures recorded with the Claude Code version; no note the
+  reviewer relied on in the last month is lost without a reason in Decisions; if the notes turn
+  out not to be the cost, Decisions says what is, and the stage ends there.
+
+## Stage 3 — A `/minnel:review` skill   [not started]
+- [ ] Decide whether Claude may run it unasked. It reports and changes nothing, like
+      `/minnel:accept`, and the working agreement asks Claude to run the review before a merge,
+      so the default is no `disable-model-invocation` key. Record the decision; if so, add
+      `review` to `CLAUDE_RUN_SKILLS` in the consistency hook and update the "six of its eight
+      skills" count — files: `.claude/hooks/docs-consistency.sh`, `docs/plugin.md`
+- [ ] Write the skill: work out the range from the merge base; propose a depth with its reason;
+      gather the recorded check results from the plan or PR description; start
+      `minnel:code-reviewer` with them; report its duration and tokens — files:
+      `plugin/skills/review/SKILL.md`
+- [ ] Move the procedure in the agent's description (depth, re-runs, records) into the skill, so
+      the description fits on a line in `/agents`. Same edit in Appendix A — files:
+      `plugin/agents/code-reviewer.md`, `docs/appendices/subagents.md`
+- [ ] A new appendix for the command, with the `add-section` skill, since letters are
+      append-only; add its Check E pair — files: `docs/appendices/skills-and-commands.md`,
+      `docs/appendices/README.md`, `.claude/hooks/docs-consistency.sh`, and every A–Q range
+      the skill finds
+- [ ] Name the command where the plugin's skills are listed: `docs/plugin.md`,
+      `plugin/README.md`, `README.md`, and the working agreement's review rule in the template
+      and the scaffold's copy, if it names how to start the review.
+- [ ] Changelog line under Unreleased.
+- Acceptance: on a sample branch, `/minnel:review` starts the reviewer on the right range at the
+  proposed depth and reports duration and tokens; Check E passes for the new appendix and
+  Appendix A; `all-awks.sh` and both `claude plugin validate` runs pass; the strict site build
+  passes; one live run in the CLI and the desktop app recorded with the Claude Code version.
+
+## Stage 4 — Hand the bug hunt to the built-in `/code-review`   [not started]
+- [ ] Check `/code-review` in the current Claude Code: its targets, levels, output, and whether
+      it starts subagents at `medium` and `high`. Record the version.
+- [ ] Trial on two merged branches, one script change and one guard change: the reviewer alone,
+      against `/code-review` at the matching level plus the reviewer briefed with its findings
+      and told to skip its generic code checks. Compare findings and tokens.
+- [ ] Decide on the figures, in Decisions. If it doesn't pay, the stage ends there.
+- [ ] If it pays: `/minnel:review` runs `/code-review` at `medium` for a standard review and
+      `high` for a thorough one, on the branch range and never with `--fix`, and passes its
+      findings into the brief; a light review doesn't run it. Without the built-in, the reviewer
+      does the hunt as now. The agent's prompt skips its generic code checks when given
+      `/code-review` findings, in both copies — files: `plugin/skills/review/SKILL.md`, the new
+      appendix, `plugin/agents/code-reviewer.md`, `docs/appendices/subagents.md`
+- [ ] Changelog line under Unreleased, if it ships.
+- Acceptance: trial figures and the decision recorded; if it ships, one report merges the two
+  sets of findings without duplicates, Check E and the validations pass.
+
+## Stage 5 — Light reviews on a cheaper model   [not started]
+- [ ] Re-run three earlier light reviews on Sonnet 5.5 and on Haiku 5.5, with the same briefs,
+      and compare their findings and tokens with the recorded runs.
+- [ ] Decide on the figures, in Decisions. If neither matches, the stage ends there.
+- [ ] If one matches: `/minnel:review` passes that model for a light review, unless the
+      project's working agreement names a reviewer model, which wins. Say so in the skill and
+      the new appendix, and in `docs/plugin.md`.
+- [ ] Changelog line under Unreleased, if it ships.
+- Acceptance: comparison recorded; if it ships, a light review runs on the chosen model and a
+  working agreement's own model still wins; Check E and the validations pass.
+
+---
+
+## Deviations
+
+## Decisions
+- 2026-12-15 — Keep the agent's name — because a rename orphans adopters' reviewer memory and
+  breaks the working agreements that cite it; Stage 1 and Stage 3 separate the two reviewers
+  instead.
+- 2026-12-15 — Stages 4 and 5 are trials that may end without shipping — because handing work to
+  `/code-review` could cost more than it saves, and a cheaper model could miss findings.
+
+## Corrections
