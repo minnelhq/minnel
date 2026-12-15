@@ -17,6 +17,10 @@ ISO YYYY-MM-DD.
 - (none)
 
 ## Later / maybe
+- Trial `omitClaudeMd: true` on `minnel:code-reviewer` — feat — every subagent loads the
+  `CLAUDE.md` files and rules of every level, most of a light review's 24k-token start; the
+  reviewer would read the project's `CLAUDE.md` and rules itself instead. Measure tokens and
+  check it still flags a broken invariant (Stage 2 of the reviewer-usability plan).
 - A paths file (for example `.claude/minnel.json`) naming the DoD, backlog, plans folder,
   active-plan pointer and changelog, read by the rituals and hooks — feat — they find these from
   fixed paths or from prose today; the plan-recovery hook already finds the pointer three ways

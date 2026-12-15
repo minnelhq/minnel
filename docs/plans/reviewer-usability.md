@@ -1,6 +1,6 @@
 # Plan: Set the reviewer apart and cut what a review costs   (approved 2026-12-15)
 
-**Status:** in progress — Stage 2 of 5
+**Status:** in progress — Stage 3 of 5
 
 ## Goal
 Make `minnel:code-reviewer` easy to tell apart from Claude Code's built-in `/code-review`, give it
@@ -51,19 +51,20 @@ Reviewers keep the model the project's rules give them.
 - Acceptance: the description's first sentence says what sets the reviewer apart; Check E passes
   for Appendix A; the consistency hook passes on `docs/plugin.md`; the strict site build passes.
 
-## Stage 2 — Measure and cut the reviewer's start-up context   [not started]
-- [ ] Find what a reviewer run loads before it reads the diff: the agent prompt, the
+## Stage 2 — Measure and cut the reviewer's start-up context   [done 2026-12-15]
+- [x] Find what a reviewer run loads before it reads the diff: the agent prompt, the
       `CLAUDE.md` files and rules, and its memory (the index alone or every note). Check
       Claude Code's docs for how `memory: project` loads notes, and record the version.
-- [ ] Measure a baseline: a low-effort review of a one-line Markdown change, tokens as the app
+- [x] Measure a baseline: a low-effort review of a one-line Markdown change, tokens as the app
       reports them. Run it twice, and record both figures with the Claude Code version.
-- [ ] If the notes are a large share: merge and prune this repo's 31 notes (about 110 KB on
-      2026-12-15), keeping every defect class that still holds, and update the index — files:
-      `.claude/agent-memory/minnel-code-reviewer/`
-- [ ] If loading every note is how memory works, add a total budget for notes to the agent's
-      memory guidance beside its 5 KB per note, in both copies — files:
-      `plugin/agents/code-reviewer.md`, `docs/appendices/subagents.md`
-- [ ] Measure again the same way, and record the figures in Decisions.
+- [x] Not needed, the notes aren't the cost (Decisions). If the notes are a large share: merge
+      and prune this repo's 31 notes (about 110 KB on 2026-12-15), keeping every defect class
+      that still holds, and update the index — files: `.claude/agent-memory/minnel-code-reviewer/`
+- [x] Not needed, only the index loads (Decisions). If loading every note is how memory works,
+      add a total budget for notes to the agent's memory guidance beside its 5 KB per note, in
+      both copies — files: `plugin/agents/code-reviewer.md`, `docs/appendices/subagents.md`
+- [x] Not needed: nothing changed to measure again. Measure again the same way, and record the
+      figures in Decisions.
 - Acceptance: before and after figures recorded with the Claude Code version; no note the
   reviewer relied on in the last month is lost without a reason in Decisions; if the notes turn
   out not to be the cost, Decisions says what is, and the stage ends there.
@@ -130,6 +131,16 @@ Reviewers keep the model the project's rules give them.
   passed 375 cases under awk, mawk and gawk; both `claude plugin validate` runs passed.
 
 ## Decisions
+- 2026-12-15 — Stage 2 ends after measuring: the memory notes aren't the start-up cost — because
+  a `memory: project` subagent loads only the first 200 lines or 25 KB of its `MEMORY.md` (4.5 KB
+  here) and reads the notes on demand (Claude Code docs, sub-agents and memory pages, fetched
+  2026-12-15; Claude Code 2.1.346). Two light reviews of the one-line change 7dd99bc each started
+  at 23,869 tokens before their first tool call, ran 11 s and 13 s with two tool calls, and were
+  reported as 35.0k and 35.7k tokens, the context at their last turn. Most of the start is what
+  every subagent loads: the tool definitions, the agent prompt (6 KB) and the `CLAUDE.md` files and
+  rules of every level, about 53 KB in this checkout, user level included. The Later item on
+  `omitClaudeMd` is the lever left; it needs a trial, since the reviewer checks the invariants
+  those files state.
 - 2026-12-15 — Name `/engineering:code-review` in `docs/plugin.md` — because its plugin is public:
   `anthropics/knowledge-work-plugins`, Apache-2.0, plugin name `engineering`, version 1.2.1.
 - 2026-12-15 — Keep the agent's name — because a rename orphans adopters' reviewer memory and
