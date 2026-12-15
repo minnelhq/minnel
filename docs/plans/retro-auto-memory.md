@@ -100,6 +100,11 @@ Reviewers keep the model the project's rules give them.
   Claude Code 2.1.347, Sonnet 5.5. The audit read the auto-memory folder: the retro flagged a
   topic note there over 5 KB and proposed splitting it, and it applied nothing. The start-up
   update check still said "0.17.0 installed, 0.18.0 latest" with the edited copy loaded.
+- 2026-12-15 — review of a33af55..73e3955: thorough (`effort: high`), after `/code-review high`
+  on the same range (5 findings). Reviewer: no Critical; 2 Warnings (three mutants the list left
+  out survived: `find -L` → `find`, `*.md` dropped, the `/` guard removed; the 201-line index
+  with no final newline counted as 200); 3 Suggestions (bound the folder argument, duplicate
+  listing on overlap, a folder named `-…`). Reviewer: 4 min 52 s, 92,625 tokens.
 
 ## Decisions
 - 2026-12-15 — Claude passes the auto-memory folder to the audit; the script doesn't work it out

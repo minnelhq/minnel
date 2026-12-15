@@ -100,10 +100,12 @@ candidates() {
     }' "$1" 2>/dev/null
 }
 
+# Lines are counted with awk's NR, as an editor counts them: wc -l misses a last line with no
+# newline, which files Claude writes often have.
 echo "Line counts:"
 printf '%s\n' "$files" | while IFS='	' read -r scope f; do
   [ -n "$f" ] || continue
-  printf '%6s  %s\n' "$(wc -l < "$f" | tr -d ' ')" "$(show "$f")"
+  printf '%6s  %s\n' "$(awk 'END { print NR }' "$f")" "$(show "$f")"
 done
 
 # A memory note past 5 KB (about 60 lines at 80 columns) is due a split or a trim (Appendix A).
@@ -129,7 +131,7 @@ if [ -n "$MEM_DIR" ]; then
   echo "Auto-memory index past what loads (200 lines or 25 KB):"
   idx="$MEM_DIR/MEMORY.md"
   if [ -f "$idx" ]; then
-    lines=$(wc -l < "$idx" | tr -d ' '); bytes=$(wc -c < "$idx" | tr -d ' ')
+    lines=$(awk 'END { print NR }' "$idx"); bytes=$(wc -c < "$idx" | tr -d ' ')
     if [ "$lines" -gt 200 ] || [ "$bytes" -gt 25000 ]; then
       printf '  %s  (%s lines, %s bytes)\n' "$(show "$idx")" "$lines" "$bytes"
     else echo "  none"; fi

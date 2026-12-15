@@ -250,6 +250,7 @@ big_text() { awk 'BEGIN { for (i = 0; i < 120; i++) print "Long enough, at 120 l
 big_text > "$audit_dir/home/.claude/rules/long-rule.md"
 mkdir -p "$audit_dir/proj/.claude/rules/agent-memory" "$audit_dir/proj/.claude/agent-memory-local/r"
 big_text > "$audit_dir/proj/.claude/rules/agent-memory/long.md"
+printf 'one\ntwo\nthree' > "$audit_dir/proj/.claude/rules/no-final-newline.md"
 big_text > "$audit_dir/proj/.claude/agent-memory-local/r/big-local.md"
 big_text > "$audit_dir/home/.claude/agent-memory/a/big-user.md"
 big_text > "$audit_dir/proj/.claude/agent-memory/r/MEMORY.md"
@@ -303,6 +304,7 @@ audit lacks 'KB  .claude/agent-memory/r/MEMORY.md'            'skips a memory in
 audit lacks 'KB  .claude/agent-memory-local/r/MEMORY.md'      'skips a local memory index'
 audit lacks 'KB  ~/.claude/agent-memory/a/MEMORY.md'          'skips a user memory index'
 audit lacks 'KB  .claude/agent-memory/r/edge.md'              'a note of exactly 5 KB is not over'
+audit has   '     3  .claude/rules/no-final-newline.md'        'counts a last line with no newline'
 audit lacks 'projects/'                                         'no argument: no auto-memory folder'
 audit lacks 'Auto-memory'                                       'no argument: no auto-memory lines'
 
@@ -336,6 +338,8 @@ mem has   "$p_out" '.claude/agents/old.md'                           'still audi
 q_out=$(mem_run "$am/q")
 mem has   "$q_out" '  ~/.claude/projects/q/MEMORY.md  (150 lines, 30000 bytes)' 'flags an index over 25 KB'
 mem lacks "$q_out" 'KB  ~/.claude/projects/q/MEMORY.md'              'skips the auto-memory index in the 5 KB check'
+mkdir -p "$am/u" && awk 'BEGIN { for (i = 1; i <= 201; i++) printf "%s%s", (i > 1 ? "\n" : ""), "- a line" }' > "$am/u/MEMORY.md"
+mem has   "$(mem_run "$am/u")" '  ~/.claude/projects/u/MEMORY.md  (201 lines,' 'counts an index'"'"'s unterminated last line'
 mkdir -p "$am/n"
 mem lacks "$(mem_run "$am/n")" 'No such file'                        'a folder with no MEMORY.md'
 mem has   "$(mem_run "$am/e")" 'Auto-memory index past what loads (200 lines or 25 KB):
