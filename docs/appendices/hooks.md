@@ -394,4 +394,10 @@ chmod +x .githooks/commit-msg
 git config core.hooksPath .githooks
 ```
 
-`core.hooksPath` replaces `.git/hooks` and any global hooks path, so move any hooks already there into `.githooks/`. If the project already uses a hook manager, put the script where that manager keeps its hooks (for Husky, `.husky/commit-msg`) rather than in a directory it generates. If a `commit-msg` hook exists already, merge the two by hand. Each clone runs the `git config` line once.
+`core.hooksPath` replaces `.git/hooks` and any global hooks path, so move any hooks already in `.git/hooks` into `.githooks/`. Your global hooks stop running in this repository. When the global path holds a dispatcher that goes on to run the repository's own hook from `.git/hooks`, leave `core.hooksPath` unset and add a stub there that runs the tracked script instead:
+
+```sh
+hooks="$(git rev-parse --git-common-dir)/hooks" && mkdir -p "$hooks" && printf '#!/bin/sh\nexec "$(git rev-parse --show-toplevel)/.githooks/commit-msg" "$@"\n' > "$hooks/commit-msg" && chmod +x "$hooks/commit-msg"
+```
+
+The stub sits in the clone's shared git directory, so it serves every worktree, and each worktree runs its own copy of the hook. If the project already uses a hook manager, put the script where that manager keeps its hooks (for Husky, `.husky/commit-msg`) rather than in a directory it generates. If a `commit-msg` hook exists already, merge the two by hand. Each clone runs the `git config` line, or the stub command, once.

@@ -28,7 +28,8 @@ Set up this project for the methodology, filled in with its conventions. The tem
    - a notes folder named in `.gitignore`, confirmed with `git check-ignore`;
    - whether this repository sets `core.hooksPath` (`git config --local core.hooksPath`), and
      whether a global one is set; whether a `commit-msg` hook is already active
-     (`git rev-parse --git-path hooks/commit-msg` gives its path); and whether
+     (`git rev-parse --git-path hooks/commit-msg` gives its path), and with a global one, whether
+     `$(git rev-parse --git-common-dir)/hooks/commit-msg` exists too; and whether
      `.claude/settings.json` exists;
    - whether `.claude/rules/working-agreement.md` exists, which means the project keeps its
      working agreement there.
@@ -107,9 +108,21 @@ Set up this project for the methodology, filled in with its conventions. The tem
    - For a commit style other than Conventional Commits, `SUBJECT` to a pattern for that style,
      and `REQUIRE_CHANGELOG=no` unless the style has `feat` and `fix` types. Show me both.
 
-   Don't run `git config` yourself. If the repository sets no `core.hooksPath`, give me
-   `git config core.hooksPath .githooks` to run, and say that for this repository it replaces
-   `.git/hooks` and any global hooks path, so hooks from either need moving into `.githooks/`.
+   Don't run `git config` or write under the git directory yourself. If the repository sets no
+   `core.hooksPath`, tell me how to make git run `.githooks/commit-msg`:
+   - With no global hooks path, give me `git config core.hooksPath .githooks` to run, and say
+     that for this repository it replaces `.git/hooks`, so hooks there need moving into
+     `.githooks/`.
+   - With a global one, read its `commit-msg`. If it goes on to run the repository's own hook
+     from the git directory's `hooks/`, as a dispatcher does, don't propose a local
+     `core.hooksPath`: it would stop the global hooks running here. Give me instead a command
+     that writes `$(git rev-parse --git-common-dir)/hooks/commit-msg` as a two-line `sh` stub
+     that `exec`s `.githooks/commit-msg` under `git rev-parse --show-toplevel`, passing its
+     arguments on, and makes it executable. The hook stays tracked, and each worktree runs its
+     own copy. If that file exists already, don't overwrite it: say so, and ask me to merge.
+   - If the global `commit-msg` doesn't run the repository's hook, or there isn't one, say that
+     a local `core.hooksPath` stops the global hooks running in this repository, and ask me
+     whether to set it.
 7. Report, file by file, what you wrote, what you skipped, and the placeholders I still need to
    fill, the invariants first. If you left the Working agreement section out of `CLAUDE.md`,
    say so and name `.claude/rules/working-agreement.md` as the reason.

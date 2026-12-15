@@ -5,6 +5,10 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- `/minnel:scaffold` and Appendix Q keep a global hooks dispatcher running: the tracked
+  `commit-msg` hook is reached through a stub in `.git/hooks` instead of a local `core.hooksPath`.
+
 ## [0.18.0] - 2026-12-14
 
 ### Added
