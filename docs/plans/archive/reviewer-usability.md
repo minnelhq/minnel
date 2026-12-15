@@ -193,8 +193,9 @@ Reviewers keep the model the project's rules give them.
   each finding once. Trial, Claude Code 2.1.346, every run on Sonnet 5.5 in `claude -p`, on the
   whole diff of two merged branches replayed as uncommitted changes in scratch worktrees: #77
   (a check-hook script change) and #22 (a git-guard change). `/code-review`'s description says
-  only `max` and `ultra` start many reviewer subagents. It takes a diff, branch, path or PR, at
-  a level from `low` to `max`, and reports findings with a severity.
+  only `max` and `ultra` start many reviewer subagents. It takes a diff, branch, path, PR or
+  revision range (the range per the review in Deviations), at a level from `low` to `max`, and
+  reports findings with a severity.
   - Reviewer alone at `high`: #77 $0.49, 110 s, 63.6k subagent tokens; #22 $0.62, 128 s,
     73.9k. Both missed a script bug: #77's hook reports green after a different file passes,
     and #22's `-a` check blocks a commit whose message holds ` -a`.

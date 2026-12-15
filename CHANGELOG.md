@@ -7,7 +7,8 @@ versions follow SemVer.
 
 ### Added
 - `/minnel:premerge` (Appendix R) starts the pre-merge review at a depth sized to the change. A
-  thorough review runs the built-in `/code-review high` first; a light one runs on Sonnet.
+  thorough review runs the built-in `/code-review high` first; a light one runs on Sonnet, unless
+  the working agreement names the reviewer's model.
 
 ### Changed
 - `/minnel:scaffold` and Appendix Q keep a global hooks dispatcher running: the tracked
