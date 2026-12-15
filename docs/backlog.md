@@ -37,6 +37,13 @@ ISO YYYY-MM-DD.
   they find these from fixed paths or from prose today; the plan-recovery hook already finds the
   pointer three ways (the backlog's Now section, `CLAUDE.md`'s Active plan section,
   `MINNEL_PLAN_POINTER`), and one paths file would serve it and the rituals alike.
+- `/minnel:premerge` records each finding, and `/minnel:retro` consolidates the reviewer's notes
+  against them — feat · value L · effort L — the run's record in Deviations (range, depth,
+  duration, tokens, outcome) gains one line per finding: severity, file and a short description.
+  The retro could then merge, correct and prune the reviewer's notes beside recent findings, after
+  the Managed Agents dreams job; today no review's findings are stored, so it has no input. Those
+  notes don't load at start (reviewer-usability Stage 2), so this buys note quality, not start-up
+  tokens.
 
 ## Parked (with reason)
 - (none)
