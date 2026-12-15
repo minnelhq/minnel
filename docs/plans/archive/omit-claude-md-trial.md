@@ -84,6 +84,10 @@ Reviewers keep the model the project's rules give them.
   Unscheduled group; shorten the changelog line). Both Warnings and Suggestions 1 and 3 fixed;
   Suggestion 2 skipped, since the triage removed the group with the maintainer's approval. The
   review ran the installed reviewer, so it is no evidence about the new configuration.
+- 2026-12-15 — Re-run, light (Sonnet 5.5, effort `low`), 9f1aa6a..e06d941: 8 s, 31,883 tokens,
+  one tool call. No Critical or Warning; both Warnings and Suggestions 1 and 3 confirmed fixed.
+  One Suggestion (the changelog's "reads" could be less flat) left as written. No further run is
+  due.
 
 ## Decisions
 - 2026-12-15 — `omitClaudeMd: true` cuts the reviewer's start by 44% — because four headless
