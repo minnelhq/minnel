@@ -65,7 +65,7 @@ Suggested model: Sonnet 5.6 (a judgement: wording changes, checked by the drift 
 Suggested model: Opus 5.6 (a judgement); the reviewer keeps the project's rules.
 - [x] `docs/plugin.md`, `docs/appendices/hooks.md`, the pointer advice in `docs/methodology.md`,
       ADR 0007 and the changelog
-- [ ] Live CLI run on a throwaway project with a custom layout: the paths line arrives at startup
+- [x] Live CLI run on a throwaway project with a custom layout: the paths line arrives at startup
       and after `/compact`; `/minnel:accept` and `minnel:code-reviewer` read the custom Definition
       of Done
 - [ ] `/minnel:premerge` at thorough depth
@@ -82,9 +82,9 @@ Suggested model: Opus 5.6 (a judgement); the reviewer keeps the project's rules.
   pointer precedence, the backlog key, the root in a worktree and in another repository). Survived:
   `[ -f "$PATHS" ] || return 0`, kept because it saves starting `jq` in a project with no file.
   `doctor.sh`, 17: all caught (each part of the value rule, the one-object test, `plans` as a folder
-  and `backlog` as a file, the Definition of Done it names and its missing-file line, the unknown-key
-  and ignored-value lines, no OK beside a WARN, silence with no file, the skip without `jq`), the
-  closing-`/` one after a case was added for it.
+  and `backlog` as a file, the Definition of Done it names and its missing-file line, the
+  unknown-key and ignored-value lines, no OK beside a WARN, silence with no file, the skip without
+  `jq`), the closing-`/` one after a case was added for it.
 - 2026-12-22, Stage 1 — with no paths file, both scripts printed the same as `main`'s in this
   repository.
 - 2026-12-22, Stage 3 — checks on 7b164a3: `guards.sh` (409 cases) and `commit-msg.sh` (55) pass
@@ -92,8 +92,12 @@ Suggested model: Opus 5.6 (a judgement); the reviewer keeps the project's rules.
   plugin validations pass without warnings; `uv run zensical build --strict` finds no issues.
 - 2026-12-22, Stage 3 — live run, first half, on Claude Code 2.1.354 (CLI, `--plugin-dir`), in a
   throwaway project with its own layout: the session-start hook's output held the paths line and the
-  plan line at startup and on resume. The rest waits for a fresh CLI login: after a compaction, and
-  `/minnel:accept` and `minnel:code-reviewer` reading the custom Definition of Done.
+  plan line at startup and on resume.
+- 2026-12-22, Stage 3 — live run, second half, same version and project, on d53714e's plugin with
+  Sonnet: Claude quoted both lines at startup, and the hook printed them again on the `compact`
+  start after `/compact`. `/minnel:accept` checked the change against `docs/dod.md`, failing both of
+  its planted items. `minnel:code-reviewer` found `docs/dod.md` through `.claude/minnel.json` and
+  reported the same two.
 - 2026-12-22, Stage 3 — `/code-review high`, then `minnel:code-reviewer` on 24a0220..b429ed4:
   thorough (`effort: high`), 3 min 36 s, 126k tokens for the reviewer; the bug hunt ran in the main
   session, so its cost wasn't measured. No Critical, five Warnings, six Suggestions, all taken in
