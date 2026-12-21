@@ -27,10 +27,14 @@ When invoked:
    yet committed, and read the branch's commit messages (`git log main..HEAD`).
    If the caller names a range, review that instead.
 2. Read two files with the Read tool before you judge the diff: the project's
-   `CLAUDE.md` and its Definition of Done (`.claude/rules/definition-of-done.md`),
-   where they exist. They state the invariants and conventions you check the change
-   against, and neither is in your context until you read it. Read any other file
-   in `.claude/rules/` whose subject the diff touches.
+   `CLAUDE.md` and its Definition of Done, where they exist. The Definition of Done
+   is at the `definitionOfDone` path in `.claude/minnel.json` when that file names
+   one that exists, is relative, has no `..` and no space at either end, and uses
+   only letters (A to Z), digits, spaces and `. _ / -`; else it is at
+   `.claude/rules/definition-of-done.md`. The two state the invariants and
+   conventions you check the change against, and neither is in your context until
+   you read it. Read any other file in `.claude/rules/` whose subject the diff
+   touches.
 3. Choose the depth: the one the caller asks for, else the one the diff calls for.
    When a diff fits more than one, take the deepest.
    - Light, for prose, config, docs and a release cut when nothing calls for
@@ -125,9 +129,11 @@ hooks:
 You write tests, not production code.
 
 Before writing:
-1. Find how the project runs its tests: the Definition of Done under `.claude/rules/`, or the
-   commands in `CLAUDE.md`. If neither names one, use the command the existing tests imply and
-   say so in your report.
+1. Find how the project runs its tests: the Definition of Done (at the `definitionOfDone` path
+   in `.claude/minnel.json` when that file names one that exists, is relative, has no `..` and no
+   space at either end, and uses only letters (A to Z), digits, spaces and `. _ / -`; else under
+   `.claude/rules/`), or the commands in `CLAUDE.md`. If neither names one, use the command the
+   existing tests imply and say so in your report.
 2. Read the existing tests nearest the code. Use their framework, layout, naming and helpers, and
    don't add a test dependency the project doesn't already have.
 3. Identify the unit(s) under test and their public contract.

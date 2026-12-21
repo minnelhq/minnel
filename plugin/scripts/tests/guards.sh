@@ -473,6 +473,59 @@ printf '## Active plan\nSee docs/plans/README.md, which names docs/plans/r.md\n'
 recover 'Active plan: docs/plans/r.md' SessionStart "$p" 'a plan named after the README on the same line'
 p=$(new_proj custom); printf 'Live: docs/plans/r.md\n' > "$p/docs/plans/README.md"; plan_file "$p/docs/plans/r.md" current
 recover 'Active plan: docs/plans/r.md, at Stage 1' SessionStart "$p" 'MINNEL_PLAN_POINTER, a file with no heading' MINNEL_PLAN_POINTER=docs/plans/README.md
+# .claude/minnel.json, the paths file. exact compares the whole output, so a line too many fails.
+exact() { # expected-output event project label [env assignment]
+  local want=$1 event=$2 proj=$3 label=$4 out rc
+  out=$(jq -cn --arg e "$event" --arg c "$proj" '{hook_event_name:$e, cwd:$c}' |
+    env ${5:+"$5"} CLAUDE_PROJECT_DIR="$proj" ./plan-recovery.sh 2>&1); rc=$?
+  if [ "$rc" = 0 ] && [ "$out" = "$want" ]; then echo "ok   plan-recovery.sh  $label"
+  else echo "FAIL plan-recovery.sh  $label: want '$want', got rc $rc '$out'"; fail=1; fi
+}
+paths_file() { mkdir -p "$1/.claude" && printf '%s\n' "$2" > "$1/.claude/minnel.json"; } # project json
+paths_line() { printf '%s' "Minnel paths for this project (.claude/minnel.json): $1. Where a Minnel skill gives a default path for one of these, use this path instead."; }
+at_stage() { printf '%s' "Active plan: $1, at Stage $2 — step $2 [current]. Read that stage of the plan before continuing its work, and run the accept skill before marking the stage done."; }
+nl=$'\n'
+p=$(new_proj paths); mkdir -p "$p/work/my plans/archive"
+paths_file "$p" '{"definitionOfDone":"docs/dod.md","backlog":"work/BACKLOG.md","plans":"work/my plans","planPointer":"work/live.md","changelog":"docs/CHANGES.md"}'
+printf 'Live: work/my plans/r.md\n' > "$p/work/live.md"; plan_file "$p/work/my plans/r.md" current
+all=$(paths_line 'the Definition of Done is docs/dod.md; the backlog is work/BACKLOG.md; plans are in work/my plans/; the active-plan pointer is in work/live.md; the changelog is docs/CHANGES.md')
+exact "$all$nl$(at_stage 'work/my plans/r.md' 1)" SessionStart "$p" 'paths file: every key, with planPointer and a plans folder with a space'
+exact 'Keep in the summary that the active plan is work/my plans/r.md, at Stage 1 — step 1 [current], and that its work continues from there.' PreCompact "$p" 'paths file: no paths line before a compaction'
+exact "$all" SessionStart "$p" 'paths file: the off switch leaves the paths line' MINNEL_PLAN_RECOVERY=off
+printf '## Now\n- work/my plans/b.md\n' > "$p/work/BACKLOG.md"; plan_file "$p/work/my plans/b.md" done current
+exact "$all$nl$(at_stage 'work/my plans/r.md' 1)" SessionStart "$p" 'paths file: planPointer wins over the backlog'
+exact "$all$nl$(at_stage 'work/my plans/b.md' 2)" SessionStart "$p" 'paths file: MINNEL_PLAN_POINTER wins over planPointer' MINNEL_PLAN_POINTER=work/BACKLOG.md
+paths_file "$p" '{"backlog":"work/BACKLOG.md","plans":"./work/my plans/"}'
+some=$(paths_line 'the backlog is work/BACKLOG.md; plans are in work/my plans/')
+exact "$some$nl$(at_stage 'work/my plans/b.md' 2)" SessionStart "$p" 'paths file: backlog, and a plans folder written with ./ and a closing /'
+for v in 'work//my plans' 'work/./my plans' './/work/my plans//'; do
+  paths_file "$p" "{\"backlog\":\"work/BACKLOG.md\",\"plans\":\"$v\"}"
+  exact "$some$nl$(at_stage 'work/my plans/b.md' 2)" SessionStart "$p" "paths file: plans written '$v'"
+done
+now() { printf '## Now\n- %s\n' "$1" > "$p/work/BACKLOG.md"; }
+now '[b](my plans/b.md)'; exact "$some$nl$(at_stage 'work/my plans/b.md' 2)" SessionStart "$p" 'paths file: a plan path relative to the backlog'
+now '[b](b.md)'; exact "$some" SessionStart "$p" 'paths file: a bare file name is no plan'
+now '[b](../work/my plans/b.md)'; exact "$some$nl$(at_stage 'work/my plans/b.md' 2)" SessionStart "$p" 'paths file: a plan path that climbs with ../'
+now '[b](../my plans/b.md)'; exact "$some" SessionStart "$p" 'paths file: ../ from the backlog to another folder of the same name is no plan'
+now 'old/work/my plans/b.md'; exact "$some" SessionStart "$p" 'paths file: a longer path that ends like the plans folder is no plan'
+now 'work/my plans/archive/b.md'; exact "$some" SessionStart "$p" 'paths file: an archived plan does not count'
+now 'work/my plans/README.md, then work/my plans/b.md'; exact "$some$nl$(at_stage 'work/my plans/b.md' 2)" SessionStart "$p" 'paths file: a plan named after the README on the same line'
+now 'docs/plans/b.md'; plan_file "$p/docs/plans/b.md" current
+exact "$some" SessionStart "$p" 'paths file: the default folder does not count beside a plans key'
+p=$(new_proj dots); mkdir -p "$p/w.k/plans"; paths_file "$p" '{"plans":"w.k/plans"}'
+printf '## Now\n- wok/plans/r.md\n' > "$p/docs/backlog.md"; plan_file "$p/w.k/plans/r.md" current
+exact "$(paths_line 'plans are in w.k/plans/')" SessionStart "$p" 'paths file: a dot in the plans folder is a dot, not any character'
+# Unusable values and files: the defaults apply, and the hook says nothing.
+p=$(new_proj badpaths); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"; plan_file "$p/docs/plans/r.md" current
+printf '## Now\n- docs/plans/x.md\n' > "$pr_dir/outside.md"
+for bad in "\"$pr_dir/outside.md\"" '"../outside.md"' '"docs/../../outside.md"' '"docs/$(id).md"' '"docs/a\nb.md"' '"."' '"./"' '""' '" docs/b.md"' '"docs/b.md "' '"docs/b.md /"' '7' 'null' '["docs/x.md"]'; do
+  paths_file "$p" "{\"backlog\":$bad}"
+  exact "$(at_stage docs/plans/r.md 1)" SessionStart "$p" "paths file: backlog $(printf '%s' "$bad" | sed "s|$pr_dir|/abs|") is ignored"
+done
+for bad in '{"backlog":' '["work/BACKLOG.md"]' '{"backlog":"a.md"} {"backlog":"b.md"}' '{}' ''; do
+  paths_file "$p" "$bad"
+  exact "$(at_stage docs/plans/r.md 1)" SessionStart "$p" "paths file: $(printf '%s' "${bad:-an empty file}") changes nothing"
+done
 # A worktree: the hook takes the plan from the cwd's checkout, not CLAUDE_PROJECT_DIR's.
 p=$(new_proj repo); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"; plan_file "$p/docs/plans/r.md" current 'not started'
 git -C "$p" init -q && git -C "$p" add docs && git -C "$p" -c user.name=t -c user.email=t@example.com commit -q -m init
@@ -480,16 +533,28 @@ git -C "$p" worktree add -q "$pr_dir/wt" 2>/dev/null && plan_file "$pr_dir/wt/do
 out=$(jq -cn --arg c "$pr_dir/wt" '{hook_event_name:"SessionStart", cwd:$c}' | CLAUDE_PROJECT_DIR="$p" ./plan-recovery.sh)
 [[ "$out" == *"Stage 2"* ]] && echo "ok   plan-recovery.sh  reads the plan in the cwd's worktree" ||
   { echo "FAIL plan-recovery.sh  reads the plan in the cwd's worktree: got '$out'"; fail=1; }
+mkdir "$pr_dir/wt/work"; printf '## Now\n- docs/plans/r.md\n' > "$pr_dir/wt/work/b.md"; paths_file "$pr_dir/wt" '{"backlog":"work/b.md"}'
+out=$(jq -cn --arg c "$pr_dir/wt" '{hook_event_name:"SessionStart", cwd:$c}' | CLAUDE_PROJECT_DIR="$p" ./plan-recovery.sh)
+[[ "$out" == *"the backlog is work/b.md."*"Stage 2"* ]] && echo "ok   plan-recovery.sh  paths file: read from the cwd's worktree" ||
+  { echo "FAIL plan-recovery.sh  paths file: read from the cwd's worktree: got '$out'"; fail=1; }
 # A cwd in another repository (Claude ran cd there) doesn't switch the project's plan.
 o=$(new_proj otherrepo); printf '## Now\n- docs/plans/o.md\n' > "$o/docs/backlog.md"; plan_file "$o/docs/plans/o.md" current
 git -C "$o" init -q
 out=$(jq -cn --arg c "$o" '{hook_event_name:"SessionStart", cwd:$c}' | CLAUDE_PROJECT_DIR="$p" ./plan-recovery.sh)
 [[ "$out" == *"docs/plans/r.md"* ]] && echo "ok   plan-recovery.sh  a cwd in another repository keeps the project's plan" ||
   { echo "FAIL plan-recovery.sh  a cwd in another repository keeps the project's plan: got '$out'"; fail=1; }
+paths_file "$o" '{"backlog":"other.md"}'
+out=$(jq -cn --arg c "$o" '{hook_event_name:"SessionStart", cwd:$c}' | CLAUDE_PROJECT_DIR="$p" ./plan-recovery.sh)
+[[ "$out" == *"docs/plans/r.md"* && "$out" != *"other.md"* ]] && echo "ok   plan-recovery.sh  paths file: another repository's is not read" ||
+  { echo "FAIL plan-recovery.sh  paths file: another repository's is not read: got '$out'"; fail=1; }
 n=$(new_proj norepo); printf '## Now\n- docs/plans/n.md\n' > "$n/docs/backlog.md"; plan_file "$n/docs/plans/n.md" current
 out=$(jq -cn --arg c "$o" '{hook_event_name:"SessionStart", cwd:$c}' | CLAUDE_PROJECT_DIR="$n" ./plan-recovery.sh)
 [[ "$out" == *"docs/plans/n.md"* ]] && echo "ok   plan-recovery.sh  a project outside git keeps its plan when cwd is in a repository" ||
   { echo "FAIL plan-recovery.sh  a project outside git keeps its plan when cwd is in a repository: got '$out'"; fail=1; }
+paths_file "$n" '{"backlog":"docs/b.md"}'; printf '## Now\n- docs/plans/n.md\n' > "$n/docs/b.md"; rm "$n/docs/backlog.md"
+out=$(jq -cn --arg c "$o" '{hook_event_name:"SessionStart", cwd:$c}' | CLAUDE_PROJECT_DIR="$n" ./plan-recovery.sh)
+[[ "$out" == *"the backlog is docs/b.md."*"docs/plans/n.md"* ]] && echo "ok   plan-recovery.sh  paths file: read in a project outside git" ||
+  { echo "FAIL plan-recovery.sh  paths file: read in a project outside git: got '$out'"; fail=1; }
 rm -rf "$pr_dir"
 fi
 
@@ -600,6 +665,35 @@ doctor 'OK    working agreement: .claude/rules/working-agreement.md' 'a working 
 rm "$dr_dir/proj/CLAUDE.md" "$dr_dir/proj/.claude/rules/working-agreement.md"
 doctor 'WARN  working agreement: not found' 'no working agreement'
 doctor 'OK    agent memory: .claude/agent-memory/ is not ignored' 'agent memory not ignored'
+# The paths file. DoD: whatever the cases above left under .claude/rules/ is put aside.
+pj="$dr_dir/proj/.claude/minnel.json"; mkdir -p "$dr_dir/proj/.claude/rules" "$dr_dir/proj/work/plans"
+rm -f "$dr_dir/proj/.claude/rules/definition-of-done.md" "$pj"; : > "$dr_dir/proj/work/dod.md"; : > "$dr_dir/proj/work/b.md"
+doctor '!paths file' 'paths file: none, and nothing said'
+printf '{"definitionOfDone":"./work/dod.md","backlog":"work/b.md/","plans":"work//./plans/","planPointer":"work/b.md","changelog":"work/b.md"}\n' > "$pj"
+doctor 'OK    paths file: .claude/minnel.json' 'paths file: every path exists'
+doctor 'OK    Definition of Done: work/dod.md' 'paths file: the Definition of Done it names'
+printf '{"definitionOfDone":"work/gone.md"}\n' > "$pj"
+doctor "WARN  Definition of Done: .claude/minnel.json names work/gone.md, which doesn't exist. Correct the path, or remove definitionOfDone to use .claude/rules/definition-of-done.md." 'paths file: a Definition of Done that is missing'
+printf '{"backlog":"work/gone.md"}\n' > "$pj"
+doctor "WARN  paths file: .claude/minnel.json sets backlog to work/gone.md, which doesn't exist. Correct the path, or remove the key to use the default." 'paths file: a file that is missing'
+doctor '!OK    paths file' 'paths file: no OK beside a WARN'
+printf '{"plans":"work/b.md"}\n' > "$pj"
+doctor "WARN  paths file: .claude/minnel.json sets plans to work/b.md, which doesn't exist." 'paths file: plans must be a folder'
+printf '{"backlog":"work/plans"}\n' > "$pj"
+doctor "WARN  paths file: .claude/minnel.json sets backlog to work/plans, which doesn't exist." 'paths file: backlog must be a file'
+printf '{"backlogs":"work/b.md"}\n' > "$pj"
+doctor 'WARN  paths file: .claude/minnel.json has an unknown key, "backlogs".' 'paths file: an unknown key'
+printf '{"my key":"work/b.md"}\n' > "$pj"
+doctor 'WARN  paths file: .claude/minnel.json has an unknown key, "my key".' 'paths file: an unknown key with a space'
+for bad in '"/etc/hosts"' '"../b.md"' '"work/../../b.md"' '"work/$(id).md"' '"."' '""' '" work/b.md"' '"work/b.md "' '"work/b.md /"' 7; do
+  printf '{"backlog":%s}\n' "$bad" > "$pj"
+  doctor "WARN  paths file: backlog in .claude/minnel.json is $bad, so the default applies. Give a path relative to the project, with no .., no space at either end, and only letters, digits, spaces and . _ / -." "paths file: backlog $bad is reported as ignored"
+done
+for bad in '{"backlog":' '["work/b.md"]' '{} {}' ''; do
+  printf '%s\n' "$bad" > "$pj"
+  doctor 'WARN  paths file: .claude/minnel.json is not one JSON object, so every default path applies. Correct it, or delete it to use the defaults.' "paths file: '$bad' is reported"
+done
+printf '{"backlog":"work/b.md"}\n' > "$pj"
 printf '.claude/agent-memory/\n' > "$dr_dir/proj/.gitignore"
 doctor 'WARN  agent memory: git ignores .claude/agent-memory/' 'agent memory ignored'
 rm -rf "$dr_dir/proj/.git"
@@ -614,6 +708,8 @@ out=$(cd "$dr_dir/proj" && env -i HOME="$dr_dir/home" DR="$dr_dir" PATH="$dr_dir
 [[ "$rc" = 0 && "$out" == *"WARN  jq: not on PATH"* && "$out" == *"SKIP  install checks: they read the CLI's JSON with jq"* ]] &&
   echo "ok   doctor.sh  no jq: warns and skips the install checks" ||
   { echo "FAIL doctor.sh  no jq: warns and skips the install checks: got rc $rc '$out'"; fail=1; }
+[[ "$out" == *"SKIP  paths file: "* ]] && echo "ok   doctor.sh  no jq: skips the paths file" ||
+  { echo "FAIL doctor.sh  no jq: skips the paths file: got '$out'"; fail=1; }
 rm -rf "$dr_dir"
 fi
 

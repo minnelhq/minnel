@@ -6,9 +6,10 @@ disable-model-invocation: true
 ---
 
 Review what we had to correct during this plan. Read the Corrections section of the
-active plan, or of the plan just closed (`docs/plans/archive/`): /wrap adds each
-session's there. Add any correction from this session that isn't listed yet. For each
-correction that recurred, propose the single most durable fix and say where it belongs:
+active plan, or of the plan just closed (`docs/plans/archive/` by default):
+/wrap adds each session's there. Add any correction from this session that isn't listed
+yet. For each correction that recurred, propose the single most durable fix and say
+where it belongs:
 
 - a CLAUDE.md invariant or convention,
 - a `.claude/rules/` entry,
@@ -19,7 +20,7 @@ Count the escaped defects: the `fix` commits, merges left out, that reached the 
 branch since the plan's file was added (`git log --follow --diff-filter=A` on it), up to
 the next plan's file if one has been added since, so each fix counts in one plan's
 retro. The next plan's is the oldest commit in `git log -M --diff-filter=A --format=%h
-<added>..<main> -- docs/plans/`, where `<added>` is the commit that added this plan; any
+<added>..<main> -- <plans folder>/`, where `<added>` is the commit that added this plan; any
 plan counts, a release plan included. `-M` keeps rename detection on, so an archive move
 doesn't read as an add. With no plan, count since the last release tag. A fix escaped
 when the defect it repairs was already on the main branch before the fix's own branch

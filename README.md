@@ -42,7 +42,8 @@ older versions, install scopes and updates.
   staging. By default the git guard also asks before each `git push`. A project can set what
   the bash and git guards do to allow, ask or block.
 - **A plan-recovery hook** that names the active plan and its current stage at session start
-  and after a compaction.
+  and after a compaction. A project with its own layout names its paths in one file, which the
+  hook, the rituals and the reviewer follow.
 - **An optional check hook** that runs a quick command the project names after each edit,
   shows Claude a failure, and says when the check passes again: a point to commit at.
 - **A doctor**, `/minnel:doctor`, that checks the install: the plugin's version at each scope and

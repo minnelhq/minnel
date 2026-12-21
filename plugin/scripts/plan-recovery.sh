@@ -7,24 +7,33 @@
 # asks for the accept skill (/accept, or /minnel:accept) before the stage is marked done.
 # PreCompact: its output can only steer the compaction summary, so it asks the summary to keep the
 # same facts.
-# Prints nothing when no plan is active.
+# Prints nothing when no plan is active, apart from the paths line below.
+#
+# Paths: a project with its own layout names it in .claude/minnel.json (docs/plugin.md), as
+# definitionOfDone, backlog, plans, planPointer and changelog, each relative to the project. At
+# SessionStart the hook prints one line naming those it finds, for the skills to use in place of
+# their defaults. An absolute path, a .. component, a space at either end, a character outside
+# letters, digits, ._/- and space, and a file that isn't one JSON object are ignored without a
+# word: doctor.sh reports them, and takes the same rule from the same jq filter. An empty or .
+# component is dropped, so work//plans/ is work/plans.
 #
 # The pointer is the first docs/plans/<name>.md (or plans/<name>.md, beside the pointer's file)
 # path, other than a README, under a "## Now" or "## Active plan" heading: the backlog's Now
 # section (Appendix F), else CLAUDE.md's Active plan section (Appendix D). Archived plans don't
-# match. The current stage is the "## Stage" heading marked [current], else the first one not
-# marked [done] or [done YYYY-MM-DD].
+# match. With "plans" set, the path is <plans>/<name>.md from the project root, or from the
+# pointer's own folder when the plans folder is below it; a bare <name>.md is not a match.
+# "backlog" moves the backlog, and "planPointer" names another file to read instead of either;
+# without a heading in that one, the whole file is searched. The current stage is the "## Stage"
+# heading marked [current], else the first one not marked [done] or [done YYYY-MM-DD].
 #
-# Settings: MINNEL_PLAN_RECOVERY=off turns the hook off. MINNEL_PLAN_POINTER names the pointer's
-# file, relative to the project; without either heading, the whole file is searched.
+# Settings: MINNEL_PLAN_RECOVERY=off turns the plan lines off, not the paths line, which the skills
+# still need. MINNEL_PLAN_POINTER names the pointer's file as "planPointer" does, and wins over it.
 #
 # The root is the checkout of the hook input's cwd when it shares its repository with
 # CLAUDE_PROJECT_DIR: in a worktree session, CLAUDE_PROJECT_DIR names the main checkout, whose
 # plan may be behind. A cwd in another repository (cwd follows Claude's cd) doesn't count.
 # POSIX sh with jq and awk; text from the plan is printed with printf, never echo, whose
 # backslash escapes differ between shells. Always exits 0.
-
-[ "${MINNEL_PLAN_RECOVERY:-on}" = off ] && exit 0
 
 INPUT=$(cat)
 EVENT=$(printf '%s\n' "$INPUT" | jq -r '.hook_event_name // empty' 2>/dev/null)
@@ -39,12 +48,57 @@ if [ -n "$TOP" ] && [ "$TOP" != "$ROOT" ]; then
   if [ -n "$ROOT_COMMON" ] && [ "$(common "$TOP")" = "$ROOT_COMMON" ]; then ROOT=$TOP; fi
 fi
 
+# setting FILTER: runs a jq filter over the usable paths in .claude/minnel.json, as an object.
+PATHS="$ROOT/.claude/minnel.json"
+setting() {
+  [ -f "$PATHS" ] || return 0
+  jq -rs 'def usable: strings | select(test("[^A-Za-z0-9._/ -]") | not)
+      | select(startswith("/") | not) | split("/") | select(index("..") | not)
+      | map(select(. != "" and . != ".")) | join("/")
+      | select(test("^ | $") | not) | select(test("[^./ ]"));
+    if length == 1 then .[0] else empty end | objects
+    | with_entries(.value = ([.value | usable] | first) | select(.value != null)) | '"$1" \
+    "$PATHS" 2>/dev/null
+}
+
+if [ "$EVENT" != PreCompact ]; then
+  NAMED=$(setting '[(.definitionOfDone // empty | "the Definition of Done is \(.)"),
+    (.backlog // empty | "the backlog is \(.)"), (.plans // empty | "plans are in \(.)/"),
+    (.planPointer // empty | "the active-plan pointer is in \(.)"),
+    (.changelog // empty | "the changelog is \(.)")] | join("; ")')
+  [ -n "$NAMED" ] && printf '%s\n' "Minnel paths for this project (.claude/minnel.json): $NAMED. Where a Minnel skill gives a default path for one of these, use this path instead."
+fi
+[ "${MINNEL_PLAN_RECOVERY:-on}" = off ] && exit 0
+PLANS=$(setting '.plans // empty')
+
 # pointer FILE WHOLE: prints the first plan path in the file's Now or Active plan section, or
 # anywhere in the file when WHOLE is 1 and it has neither heading. Exits 1 when the file has
 # neither heading (and WHOLE is 0), so the next default can be tried.
 pointer() {
-  awk -v whole="$2" '
-    function plan(s) {
+  # With "plans" set: that folder, and the same folder as seen from the pointer's file, if below it.
+  beside=""
+  from=$(dirname -- "${1#"$ROOT"/}")
+  case "$PLANS" in "$from"/*) beside=${PLANS#"$from"/} ;; esac
+  awk -v whole="$2" -v dir="$PLANS" -v beside="$beside" '
+    # The name of a plan in folder d when s has a path to one at i, matched as text: a folder name
+    # may hold characters a regex reads as its own. A longer path that ends the same is no match.
+    function named(s, i, d,   before) {
+      if (d == "" || substr(s, i, length(d) + 1) != d "/") return ""
+      before = substr(s, 1, i - 1)
+      if (before !~ /(^|[^A-Za-z0-9._\/-])(\.\.?\/)*$/) return ""
+      if (d != dir && before ~ /\.\.\/$/) return ""
+      s = substr(s, i + length(d) + 1)
+      if (!match(s, /^[A-Za-z0-9._-]+\.md/) || substr(s, 1, RLENGTH) == "README.md") return ""
+      return substr(s, 1, RLENGTH)
+    }
+    function plan(s,   i, p) {
+      if (dir != "") {
+        for (i = 1; i <= length(s); i++) {
+          p = named(s, i, dir); if (p == "") p = named(s, i, beside)
+          if (p != "") return dir "/" p
+        }
+        return ""
+      }
       # The first plan path on the line, skipping a README: the pointer may live there.
       while (match(s, /(docs\/)?plans\/[A-Za-z0-9._-]+\.md/)) {
         p = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
@@ -62,23 +116,26 @@ pointer() {
     }' "$1" 2>/dev/null
 }
 
-if [ -n "${MINNEL_PLAN_POINTER:-}" ]; then
-  SOURCE="$ROOT/$MINNEL_PLAN_POINTER"
+POINTER=${MINNEL_PLAN_POINTER:-$(setting '.planPointer // empty')}
+if [ -n "$POINTER" ]; then
+  SOURCE="$ROOT/$POINTER"
   [ -f "$SOURCE" ] || exit 0
   PLAN=$(pointer "$SOURCE" 1)
 else
   PLAN=""
-  for SOURCE in "$ROOT/docs/backlog.md" "$ROOT/CLAUDE.md"; do
+  BACKLOG=$(setting '.backlog // empty')
+  for SOURCE in "$ROOT/${BACKLOG:-docs/backlog.md}" "$ROOT/CLAUDE.md"; do
     [ -f "$SOURCE" ] || continue
     PLAN=$(pointer "$SOURCE" 0) && break
   done
 fi
 [ -n "$PLAN" ] || exit 0
 
-# docs/plans/... is relative to the project; plans/... to the pointer's own directory.
-case "$PLAN" in
-  docs/*) PLAN_FILE="$ROOT/$PLAN" ;;
-  *)      PLAN_FILE="$(dirname -- "$SOURCE")/$PLAN" ;;
+# docs/plans/... is relative to the project, as is a path in the "plans" folder; plans/... to the
+# pointer's own directory.
+case "$PLANS:$PLAN" in
+  ?*:*|:docs/*) PLAN_FILE="$ROOT/$PLAN" ;;
+  *)            PLAN_FILE="$(dirname -- "$SOURCE")/$PLAN" ;;
 esac
 SHOWN=${PLAN_FILE#"$ROOT"/}
 

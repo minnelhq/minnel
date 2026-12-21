@@ -7,7 +7,8 @@
 # a worktree's own project-scope entry and entries whose folder no longer exists, both reported
 # as deciding nothing; a code-reviewer agent in .claude/agents/ or
 # ~/.claude/agents/ beside the plugin's; whether the Definition of Done and the working agreement
-# are found, and the agreement's rules file has no paths: line; whether git ignores
+# are found, and the agreement's rules file has no paths: line; whether .claude/minnel.json, the
+# paths file, is one JSON object of known keys and usable paths that exist; whether git ignores
 # .claude/agent-memory/; whether jq is on PATH; the running copy's version against those installs,
 # since a copy synced from the claude.ai account (desktop app) or --plugin-dir (CLI) can run in
 # their place.
@@ -160,12 +161,58 @@ for f in "$ROOT"/.claude/agents/*.md "${HOME:-/nonexistent}"/.claude/agents/*.md
 done
 [ "$found" = 1 ] || ok "agent: no code-reviewer beside $NAME:code-reviewer"
 
+# --- Paths file ---
+# usable and the shape test are plan-recovery.sh's, so what this reports is what that ignores.
+PATHS="$ROOT/.claude/minnel.json"
+DOD_DEFAULT=.claude/rules/definition-of-done.md
+DOD=$DOD_DEFAULT
+if [ ! -f "$PATHS" ]; then
+  :
+elif [ -z "$HAVE_JQ" ]; then
+  skip "paths file: .claude/minnel.json is read with jq, which is not on PATH"
+elif ! jq -es 'length == 1 and (.[0] | type) == "object"' "$PATHS" >/dev/null 2>&1; then
+  warn "paths file: .claude/minnel.json is not one JSON object, so every default path applies." \
+    "Correct it, or delete it to use the defaults."
+else
+  # One line per entry: known or not, usable or not, the key, and the path to use or the value.
+  ENTRIES=$(jq -rs 'def usable: strings | select(test("[^A-Za-z0-9._/ -]") | not)
+      | select(startswith("/") | not) | split("/") | select(index("..") | not)
+      | map(select(. != "" and . != ".")) | join("/")
+      | select(test("^ | $") | not) | select(test("[^./ ]"));
+    .[0] | to_entries[] | ([.value | usable] | first) as $path
+    | if .key | IN("definitionOfDone", "backlog", "plans", "planPointer", "changelog") | not
+      then "unknown \(.key | tojson)"
+      elif $path == null then "ignored \(.key) \(.value | tojson)"
+      else "path \(.key) \($path)" end' "$PATHS" 2>/dev/null)
+  bad=
+  while read -r kind key value; do
+    case "$kind" in
+      unknown) bad=1; warn "paths file: .claude/minnel.json has an unknown key, $key${value:+ $value}. The keys" \
+        "are definitionOfDone, backlog, plans, planPointer and changelog." ;;
+      ignored) bad=1; warn "paths file: $key in .claude/minnel.json is $value, so the default applies. Give a" \
+        "path relative to the project, with no .., no space at either end, and only letters, digits," \
+        "spaces and . _ / -." ;;
+      path) if [ "$key" = definitionOfDone ]; then DOD=$value   # reported below
+        elif [ "$key" = plans ] && [ -d "$ROOT/$value" ]; then :
+        elif [ "$key" != plans ] && [ -f "$ROOT/$value" ]; then :
+        else bad=1; warn "paths file: .claude/minnel.json sets $key to $value, which doesn't exist." \
+          "Correct the path, or remove the key to use the default."; fi ;;
+    esac
+  done <<EOT
+$ENTRIES
+EOT
+  [ -n "$bad" ] || ok "paths file: .claude/minnel.json"
+fi
+
 # --- Definition of Done and working agreement ---
 heading_in() { # pattern — true when CLAUDE.md or .claude/CLAUDE.md has a matching heading
   grep -Eqi "^#+[[:space:]]+$1" "$ROOT/CLAUDE.md" "$ROOT/.claude/CLAUDE.md" 2>/dev/null
 }
-if [ -f "$ROOT/.claude/rules/definition-of-done.md" ]; then
-  ok "Definition of Done: .claude/rules/definition-of-done.md"
+if [ -f "$ROOT/$DOD" ]; then
+  ok "Definition of Done: $DOD"
+elif [ "$DOD" != "$DOD_DEFAULT" ]; then
+  warn "Definition of Done: .claude/minnel.json names $DOD, which doesn't exist." \
+    "Correct the path, or remove definitionOfDone to use $DOD_DEFAULT."
 elif heading_in 'definition of done'; then
   ok "Definition of Done: a section in CLAUDE.md"
 else

@@ -5,6 +5,13 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- A paths file, `.claude/minnel.json`, for a project whose layout isn't the default. It names the
+  Definition of Done, backlog, plans folder, active-plan pointer and changelog. The plan-recovery
+  hook finds the plan with it and tells Claude the paths at each session start, for the rituals to
+  use. `/minnel:doctor` checks it, `minnel:code-reviewer` and `minnel:test-writer` read it, and
+  `/minnel:scaffold` writes it. `MINNEL_PLAN_RECOVERY=off` leaves the paths line on.
+
 ### Changed
 - The field notes name the Opus 5.6 and Sonnet 5.6 IDs and their default effort, `medium`.
 

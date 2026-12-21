@@ -9,9 +9,9 @@ Enter plan mode for: $ARGUMENTS
 
 Work read-only until I approve a plan. Do not edit files.
 
-1. Explore, read-only. Read the active plan in docs/plans/ and the invariants in CLAUDE.md
-   yourself; delegate wider search to the Explore agent, restating any invariant it must respect
-   (it skips CLAUDE.md).
+1. Explore, read-only. Read the active plan (in docs/plans/ by default) and the invariants in
+   CLAUDE.md yourself; delegate wider search to the Explore agent, restating any invariant it must
+   respect (it skips CLAUDE.md).
 2. Decide whether to plan. Skip the ceremony for trivial work: a one-line or single-file change
    with no invariant in play. Say so and stop. Otherwise (a refactor, an architectural choice,
    or anything touching an invariant) continue.
@@ -20,5 +20,5 @@ Work read-only until I approve a plan. Do not edit files.
 4. Challenge it before presenting: argue why it might not be worth doing, and find the holes
    in the acceptance criteria. Fold what survives back in.
 5. Present through the exit-plan tool. On approval, if the work is multi-stage or won't finish
-   this session, write it to docs/plans/<name>.md (Appendix D) and update the active-plan
-   pointer to name it.
+   this session, write it to <name>.md in the plans folder (docs/plans/ by default; Appendix D)
+   and update the active-plan pointer to name it.
