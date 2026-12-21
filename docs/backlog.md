@@ -9,7 +9,7 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- A paths file, `.claude/minnel.json` — plan: docs/plans/paths-file.md
+- (none — no active plan)
 
 ## Next
 
