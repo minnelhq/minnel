@@ -8,7 +8,9 @@ versions follow SemVer.
 ### Added
 - A paths file, `.claude/minnel.json`, for a project whose layout isn't the default. It names the
   Definition of Done, backlog, plans folder, active-plan pointer and changelog. The plan-recovery
-  hook and `/minnel:doctor` read it, and the hook tells Claude the paths at each session start.
+  hook finds the plan with it and tells Claude the paths at each session start, for the rituals to
+  use. `/minnel:doctor` checks it, `minnel:code-reviewer` and `minnel:test-writer` read it, and
+  `/minnel:scaffold` writes it. `MINNEL_PLAN_RECOVERY=off` leaves the paths line on.
 
 ## [0.21.2] - 2026-12-15
 

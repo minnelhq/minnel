@@ -81,16 +81,30 @@ Suggested model: Opus 5.6 (a judgement); the reviewer keeps the project's rules.
   one-object test, the `PreCompact` and off-switch lines, each part of the plans-folder match, the
   pointer precedence, the backlog key, the root in a worktree and in another repository). Survived:
   `[ -f "$PATHS" ] || return 0`, kept because it saves starting `jq` in a project with no file.
-  `doctor.sh`, 17: all caught, the closing-`/` one after a case was added for it.
+  `doctor.sh`, 17: all caught (each part of the value rule, the one-object test, `plans` as a folder
+  and `backlog` as a file, the Definition of Done it names and its missing-file line, the unknown-key
+  and ignored-value lines, no OK beside a WARN, silence with no file, the skip without `jq`), the
+  closing-`/` one after a case was added for it.
 - 2026-12-22, Stage 1 — with no paths file, both scripts printed the same as `main`'s in this
   repository.
-- 2026-12-22, Stage 3 — checks on 7b164a3: `guards.sh` (409 cases) and `commit-msg.sh` (55) pass under
-  awk 20200816, mawk 1.3.4 and gawk, run as the six parts of `all-awks.sh` side by side; both plugin
-  validations pass without warnings; `uv run zensical build --strict` finds no issues.
+- 2026-12-22, Stage 3 — checks on 7b164a3: `guards.sh` (409 cases) and `commit-msg.sh` (55) pass
+  under awk 20200816, mawk 1.3.4 and gawk, run as the six parts of `all-awks.sh` side by side; both
+  plugin validations pass without warnings; `uv run zensical build --strict` finds no issues.
 - 2026-12-22, Stage 3 — live run, first half, on Claude Code 2.1.354 (CLI, `--plugin-dir`), in a
   throwaway project with its own layout: the session-start hook's output held the paths line and the
   plan line at startup and on resume. The rest waits for a fresh CLI login: after a compaction, and
   `/minnel:accept` and `minnel:code-reviewer` reading the custom Definition of Done.
+- 2026-12-22, Stage 3 — `/code-review high`, then `minnel:code-reviewer` on 24a0220..b429ed4:
+  thorough (`effort: high`), 3 min 36 s, 126k tokens for the reviewer; the bug hunt ran in the main
+  session, so its cost wasn't measured. No Critical, five Warnings, six Suggestions, all taken in
+  this commit. The value rule now drops empty and `.` components and refuses a space at either end;
+  the agents apply it before using a path; the docs say how to write a plan's path in the pointer,
+  that a Definition of Done outside `.claude/rules/` no longer loads each session, and that a
+  project in a subfolder of its repository isn't covered (now a backlog item).
+- 2026-12-22, Stage 3 — checks on this commit: `guards.sh` (420) and `commit-msg.sh` (55) under the
+  same three awks, both validations and the strict build pass. Mutants for the changed lines:
+  `plan-recovery.sh`, 6 caught of 6 (each part of the value rule); `doctor.sh`, 7 of 7 (the same
+  parts, the `planPointer` and `changelog` keys, an unknown key with a space).
 
 ## Decisions
 - 2026-12-22 — a file, not more `env` settings — because Claude reads the paths as well as the

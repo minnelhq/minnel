@@ -12,17 +12,19 @@
 # Paths: a project with its own layout names it in .claude/minnel.json (docs/plugin.md), as
 # definitionOfDone, backlog, plans, planPointer and changelog, each relative to the project. At
 # SessionStart the hook prints one line naming those it finds, for the skills to use in place of
-# their defaults. An absolute path, a .. component, a character outside letters, digits, ._/-
-# and space, and a file that isn't one JSON object are ignored without a word: doctor.sh reports
-# them, and takes the same rule from the same jq filter.
+# their defaults. An absolute path, a .. component, a space at either end, a character outside
+# letters, digits, ._/- and space, and a file that isn't one JSON object are ignored without a
+# word: doctor.sh reports them, and takes the same rule from the same jq filter. An empty or .
+# component is dropped, so work//plans/ is work/plans.
 #
 # The pointer is the first docs/plans/<name>.md (or plans/<name>.md, beside the pointer's file)
 # path, other than a README, under a "## Now" or "## Active plan" heading: the backlog's Now
 # section (Appendix F), else CLAUDE.md's Active plan section (Appendix D). Archived plans don't
-# match. With "plans" set, the path is <plans>/<name>.md, or the same file written relative to the
-# pointer's. "backlog" moves the backlog, and "planPointer" names another file to read instead of
-# either; without a heading in that one, the whole file is searched. The current stage is the "## Stage" heading marked [current], else the first one not
-# marked [done] or [done YYYY-MM-DD].
+# match. With "plans" set, the path is <plans>/<name>.md from the project root, or from the
+# pointer's own folder when the plans folder is below it; a bare <name>.md is not a match.
+# "backlog" moves the backlog, and "planPointer" names another file to read instead of either;
+# without a heading in that one, the whole file is searched. The current stage is the "## Stage"
+# heading marked [current], else the first one not marked [done] or [done YYYY-MM-DD].
 #
 # Settings: MINNEL_PLAN_RECOVERY=off turns the plan lines off, not the paths line, which the skills
 # still need. MINNEL_PLAN_POINTER names the pointer's file as "planPointer" does, and wins over it.
@@ -51,8 +53,9 @@ PATHS="$ROOT/.claude/minnel.json"
 setting() {
   [ -f "$PATHS" ] || return 0
   jq -rs 'def usable: strings | select(test("[^A-Za-z0-9._/ -]") | not)
-      | select(startswith("/") | not) | select(split("/") | index("..") | not)
-      | sub("^(\\./+)+"; "") | sub("/+$"; "") | select(test("[^./ ]"));
+      | select(startswith("/") | not) | split("/") | select(index("..") | not)
+      | map(select(. != "" and . != ".")) | join("/")
+      | select(test("^ | $") | not) | select(test("[^./ ]"));
     if length == 1 then .[0] else empty end | objects
     | with_entries(.value = ([.value | usable] | first) | select(.value != null)) | '"$1" \
     "$PATHS" 2>/dev/null

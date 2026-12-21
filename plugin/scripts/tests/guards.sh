@@ -498,8 +498,13 @@ exact "$all$nl$(at_stage 'work/my plans/b.md' 2)" SessionStart "$p" 'paths file:
 paths_file "$p" '{"backlog":"work/BACKLOG.md","plans":"./work/my plans/"}'
 some=$(paths_line 'the backlog is work/BACKLOG.md; plans are in work/my plans/')
 exact "$some$nl$(at_stage 'work/my plans/b.md' 2)" SessionStart "$p" 'paths file: backlog, and a plans folder written with ./ and a closing /'
+for v in 'work//my plans' 'work/./my plans' './/work/my plans//'; do
+  paths_file "$p" "{\"backlog\":\"work/BACKLOG.md\",\"plans\":\"$v\"}"
+  exact "$some$nl$(at_stage 'work/my plans/b.md' 2)" SessionStart "$p" "paths file: plans written '$v'"
+done
 now() { printf '## Now\n- %s\n' "$1" > "$p/work/BACKLOG.md"; }
 now '[b](my plans/b.md)'; exact "$some$nl$(at_stage 'work/my plans/b.md' 2)" SessionStart "$p" 'paths file: a plan path relative to the backlog'
+now '[b](b.md)'; exact "$some" SessionStart "$p" 'paths file: a bare file name is no plan'
 now '[b](../work/my plans/b.md)'; exact "$some$nl$(at_stage 'work/my plans/b.md' 2)" SessionStart "$p" 'paths file: a plan path that climbs with ../'
 now '[b](../my plans/b.md)'; exact "$some" SessionStart "$p" 'paths file: ../ from the backlog to another folder of the same name is no plan'
 now 'old/work/my plans/b.md'; exact "$some" SessionStart "$p" 'paths file: a longer path that ends like the plans folder is no plan'
@@ -513,7 +518,7 @@ exact "$(paths_line 'plans are in w.k/plans/')" SessionStart "$p" 'paths file: a
 # Unusable values and files: the defaults apply, and the hook says nothing.
 p=$(new_proj badpaths); printf '## Now\n- docs/plans/r.md\n' > "$p/docs/backlog.md"; plan_file "$p/docs/plans/r.md" current
 printf '## Now\n- docs/plans/x.md\n' > "$pr_dir/outside.md"
-for bad in "\"$pr_dir/outside.md\"" '"../outside.md"' '"docs/../../outside.md"' '"docs/$(id).md"' '"docs/a\nb.md"' '"."' '"./"' '""' '7' 'null' '["docs/x.md"]'; do
+for bad in "\"$pr_dir/outside.md\"" '"../outside.md"' '"docs/../../outside.md"' '"docs/$(id).md"' '"docs/a\nb.md"' '"."' '"./"' '""' '" docs/b.md"' '"docs/b.md "' '"docs/b.md /"' '7' 'null' '["docs/x.md"]'; do
   paths_file "$p" "{\"backlog\":$bad}"
   exact "$(at_stage docs/plans/r.md 1)" SessionStart "$p" "paths file: backlog $(printf '%s' "$bad" | sed "s|$pr_dir|/abs|") is ignored"
 done
@@ -664,7 +669,7 @@ doctor 'OK    agent memory: .claude/agent-memory/ is not ignored' 'agent memory 
 pj="$dr_dir/proj/.claude/minnel.json"; mkdir -p "$dr_dir/proj/.claude/rules" "$dr_dir/proj/work/plans"
 rm -f "$dr_dir/proj/.claude/rules/definition-of-done.md" "$pj"; : > "$dr_dir/proj/work/dod.md"; : > "$dr_dir/proj/work/b.md"
 doctor '!paths file' 'paths file: none, and nothing said'
-printf '{"definitionOfDone":"./work/dod.md","backlog":"work/b.md/","plans":"work/plans/"}\n' > "$pj"
+printf '{"definitionOfDone":"./work/dod.md","backlog":"work/b.md/","plans":"work//./plans/","planPointer":"work/b.md","changelog":"work/b.md"}\n' > "$pj"
 doctor 'OK    paths file: .claude/minnel.json' 'paths file: every path exists'
 doctor 'OK    Definition of Done: work/dod.md' 'paths file: the Definition of Done it names'
 printf '{"definitionOfDone":"work/gone.md"}\n' > "$pj"
@@ -678,7 +683,9 @@ printf '{"backlog":"work/plans"}\n' > "$pj"
 doctor "WARN  paths file: .claude/minnel.json sets backlog to work/plans, which doesn't exist." 'paths file: backlog must be a file'
 printf '{"backlogs":"work/b.md"}\n' > "$pj"
 doctor 'WARN  paths file: .claude/minnel.json has an unknown key, "backlogs".' 'paths file: an unknown key'
-for bad in '"/etc/hosts"' '"../b.md"' '"work/../../b.md"' '"work/$(id).md"' '"."' '""' 7; do
+printf '{"my key":"work/b.md"}\n' > "$pj"
+doctor 'WARN  paths file: .claude/minnel.json has an unknown key, "my key".' 'paths file: an unknown key with a space'
+for bad in '"/etc/hosts"' '"../b.md"' '"work/../../b.md"' '"work/$(id).md"' '"."' '""' '" work/b.md"' '"work/b.md "' '"work/b.md /"' 7; do
   printf '{"backlog":%s}\n' "$bad" > "$pj"
   doctor "WARN  paths file: backlog in .claude/minnel.json is $bad, so the default applies." "paths file: backlog $bad is reported as ignored"
 done

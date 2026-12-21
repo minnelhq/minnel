@@ -102,7 +102,13 @@ Give only the paths that differ, each relative to the project root:
 
 The plan-recovery hook reads the file at each session start, looks for the plan where it says, and tells Claude the paths, which the rituals use in place of their defaults. After changing the file, start a new session or run `/clear`. The `code-reviewer` and `test-writer` subagents don't get the hook's line, so they read the file for the Definition of Done themselves. In a worktree, the worktree's own copy counts. `/minnel:scaffold` writes the file when you tell it a path differs.
 
-A path that is absolute, climbs with `..`, or holds a character other than letters, digits, spaces and `. _ / -` is ignored, and the default applies. Nothing says so during a session. `/minnel:doctor` reports it, along with an unknown key, a file that isn't one JSON object and a path that doesn't exist.
+Moving the Definition of Done has a cost. A file in `.claude/rules/` with no `paths:` line loads every session, but one elsewhere, as in the example above, loads only when a ritual or an agent reads it.
+
+In the pointer, write the plan's path from the project root, such as `work/plans/<name>.md`. A bare `<name>.md` beside the pointer isn't found.
+
+A path that is absolute, climbs with `..`, starts or ends with a space, or holds a character other than letters, digits, spaces and `. _ / -` is ignored, and the default applies. Nothing says so during a session. `/minnel:doctor` reports it, along with an unknown key, a file that isn't one JSON object and a path that doesn't exist.
+
+A project in a subfolder of its repository isn't covered yet: the plan-recovery hook and the doctor look for the file, and for the default paths, at the repository's root.
 
 Two things stay outside the file. Settings that change what a hook does, such as `MINNEL_GIT_GUARD_PUSHES`, stay under `env` in `.claude/settings.json`. The `commit-msg` hook (Appendix Q) runs under git, without the plugin, and keeps its own `CHANGELOG=` line. [ADR 0007](https://github.com/minnelhq/minnel/blob/main/docs/design/0007-name-a-projects-paths-in-a-file.md) gives the reasons.
 

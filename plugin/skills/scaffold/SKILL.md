@@ -18,7 +18,7 @@ Set up this project for the methodology, filled in with its conventions. The tem
 | `CHANGELOG.md` | `CHANGELOG.md` |
 | `commit-msg` | where step 6 says, only if I ask for the hook in step 3 |
 
-Question 13 can move the Definition of Done, the plans folder, the backlog and the changelog.
+Question 6 can move the changelog, and question 13 the Definition of Done, plans folder and backlog.
 
 1. Check which project paths already exist, and read `.claude/minnel.json` if there is one: a path
    it names replaces the table's. An existing file is skipped unless I name it here:
@@ -28,8 +28,7 @@ Question 13 can move the Definition of Done, the plans folder, the backlog and t
      `pyproject.toml`, `Makefile`, `Cargo.toml`, `go.mod` and the like);
    - the commit style from `git log --oneline -20`;
    - the changelog's format, path and unreleased heading from an existing changelog;
-   - a Definition of Done, backlog, plans folder or changelog kept somewhere other than the
-     table's path;
+   - a Definition of Done, backlog or plans folder kept somewhere other than the table's path;
    - a notes folder named in `.gitignore`, confirmed with `git check-ignore`;
    - whether this repository sets `core.hooksPath` (`git config --local core.hooksPath`), and
      whether a global one is set; whether a `commit-msg` hook is already active
@@ -72,8 +71,9 @@ Question 13 can move the Definition of Done, the plans folder, the backlog and t
        a `feat` or `fix` commit adds a changelog line (default: no hook; with the hook, the
        check is on when the commit style has `feat` and `fix` types and the changelog has an
        unreleased heading).
-   13. Where the Definition of Done, backlog, plans folder and changelog live, if not at the
-       table's paths (default: what step 2 found, else the table's paths).
+   13. Where the Definition of Done, backlog and plans folder live, if not at the table's paths
+       (default: what step 2 found, else the table's paths). Say that a Definition of Done outside
+       `.claude/rules/` no longer loads each session, only when a ritual or an agent reads it.
 4. Write each missing file from its template, filling the placeholders my answers cover:
    - `CLAUDE.md`: the name and description, the Commands block, the Conventions lines
      (language, spelling, tone and date format on the first; commit style; changelog; the
@@ -89,17 +89,19 @@ Question 13 can move the Definition of Done, the plans folder, the backlog and t
      and `- (none)` under Unscheduled, Later and Parked, and drop the example `### <version>`
      heading.
    - `CHANGELOG.md`: write it only for Keep a Changelog. For another format, skip it and say so.
-   - `docs/plans/README.md` and `docs/design/README.md`: copy them unchanged.
+   - `docs/plans/README.md` and `docs/design/README.md`: copy them, changing only a path that
+     moved.
    - `.claude/minnel.json`: only when a path differs from the default. It is one JSON object that
      holds just the paths that differ, relative to the project root: `definitionOfDone`, `backlog`,
      `plans` (the folder), `changelog`, and `planPointer` when the pointer lives in neither the
      backlog's Now section nor, without a backlog, `CLAUDE.md`. Give no path with `..` or with a
      character other than letters, digits, spaces and `. _ / -`: the plugin ignores it. If the file
      exists, show me the edit and apply it once I approve. Write each template to its path there,
-     and change the default paths inside the templates to match.
+     and change the default paths inside it to match.
    Leave every placeholder my answers don't cover, such as the invariants and the architecture
-   pointer. Do not merge into a file that exists. Writing under `.claude/` asks for my approval;
-   that is expected, so ask rather than work around it.
+   pointer. Do not merge into a file that exists, other than `.claude/minnel.json` as above.
+   Writing under `.claude/` asks for my approval; that is expected, so ask rather than work
+   around it.
 5. Guards and the check: for each guard I set away from its default, add its setting under `env`
    in `.claude/settings.json`: `MINNEL_GIT_GUARD_STAGING`, `MINNEL_GIT_GUARD_COMMITS`,
    `MINNEL_GIT_GUARD_PUSHES` or `MINNEL_BASH_GUARD`, set to `"allow"`, `"ask"` or `"block"`. If I

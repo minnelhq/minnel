@@ -171,12 +171,14 @@ if [ ! -f "$PATHS" ]; then
 elif [ -z "$HAVE_JQ" ]; then
   skip "paths file: .claude/minnel.json is read with jq, which is not on PATH"
 elif ! jq -es 'length == 1 and (.[0] | type) == "object"' "$PATHS" >/dev/null 2>&1; then
-  warn "paths file: .claude/minnel.json is not one JSON object, so every default path applies."
+  warn "paths file: .claude/minnel.json is not one JSON object, so every default path applies." \
+    "Correct it, or delete it to use the defaults."
 else
   # One line per entry: known or not, usable or not, the key, and the path to use or the value.
   ENTRIES=$(jq -rs 'def usable: strings | select(test("[^A-Za-z0-9._/ -]") | not)
-      | select(startswith("/") | not) | select(split("/") | index("..") | not)
-      | sub("^(\\./+)+"; "") | sub("/+$"; "") | select(test("[^./ ]"));
+      | select(startswith("/") | not) | split("/") | select(index("..") | not)
+      | map(select(. != "" and . != ".")) | join("/")
+      | select(test("^ | $") | not) | select(test("[^./ ]"));
     .[0] | to_entries[] | ([.value | usable] | first) as $path
     | if .key | IN("definitionOfDone", "backlog", "plans", "planPointer", "changelog") | not
       then "unknown \(.key | tojson)"
@@ -188,11 +190,13 @@ else
       unknown) bad=1; warn "paths file: .claude/minnel.json has an unknown key, $key${value:+ $value}. The keys" \
         "are definitionOfDone, backlog, plans, planPointer and changelog." ;;
       ignored) bad=1; warn "paths file: $key in .claude/minnel.json is $value, so the default applies. Give a" \
-        "path relative to the project, with no .. and only letters, digits, spaces and . _ / -." ;;
+        "path relative to the project, with no .., no space at either end, and only letters, digits," \
+        "spaces and . _ / -." ;;
       path) if [ "$key" = definitionOfDone ]; then DOD=$value   # reported below
         elif [ "$key" = plans ] && [ -d "$ROOT/$value" ]; then :
         elif [ "$key" != plans ] && [ -f "$ROOT/$value" ]; then :
-        else bad=1; warn "paths file: .claude/minnel.json sets $key to $value, which doesn't exist."; fi ;;
+        else bad=1; warn "paths file: .claude/minnel.json sets $key to $value, which doesn't exist." \
+          "Correct the path, or remove the key to use the default."; fi ;;
     esac
   done <<EOT
 $ENTRIES
@@ -207,7 +211,8 @@ heading_in() { # pattern — true when CLAUDE.md or .claude/CLAUDE.md has a matc
 if [ -f "$ROOT/$DOD" ]; then
   ok "Definition of Done: $DOD"
 elif [ "$DOD" != "$DOD_DEFAULT" ]; then
-  warn "Definition of Done: .claude/minnel.json names $DOD, which doesn't exist."
+  warn "Definition of Done: .claude/minnel.json names $DOD, which doesn't exist." \
+    "Correct the path, or remove definitionOfDone to use $DOD_DEFAULT."
 elif heading_in 'definition of done'; then
   ok "Definition of Done: a section in CLAUDE.md"
 else
