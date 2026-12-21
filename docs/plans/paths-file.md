@@ -1,6 +1,6 @@
 # Plan: A paths file, `.claude/minnel.json`   (approved 2026-12-22)
 
-**Status:** in progress — Stage 2 of 3
+**Status:** in progress — Stage 3 of 3
 
 ## Goal
 Let a project with its own layout name its paths once, in `.claude/minnel.json`, for the hooks, the
@@ -52,16 +52,16 @@ Suggested model: Opus 5.6 (a judgement: shell parsing with many quiet ways to be
 - Acceptance: existing cases pass unedited; with no file, both scripts print what `main`'s do; each
   new behaviour has a mutant that fails a case.
 
-## Stage 2 — rituals, agents and scaffold   [current]
+## Stage 2 — rituals, agents and scaffold   [done 2026-12-22]
 Suggested model: Sonnet 5.6 (a judgement: wording changes, checked by the drift check).
-- [ ] "By default" wording for the fixed paths in accept, plan, wrap, release, triage and retro
-- [ ] `code-reviewer` and `test-writer` look for `definitionOfDone` first
-- [ ] The scaffold writes only the non-default keys, and each template to its configured path
-- [ ] The appendix copies follow in the same commit
+- [x] "By default" wording for the fixed paths in accept, plan, wrap, release, triage and retro
+- [x] `code-reviewer` and `test-writer` look for `definitionOfDone` first
+- [x] The scaffold writes only the non-default keys, and each template to its configured path
+- [x] The appendix copies follow in the same commit
 - Acceptance: the consistency hook's drift check passes, and no ritual names a fixed path that isn't
   marked as a default.
 
-## Stage 3 — docs, live run and review   [not started]
+## Stage 3 — docs, live run and review   [current]
 Suggested model: Opus 5.6 (a judgement); the reviewer keeps the project's rules.
 - [ ] `docs/plugin.md`, `docs/appendices/hooks.md`, the pointer advice in `docs/methodology.md`,
       ADR 0007 and the changelog

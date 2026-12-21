@@ -4,7 +4,8 @@ description: Triage the backlog — check each item still applies, reorder Next,
 disable-model-invocation: true
 ---
 
-Triage the backlog in `docs/backlog.md`. Draft only: do not edit files until I approve.
+Triage the backlog (`docs/backlog.md` by default). Draft only: do not edit files until I
+approve.
 
 1. Read the backlog, the active plan, the changelog the conventions in context name
    (`CHANGELOG.md` by default) and the commits since the last release tag. The

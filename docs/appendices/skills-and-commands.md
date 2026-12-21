@@ -47,9 +47,9 @@ Enter plan mode for: $ARGUMENTS
 
 Work read-only until I approve a plan. Do not edit files.
 
-1. Explore, read-only. Read the active plan in docs/plans/ and the invariants in CLAUDE.md
-   yourself; delegate wider search to the Explore agent, restating any invariant it must respect
-   (it skips CLAUDE.md).
+1. Explore, read-only. Read the active plan (in docs/plans/ by default) and the invariants in
+   CLAUDE.md yourself; delegate wider search to the Explore agent, restating any invariant it must
+   respect (it skips CLAUDE.md).
 2. Decide whether to plan. Skip the ceremony for trivial work: a one-line or single-file change
    with no invariant in play. Say so and stop. Otherwise (a refactor, an architectural choice,
    or anything touching an invariant) continue.
@@ -58,8 +58,8 @@ Work read-only until I approve a plan. Do not edit files.
 4. Challenge it before presenting: argue why it might not be worth doing, and find the holes
    in the acceptance criteria. Fold what survives back in.
 5. Present through the exit-plan tool. On approval, if the work is multi-stage or won't finish
-   this session, write it to docs/plans/<name>.md (Appendix D) and update the active-plan
-   pointer to name it.
+   this session, write it to <name>.md in the plans folder (docs/plans/ by default; Appendix D)
+   and update the active-plan pointer to name it.
 ```
 
 ## Appendix K — `/accept` command
@@ -77,11 +77,12 @@ Check the current change against the Definition of Done. Do not declare it done 
 every item is verified. This check only reports: fix what it finds as a separate step.
 
 1. Run `git diff` (and `git status`) to see exactly what changed.
-2. Walk the Definition of Done in `.claude/rules/definition-of-done.md` item by item.
-   For each, state the command you ran or the evidence, and PASS / FAIL — not a vibe.
+2. Walk the Definition of Done (`.claude/rules/definition-of-done.md` by default) item by
+   item. For each, state the command you ran or the evidence, and PASS / FAIL — not a vibe.
    An item due only before merge, such as the review, is *pending* until the branch
    is ready to merge, not FAIL.
-3. Confirm the current stage's acceptance criteria in the active plan (docs/plans/) are met.
+3. Confirm the current stage's acceptance criteria in the active plan (in docs/plans/ by
+   default) are met.
 4. If anything FAILS or cannot be verified, stop and report it plainly. Do not work
    around it or soften the wording; list exactly what remains.
 5. Only when every item passes, or is pending until merge, report the change ready,
@@ -114,9 +115,10 @@ disable-model-invocation: true
 ---
 
 Review what we had to correct during this plan. Read the Corrections section of the
-active plan, or of the plan just closed (`docs/plans/archive/`): /wrap adds each
-session's there. Add any correction from this session that isn't listed yet. For each
-correction that recurred, propose the single most durable fix and say where it belongs:
+active plan, or of the plan just closed (`docs/plans/archive/` by default):
+/wrap adds each session's there. Add any correction from this session that isn't listed
+yet. For each correction that recurred, propose the single most durable fix and say
+where it belongs:
 
 - a CLAUDE.md invariant or convention,
 - a `.claude/rules/` entry,
@@ -127,7 +129,7 @@ Count the escaped defects: the `fix` commits, merges left out, that reached the 
 branch since the plan's file was added (`git log --follow --diff-filter=A` on it), up to
 the next plan's file if one has been added since, so each fix counts in one plan's
 retro. The next plan's is the oldest commit in `git log -M --diff-filter=A --format=%h
-<added>..<main> -- docs/plans/`, where `<added>` is the commit that added this plan; any
+<added>..<main> -- <plans folder>/`, where `<added>` is the commit that added this plan; any
 plan counts, a release plan included. `-M` keeps rename detection on, so an archive move
 doesn't read as an add. With no plan, count since the last release tag. A fix escaped
 when the defect it repairs was already on the main branch before the fix's own branch
@@ -215,8 +217,8 @@ and propose the closing steps at the end instead.
    over those entries, and keep the unreleased heading, now empty, above it. For Keep
    a Changelog: `## [$ARGUMENTS] - YYYY-MM-DD`, with today's date, below an empty
    `## [Unreleased]`.
-6. If a version was given, read the backlog (`docs/backlog.md`) and list any item still
-   under that version's heading in Next (or tagged `target: <version>`, the older
+6. If a version was given, read the backlog (`docs/backlog.md` by default) and list any
+   item still under that version's heading in Next (or tagged `target: <version>`, the older
    format) at the top of the draft: work meant for this release is still open. If the
    conventions in context name a private-notes path (the template labels it
    `Private/working notes:`) and `git check-ignore` confirms git ignores a file there,
@@ -289,10 +291,10 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
      is left but skipped steps. A skipped step stays unticked, with a deviation note.
    - Clear the active-plan pointer where CLAUDE.md says it lives (by default the
      backlog's Now section), so it names no plan.
-   - Create docs/plans/archive/ if it is missing, then move the file there with `git mv`,
-     or, if the plan was never committed, with `mv` and then `git add` the new path. Either
-     stages the move at once: offer to commit it next, with the plan's other closing edits,
-     before anything else is staged.
+   - Create archive/ in the plans folder (docs/plans/ by default) if it is missing, then
+     move the file there with `git mv`, or, if the plan was never committed, with `mv` and
+     then `git add` the new path. Either stages the move at once: offer to commit it next,
+     with the plan's other closing edits, before anything else is staged.
 3. Pointer summary: one line naming which artefacts this session touched and where
    things landed — not a re-narration of the work.
 4. Suggest a session name mirroring the active plan, or the one just closed (e.g.
@@ -314,7 +316,8 @@ description: Triage the backlog — check each item still applies, reorder Next,
 disable-model-invocation: true
 ---
 
-Triage the backlog in `docs/backlog.md`. Draft only: do not edit files until I approve.
+Triage the backlog (`docs/backlog.md` by default). Draft only: do not edit files until I
+approve.
 
 1. Read the backlog, the active plan, the changelog the conventions in context name
    (`CHANGELOG.md` by default) and the commits since the last release tag. The

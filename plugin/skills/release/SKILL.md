@@ -34,8 +34,8 @@ and propose the closing steps at the end instead.
    over those entries, and keep the unreleased heading, now empty, above it. For Keep
    a Changelog: `## [$ARGUMENTS] - YYYY-MM-DD`, with today's date, below an empty
    `## [Unreleased]`.
-6. If a version was given, read the backlog (`docs/backlog.md`) and list any item still
-   under that version's heading in Next (or tagged `target: <version>`, the older
+6. If a version was given, read the backlog (`docs/backlog.md` by default) and list any
+   item still under that version's heading in Next (or tagged `target: <version>`, the older
    format) at the top of the draft: work meant for this release is still open. If the
    conventions in context name a private-notes path (the template labels it
    `Private/working notes:`) and `git check-ignore` confirms git ignores a file there,

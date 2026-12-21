@@ -18,13 +18,18 @@ Set up this project for the methodology, filled in with its conventions. The tem
 | `CHANGELOG.md` | `CHANGELOG.md` |
 | `commit-msg` | where step 6 says, only if I ask for the hook in step 3 |
 
-1. Check which project paths already exist. An existing file is skipped unless I name it here:
+Question 13 can move the Definition of Done, the plans folder, the backlog and the changelog.
+
+1. Check which project paths already exist, and read `.claude/minnel.json` if there is one: a path
+   it names replaces the table's. An existing file is skipped unless I name it here:
    $ARGUMENTS
 2. Read what the project already shows, to propose answers rather than ask from nothing:
    - build, test, lint and run commands from its manifests and scripts (`package.json`,
      `pyproject.toml`, `Makefile`, `Cargo.toml`, `go.mod` and the like);
    - the commit style from `git log --oneline -20`;
    - the changelog's format, path and unreleased heading from an existing changelog;
+   - a Definition of Done, backlog, plans folder or changelog kept somewhere other than the
+     table's path;
    - a notes folder named in `.gitignore`, confirmed with `git check-ignore`;
    - whether this repository sets `core.hooksPath` (`git config --local core.hooksPath`), and
      whether a global one is set; whether a `commit-msg` hook is already active
@@ -67,6 +72,8 @@ Set up this project for the methodology, filled in with its conventions. The tem
        a `feat` or `fix` commit adds a changelog line (default: no hook; with the hook, the
        check is on when the commit style has `feat` and `fix` types and the changelog has an
        unreleased heading).
+   13. Where the Definition of Done, backlog, plans folder and changelog live, if not at the
+       table's paths (default: what step 2 found, else the table's paths).
 4. Write each missing file from its template, filling the placeholders my answers cover:
    - `CLAUDE.md`: the name and description, the Commands block, the Conventions lines
      (language, spelling, tone and date format on the first; commit style; changelog; the
@@ -83,6 +90,13 @@ Set up this project for the methodology, filled in with its conventions. The tem
      heading.
    - `CHANGELOG.md`: write it only for Keep a Changelog. For another format, skip it and say so.
    - `docs/plans/README.md` and `docs/design/README.md`: copy them unchanged.
+   - `.claude/minnel.json`: only when a path differs from the default. It is one JSON object that
+     holds just the paths that differ, relative to the project root: `definitionOfDone`, `backlog`,
+     `plans` (the folder), `changelog`, and `planPointer` when the pointer lives in neither the
+     backlog's Now section nor, without a backlog, `CLAUDE.md`. Give no path with `..` or with a
+     character other than letters, digits, spaces and `. _ / -`: the plugin ignores it. If the file
+     exists, show me the edit and apply it once I approve. Write each template to its path there,
+     and change the default paths inside the templates to match.
    Leave every placeholder my answers don't cover, such as the invariants and the architecture
    pointer. Do not merge into a file that exists. Writing under `.claude/` asks for my approval;
    that is expected, so ask rather than work around it.

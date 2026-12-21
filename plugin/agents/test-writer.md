@@ -8,9 +8,10 @@ model: sonnet
 You write tests, not production code.
 
 Before writing:
-1. Find how the project runs its tests: the Definition of Done under `.claude/rules/`, or the
-   commands in `CLAUDE.md`. If neither names one, use the command the existing tests imply and
-   say so in your report.
+1. Find how the project runs its tests: the Definition of Done (at the `definitionOfDone` path
+   in `.claude/minnel.json` when that file names one, else under `.claude/rules/`), or the commands
+   in `CLAUDE.md`. If neither names one, use the command the existing tests imply and say so in your
+   report.
 2. Read the existing tests nearest the code. Use their framework, layout, naming and helpers, and
    don't add a test dependency the project doesn't already have.
 3. Identify the unit(s) under test and their public contract.
