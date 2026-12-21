@@ -14,7 +14,7 @@ Observed on v2.1.273 (2026-11-23). A user rule in `~/.claude/rules/` with `paths
 
 ### Tool Search
 
-Recorded 2026-06-20, updated 2026-12-21, from the [MCP docs](https://code.claude.com/docs/en/mcp). Tool Search is on by default: it defers each MCP server's full schemas and loads only tool names until Claude reaches for one. Tune it with `ENABLE_TOOL_SEARCH`. `auto:N` defers only once the combined tool definitions across all servers would exceed N% of the window, and `false` turns deferral off. To load one server eagerly again, set `alwaysLoad: true` on it in `.mcp.json`. Deferral works on Opus 4, Sonnet 4, Haiku 4.5 and later models. An earlier model loads everything.
+Recorded 2026-06-20, updated 2026-12-21, from the [MCP docs](https://code.claude.com/docs/en/mcp). Tool Search is on by default: it defers each MCP server's full schemas and loads only tool names until Claude reaches for one. Tune it with `ENABLE_TOOL_SEARCH`. `auto:N` defers only once the combined tool definitions across all servers would exceed N% of the window, and `false` turns deferral off. To load one server eagerly again, set `alwaysLoad: true` on it in `.mcp.json`. Deferral works on Opus 4, Sonnet 4, Haiku 4.5 and later models (on Google Cloud's Agent Platform, from Opus 4.5 and Sonnet 4.5). Earlier models load everything, as do Microsoft Foundry deployments hosted on Azure.
 
 ### Agent memory in a worktree
 

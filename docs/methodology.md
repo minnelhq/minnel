@@ -119,7 +119,7 @@ The temptation is to build a zoo. Resist it. The built-ins already cover most de
 
 | Agent | Model | Tools | Role |
 |---|---|---|---|
-| Explore | Inherits, up to Opus | Read-only | File discovery and code search; keeps verbose output out of main context. To search on a cheaper model, [define your own `Explore`](field-notes.md#explores-model) |
+| Explore | Inherits (Fable may drop to Opus) | Read-only | File discovery and code search; keeps verbose output out of main context. To search on a cheaper model, [define your own `Explore`](field-notes.md#explores-model) |
 | Plan | Inherits | Read-only | Codebase research during plan mode |
 | general-purpose | Inherits | All | Multi-step work needing both exploration and modification |
 

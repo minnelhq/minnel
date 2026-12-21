@@ -10,7 +10,7 @@ versions follow SemVer.
 
 ### Fixed
 - The methodology no longer says the built-in Explore agent runs on Haiku: it takes the session's
-  model, up to Opus. The field notes say how to run it on a cheaper one.
+  model (under Fable, usually Opus). The field notes say how to run it on a cheaper one.
 - The field notes no longer say a Haiku-backed agent loads every MCP tool schema: Tool Search
   works on Haiku 4.5 and later.
 
