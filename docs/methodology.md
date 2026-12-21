@@ -1,6 +1,6 @@
 # Minnel: a file-first operating model for Claude Code
 
-*A discipline for driving Claude Code, written for experienced solo developers. Last updated 2026-12-15.*
+*A discipline for driving Claude Code, written for experienced solo developers. Last updated 2026-12-22.*
 
 ---
 
@@ -103,7 +103,7 @@ Three things keep this working at scale:
 
 1. **Write the plan before executing.** After plan-mode approval, Claude writes the file: goal, stages, per-stage steps with acceptance criteria, explicit out-of-scope notes.
 2. **Load by stage, not whole-file.** A multi-stage plan reloaded in full every turn is its own context tax. Structure it so the active stage reads on its own, and point Claude at that stage.
-3. **Keep one pointer to the active plan, in one place.** A single line names the live plan. It can sit in your backlog's Now section (the default if you keep a backlog, §8), a `docs/plans/README.md` or `CLAUDE.md`; say in `CLAUDE.md` which. With the backlog, `CLAUDE.md` holds a fixed line that never changes. Without one, `CLAUDE.md`'s "Active plan" line names the plan file, and you edit an always-loaded file each time a plan starts or ends. The pointer names the file, not the stage, which the plan's status line carries. A cold-start session then resumes the right plan rather than guessing.
+3. **Keep one pointer to the active plan, in one place.** A single line names the live plan. It can sit in your backlog's Now section (the default if you keep a backlog, §8), a `docs/plans/README.md` or `CLAUDE.md`; say in `CLAUDE.md` which. If you use the plugin and the place isn't the backlog or `CLAUDE.md`, name it in the [paths file](plugin.md#a-project-with-its-own-layout) too, for the hook that names the plan at session start. With the backlog, `CLAUDE.md` holds a fixed line that never changes. Without one, `CLAUDE.md`'s "Active plan" line names the plan file, and you edit an always-loaded file each time a plan starts or ends. The pointer names the file, not the stage, which the plan's status line carries. A cold-start session then resumes the right plan rather than guessing.
 
 Recovery from a compaction or a fresh session becomes "read the active plan, continue from the current stage", not a reconstruction from a degraded transcript. With no ticketing system, these files *are* your project memory, versioned in the repo beside the code. When a plan is done, `/wrap` moves it to `docs/plans/archive/` and clears the pointer (§9), so finished plans stay as history without crowding the active set.
 

@@ -63,7 +63,7 @@ Suggested model: Sonnet 5.6 (a judgement: wording changes, checked by the drift 
 
 ## Stage 3 — docs, live run and review   [current]
 Suggested model: Opus 5.6 (a judgement); the reviewer keeps the project's rules.
-- [ ] `docs/plugin.md`, `docs/appendices/hooks.md`, the pointer advice in `docs/methodology.md`,
+- [x] `docs/plugin.md`, `docs/appendices/hooks.md`, the pointer advice in `docs/methodology.md`,
       ADR 0007 and the changelog
 - [ ] Live CLI run on a throwaway project with a custom layout: the paths line arrives at startup
       and after `/compact`; `/minnel:accept` and `minnel:code-reviewer` read the custom Definition
