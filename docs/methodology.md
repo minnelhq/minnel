@@ -1,6 +1,6 @@
 # Minnel: a file-first operating model for Claude Code
 
-*A discipline for driving Claude Code, written for experienced solo developers. Last updated 2026-12-15.*
+*A discipline for driving Claude Code, written for experienced solo developers. Last updated 2026-12-21.*
 
 ---
 
@@ -76,7 +76,7 @@ flowchart TB
 
 | Stage | Mechanism |
 |---|---|
-| Explore | Plan mode (read-only), or let Claude delegate to the read-only **Explore** agent (Haiku) |
+| Explore | Plan mode (read-only), or let Claude delegate to the read-only **Explore** agent (§4) |
 | Plan | Still in plan mode; research via the **Plan** subagent; plan presented through the exit-plan tool. Nothing is written until you approve. Codify as `/plan` (Appendix J) |
 | Challenge | Adversarial pass *before* you commit to the plan: cast Claude as a sceptic ("what's this missing? why might it not be worth doing?"). The cheap synthesis of the role tension you lose solo (see §8) |
 | Persist | Write the approved plan to `docs/plans/<name>.md` *before* execution (see §3) |
@@ -119,7 +119,7 @@ The temptation is to build a zoo. Resist it. The built-ins already cover most de
 
 | Agent | Model | Tools | Role |
 |---|---|---|---|
-| Explore | Haiku | Read-only | Fast file discovery and code search; keeps verbose output out of main context |
+| Explore | Inherits (Fable may drop to Opus) | Read-only | File discovery and code search; keeps verbose output out of main context. To search on a cheaper model, [define your own `Explore`](field-notes.md#explores-model) |
 | Plan | Inherits | Read-only | Codebase research during plan mode |
 | general-purpose | Inherits | All | Multi-step work needing both exploration and modification |
 
@@ -160,7 +160,7 @@ The table names models by alias; [field notes](field-notes.md#aliases-and-ids) l
 | Gnarly debugging, root-cause hunt | `opus` | high | `plan` → `default` | Usually |
 | Default feature work (the workhorse) | `sonnet` | medium | `default`, or `acceptEdits` on a branch | Only for a refactor or unclear approach |
 | Mechanical refactor in a known area | `sonnet` | medium | `acceptEdits` (branch/worktree) | No |
-| Codebase exploration / search | `haiku` (Explore) | low | `plan` (read-only) | n/a |
+| Codebase exploration / search | `haiku`, set in your own `Explore` (§4) | low | `plan` (read-only) | n/a |
 | Test writing | `sonnet` | medium | `default` | No |
 | Docs / comments / renames | `haiku` | low | `acceptEdits` | No |
 

@@ -5,6 +5,15 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- The field notes name the Opus 5.6 and Sonnet 5.6 IDs and their default effort, `medium`.
+
+### Fixed
+- The methodology no longer says the built-in Explore agent runs on Haiku: it takes the session's
+  model (under Fable, usually Opus). The field notes say how to run it on a cheaper one.
+- The field notes no longer say a Haiku-backed agent loads every MCP tool schema: Tool Search
+  works on Haiku 4.5 and later.
+
 ## [0.21.2] - 2026-12-15
 
 ### Changed

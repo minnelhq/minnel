@@ -1,6 +1,6 @@
 # Field notes
 
-*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-15.*
+*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-21.*
 
 The [methodology](methodology.md) states the practice. These notes hold the detail that changes with Claude Code's version, and the step-by-step procedures the methodology points to. Claude Code moves quickly, so check a note against your installed version (`claude --version`) and the [Claude Code docs](https://code.claude.com/docs/en/overview) before relying on it.
 
@@ -14,7 +14,7 @@ Observed on v2.1.273 (2026-11-23). A user rule in `~/.claude/rules/` with `paths
 
 ### Tool Search
 
-Recorded 2026-06-20, from the docs. Tool Search is on by default: it defers each MCP server's full schemas and loads only tool names until Claude reaches for one. Tune it with `ENABLE_TOOL_SEARCH`. `auto:N` defers only once the combined tool definitions across all servers would exceed N% of the window, and `false` turns deferral off. To load one server eagerly again, set `alwaysLoad: true` on it in `.mcp.json`. Deferral needs a model that supports tool-reference lookups, so a Haiku-backed agent, such as the built-in Explore (§4), loads everything.
+Recorded 2026-06-20, updated 2026-12-21, from the [MCP docs](https://code.claude.com/docs/en/mcp). Tool Search is on by default: it defers each MCP server's full schemas and loads only tool names until Claude reaches for one. Tune it with `ENABLE_TOOL_SEARCH`. `auto:N` defers only once the combined tool definitions across all servers would exceed N% of the window, and `false` turns deferral off. To load one server eagerly again, set `alwaysLoad: true` on it in `.mcp.json`. Deferral works on Opus 4, Sonnet 4, Haiku 4.5 and later models (on Google Cloud's Agent Platform, from Opus 4.5 and Sonnet 4.5). Earlier models load everything, as do Microsoft Foundry deployments hosted on Azure.
 
 ### Agent memory in a worktree
 
@@ -27,6 +27,10 @@ These support the subagent roster (§4) and the model and mode matrix (§5).
 ### A subagent's model and effort
 
 Recorded 2026-12-12, from the [sub-agents docs](https://code.claude.com/docs/en/sub-agents) (Claude Code 2.1.334). A subagent's model is the first of: the `model` Claude passes for that run (an alias, not a full ID or `inherit`), the definition's `model` field (`inherit` included), `CLAUDE_CODE_SUBAGENT_MODEL`, and the main conversation's model. So that variable never reaches an agent whose definition says `model: inherit`; `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` (2.1.257 or later) makes it ignore definitions. Effort runs the other way round at the top: `CLAUDE_CODE_EFFORT_LEVEL` beats the `effort` Claude passes for a run (2.1.292 or later), which beats the definition's `effort` field. A plugin agent honours both fields; plugins drop only `hooks`, `mcpServers` and `permissionMode`.
+
+### Explore's model
+
+Recorded 2026-12-21, from the [sub-agents docs](https://code.claude.com/docs/en/sub-agents) and Claude Code's changelog. The built-in Explore agent ran on Haiku until 2.1.198. It now takes the main conversation's model; under Fable it runs on Opus, except on most cloud providers, where it stays on Fable. `CLAUDE_CODE_SUBAGENT_MODEL` alone doesn't change that. To search on a cheaper model, define a user or project agent named `Explore` with `model: haiku`, which replaces the built-in. Give it read-only tools and, to skip `CLAUDE.md` as the built-in does, `omitClaudeMd: true`.
 
 ### A reviewer that skips CLAUDE.md
 
@@ -47,7 +51,7 @@ Before the reviewer had depths, its runs here took 50 to 355 s and 46k to 79k to
 
 ### Aliases and IDs
 
-Recorded 2026-06-19, updated 2026-11-24. The model aliases are `opus`, `sonnet`, `haiku` and `fable`. You can also pass a full ID such as `claude-opus-5-5` or `claude-sonnet-5-5`. Effort runs `low → medium → high → xhigh → max`. The permission modes are `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions` and `plan`.
+Recorded 2026-06-19, updated 2026-12-21. The model aliases are `opus`, `sonnet`, `haiku` and `fable`. You can also pass a full ID such as `claude-opus-5-6` or `claude-sonnet-5-6`; both need Claude Code 2.1.354 or later. Effort runs `low → medium → high → xhigh → max`. Opus 5.6 and Sonnet 5.6 start at `medium`, and a level you saved for the 5.5 models doesn't carry over. Each model has its own scale, so the same level can mean a different amount of thinking after an upgrade. The permission modes are `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions` and `plan`.
 
 ## Hooks
 
