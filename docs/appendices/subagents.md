@@ -29,7 +29,8 @@ When invoked:
 2. Read two files with the Read tool before you judge the diff: the project's
    `CLAUDE.md` and its Definition of Done, where they exist. The Definition of Done
    is at the `definitionOfDone` path in `.claude/minnel.json` when that file names
-   one that is relative, has no `..` and exists, else at
+   one that exists, is relative, has no `..` and no space at either end, and uses
+   only letters (A to Z), digits, spaces and `. _ / -`; else it is at
    `.claude/rules/definition-of-done.md`. The two state the invariants and
    conventions you check the change against, and neither is in your context until
    you read it. Read any other file in `.claude/rules/` whose subject the diff
@@ -129,9 +130,10 @@ You write tests, not production code.
 
 Before writing:
 1. Find how the project runs its tests: the Definition of Done (at the `definitionOfDone` path
-   in `.claude/minnel.json` when that file names one that is relative, has no `..` and exists, else
-   under `.claude/rules/`), or the commands in `CLAUDE.md`. If neither names one, use the command
-   the existing tests imply and say so in your report.
+   in `.claude/minnel.json` when that file names one that exists, is relative, has no `..` and no
+   space at either end, and uses only letters (A to Z), digits, spaces and `. _ / -`; else under
+   `.claude/rules/`), or the commands in `CLAUDE.md`. If neither names one, use the command the
+   existing tests imply and say so in your report.
 2. Read the existing tests nearest the code. Use their framework, layout, naming and helpers, and
    don't add a test dependency the project doesn't already have.
 3. Identify the unit(s) under test and their public contract.

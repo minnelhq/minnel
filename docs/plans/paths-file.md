@@ -1,6 +1,7 @@
 # Plan: A paths file, `.claude/minnel.json`   (approved 2026-12-22)
 
-**Status:** in progress — Stage 3 of 3
+**Status:** done (2026-12-22) — `.claude/minnel.json` names a project's paths for the hook, the
+doctor, the rituals and the agents
 
 ## Goal
 Let a project with its own layout name its paths once, in `.claude/minnel.json`, for the hooks, the
@@ -61,14 +62,14 @@ Suggested model: Sonnet 5.6 (a judgement: wording changes, checked by the drift 
 - Acceptance: the consistency hook's drift check passes, and no ritual names a fixed path that isn't
   marked as a default.
 
-## Stage 3 — docs, live run and review   [current]
+## Stage 3 — docs, live run and review   [done 2026-12-22]
 Suggested model: Opus 5.6 (a judgement); the reviewer keeps the project's rules.
 - [x] `docs/plugin.md`, `docs/appendices/hooks.md`, the pointer advice in `docs/methodology.md`,
       ADR 0007 and the changelog
 - [x] Live CLI run on a throwaway project with a custom layout: the paths line arrives at startup
       and after `/compact`; `/minnel:accept` and `minnel:code-reviewer` read the custom Definition
       of Done
-- [ ] `/minnel:premerge` at thorough depth
+- [x] `/minnel:premerge` at thorough depth
 - Acceptance: all-awks, both plugin validations and the strict site build pass; no Critical finding
   outstanding.
 
@@ -109,6 +110,14 @@ Suggested model: Opus 5.6 (a judgement); the reviewer keeps the project's rules.
   same three awks, both validations and the strict build pass. Mutants for the changed lines:
   `plan-recovery.sh`, 6 caught of 6 (each part of the value rule); `doctor.sh`, 7 of 7 (the same
   parts, the `planPointer` and `changelog` keys, an unknown key with a space).
+- 2026-12-22, Stage 3 — re-run on b429ed4..4ae3a99, thorough (`effort: high`), 2 min 59 s, 90k
+  tokens, after a second `/code-review high`. No Critical, two Warnings, one Suggestion, all taken in
+  this commit: the agents' rule gains the allowed characters and the edge space, which it had left
+  out, the scaffold's gains the edge space, and the cases check each fix the doctor names. No
+  further re-run is due; each fix was checked against its finding.
+- 2026-12-22, Stage 3 — checks on this commit: `guards.sh` (420) and `commit-msg.sh` (55) under the
+  same three awks, both validations and the strict build pass. `doctor.sh` mutants, 4 of 4 caught:
+  each of the three fix sentences, and "no space at either end".
 
 ## Decisions
 - 2026-12-22 — a file, not more `env` settings — because Claude reads the paths as well as the

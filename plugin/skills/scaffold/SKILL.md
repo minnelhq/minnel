@@ -94,10 +94,10 @@ Question 6 can move the changelog, and question 13 the Definition of Done, plans
    - `.claude/minnel.json`: only when a path differs from the default. It is one JSON object that
      holds just the paths that differ, relative to the project root: `definitionOfDone`, `backlog`,
      `plans` (the folder), `changelog`, and `planPointer` when the pointer lives in neither the
-     backlog's Now section nor, without a backlog, `CLAUDE.md`. Give no path with `..` or with a
-     character other than letters, digits, spaces and `. _ / -`: the plugin ignores it. If the file
-     exists, show me the edit and apply it once I approve. Write each template to its path there,
-     and change the default paths inside it to match.
+     backlog's Now section nor, without a backlog, `CLAUDE.md`. Give no path with `..`, with a
+     space at either end or with a character other than letters, digits, spaces and `. _ / -`: the
+     plugin ignores it. If the file exists, show me the edit and apply it once I approve. Write each
+     template to its path there, and change the default paths inside it to match.
    Leave every placeholder my answers don't cover, such as the invariants and the architecture
    pointer. Do not merge into a file that exists, other than `.claude/minnel.json` as above.
    Writing under `.claude/` asks for my approval; that is expected, so ask rather than work

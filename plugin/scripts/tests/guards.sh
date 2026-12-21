@@ -673,9 +673,9 @@ printf '{"definitionOfDone":"./work/dod.md","backlog":"work/b.md/","plans":"work
 doctor 'OK    paths file: .claude/minnel.json' 'paths file: every path exists'
 doctor 'OK    Definition of Done: work/dod.md' 'paths file: the Definition of Done it names'
 printf '{"definitionOfDone":"work/gone.md"}\n' > "$pj"
-doctor "WARN  Definition of Done: .claude/minnel.json names work/gone.md, which doesn't exist." 'paths file: a Definition of Done that is missing'
+doctor "WARN  Definition of Done: .claude/minnel.json names work/gone.md, which doesn't exist. Correct the path, or remove definitionOfDone to use .claude/rules/definition-of-done.md." 'paths file: a Definition of Done that is missing'
 printf '{"backlog":"work/gone.md"}\n' > "$pj"
-doctor "WARN  paths file: .claude/minnel.json sets backlog to work/gone.md, which doesn't exist." 'paths file: a file that is missing'
+doctor "WARN  paths file: .claude/minnel.json sets backlog to work/gone.md, which doesn't exist. Correct the path, or remove the key to use the default." 'paths file: a file that is missing'
 doctor '!OK    paths file' 'paths file: no OK beside a WARN'
 printf '{"plans":"work/b.md"}\n' > "$pj"
 doctor "WARN  paths file: .claude/minnel.json sets plans to work/b.md, which doesn't exist." 'paths file: plans must be a folder'
@@ -687,11 +687,11 @@ printf '{"my key":"work/b.md"}\n' > "$pj"
 doctor 'WARN  paths file: .claude/minnel.json has an unknown key, "my key".' 'paths file: an unknown key with a space'
 for bad in '"/etc/hosts"' '"../b.md"' '"work/../../b.md"' '"work/$(id).md"' '"."' '""' '" work/b.md"' '"work/b.md "' '"work/b.md /"' 7; do
   printf '{"backlog":%s}\n' "$bad" > "$pj"
-  doctor "WARN  paths file: backlog in .claude/minnel.json is $bad, so the default applies." "paths file: backlog $bad is reported as ignored"
+  doctor "WARN  paths file: backlog in .claude/minnel.json is $bad, so the default applies. Give a path relative to the project, with no .., no space at either end, and only letters, digits, spaces and . _ / -." "paths file: backlog $bad is reported as ignored"
 done
 for bad in '{"backlog":' '["work/b.md"]' '{} {}' ''; do
   printf '%s\n' "$bad" > "$pj"
-  doctor 'WARN  paths file: .claude/minnel.json is not one JSON object' "paths file: '$bad' is reported"
+  doctor 'WARN  paths file: .claude/minnel.json is not one JSON object, so every default path applies. Correct it, or delete it to use the defaults.' "paths file: '$bad' is reported"
 done
 printf '{"backlog":"work/b.md"}\n' > "$pj"
 printf '.claude/agent-memory/\n' > "$dr_dir/proj/.gitignore"
