@@ -9,15 +9,11 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- (none — no active plan)
+- Find a project that is a subfolder of its repository — plan: docs/plans/subfolder-project.md
 
 ## Next
 
 ## Later / maybe
-- Find the plan and the paths file when the project is a subfolder of its repository — fix ·
-  value L · effort L — `plan-recovery.sh` and `doctor.sh` switch to the repository's root, so with
-  `CLAUDE_PROJECT_DIR=repo/app` they miss `repo/app/docs/backlog.md` and `.claude/minnel.json`.
-  `check-hook.sh` already handles this with `git rev-parse --show-prefix`.
 - `/minnel:premerge` records each finding, and `/minnel:retro` consolidates the reviewer's notes
   against them — feat · value L · effort L — the run's record in Deviations (range, depth, duration,
   tokens, outcome) gains one line per finding: severity, file and a short description. The retro
