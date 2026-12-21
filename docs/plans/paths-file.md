@@ -84,6 +84,13 @@ Suggested model: Opus 5.6 (a judgement); the reviewer keeps the project's rules.
   `doctor.sh`, 17: all caught, the closing-`/` one after a case was added for it.
 - 2026-12-22, Stage 1 — with no paths file, both scripts printed the same as `main`'s in this
   repository.
+- 2026-12-22, Stage 3 — checks on 7b164a3: `guards.sh` (409 cases) and `commit-msg.sh` (55) pass under
+  awk 20200816, mawk 1.3.4 and gawk, run as the six parts of `all-awks.sh` side by side; both plugin
+  validations pass without warnings; `uv run zensical build --strict` finds no issues.
+- 2026-12-22, Stage 3 — live run, first half, on Claude Code 2.1.354 (CLI, `--plugin-dir`), in a
+  throwaway project with its own layout: the session-start hook's output held the paths line and the
+  plan line at startup and on resume. The rest waits for a fresh CLI login: after a compaction, and
+  `/minnel:accept` and `minnel:code-reviewer` reading the custom Definition of Done.
 
 ## Decisions
 - 2026-12-22 — a file, not more `env` settings — because Claude reads the paths as well as the
