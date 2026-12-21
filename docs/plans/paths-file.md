@@ -1,6 +1,6 @@
 # Plan: A paths file, `.claude/minnel.json`   (approved 2026-12-22)
 
-**Status:** in progress — Stage 1 of 3
+**Status:** in progress — Stage 2 of 3
 
 ## Goal
 Let a project with its own layout name its paths once, in `.claude/minnel.json`, for the hooks, the
@@ -41,18 +41,18 @@ adopter has asked, so the plan stays small: five keys, no new script, no new hoo
 
 ---
 
-## Stage 1 — hook and doctor   [current]
+## Stage 1 — hook and doctor   [done 2026-12-22]
 Suggested model: Opus 5.6 (a judgement: shell parsing with many quiet ways to be wrong).
-- [ ] `plan-recovery.sh` honours `backlog`, `plans` and `planPointer`, and prints the paths line —
+- [x] `plan-recovery.sh` honours `backlog`, `plans` and `planPointer`, and prints the paths line —
       files: `plugin/scripts/plan-recovery.sh`
-- [ ] `doctor.sh` uses `definitionOfDone` and checks the file — files: `plugin/scripts/doctor.sh`
-- [ ] Cases for each key, precedence, rejected values, invalid JSON, the off switch, `PreCompact`,
+- [x] `doctor.sh` uses `definitionOfDone` and checks the file — files: `plugin/scripts/doctor.sh`
+- [x] Cases for each key, precedence, rejected values, invalid JSON, the off switch, `PreCompact`,
       a worktree, an unrelated repository and a project outside git — files:
       `plugin/scripts/tests/guards.sh`
 - Acceptance: existing cases pass unedited; with no file, both scripts print what `main`'s do; each
   new behaviour has a mutant that fails a case.
 
-## Stage 2 — rituals, agents and scaffold   [not started]
+## Stage 2 — rituals, agents and scaffold   [current]
 Suggested model: Sonnet 5.6 (a judgement: wording changes, checked by the drift check).
 - [ ] "By default" wording for the fixed paths in accept, plan, wrap, release, triage and retro
 - [ ] `code-reviewer` and `test-writer` look for `definitionOfDone` first
@@ -65,8 +65,9 @@ Suggested model: Sonnet 5.6 (a judgement: wording changes, checked by the drift 
 Suggested model: Opus 5.6 (a judgement); the reviewer keeps the project's rules.
 - [ ] `docs/plugin.md`, `docs/appendices/hooks.md`, the pointer advice in `docs/methodology.md`,
       ADR 0007 and the changelog
-- [ ] Live CLI run on a throwaway project with a custom layout: the paths line arrives at startup and
-      after `/compact`; `/minnel:accept` and `minnel:code-reviewer` read the custom Definition of Done
+- [ ] Live CLI run on a throwaway project with a custom layout: the paths line arrives at startup
+      and after `/compact`; `/minnel:accept` and `minnel:code-reviewer` read the custom Definition
+      of Done
 - [ ] `/minnel:premerge` at thorough depth
 - Acceptance: all-awks, both plugin validations and the strict site build pass; no Critical finding
   outstanding.
@@ -74,7 +75,15 @@ Suggested model: Opus 5.6 (a judgement); the reviewer keeps the project's rules.
 ---
 
 ## Deviations
-- (none yet)
+- 2026-12-22, Stage 1 — a value that names no folder or file below the root (`.`, `./`, empty) is
+  ignored too, and a leading `./` or closing `/` is dropped.
+- 2026-12-22, Stage 1 — mutants. `plan-recovery.sh`, 21: 20 caught (each part of the value rule, the
+  one-object test, the `PreCompact` and off-switch lines, each part of the plans-folder match, the
+  pointer precedence, the backlog key, the root in a worktree and in another repository). Survived:
+  `[ -f "$PATHS" ] || return 0`, kept because it saves starting `jq` in a project with no file.
+  `doctor.sh`, 17: all caught, the closing-`/` one after a case was added for it.
+- 2026-12-22, Stage 1 — with no paths file, both scripts printed the same as `main`'s in this
+  repository.
 
 ## Decisions
 - 2026-12-22 — a file, not more `env` settings — because Claude reads the paths as well as the
