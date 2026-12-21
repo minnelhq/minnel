@@ -108,9 +108,23 @@ In the pointer, write the plan's path from the project root, such as `work/plans
 
 A path that is absolute, climbs with `..`, starts or ends with a space, or holds a character other than letters, digits, spaces and `. _ / -` is ignored, and the default applies. Nothing says so during a session. `/minnel:doctor` reports it, along with an unknown key, a file that isn't one JSON object and a path that doesn't exist.
 
-A project in a subfolder of its repository isn't covered yet: the plan-recovery hook and the doctor look for the file, and for the default paths, at the repository's root.
-
 Two things stay outside the file. Settings that change what a hook does, such as `MINNEL_GIT_GUARD_PUSHES`, stay under `env` in `.claude/settings.json`. The `commit-msg` hook (Appendix Q) runs under git, without the plugin, and keeps its own `CHANGELOG=` line. [ADR 0007](https://github.com/minnelhq/minnel/blob/main/docs/design/0007-name-a-projects-paths-in-a-file.md) gives the reasons.
+
+### A project in a subfolder of its repository
+
+In a repository with several projects, start Claude in the project's own folder. The plan-recovery hook, `/minnel:doctor` and the retro's audit then use the nearest folder, from there up, that holds one of these:
+
+- `.claude/minnel.json`
+- `.claude/rules/definition-of-done.md`
+- `docs/backlog.md`
+
+When no folder has one, they use the repository's root, so starting Claude in a plain source folder still finds the repository's plan. A project that keeps everything in its own `CLAUDE.md` has none of the three: give it a `.claude/minnel.json` holding `{}`.
+
+Paths are relative to the project's folder. When Claude is working in another folder, the hook's lines name the project's.
+
+After `claude --worktree`, run from the project's folder, the session starts at the new worktree's root (seen on 2.1.354), so the project isn't found. Start Claude in the project's folder inside the worktree instead.
+
+Install the plugin for one project from that project's folder. A project-scope install counts only in sessions started in the folder it was made from, and a local-scope one counts across the checkout.
 
 ---
 

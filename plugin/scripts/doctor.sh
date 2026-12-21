@@ -15,18 +15,41 @@
 #
 # The install checks read `claude plugin list --json` and `claude plugin marketplace list --json`
 # with jq, and the latest tag with `git ls-remote`. MINNEL_LATEST_VERSION skips that network
-# lookup. The root is the current directory's checkout when it shares its repository with
+# lookup. The checkout is the current directory's when it shares its repository with
 # CLAUDE_PROJECT_DIR, as in config-audit.sh: in a worktree session Claude Code points
-# CLAUDE_PROJECT_DIR at the main checkout.
+# CLAUDE_PROJECT_DIR at the main checkout. The project may be a subfolder of it, found with
+# find_sub. START is the folder the session started in, in that checkout: installs belong to it, and
+# CLAUDE.md files, rules and agents load from it and every folder above it in the checkout.
 # POSIX sh; writes nothing, and always exits 0.
 
+# find_sub TOP PREFIX: sets SUB to the project's folder below TOP: the nearest, from TOP/PREFIX up,
+# that holds one of these files. Empty when none does, so the project is TOP itself.
+find_sub() {
+  SUB=${2%/}
+  while [ -n "$SUB" ]; do
+    for f in .claude/minnel.json .claude/rules/definition-of-done.md docs/backlog.md; do
+      [ -f "$1/$SUB/$f" ] && return
+    done
+    case "$SUB" in */*) SUB=${SUB%/*} ;; *) SUB="" ;; esac
+  done
+}
+common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
+ROOT=${CLAUDE_PROJECT_DIR:-$(pwd)}
+PREFIX=$(git -C "$ROOT" rev-parse --show-prefix 2>/dev/null)
+root_common=$(common "$ROOT")
+CHECKOUT=$(git -C "$ROOT" rev-parse --show-toplevel 2>/dev/null)
 TOP=$(git rev-parse --show-toplevel 2>/dev/null)
-ROOT="${CLAUDE_PROJECT_DIR:-${TOP:-$(pwd)}}"
-if [ -n "$TOP" ] && [ "$TOP" != "$ROOT" ]; then
-  top_common=$(git -C "$TOP" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
-  root_common=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
-  [ -n "$top_common" ] && [ "$top_common" = "$root_common" ] && ROOT=$TOP
+[ -n "$TOP" ] && [ -n "$root_common" ] && [ "$(common "$TOP")" = "$root_common" ] && CHECKOUT=$TOP
+START=$ROOT
+SUB=""
+if [ -n "$CHECKOUT" ]; then
+  START=$CHECKOUT${PREFIX:+/${PREFIX%/}}
+  find_sub "$CHECKOUT" "$PREFIX"
+  ROOT=$CHECKOUT${SUB:+/$SUB}
 fi
+# The folders Claude Code loads from: START, then each one above it up to the checkout, one a line.
+FOLDERS=$(d=$START; printf '%s\n' "$d"
+  while [ -n "$CHECKOUT" ] && [ "$d" != "$CHECKOUT" ]; do d=${d%/*}; printf '%s\n' "$d"; done)
 HERE=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 PLUGIN_ROOT=${CLAUDE_PLUGIN_ROOT:-${HERE%/scripts}}
 NAME=$(sed -n 's/^[[:space:]]*"name":[[:space:]]*"\([^"]*\)".*/\1/p' \
@@ -60,6 +83,8 @@ HAVE_JQ=
 installed=   # the versions of the installs that decide what loads, space-separated
 command -v jq >/dev/null 2>&1 && HAVE_JQ=1
 
+[ -n "$SUB" ] && ok "project folder: $SUB/, in the repository at $CHECKOUT"
+
 # --- Installs: version at each scope, and entries whose folder is gone ---
 if [ -z "$HAVE_JQ" ]; then
   skip "install checks: they read the CLI's JSON with jq, which is not on PATH"
@@ -80,15 +105,19 @@ else
       "https://github.com/$REPO.git" 'v*' 2>/dev/null |
       sed -n 's|.*refs/tags/v\([0-9][0-9.]*\)$|\1|p' | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)
   fi
-  ROOT_P=$(cd -P -- "$ROOT" 2>/dev/null && pwd -P)   # an entry may name the root through a symlink
+  START_P=$(cd -P -- "$START" 2>/dev/null && pwd -P)   # an entry may name it through a symlink
+  TOP_P=$(cd -P -- "${CHECKOUT:-$START}" 2>/dev/null && pwd -P)
   # Project scope belongs to the main checkout: worktree sessions load its version (the desktop
   # app's load the user-scope version when there is one), and a project-scope update or uninstall
   # acts on its entry wherever it runs. A worktree's own entry decides nothing. In the desktop app
   # a copy synced from the claude.ai account loads in place of all of these; the running-copy
-  # check below catches that.
+  # check below catches that. An install made in a subfolder records that folder. A project-scope
+  # one loads only in sessions started there, since .claude/settings.json isn't inherited from a
+  # parent; a local-scope one loads anywhere in the checkout, since settings.local.json is kept at
+  # its top.
   MAIN=$(git -C "$ROOT" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
-  MAIN_P=$([ -n "$MAIN" ] && cd -P -- "$MAIN" 2>/dev/null && pwd -P)
-  MAIN_P=${MAIN_P:-$ROOT_P}
+  MAIN_P=$([ -n "$MAIN" ] && cd -P -- "$MAIN/$PREFIX" 2>/dev/null && pwd -P)
+  MAIN_P=${MAIN_P:-$START_P}
   here=0
   while IFS=$TAB read -r id scope version path; do
     [ -n "$id" ] || continue
@@ -100,7 +129,7 @@ else
         continue
       fi
       path_p=$(cd -P -- "$path" 2>/dev/null && pwd -P)
-      if [ "$scope" = project ] && [ "$path_p" = "$ROOT_P" ] && [ "$ROOT_P" != "$MAIN_P" ]; then
+      if [ "$scope" = project ] && [ "$path_p" = "$START_P" ] && [ "$START_P" != "$MAIN_P" ]; then
         ok "$id at project scope for this worktree: $version. This entry decides nothing, and" \
           "neither a project-scope nor a user-scope update moves it: sessions here load the main" \
           "checkout's version, or the user-scope one in a desktop-app worktree session when there" \
@@ -108,8 +137,11 @@ else
           "running copy below)."
         continue
       fi
-      if [ "$scope" = project ]; then want=$MAIN_P; else want=$ROOT_P; fi
-      [ "$path_p" = "$want" ] || continue
+      if [ "$scope" = project ]; then
+        [ "$path_p" = "$MAIN_P" ] || continue
+      elif [ "$path_p" != "$START_P" ]; then
+        [ "$(git -C "$path_p" rev-parse --show-toplevel 2>/dev/null)" = "$TOP_P" ] || continue
+      fi
     fi
     here=1
     case " $installed " in *" $version "*) ;; *) installed="$installed $version" ;; esac
@@ -150,15 +182,20 @@ fi
 
 # --- Agents beside the plugin's reviewer ---
 found=0
-for f in "$ROOT"/.claude/agents/*.md "${HOME:-/nonexistent}"/.claude/agents/*.md; do
-  [ -f "$f" ] || continue
-  if frontmatter_has "$f" '^name:[[:space:]]*code-reviewer[[:space:]]*$'; then
-    found=1
-    warn "agent: $(show "$f") is a code-reviewer beside $NAME:code-reviewer, and a request for \"the" \
-      "code reviewer\" can run it instead. Rename or remove it, or name $NAME:code-reviewer where" \
-      "the working agreement asks for the review."
-  fi
-done
+while IFS= read -r d; do
+  for f in "$d"/.claude/agents/*.md; do
+    [ -f "$f" ] || continue
+    if frontmatter_has "$f" '^name:[[:space:]]*code-reviewer[[:space:]]*$'; then
+      found=1
+      warn "agent: $(show "$f") is a code-reviewer beside $NAME:code-reviewer, and a request for \"the" \
+        "code reviewer\" can run it instead. Rename or remove it, or name $NAME:code-reviewer where" \
+        "the working agreement asks for the review."
+    fi
+  done
+done <<EOF
+$FOLDERS
+${HOME:-/nonexistent}
+EOF
 [ "$found" = 1 ] || ok "agent: no code-reviewer beside $NAME:code-reviewer"
 
 # --- Paths file ---
@@ -205,27 +242,42 @@ EOT
 fi
 
 # --- Definition of Done and working agreement ---
-heading_in() { # pattern — true when CLAUDE.md or .claude/CLAUDE.md has a matching heading
-  grep -Eqi "^#+[[:space:]]+$1" "$ROOT/CLAUDE.md" "$ROOT/.claude/CLAUDE.md" 2>/dev/null
+heading_in() { # pattern — true when a CLAUDE.md or .claude/CLAUDE.md in FOLDERS has the heading
+  while IFS= read -r d; do
+    grep -Eqi "^#+[[:space:]]+$1" "$d/CLAUDE.md" "$d/.claude/CLAUDE.md" 2>/dev/null && return
+  done <<EOF
+$FOLDERS
+EOF
+  return 1
 }
+rule() { # name — prints the path of the nearest .claude/rules/<name> in FOLDERS, if any
+  while IFS= read -r d; do
+    [ -f "$d/.claude/rules/$1" ] && { printf '%s' "$d/.claude/rules/$1"; return; }
+  done <<EOF
+$FOLDERS
+EOF
+}
+DOD_ABOVE=$(rule definition-of-done.md)
 if [ -f "$ROOT/$DOD" ]; then
   ok "Definition of Done: $DOD"
 elif [ "$DOD" != "$DOD_DEFAULT" ]; then
   warn "Definition of Done: .claude/minnel.json names $DOD, which doesn't exist." \
     "Correct the path, or remove definitionOfDone to use $DOD_DEFAULT."
+elif [ -n "$DOD_ABOVE" ]; then
+  ok "Definition of Done: $(show "$DOD_ABOVE")"
 elif heading_in 'definition of done'; then
   ok "Definition of Done: a section in CLAUDE.md"
 else
   warn "Definition of Done: not found. /$NAME:accept and the reviewer check against" \
     ".claude/rules/definition-of-done.md; /$NAME:scaffold writes one."
 fi
-WA="$ROOT/.claude/rules/working-agreement.md"
-if [ -f "$WA" ]; then
+WA=$(rule working-agreement.md)
+if [ -n "$WA" ]; then
   if frontmatter_has "$WA" '^paths:'; then
-    warn "working agreement: .claude/rules/working-agreement.md has a paths: line, so it loads only" \
+    warn "working agreement: $(show "$WA") has a paths: line, so it loads only" \
       "when Claude reads a matching file. Remove the line so it loads every session."
   else
-    ok "working agreement: .claude/rules/working-agreement.md"
+    ok "working agreement: $(show "$WA")"
   fi
 elif heading_in 'working agreement'; then
   ok "working agreement: a section in CLAUDE.md"

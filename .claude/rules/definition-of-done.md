@@ -87,7 +87,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       still runs. A script that takes its root from the input's `cwd`, the current directory or
       an edited file's checkout uses it only when it shares `$CLAUDE_PROJECT_DIR`'s
       `--git-common-dir`, and
-      `guards.sh` has cases for a worktree, an unrelated repository and a project that isn't one.
+      `guards.sh` has cases for a worktree, an unrelated repository, a project that isn't one and
+      a project in a subfolder.
       Tool input, and text read from a file, is printed with `printf '%s\n'`, never `echo`.
 - [ ] **CI workflows (when touched)** — `.github/workflows/*.yml` grant least-privilege
       `permissions`, and any publish or deploy step is gated as the docs say (the Pages deploy
