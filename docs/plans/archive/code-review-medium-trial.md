@@ -1,6 +1,6 @@
 # Plan: Trial `/code-review medium` before a standard review   (approved 2026-12-15)
 
-**Status:** done — all three stages, 2026-12-15
+**Status:** done — all three stages, 2026-12-15; revisited 2026-12-22: dropped (see Decisions)
 
 ## Goal
 Find whether a standard review gains from Claude Code's `/code-review medium` run before
@@ -141,7 +141,7 @@ Reviewers keep the model the project's rules give them.
   reviewer alone raised it in neither, and the reviewer alone caught stale ADR wording once that
   the pair missed. Neither arm found the pictures branch's main bug. Marginal: a later retro may
   revisit it with the next standard reviews' figures.
-- 2026-12-22 — Revisit on the 5.6 models, which the Stage 2 decision left open. The same two
+- 2026-12-22 — Revisit on Sonnet 5.6, which the Stage 2 decision left open. The same two
   branches, replayed headless on Claude Code 2.1.354 with Sonnet 5.6 at effort `medium`, user
   settings kept. Each run had a fresh clone, so no reviewer memory carried over. One run of each
   arm on the pictures branch, and two on the HTML branch, where the arms disagreed in the first.
