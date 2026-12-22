@@ -12,15 +12,7 @@ ISO YYYY-MM-DD.
 - (none — no active plan)
 
 ## Next
-
-### Unscheduled
-- Compare the retro's sweep of rules, `CLAUDE.md` and agent memory with `/doctor prompt-audit` —
-  chore · value M · effort M — the auto-memory comparison left these out. In its runs on Claude
-  Code 2.1.354 the prompt audit raised two contradictions between rule files that the retro
-  didn't, though a headless retro was refused some of those files. It also reads skills, commands
-  and subagents, which the retro doesn't, at about $1.30 a run against the retro's $0.43. Run
-  both on one seeded configuration, then decide whether the retro points to the prompt audit,
-  calls it, or keeps its own sweep.
+- (none)
 
 ## Later / maybe
 - Rule out a merge of commits pushed after the review — feat · value L · effort L — the

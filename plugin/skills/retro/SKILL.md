@@ -16,6 +16,15 @@ where it belongs:
 - a PreToolUse/PostToolUse hook,
 - a new or amended subagent or skill.
 
+Then read the plan's `undelegated:` lines. /wrap adds one for work a session did in the
+main conversation though the description of a custom subagent (the project's, mine or a
+plugin's) covers it. Where one kind of work has two or more, propose a CLAUDE.md line
+that hands it to that subagent by name, and say that delegating costs more: in a trial
+on Claude Code 2.1.354 a delegated run cost up to a fifth more, and on small work it
+saved little context. Rewording the subagent's `description` isn't a fix: in that trial
+it changed nothing, and the CLAUDE.md line had every run that asked for tests delegate,
+and no other.
+
 Count the escaped defects: the `fix` commits, merges left out, that reached the main
 branch since the plan's file was added (`git log --follow --diff-filter=A` on it), up to
 the next plan's file if one has been added since, so each fix counts in one plan's
@@ -50,8 +59,9 @@ project. If your context names none, say so in one line and leave it out. Start 
 output: each file's line count, each memory note over 5 KB, an auto-memory `MEMORY.md`
 past the 200 lines or 25,000 characters that load at session start, and the paths they
 name that no longer exist. Read the files it lists (`CLAUDE.md`, `.claude/rules/`,
-`.claude/agent-memory/`, the auto-memory folder and my `~/.claude/` rules, among others)
-and list each entry that:
+`.claude/agent-memory/`, the auto-memory folder and my `~/.claude/` rules, among others).
+Read the project's skills, commands and subagents too (`.claude/skills/`,
+`.claude/commands/`, `.claude/agents/`), which it doesn't list. List each entry that:
 
 - the finished plan made obsolete;
 - repeats another entry or a Definition of Done item;
@@ -60,8 +70,8 @@ and list each entry that:
 
 Propose a delete, a merge or a rewrite for each, a split by topic or a trim for each
 memory note over 5 KB, and a trim of an auto-memory index past what loads. In an
-active plan, also propose deleting each Corrections entry that a proposed fix settles;
-an archived plan keeps its entries as a record.
+active plan, also propose deleting each Corrections entry that a proposed fix settles,
+`undelegated:` lines included; an archived plan keeps its entries as a record.
 
 Output the count, then a short list of concrete changes only — no narrative. Apart
 from this session's corrections and the `retro:` line, do not apply them; I will review

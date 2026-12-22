@@ -104,9 +104,14 @@ the counting rules in the
 where it can still differ. Without the plugin, copy `plugin/scripts/config-audit.sh` from this
 repository to `.claude/scripts/config-audit.sh`, keep it executable, and replace
 `${CLAUDE_PLUGIN_ROOT}` with `${CLAUDE_PROJECT_DIR}/.claude` in both places below. Claude Code's
-`/doctor prompt-audit` (v2.1.283 or later) audits `CLAUDE.md`, rules, skills and commands without
-the retro, and from v2.1.354 the saved memories that read as instructions. The retro's sweep adds
-agent memory, the rest of auto memory and what the finished plan made obsolete.
+`/doctor prompt-audit` (v2.1.283 or later) audits `CLAUDE.md`, rules, skills, commands and
+subagents without the retro, and from v2.1.354 the saved memories that read as instructions. The
+retro's sweep adds agent memory, the rest of auto memory, entries that repeat one another and what
+the finished plan made obsolete. It reads the project's skills, commands and subagents itself,
+since the script doesn't list them. Only you can start the prompt audit: Claude Code refuses it
+to Claude, so the retro can't call it. The
+[field notes](../field-notes.md#the-prompt-audit-beside-the-retros-sweep) compare the two on one
+seeded project.
 
 `.claude/commands/retro.md`
 
@@ -127,6 +132,15 @@ where it belongs:
 - a `.claude/rules/` entry,
 - a PreToolUse/PostToolUse hook,
 - a new or amended subagent or skill.
+
+Then read the plan's `undelegated:` lines. /wrap adds one for work a session did in the
+main conversation though the description of a custom subagent (the project's, mine or a
+plugin's) covers it. Where one kind of work has two or more, propose a CLAUDE.md line
+that hands it to that subagent by name, and say that delegating costs more: in a trial
+on Claude Code 2.1.354 a delegated run cost up to a fifth more, and on small work it
+saved little context. Rewording the subagent's `description` isn't a fix: in that trial
+it changed nothing, and the CLAUDE.md line had every run that asked for tests delegate,
+and no other.
 
 Count the escaped defects: the `fix` commits, merges left out, that reached the main
 branch since the plan's file was added (`git log --follow --diff-filter=A` on it), up to
@@ -162,8 +176,9 @@ project. If your context names none, say so in one line and leave it out. Start 
 output: each file's line count, each memory note over 5 KB, an auto-memory `MEMORY.md`
 past the 200 lines or 25,000 characters that load at session start, and the paths they
 name that no longer exist. Read the files it lists (`CLAUDE.md`, `.claude/rules/`,
-`.claude/agent-memory/`, the auto-memory folder and my `~/.claude/` rules, among others)
-and list each entry that:
+`.claude/agent-memory/`, the auto-memory folder and my `~/.claude/` rules, among others).
+Read the project's skills, commands and subagents too (`.claude/skills/`,
+`.claude/commands/`, `.claude/agents/`), which it doesn't list. List each entry that:
 
 - the finished plan made obsolete;
 - repeats another entry or a Definition of Done item;
@@ -172,8 +187,8 @@ and list each entry that:
 
 Propose a delete, a merge or a rewrite for each, a split by topic or a trim for each
 memory note over 5 KB, and a trim of an auto-memory index past what loads. In an
-active plan, also propose deleting each Corrections entry that a proposed fix settles;
-an archived plan keeps its entries as a record.
+active plan, also propose deleting each Corrections entry that a proposed fix settles,
+`undelegated:` lines included; an archived plan keeps its entries as a record.
 
 Output the count, then a short list of concrete changes only — no narrative. Apart
 from this session's corrections and the `retro:` line, do not apply them; I will review
@@ -285,6 +300,13 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
      plan's sessions. If the plan has no Corrections section, add one after its Decisions,
      as Appendix D's skeleton does. With no active plan, list them in your closing message
      instead.
+   - Undelegated work: add anything this session did in the main conversation that the
+     description of a custom subagent (the project's, mine or a plugin's) covers, such
+     as tests written here with a test-writing subagent installed, to the same section:
+     one dated `undelegated:` line each, naming the work and the subagent, such as
+     `- 2026-12-22 — undelegated: wrote the importer's tests; test-writer`. Leave out
+     work I asked you to do here. It is a record for /retro, not a correction. With no
+     active plan, give the lines in your closing message instead.
 2. Plan close-out: if the active plan's last stage is finished and every Definition of
    Done item passes, or is pending until merge (such as the review), close the plan.
    - Set its Status line to `**Status:** done (YYYY-MM-DD) — <outcome>`: today's date and
