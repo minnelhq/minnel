@@ -1,6 +1,6 @@
 # Plan: Compare the retro's auto-memory audit with Claude Code's own checks   (approved 2026-12-22)
 
-**Status:** in progress — Stage 2 of 4
+**Status:** in progress — Stage 3 of 4
 
 ## Goal
 Decide, for each auto-memory check `/minnel:retro` makes, whether to drop it, change it or keep
@@ -87,19 +87,19 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
 - Acceptance: a table in Decisions with each seeded defect and index variant against each arm
   (caught, missed or not run), the surface for each Claude Code result, and the costs.
 
-## Stage 2 — Decide, check by check   [current]
-- [ ] For each of the script's four checks (index limit, 5 KB note, dead path, note listing) and
+## Stage 2 — Decide, check by check   [done 2026-12-22]
+- [x] For each of the script's four checks (index limit, 5 KB note, dead path, note listing) and
       for the retro's reading of auto-memory notes, choose one:
       - drop: only when Claude Code caught the seeded defect in every run, on every surface
         checked, and the retro makes no proposal from the check's output;
       - align: keep it, and change what it measures to match what Claude Code loads;
       - keep and point: keep it, and name Claude Code's check beside it in the docs;
       - keep: no change.
-- [ ] Say what a project on a Claude Code older than 2.1.354 loses under each drop.
+- [x] Say what a project on a Claude Code older than 2.1.354 loses under each drop.
 - Acceptance: the choices and their evidence in Decisions, approved by the maintainer before
   Stage 3. If every choice is "keep", Stage 3 is skipped.
 
-## Stage 3 — Apply the decision   [not started]
+## Stage 3 — Apply the decision   [current]
 - [ ] Change what the decision names — files: `plugin/scripts/config-audit.sh` (the check and its
       header comment); `plugin/skills/retro/SKILL.md` (the prune paragraph) and its copy in the
       retro skill's appendix (Appendix L, `docs/appendices/skills-and-commands.md`), with the
@@ -165,8 +165,8 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
   Claude to move detail to topic files". The headless runs printed none. `/status` in that
   session listed the same warning under "System diagnostics" on its Status tab. A desktop app
   session on the same index reported, when asked, that the index in its context was 201 lines,
-  one over the limit, with the last line cut off: the notice reaches Claude there too. Whether
-  the app shows the user a warning was not recorded.
+  one over the limit, with the last line cut off: the notice reaches Claude there too. The app
+  (19.39161.7) showed the maintainer no warning.
 
   So Claude Code counts characters, not bytes, against a limit of 25,000 (it prints the limit as
   24.4KB), leaves a final newline out of the count, and counts lines after it strips frontmatter
@@ -198,5 +198,17 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
   Both arms also read the user-level configuration, so neither cost is for auto memory alone, and
   a headless run refused some reads there (7 in each retro run, 11 in each prompt audit). The
   prompt audit covers skills, commands and subagents as well, which the retro doesn't.
+
+- 2026-12-22 — Stage 2 choices, approved by the maintainer. Nothing is dropped, so a project on
+  an older Claude Code loses nothing.
+  - Index limit: align. The script measures what loads, as Claude Code does: characters, less a
+    final newline, and lines, after frontmatter and block comments are dropped. It stays because
+    the retro proposes its trim from the flag and can't read Claude Code's warning, which the
+    desktop app doesn't show the user either.
+  - Note over 5 KB, path that doesn't exist, note listing: keep. Claude Code raised neither
+    defect, and the listing feeds the retro's reading.
+  - The retro's reading of the notes: keep and point. It proposed a change for all five defects
+    where the prompt audit raised two. The field notes gain a dated paragraph on what Claude
+    Code's warning and prompt audit cover.
 
 ## Corrections
