@@ -9,7 +9,7 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- Find a project that is a subfolder of its repository — plan: docs/plans/subfolder-project.md
+- (none — no active plan)
 
 ## Next
 

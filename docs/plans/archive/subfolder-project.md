@@ -1,6 +1,7 @@
 # Plan: Find a project that is a subfolder of its repository   (approved 2026-12-22)
 
-**Status:** in progress — Stage 2 of 2
+**Status:** done (2026-12-22) — the plan-recovery hook, the doctor and the retro's audit find
+a project in a subfolder of its repository
 
 ## Goal
 With Minnel's files in `repo/app/`, a session started in `repo/app` gets nothing from them: the
@@ -48,12 +49,12 @@ Suggested model: Opus 5.6 (a judgement: shell path handling, with quiet ways to 
 - Acceptance: existing cases pass unedited; in this repository all three scripts print what `main`'s
   do; each new behaviour has a mutant that fails a case.
 
-## Stage 2 — docs, live run and review   [current]
+## Stage 2 — docs, live run and review   [done]
 Suggested model: Sonnet 5.6 for the docs, Opus 5.6 for the live run (a judgement).
 - [x] `docs/plugin.md`, `.claude/rules/plugin-scripts.md` and the changelog
 - [x] Live CLI run on a throwaway monorepo: started in the subfolder, below it and in a plain folder
       beside it; after entering a worktree and compacting; `/minnel:doctor`
-- [ ] `/minnel:premerge` at thorough depth
+- [x] `/minnel:premerge` at thorough depth
 
 ## Deviations
 - 2026-12-22, Stage 1 — `config-audit.sh` has the same fault and the backlog didn't name it, so it
