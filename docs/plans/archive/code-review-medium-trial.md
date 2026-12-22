@@ -141,6 +141,53 @@ Reviewers keep the model the project's rules give them.
   reviewer alone raised it in neither, and the reviewer alone caught stale ADR wording once that
   the pair missed. Neither arm found the pictures branch's main bug. Marginal: a later retro may
   revisit it with the next standard reviews' figures.
+- 2026-12-22 — Revisit on the 5.6 models, which the Stage 2 decision left open. The same two
+  branches, replayed headless on Claude Code 2.1.354 with Sonnet 5.6 at effort `medium`, user
+  settings kept. Each run had a fresh clone, so no reviewer memory carried over. One run of each
+  arm on the pictures branch, and two on the HTML branch, where the arms disagreed in the first.
+  The trial's prompts weren't kept, so these were written again. `/code-review medium` ran inline
+  in its session and called ReportFindings, and the reviewer was briefed with those findings.
+  Cost and tokens are measured as in Stage 1; `/code-review` used no subagent, so only the
+  reviewer has a token count.
+
+  | Run | Arm | Cost | Duration | Reviewer tokens |
+  | --- | --- | --- | --- | --- |
+  | Pictures 1 | alone | $0.41 | 68 s | 57,148 |
+  | Pictures 1 | pair | $0.43 + $0.39 = $0.82 | 45 s + 66 s | 52,205 |
+  | HTML 1 | alone | $0.44 | 68 s | 67,040 |
+  | HTML 1 | pair | $0.42 + $0.41 = $0.83 | 37 s + 61 s | 58,989 |
+  | HTML 2 | alone | $0.41 | 59 s | 66,047 |
+  | HTML 2 | pair | $0.42 + $0.48 = $0.90 | 39 s + 76 s | 76,573 |
+
+  The pair costs 2.00 times the reviewer alone on the pictures branch and 2.03 times on the HTML
+  branch ($0.87 against $0.43 on average). On Sonnet 5.5 the ratios were 1.99 and 1.87. The
+  reviewer alone costs about 1.5 times what it did there.
+
+  | Later-fixed item | Alone 1 | Alone 2 | Pair 1 | Pair 2 |
+  | --- | --- | --- | --- | --- |
+  | Pictures: files fetched before checking `html_body` shows them | – | not run | – | not run |
+  | Pictures: no test of the 10 MB limit with a picture and quote | Warning | not run | Warning | not run |
+  | Pictures: `update_draft`'s refusal of pictures undocumented | Suggestion | not run | Suggestion (nit) | not run |
+  | Pictures: `SECURITY.md` line unwrapped | Suggestion | not run | Suggestion (nit) | not run |
+  | HTML: spacing collapses in the built HTML | Warning | Warning | Warning (imp.) | Warning (imp.) |
+  | HTML: a plain original quoted as `>` lines, not a blockquote | Suggestion | – | – | – |
+  | HTML: an empty body gets no HTML version | – | Warning | Warning (imp.) | Warning (imp.) |
+  | HTML: ADR 0005 still says a draft is rebuilt as plain text | Suggestion | Suggestion | – | Suggestion |
+
+  Of twelve chances at a later-fixed item, the reviewer alone took nine and the pair eight. The
+  pair raised the empty body in both HTML runs, the reviewer alone in one. The reviewer alone
+  raised the `>` quote once and the pair never. Neither arm found the pictures branch's main bug,
+  as on Sonnet 5.5.
+
+  Other findings. On pictures, both arms raised a `cid:attN` with no inline picture behind it
+  (alone a Suggestion, the pair a Warning), the `attN` clash in a quoting reply, and a "shown"
+  check that passes any image type, a comment and `data-src`; the pair's reviewer rated SVG a
+  Warning, as `/code-review` had rated it important. On HTML, `/code-review` raised an undercount
+  in `_within_limit` in both runs, which the reviewer kept as a Suggestion, and the reviewer
+  alone raised it in run 2; the later fix removed it by always building the quoted HTML.
+  `/code-review` raised the missing changelog line in both runs and the reviewer rejected it both
+  times, under that project's rule for changes before a first release. Every reviewer run was
+  refused the Definition of Done's commands by the tool list, and said so.
 
 ## Corrections
 - 2026-12-15 — retro: 0 escaped of 1 fix since e910ec2; f27e67c came from its branch's review
