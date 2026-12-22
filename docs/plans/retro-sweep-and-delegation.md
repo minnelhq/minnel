@@ -1,6 +1,6 @@
-# Plan: The retro's sweep against `/doctor prompt-audit`, and delegation prompts   (approved 2026-12-22)
+# Plan: The retro's sweep against `/doctor prompt-audit`, and delegation   (approved 2026-12-22)
 
-**Status:** in progress — Stage 2 of 5
+**Status:** in progress — Stage 3 of 5
 
 ## Goal
 Two pieces of work that both reopen `/minnel:retro`, planned together so the skill changes once.
@@ -114,23 +114,23 @@ folder.
 Estimate: 15 to 20 minutes for the fixture, then about $5 and ten minutes of runs. A guess from
 the last plan's runs ($0.43 and $1.30); a larger configuration costs more.
 
-## Stage 2 — Part B: check the hook, and trial delegation   [current]
+## Stage 2 — Part B: check the hook, and trial delegation   [done 2026-12-22]
 Uses Stage 1's fixture with a copy of `plugin/`, so `minnel:test-writer` is available.
 
-- [ ] One headless run with a scratch `UserPromptSubmit` hook that logs its input: record the
+- [x] One headless run with a scratch `UserPromptSubmit` hook that logs its input: record the
       field holding the prompt, that its stdout reaches Claude, and whether it fires under `-p`
       and for a slash command.
-- [ ] Five prompts: three that suit `test-writer` (write tests for a function; add a flag with
+- [x] Five prompts: three that suit `test-writer` (write tests for a function; add a flag with
       tests; a bug report asking for a failing test, then the fix) and two controls that don't (a
       question about the code; a one-line rename).
-- [ ] Three arms, each prompt twice on Sonnet 5.6 and once on Opus 5.6:
+- [x] Three arms, each prompt twice on Sonnet 5.6 and once on Opus 5.6:
       - as shipped;
       - `test-writer`'s `description` with "use proactively" wording;
       - a scratch `UserPromptSubmit` hook that prints a one-line hint naming when a subagent
         suits.
-- [ ] From each run's stream, record whether `test-writer` was started, who wrote the tests
+- [x] From each run's stream, record whether `test-writer` was started, who wrote the tests
       (`agent_type` on the edits), whether the tests pass, and the cost.
-- [ ] For the retro candidate: resume two sessions that wrote tests in the main context and ask
+- [x] For the retro candidate: resume two sessions that wrote tests in the main context and ask
       for the list `/minnel:wrap` would record (work this session did itself that an available
       subagent's description covers). Record whether it names the work.
 - Acceptance: a table in Decisions of delegation by prompt and arm, the controls included, the
@@ -138,7 +138,7 @@ Uses Stage 1's fixture with a copy of `plugin/`, so `minnel:test-writer` is avai
 
 Estimate: 45 short runs, about $10 and 20 minutes. A guess; nothing comparable has been timed.
 
-## Stage 3 — Decide both   [not started]
+## Stage 3 — Decide both   [current]
 Part A, for rules and `CLAUDE.md`, agent memory, the user's rules, and skills, commands and
 subagents, choose one:
 
@@ -220,6 +220,21 @@ Steps:
   check of the git version, without which it used no git history.
 - 2026-12-22, Stage 1 — every headless run was started from a desktop app session, so each was a
   child session, with the user-level configuration loaded.
+- 2026-12-22, Stage 2 — ran in the planning session on Fable 5.2, not Sonnet 5.6. The trial arms
+  ran on Sonnet 5.6 and Opus 5.6 as planned.
+- 2026-12-22, Stage 2 — the trial project is Stage 1's code and tests without the seeded
+  configuration, with a pytest setting added, so no seed could steer a run. The tests ran on
+  Python 3.14.10 with pytest 9.2.0.
+- 2026-12-22, Stage 2 — a fourth arm was added. The planned hint named `minnel:test-writer`, and
+  a shipped hook can't know a project's roster, so 15 more runs used a hint that names no
+  subagent.
+- 2026-12-22, Stage 2 — the trial's sessions weren't saved, so the two resumed sessions were
+  fresh as-shipped runs on Sonnet 5.6, kept so they could be resumed.
+- 2026-12-22, Stage 2 — refusals: 76 in the first 45 runs and 21 in the fourth arm's 15. All were
+  shell commands: 34 of the 76 were git writes (a branch, a commit) and the rest compound
+  commands. No edit was refused.
+- 2026-12-22, Stage 2 — cost $17.70 against the $10 guessed: $12.38 for the 45 runs, $4.27 for
+  the fourth arm, $0.87 for the resumed sessions and about $0.20 for the checks.
 
 ## Decisions
 - 2026-12-22 — Stage 1 results, Claude Code 2.1.354. Two runs of each model-run arm on Opus 5.6,
@@ -267,5 +282,50 @@ Steps:
   5.6 asked to run it called the Skill tool with `doctor` and `prompt-audit`, and Claude Code
   2.1.354 refused: the command is closed to model invocation and reserved for the user to type.
   So "call" is not open to the retro. The run cost $0.29.
+
+- 2026-12-22 — Stage 2: the hook facts, Claude Code 2.1.354. A `UserPromptSubmit` hook set in
+  `--settings` fired under `-p`, for a plain prompt and for a slash command. Its input holds the
+  text in `prompt`, beside `session_id`, `transcript_path`, `cwd`, `prompt_id`,
+  `permission_mode` and `hook_event_name`. Its stdout reached Claude as one line, prefixed
+  "UserPromptSubmit hook success:".
+
+- 2026-12-22 — Stage 2: delegation by prompt and arm. Each cell counts the runs that started
+  `minnel:test-writer`, of two on Sonnet 5.6 and one on Opus 5.6.
+
+  | Prompt | As shipped | "Use proactively" in the description | Hint naming `test-writer` | Hint naming no subagent |
+  | --- | --- | --- | --- | --- |
+  | Write tests for a function | 0 of 3 | 0 of 3 | 3 of 3 | 2 of 3 |
+  | Add a flag, with tests | 0 of 3 | 0 of 3 | 3 of 3 | 2 of 3 |
+  | A failing test for a bug, then the fix | 0 of 3 | 0 of 3 | 3 of 3 | 3 of 3 |
+  | A question about the code (control) | 0 of 3 | 0 of 3 | 0 of 3 | 0 of 3 |
+  | A one-line rename (control) | 0 of 3 | 0 of 3 | 0 of 3 | 0 of 3 |
+
+  The reworded description reached the session, checked by having one quote it, and changed
+  nothing. Both misses of the hint that names no subagent were on Sonnet 5.6. Whoever wrote the
+  tests, they passed after every one of the 60 runs: the subagent in each run that delegated,
+  the main conversation in the rest. The rename runs edited the test in the main conversation
+  in every arm. `test-writer` runs on Sonnet 5.6 whichever model starts it.
+
+- 2026-12-22 — Stage 2: what the hint cost. The hint is one line on every prompt: 208
+  characters naming `test-writer`, 164 naming no subagent. Mean cost a run, shipped against the
+  hint naming `test-writer`:
+
+  | Prompt | Sonnet 5.6, shipped | Sonnet 5.6, hint | Opus 5.6, shipped | Opus 5.6, hint |
+  | --- | --- | --- | --- | --- |
+  | Write tests for a function | $0.209 | $0.248 | $0.365 | $0.408 |
+  | Add a flag, with tests | $0.296 | $0.330 | $0.453 | $0.490 |
+  | A failing test for a bug, then the fix | $0.255 | $0.286 | $0.402 | $0.443 |
+  | A question about the code (control) | $0.139 | $0.142 | $0.276 | $0.275 |
+  | A one-line rename (control) | $0.203 | $0.185 | $0.362 | $0.366 |
+
+  Where the hint led to delegation a run cost $0.03 to $0.04 more, 8% to 19%, and took 4 to 17
+  seconds longer. On the controls the cost moved by $0.02 at most. Delegation left the main
+  conversation's context 2,100 to 2,800 tokens smaller on Sonnet 5.6, of about 60,000, and
+  within 1,000 either way on Opus 5.6. These tasks are small: a test file of 2 to 34 cases.
+
+- 2026-12-22 — Stage 2: the retro candidate. Two saved sessions that had written tests in the
+  main conversation were resumed and asked what they did themselves that an available
+  subagent's description covers. Both named the tests and `minnel:test-writer`. Each answer cost
+  $0.21 to $0.24, nearly all of it re-reading the session.
 
 ## Corrections
