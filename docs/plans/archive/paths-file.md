@@ -125,4 +125,6 @@ Suggested model: Opus 5.6 (a judgement); the reviewer keeps the project's rules.
   stay in `env`. ADR 0007 records it in Stage 3.
 
 ## Corrections
-- (none yet)
+- 2026-12-22 — retro: 1 escaped of 4 fixes since f2730e6, up to the next plan at aa22c02;
+  71b517f repairs de3e1ef's claim that Explore runs on Haiku; b7f3199, d53714e and f417e9c came
+  from their branches' reviews
