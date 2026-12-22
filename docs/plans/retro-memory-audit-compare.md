@@ -1,6 +1,6 @@
 # Plan: Compare the retro's auto-memory audit with Claude Code's own checks   (approved 2026-12-22)
 
-**Status:** in progress — Stage 3 of 4
+**Status:** in progress — Stage 4 of 4
 
 ## Goal
 Decide, for each auto-memory check `/minnel:retro` makes, whether to drop it, change it or keep
@@ -99,17 +99,17 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
 - Acceptance: the choices and their evidence in Decisions, approved by the maintainer before
   Stage 3. If every choice is "keep", Stage 3 is skipped.
 
-## Stage 3 — Apply the decision   [current]
-- [ ] Change what the decision names — files: `plugin/scripts/config-audit.sh` (the check and its
+## Stage 3 — Apply the decision   [done 2026-12-22]
+- [x] Change what the decision names — files: `plugin/scripts/config-audit.sh` (the check and its
       header comment); `plugin/skills/retro/SKILL.md` (the prune paragraph) and its copy in the
       retro skill's appendix (Appendix L, `docs/appendices/skills-and-commands.md`), with the
       prose above it; `plugin/README.md` (the `config-audit.sh` line); the context architecture's
       memory paragraph in `docs/methodology.md` if the stance changes; `docs/field-notes.md` for
       the version detail (2.1.354, 2.1.283), dated; `CHANGELOG.md` `[Unreleased]`.
-- [ ] `plugin/scripts/tests/guards.sh`: each changed behaviour gets a case that fails without it,
+- [x] `plugin/scripts/tests/guards.sh`: each changed behaviour gets a case that fails without it,
       checked with `plugin/scripts/tests/mutate.sh`; the mutants and results go in Deviations.
-- [ ] `git grep` the old wording ("200 lines or 25 KB", "auto-memory index") and fix every copy.
-- [ ] Run the Definition of Done's commands that apply and record each with its commit in
+- [x] `git grep` the old wording ("200 lines or 25 KB", "auto-memory index") and fix every copy.
+- [x] Run the Definition of Done's commands that apply and record each with its commit in
       Deviations: `plugin/scripts/tests/all-awks.sh`, `claude plugin validate plugin`,
       `claude plugin validate .`, and `uv run zensical build --strict` when a published doc
       changed. If what the audit prints changes, one live `/minnel:retro` run on the fixture, with
@@ -117,7 +117,7 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
 - Acceptance: `/minnel:accept` passes; the consistency hook's drift check is clean on the retro
   skill's appendix copy.
 
-## Stage 4 — Review and close   [not started]
+## Stage 4 — Review and close   [current]
 - [ ] `/minnel:premerge` on the branch: thorough if a script changed, light if only prose (the
       skill proposes the depth).
 - [ ] Add a backlog item for the wider comparison if Stage 1 showed one is worth it; set the
@@ -139,6 +139,36 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
   Decisions.
 - 2026-12-22, Stage 1 — every headless run was started from a desktop app session, so each was a
   child session. Auto memory loaded in all of them.
+- 2026-12-22, Stage 3 — ran in the same session on Fable 5.2, not Opus 5.6.
+- 2026-12-22, Stage 3 — ten index variants were added before the script changed, to learn which
+  frontmatter and comment shapes Claude Code drops (Decisions). The script treats as a fence only
+  what was probed, a line that starts with three backticks.
+- 2026-12-22, Stage 3 — `docs/methodology.md` keeps "200 lines or 25 KB" for the load limit, as
+  Claude Code's docs put it, and gains a pointer to the field note on how it is counted.
+  `plugin/README.md` names no limit and is unchanged.
+- 2026-12-22, Stage 3 — mutants of `plugin/scripts/config-audit.sh` on 92fae7f, all 16 caught:
+  - `LC_ALL=C tr -d '\200-\277' | ` removed;
+  - `chars=$((chars - 1))` removed;
+  - `"$chars" -gt 25000` to `25001`, and `"$lines" -gt 200` to `201`;
+  - `lines=$(loads "$idx"` and `chars=$(loads "$idx"`, each to `cat "$idx"`;
+  - `if (line[1] == "---")` to `if (1)`;
+  - `{ i = j + 1; break }` to `{ break }`;
+  - `if (line[j] == "---")` to `if (line[j] == "---" || j == NR)`;
+  - the fence line, `if (s ~ /^```/) fence = !fence`, removed;
+  - `!fence && substr(s, 1, 4) == "<!--"` to `!fence && index(s, "<!--")`;
+  - `substr(s, 1, 4) == "<!--"` to `substr(s, 1, 4) == "<!-x"`;
+  - `if (k) break` to `if (k || j == NR) break`;
+  - `if (j <= NR) {` to `if (1) {`;
+  - `if (tail ~ /[^ \t]/) print tail` removed, and its test `tail ~ /[^ \t]/` to `1`.
+- 2026-12-22, Stage 3 — checks on 92fae7f. `plugin/scripts/tests/all-awks.sh` passed: 562 cases
+  under each of BSD awk 20200816, mawk 1.3.4 and gawk 5.4.2, in 2 min 52 s.
+  `claude plugin validate plugin` and `claude plugin validate .` passed with nothing to report.
+  `uv run zensical build --strict` found no issues, and the built pages hold the new field-note
+  anchor and both links to it. The consistency hook printed nothing on any changed file.
+- 2026-12-22, Stage 3 — live run on 92fae7f's plugin: `/minnel:retro` headless (Claude Code
+  2.1.354, Opus 5.6) on the fixture with a 150-line index of 25,004 characters. It proposed "Trim
+  `MEMORY.md` (150 lines, 25,003 characters, just past what loads)" and wrote nothing. Not run in
+  an interactive CLI session or the desktop app.
 
 ## Decisions
 - 2026-12-22 — Stage 1 results, Claude Code 2.1.354. The fixture was a one-commit project with a
@@ -210,5 +240,22 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
   - The retro's reading of the notes: keep and point. It proposed a change for all five defects
     where the prompt audit raised two. The field notes gain a dated paragraph on what Claude
     Code's warning and prompt audit cover.
+- 2026-12-22 — what Claude Code 2.1.354 drops before it measures the index, from ten more
+  variants, each over a limit only if the shape counts. One headless run on Haiku 5.5 for each.
+
+  | Shape in `MEMORY.md` | Counted |
+  | --- | --- |
+  | Frontmatter from the first line: its lines, and its characters | no |
+  | A `---` pair below the first line | yes |
+  | A comment block that starts a line | no |
+  | One-line comments on lines of their own | no |
+  | A comment inside a code fence | yes |
+  | A comment indented two spaces | yes |
+  | A comment inside a line | yes |
+  | A comment that is never closed | yes |
+  | Text after a comment's `-->` | yes, as a line |
+
+  After the change the script flags the same 10 of the 19 fixture indexes that Claude Code warned
+  on, under BSD awk, mawk and gawk.
 
 ## Corrections
