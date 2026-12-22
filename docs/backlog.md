@@ -14,11 +14,6 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### Unscheduled
-- Revisit `/code-review medium` before a standard review — chore · value L · effort L — it
-  shipped on a narrow trial result (one defect in four pair runs, at about twice the cost), and
-  three standard pairs are now recorded here: one in PR 95, two in PR 100. `/code-review medium`
-  raised a finding that was fixed in each PR, but its own cost wasn't recorded. Decide on what it
-  found, or measure one headless pair on the 5.6 models: the trial ran on Sonnet 5.5.
 - Compare the retro's sweep of rules, `CLAUDE.md` and agent memory with `/doctor prompt-audit` —
   chore · value M · effort M — the auto-memory comparison left these out. In its runs on Claude
   Code 2.1.354 the prompt audit raised two contradictions between rule files that the retro
