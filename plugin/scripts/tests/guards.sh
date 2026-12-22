@@ -406,6 +406,187 @@ esac
 fi
 rm -rf "$wt_dir"
 
+# A project in a subfolder of its repository: the three scripts that find their root take the
+# nearest folder, from the one the session started in up, that holds one of Minnel's own files.
+# app/ and app/deep/er/ hold docs/backlog.md, dod/ and paths/ one other marker each, and src/ none,
+# so there the top is the project. Each folder's plan and rule name the folder.
+if want plan-recovery.sh doctor.sh config-audit.sh; then
+sb_dir=$(cd -P -- "$(scratch)" && pwd -P); r="$sb_dir/my repo"; scripts=$PWD
+mkdir -p "$r/app/src/x" "$r/app/deep/er/y" "$r/src/z" "$sb_dir/unrel/docs/plans" "$sb_dir/bin" "$sb_dir/home"
+for d in . app app/deep/er dod paths; do
+  n=${d//\//-}; mkdir -p "$r/$d/docs/plans" "$r/$d/.claude/rules"
+  printf '# P\n## Active plan\n- docs/plans/p.md\n' > "$r/$d/CLAUDE.md"
+  printf '## Stage 1 — in %s [current]\n' "$n" > "$r/$d/docs/plans/p.md"
+  printf 'Gone: `docs/gone-%s.md`\n' "$n" > "$r/$d/.claude/rules/here.md"
+done
+for d in . app app/deep/er; do printf '## Now\n- docs/plans/p.md\n' > "$r/$d/docs/backlog.md"; done
+printf '# DoD\n' > "$r/dod/.claude/rules/definition-of-done.md"
+printf '{}\n' > "$r/paths/.claude/minnel.json"
+git -C "$r" init -q && git -C "$r" add app dod paths docs CLAUDE.md .claude &&
+  git -C "$r" -c user.name=t -c user.email=t@example.com commit -q -m init &&
+  git -C "$r" worktree add -q "$sb_dir/wt" 2>/dev/null
+printf '## Stage 1 — in the worktree [current]\n' > "$sb_dir/wt/app/docs/plans/p.md"
+printf 'Gone: `docs/gone-worktree.md`\n' > "$sb_dir/wt/app/.claude/rules/here.md"
+git -C "$sb_dir/unrel" init -q; printf '## Now\n- docs/plans/u.md\n' > "$sb_dir/unrel/docs/backlog.md"
+ln -s "$r/app" "$sb_dir/link"
+
+if want plan-recovery.sh; then
+sub() { # expected-output event project cwd label
+  local out rc; out=$(jq -cn --arg e "$2" --arg c "$4" '{hook_event_name:$e, cwd:$c}' |
+    CLAUDE_PROJECT_DIR="$3" ./plan-recovery.sh 2>&1); rc=$?
+  if [ "$rc" = 0 ] && [ "$out" = "$1" ]; then echo "ok   plan-recovery.sh  subfolder: $5"
+  else echo "FAIL plan-recovery.sh  subfolder: $5: want '$1', got rc $rc '$out'"; fail=1; fi
+}
+line() { # stage's folder, project folder to name|""
+  local in=${2:+" in the repository's $2/ folder"}
+  printf '%s' "Active plan$in: docs/plans/p.md, at Stage 1 — in $1 [current]. Read that stage of the plan before continuing its work, and run the accept skill before marking the stage done."; }
+sub "$(line app '')" SessionStart "$r/app" "$r/app" 'the project is where the session started'
+sub "$(line app '')" SessionStart "$sb_dir/link" "$sb_dir/link" 'the project named through a symlink'
+sub "$(line app app)" SessionStart "$r/app/src/x" "$r/app/src/x" 'started below the project'
+sub "$(line app-deep-er app/deep/er)" SessionStart "$r/app/deep/er/y" "$r/app/deep/er/y" 'the nearest of two projects'
+sub "$(line app app)" SessionStart "$r/app/deep" "$r/app/deep" 'between two projects, the one above'
+sub "$(line dod '')" SessionStart "$r/dod" "$r/dod" 'a Definition of Done marks the project'
+sub "$(line . '')" SessionStart "$r/src/z" "$r/src/z" 'a plain folder uses the top'
+sub "$(line . '')" SessionStart "$r" "$r/app" 'started at the top, a cd into a project changes nothing'
+sub "$(line 'the worktree' app)" SessionStart "$r/app" "$sb_dir/wt" 'in a worktree, the same folder of the worktree'
+sub "$(line 'the worktree' '')" SessionStart "$r/app" "$sb_dir/wt/app" 'in that folder of a worktree, it is not named'
+sub "$(line app app)" SessionStart "$r/app" "$sb_dir/unrel" 'a cwd in another repository keeps the project'
+sub "$(line app app)" SessionStart "$r/app" '' 'no cwd keeps the project'
+sub "Keep in the summary that the active plan in the repository's app/ folder is docs/plans/p.md, at Stage 1 — in the worktree [current], and that its work continues from there." PreCompact "$r/app" "$sb_dir/wt" 'the compaction line names the folder'
+printf '{"changelog":"docs/C.md"}\n' > "$r/paths/.claude/minnel.json"; printf '## Stage 1 [done]\n' > "$r/paths/docs/plans/p.md"
+sub "Minnel paths for this project in the repository's paths/ folder (.claude/minnel.json): the changelog is docs/C.md. Where a Minnel skill gives a default path for one of these, use this path instead.
+Active plan in the repository's paths/ folder: docs/plans/p.md, with every stage marked done. Read it before continuing its work." SessionStart "$r/paths" "$r" 'a paths file marks the project, and both lines name it'
+rm "$r/paths/docs/plans/p.md"; printf '{}\n' > "$r/paths/.claude/minnel.json"
+sub "The active-plan pointer in the repository's paths/ folder names docs/plans/p.md, which doesn't exist. Ask which plan is active before continuing planned work." SessionStart "$r/paths" "$r" 'the missing-plan line names the folder'
+fi
+
+if want config-audit.sh; then
+# As the retro runs it: the start folder as an argument, and no CLAUDE_PROJECT_DIR.
+audit() { # want lacks start-folder cwd label
+  local out; out=$(unset CLAUDE_PROJECT_DIR; cd "$4" && HOME="$sb_dir/home" sh "$scripts/config-audit.sh" --start "$3" 2>&1)
+  if [[ "$out" == *"here.md:1: docs/gone-$1.md"* && "$out" != *"docs/gone-$2.md"* ]]; then echo "ok   config-audit.sh  subfolder: $5"
+  else echo "FAIL config-audit.sh  subfolder: $5: got '$out'"; fail=1; fi
+}
+audit app . "$r/app" "$r/app" 'the project is where the session started'
+audit app . "$r/app/src/x" "$r/app/src/x" 'started below the project'
+audit app-deep-er app "$r/app/deep/er/y" "$r/app/deep/er/y" 'the nearest of two projects'
+audit dod . "$r/dod" "$r/dod" 'a Definition of Done marks the project'
+audit paths . "$r/paths" "$r/paths" 'a paths file marks the project'
+audit . app "$r/src/z" "$r/src/z" 'a plain folder uses the top'
+audit worktree app "$r/app" "$sb_dir/wt" 'in a worktree, the same folder of the worktree'
+audit app . "$r/app" "$sb_dir/unrel" 'a cwd in another repository keeps the project'
+audit app . "$r/app" "$r" 'after a cd to the top, still the project'
+audit app . '' "$r/app/src" 'an empty start folder falls back to the current one'
+audit app . "$r/none" "$r/app" 'a start folder that is gone falls back to the current one'
+bare=$(unset CLAUDE_PROJECT_DIR; cd "$r/app/src" && HOME="$sb_dir/home" sh "$scripts/config-audit.sh" 2>&1)
+case "$bare" in *'docs/gone-app.md'*) echo "ok   config-audit.sh  subfolder: with no argument, the current folder" ;;
+  *) echo "FAIL config-audit.sh  subfolder: with no argument, the current folder: got '$bare'"; fail=1 ;; esac
+over=$(cd "$r" && CLAUDE_PROJECT_DIR="$r" HOME="$sb_dir/home" sh "$scripts/config-audit.sh" --start "$r/app" 2>&1)
+case "$over" in *'docs/gone-app.md'*) echo "ok   config-audit.sh  subfolder: --start wins over CLAUDE_PROJECT_DIR" ;;
+  *) echo "FAIL config-audit.sh  subfolder: --start wins over CLAUDE_PROJECT_DIR: got '$over'"; fail=1 ;; esac
+# Shifting past the last argument ends dash, but not every sh.
+lone=$(unset CLAUDE_PROJECT_DIR; cd "$r/app/src" && HOME="$sb_dir/home" sh "$scripts/config-audit.sh" --start 2>&1); lone_rc=$?
+case "$lone_rc:$lone" in 0:*'docs/gone-app.md'*) echo "ok   config-audit.sh  subfolder: --start with nothing after it, the current folder" ;;
+  *) echo "FAIL config-audit.sh  subfolder: --start with nothing after it, the current folder: got rc $lone_rc '$lone'"; fail=1 ;; esac
+mkdir "$sb_dir/mem"; printf 'x\n' > "$sb_dir/mem/MEMORY.md"
+mem=$(unset CLAUDE_PROJECT_DIR; cd "$r" && HOME="$sb_dir/home" sh "$scripts/config-audit.sh" --start "$r/app" "$sb_dir/mem" 2>&1)
+case "$mem" in *"$sb_dir/mem/MEMORY.md"*'docs/gone-app.md'*) echo "ok   config-audit.sh  subfolder: the auto-memory folder after --start" ;;
+  *) echo "FAIL config-audit.sh  subfolder: the auto-memory folder after --start: got '$mem'"; fail=1 ;; esac
+# A path written from the repository's top is there; one in neither place is gone.
+mkdir -p "$r/lib"; : > "$r/lib/a.js"; printf 'See `lib/a.js`, `lib/b.js`\n' > "$r/app/.claude/rules/paths.md"
+for d in "$r/app" "$sb_dir/unrel"; do
+  top=$(unset CLAUDE_PROJECT_DIR; cd "$d" && HOME="$sb_dir/home" sh "$scripts/config-audit.sh" --start "$r/app" 2>&1)
+  case "$top" in *'paths.md:1: lib/a.js'*) echo "FAIL config-audit.sh  subfolder: a path from the repository's top is there, from ${d##*/}: got '$top'"; fail=1 ;;
+    *'paths.md:1: lib/b.js'*) echo "ok   config-audit.sh  subfolder: a path from the repository's top is there, from ${d##*/}" ;;
+    *) echo "FAIL config-audit.sh  subfolder: a missing path is still listed, from ${d##*/}: got '$top'"; fail=1 ;; esac
+done
+grep -qF 'config-audit.sh --start "${CLAUDE_PROJECT_DIR}"`' ../skills/retro/SKILL.md && echo "ok   config-audit.sh  the retro passes the start folder" ||
+  { echo "FAIL config-audit.sh  the retro passes the start folder"; fail=1; }
+fi
+
+if want doctor.sh; then
+printf '#!/bin/sh\ncase "$*" in "plugin list --json") cat "%s/list.json" ;; *) echo "[]" ;; esac\n' "$sb_dir" > "$sb_dir/bin/claude"
+chmod +x "$sb_dir/bin/claude"; printf '[]\n' > "$sb_dir/list.json"
+# As the skill runs it: the start folder as an argument, and no CLAUDE_PROJECT_DIR.
+subdoc() { # want|!unwanted start-folder|- cwd label
+  local out rc; out=$(unset CLAUDE_PROJECT_DIR; cd "$3" && a=$2 && { [ "$a" = - ] && set -- || set -- "$a"; } &&
+    HOME="$sb_dir/home" PATH="$sb_dir/bin:$PATH" MINNEL_LATEST_VERSION=0.12.0 sh "$scripts/doctor.sh" "$@" 2>&1); rc=$?
+  case "$1" in
+    !*) [[ "$rc" = 0 && "$out" == *"jq: on PATH"* && "$out" != *"${1#!}"* ]] ;;
+    *)  [[ "$rc" = 0 && "$out" == *"$1"* ]] ;;
+  esac && echo "ok   doctor.sh  subfolder: $4" || { echo "FAIL doctor.sh  subfolder: $4: got rc $rc '$out'"; fail=1; }
+}
+installed_at() { # scope version path
+  jq -n --arg s "$1" --arg v "$2" --arg p "$3" '[{id:"minnel@minnel", scope:$s, version:$v, projectPath:$p}]' > "$sb_dir/list.json"; }
+subdoc "OK    project folder: app/, in the repository at $r" "$r/app" "$r/app" 'names the project where the session started'
+subdoc 'OK    project folder: app/,' "$r/app/src/x" "$r/app/src/x" 'names the project above the start folder'
+subdoc 'OK    project folder: app/deep/er/,' "$r/app/deep/er/y" "$r/app/deep/er/y" 'names the nearest of two projects'
+subdoc '!project folder' "$r" "$r" 'no project folder line at the top'
+subdoc '!project folder' "$r/src/z" "$r/src/z" 'no project folder line in a plain folder'
+subdoc "OK    project folder: app/, in the repository at $sb_dir/wt" "$r/app" "$sb_dir/wt" 'in a worktree, the same folder of the worktree'
+subdoc "OK    project folder: app/, in the repository at $r" "$r/app" "$sb_dir/unrel" 'a cwd in another repository keeps the project'
+subdoc 'OK    project folder: app/,' "$r/app" "$r" 'after a cd to the top, still the project'
+subdoc 'OK    project folder: app/,' - "$r/app/src" 'with no argument, the current folder'
+over=$(cd "$r" && HOME="$sb_dir/home" PATH="$sb_dir/bin:$PATH" MINNEL_LATEST_VERSION=0.12.0 CLAUDE_PROJECT_DIR="$r" sh "$scripts/doctor.sh" "$r/app" 2>&1)
+case "$over" in *'OK    project folder: app/,'*) echo "ok   doctor.sh  subfolder: the argument wins over CLAUDE_PROJECT_DIR" ;;
+  *) echo "FAIL doctor.sh  subfolder: the argument wins over CLAUDE_PROJECT_DIR: got '$over'"; fail=1 ;; esac
+subdoc 'OK    project folder: app/,' '' "$r/app" 'an empty start folder falls back to the current one'
+subdoc 'OK    project folder: app/,' "$r/none" "$r/app" 'a start folder that is gone falls back to the current one'
+subdoc 'OK    Definition of Done: .claude/rules/definition-of-done.md' "$r/dod" "$r/dod" 'the Definition of Done in the project'
+subdoc 'OK    paths file: .claude/minnel.json' "$r/paths" "$r/paths" 'the paths file in the project'
+printf '/app/.claude/agent-memory/\n' > "$r/.gitignore"
+subdoc 'WARN  agent memory' "$r/app" "$r/app" 'the project'"'"'s agent memory'
+rm "$r/.gitignore"
+# What loads from a folder above the project counts; what is beside it doesn't.
+subdoc 'WARN  Definition of Done: not found' "$r/app" "$r/app" 'no Definition of Done in the project or above'
+subdoc 'WARN  working agreement: not found' "$r/app" "$r/app" 'no working agreement in the project or above'
+printf '## Definition of Done\n## Working agreement\n' >> "$r/CLAUDE.md"
+subdoc 'OK    Definition of Done: a section in CLAUDE.md' "$r/app" "$r/app" 'a Definition of Done heading above the project'
+subdoc 'OK    working agreement: a section in CLAUDE.md' "$r/app" "$r/app" 'a working agreement heading above the project'
+mv "$r/CLAUDE.md" "$r/.claude/CLAUDE.md"
+subdoc 'OK    working agreement: a section in CLAUDE.md' "$r/app" "$r/app" 'a heading in .claude/CLAUDE.md above the project'
+printf -- '---\npaths: x\n---\n' > "$r/.claude/rules/working-agreement.md"
+subdoc "WARN  working agreement: $r/.claude/rules/working-agreement.md has a paths: line" "$r/app" "$r/app" 'a paths: line in a working agreement above the project'
+printf '# x\n' > "$r/.claude/rules/working-agreement.md"; cp "$r/.claude/rules/working-agreement.md" "$r/.claude/rules/definition-of-done.md"
+subdoc "OK    Definition of Done: $r/.claude/rules/definition-of-done.md" "$r/app" "$r/app" 'a Definition of Done rule above the project'
+subdoc "OK    working agreement: $r/.claude/rules/working-agreement.md" "$r/app" "$r/app" 'a working agreement rule above the project'
+printf -- '---\npaths: x\n---\n' > "$r/app/.claude/rules/working-agreement.md"
+subdoc 'WARN  working agreement: .claude/rules/working-agreement.md has a paths: line' "$r/app" "$r/app" 'the nearest working agreement is the one checked'
+mkdir -p "$r/.claude/agents" "$r/dod/.claude/agents"; printf -- '---\nname: code-reviewer\n---\n' > "$r/dod/.claude/agents/cr.md"
+subdoc 'OK    agent: no code-reviewer' "$r/app" "$r/app" 'an agent in a folder beside the project doesn'"'"'t load'
+mv "$r/dod/.claude/agents/cr.md" "$r/.claude/agents/cr.md"
+subdoc "WARN  agent: $r/.claude/agents/cr.md is a code-reviewer" "$r/app" "$r/app" 'an agent above the project'
+mkdir -p "$r/app/src/.claude/agents"; mv "$r/.claude/agents/cr.md" "$r/app/src/.claude/agents/cr.md"
+subdoc 'WARN  agent: src/.claude/agents/cr.md is a code-reviewer' "$r/app/src/x" "$r/app/src/x" 'an agent between the start folder and the project'
+rm "$r/app/src/.claude/agents/cr.md"
+# A project-scope install loads only in sessions started in its folder, a local-scope one anywhere
+# in the checkout.
+installed_at project 0.10.0 "$r/app"
+subdoc "0.10.0, but the latest release is 0.12.0. Run: claude plugin update minnel@minnel --scope project in $r/app" "$r/app" "$r/app" 'a project-scope install in the start folder'
+subdoc "--scope project in $r/app" "$r/app" "$r/app/src" 'a project-scope install in the start folder, after a cd below it'
+subdoc 'SKIP  install checks: no user-scope entry' "$r/app/src/x" "$r/app/src/x" 'a project-scope install above the start folder doesn'"'"'t load'
+subdoc "--scope project in $r/app" "$r/app" "$sb_dir/wt" 'in a worktree, the main checkout'"'"'s install in the same folder'
+installed_at project 0.10.0 "$r"
+subdoc 'SKIP  install checks: no user-scope entry' "$r/app" "$r/app" 'a project-scope install at the top doesn'"'"'t load'
+subdoc "--scope project in $r" "$r" "$r/src" 'a project-scope install at the top, after a cd below it'
+installed_at project 0.9.0 "$sb_dir/wt/app"
+subdoc 'OK    minnel@minnel at project scope for this worktree: 0.9.0' "$r/app" "$sb_dir/wt" 'a worktree'"'"'s own entry decides nothing'
+installed_at local 0.10.0 "$r"
+subdoc "--scope local in $r" "$r/app" "$r/app" 'a local-scope install at the top'
+installed_at local 0.10.0 "$r/app"
+subdoc "--scope local in $r/app" "$r/src/z" "$r/src/z" 'a local-scope install in another folder of the checkout'
+git -C "$r" worktree add -q "$r/.wt/w" 2>/dev/null; installed_at local 0.10.0 "$r/.wt/w"
+subdoc 'SKIP  install checks: no user-scope entry' "$r/app" "$r/app" 'a local-scope install in a worktree below the checkout is not its own'
+mkdir "$sb_dir/plain"; installed_at local 0.10.0 "$sb_dir/plain"
+subdoc "--scope local in $sb_dir/plain" "$sb_dir/plain" "$sb_dir/plain" 'a local-scope install in a project that isn'"'"'t a repository'
+mkdir "$sb_dir/plain2"
+subdoc 'SKIP  install checks: no user-scope entry' "$sb_dir/plain2" "$sb_dir/plain2" 'another folder'"'"'s local-scope install, both outside git'
+grep -qF 'doctor.sh "${CLAUDE_PROJECT_DIR}"`' "$scripts/../skills/doctor/SKILL.md" && echo "ok   doctor.sh  the skill passes the start folder" ||
+  { echo "FAIL doctor.sh  the skill passes the start folder"; fail=1; }
+fi
+rm -rf "$sb_dir"
+fi
+
 # plan-recovery.sh: SessionStart names the active plan and its stage; PreCompact asks the summary
 # to keep them. Each case runs against a throwaway project.
 if want plan-recovery.sh; then

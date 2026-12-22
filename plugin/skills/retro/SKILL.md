@@ -43,9 +43,10 @@ words, such as `- 2026-12-15 — retro: 2 escaped of 5 fixes since daf5b3f, up t
 the plan already has a `retro:` line with the same count and range. With no plan, report
 the count and write no line.
 
-Then prune. Run `${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh` with one argument,
-the folder your context names for Claude Code's auto memory in this project. If your
-context names none, say so in one line and run it with no argument. Start from its
+Then prune. Run
+`${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh --start "${CLAUDE_PROJECT_DIR}"` with one
+more argument, the folder your context names for Claude Code's auto memory in this
+project. If your context names none, say so in one line and leave it out. Start from its
 output: each file's line count, each memory note over 5 KB, an auto-memory `MEMORY.md`
 past the 200 lines or 25 KB that load at session start, and the paths they name that no
 longer exist. Read the files it lists (`CLAUDE.md`, `.claude/rules/`,

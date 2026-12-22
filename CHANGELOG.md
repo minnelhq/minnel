@@ -16,6 +16,8 @@ versions follow SemVer.
 - The field notes name the Opus 5.6 and Sonnet 5.6 IDs and their default effort, `medium`.
 
 ### Fixed
+- The plan-recovery hook, `/minnel:doctor` and the retro's audit find a project in a subfolder of
+  its repository. One with none of Minnel's own files adds a `.claude/minnel.json` holding `{}`.
 - The methodology no longer says the built-in Explore agent runs on Haiku: it takes the session's
   model (under Fable, usually Opus). The field notes say how to run it on a cheaper one.
 - The field notes no longer say a Haiku-backed agent loads every MCP tool schema: Tool Search

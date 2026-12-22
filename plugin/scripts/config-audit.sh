@@ -10,9 +10,10 @@
 # "/", "~/" or ".", ends with "/", or has a dot in its last part; one bare name (plans/) is not.
 # Globs, placeholders (<name>), variables, URLs, git remotes (git@host:...), slash commands and
 # anything with a space are skipped. A project file's relative path counts as present if it
-# resolves against the project root or the file's own directory, or ends some file in the
-# project (add-section/SKILL.md), or, for a directory ending in "/", appears in a project file's
-# path. A user file applies to every project, so only its absolute and ~/ paths are checked.
+# resolves against the project root, the top of its checkout or the file's own directory, or ends
+# some file in the project (add-section/SKILL.md), or, for a directory ending in "/", appears in a
+# project file's path. A user file applies to every project, so only its absolute and ~/ paths are
+# checked.
 # This is a heuristic: read each hit before acting on it, since a note may name an old path on
 # purpose.
 #
@@ -25,19 +26,42 @@
 # Its MEMORY.md is flagged when it passes what loads at session start: 200 lines or 25 KB (taken
 # as 25,000 bytes, since the docs don't say 1,000 or 1,024).
 #
+# --start FOLDER, before that argument, gives the folder the session started in. The retro passes
+# it, since Claude Code fills ${CLAUDE_PROJECT_DIR} into a skill's text but doesn't set it for a
+# command Claude runs. Without a folder there, it is CLAUDE_PROJECT_DIR when set, else the current
+# directory.
+# Usage: config-audit.sh [--start FOLDER] [AUTO-MEMORY-FOLDER]
+#
 # Run it by hand or from /retro; it is not a hook, so it costs no context until asked for.
 # POSIX sh, writes nothing, and always exits 0: a missing directory or tool means less output.
 
-# The root is the current directory's checkout when it shares its repository with
-# CLAUDE_PROJECT_DIR: in a worktree session Claude Code points CLAUDE_PROJECT_DIR at the main
-# checkout, and the worktree's own files are the ones to audit.
-TOP=$(git rev-parse --show-toplevel 2>/dev/null)
-ROOT="${CLAUDE_PROJECT_DIR:-${TOP:-$(pwd)}}"
-if [ -n "$TOP" ] && [ "$TOP" != "$ROOT" ]; then
-  top_common=$(git -C "$TOP" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
-  root_common=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
-  [ -n "$top_common" ] && [ "$top_common" = "$root_common" ] && ROOT=$TOP
+# The root is the current directory's checkout when it shares its repository with the start folder:
+# in a worktree session Claude Code still names the main checkout, and the worktree's own files are
+# the ones to audit. In that checkout it is the project's folder, which may be a subfolder: see
+# find_sub.
+# find_sub TOP PREFIX: sets SUB to the project's folder below TOP: the nearest, from TOP/PREFIX up,
+# that holds one of these files. Empty when none does, so the project is TOP itself.
+find_sub() {
+  SUB=${2%/}
+  while [ -n "$SUB" ]; do
+    for f in .claude/minnel.json .claude/rules/definition-of-done.md docs/backlog.md; do
+      [ -f "$1/$SUB/$f" ] && return
+    done
+    case "$SUB" in */*) SUB=${SUB%/*} ;; *) SUB="" ;; esac
+  done
+}
+common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
+ROOT=${CLAUDE_PROJECT_DIR:-$(pwd)}
+if [ "${1:-}" = --start ]; then
+  [ -d "${2:-}" ] && ROOT=$2
+  shift; [ $# -gt 0 ] && shift
 fi
+PREFIX=$(git -C "$ROOT" rev-parse --show-prefix 2>/dev/null)
+root_common=$(common "$ROOT")
+CHECKOUT=$(git -C "$ROOT" rev-parse --show-toplevel 2>/dev/null)
+TOP=$(git rev-parse --show-toplevel 2>/dev/null)
+[ -n "$TOP" ] && [ -n "$root_common" ] && [ "$(common "$TOP")" = "$root_common" ] && CHECKOUT=$TOP
+if [ -n "$CHECKOUT" ]; then find_sub "$CHECKOUT" "$PREFIX"; ROOT=$CHECKOUT${SUB:+/$SUB}; fi
 USER_DIR="${HOME:-}/.claude"
 
 MEM_ARG=${1:-}
@@ -144,7 +168,8 @@ exists() { # scope file path — true when the path resolves
   case "$3" in
     \~/*) [ -n "${HOME:-}" ] && [ -e "$HOME/${3#??}" ] ;;
     /*)    [ -e "$3" ] ;;
-    *)     [ "$1" = user ] || [ -e "$ROOT/$3" ] || [ -e "$(dirname "$2")/$3" ] || in_repo "$3" ;;
+    *)     [ "$1" = user ] || [ -e "$ROOT/$3" ] || [ -e "${CHECKOUT:-$ROOT}/$3" ] ||
+             [ -e "$(dirname "$2")/$3" ] || in_repo "$3" ;;
   esac
 }
 in_repo() { # path — a directory appears in a project file's path; a file ends one

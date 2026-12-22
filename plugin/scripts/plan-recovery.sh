@@ -32,6 +32,10 @@
 # The root is the checkout of the hook input's cwd when it shares its repository with
 # CLAUDE_PROJECT_DIR: in a worktree session, CLAUDE_PROJECT_DIR names the main checkout, whose
 # plan may be behind. A cwd in another repository (cwd follows Claude's cd) doesn't count.
+# A project may be a subfolder of its repository. CLAUDE_PROJECT_DIR is the folder the session
+# started in, so the root is the nearest folder from there up, in that checkout, that holds
+# .claude/minnel.json, .claude/rules/definition-of-done.md or docs/backlog.md; with none, it is the
+# checkout. When cwd is another folder, the lines name the project's, since their paths start there.
 # POSIX sh with jq and awk; text from the plan is printed with printf, never echo, whose
 # backslash escapes differ between shells. Always exits 0.
 
@@ -39,13 +43,34 @@ INPUT=$(cat)
 EVENT=$(printf '%s\n' "$INPUT" | jq -r '.hook_event_name // empty' 2>/dev/null)
 CWD=$(printf '%s\n' "$INPUT" | jq -r '.cwd // empty' 2>/dev/null)
 common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
+top() { git -C "$1" rev-parse --show-toplevel 2>/dev/null; }
+# find_sub TOP PREFIX: sets SUB to the project's folder below TOP: the nearest, from TOP/PREFIX up,
+# that holds one of these files. Empty when none does, so the project is TOP itself.
+find_sub() {
+  SUB=${2%/}
+  while [ -n "$SUB" ]; do
+    for f in .claude/minnel.json .claude/rules/definition-of-done.md docs/backlog.md; do
+      [ -f "$1/$SUB/$f" ] && return
+    done
+    case "$SUB" in */*) SUB=${SUB%/*} ;; *) SUB="" ;; esac
+  done
+}
 ROOT=${CLAUDE_PROJECT_DIR:-${CWD:-$(pwd)}}
-TOP=""
-[ -n "$CWD" ] && TOP=$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null)
-if [ -n "$TOP" ] && [ "$TOP" != "$ROOT" ]; then
-  ROOT_COMMON=$(common "$ROOT")
-  # Use the cwd's checkout only when it is a worktree of the project's repository.
-  if [ -n "$ROOT_COMMON" ] && [ "$(common "$TOP")" = "$ROOT_COMMON" ]; then ROOT=$TOP; fi
+PREFIX=$(git -C "$ROOT" rev-parse --show-prefix 2>/dev/null)
+ROOT_COMMON=$(common "$ROOT")
+CHECKOUT=$(top "$ROOT")
+CWD_TOP=""
+[ -n "$CWD" ] && CWD_TOP=$(top "$CWD")
+# Use the cwd's checkout only when it is a worktree of the project's repository.
+if [ -n "$CWD_TOP" ] && [ -n "$ROOT_COMMON" ] && [ "$(common "$CWD_TOP")" = "$ROOT_COMMON" ]; then
+  CHECKOUT=$CWD_TOP
+fi
+IN=""
+if [ -n "$CHECKOUT" ]; then
+  find_sub "$CHECKOUT" "$PREFIX"
+  ROOT=$CHECKOUT${SUB:+/$SUB}
+  CWD_IN=$([ -n "$CWD_TOP" ] && git -C "$CWD" rev-parse --show-prefix 2>/dev/null)
+  if [ -n "$SUB" ] && [ "$CWD_TOP/$CWD_IN" != "$ROOT/" ]; then IN=" in the repository's $SUB/ folder"; fi
 fi
 
 # setting FILTER: runs a jq filter over the usable paths in .claude/minnel.json, as an object.
@@ -66,7 +91,7 @@ if [ "$EVENT" != PreCompact ]; then
     (.backlog // empty | "the backlog is \(.)"), (.plans // empty | "plans are in \(.)/"),
     (.planPointer // empty | "the active-plan pointer is in \(.)"),
     (.changelog // empty | "the changelog is \(.)")] | join("; ")')
-  [ -n "$NAMED" ] && printf '%s\n' "Minnel paths for this project (.claude/minnel.json): $NAMED. Where a Minnel skill gives a default path for one of these, use this path instead."
+  [ -n "$NAMED" ] && printf '%s\n' "Minnel paths for this project$IN (.claude/minnel.json): $NAMED. Where a Minnel skill gives a default path for one of these, use this path instead."
 fi
 [ "${MINNEL_PLAN_RECOVERY:-on}" = off ] && exit 0
 PLANS=$(setting '.plans // empty')
@@ -141,7 +166,7 @@ SHOWN=${PLAN_FILE#"$ROOT"/}
 
 if [ ! -f "$PLAN_FILE" ]; then
   [ "$EVENT" = PreCompact ] && exit 0
-  printf '%s\n' "The active-plan pointer names $SHOWN, which doesn't exist. Ask which plan is active before continuing planned work."
+  printf '%s\n' "The active-plan pointer$IN names $SHOWN, which doesn't exist. Ask which plan is active before continuing planned work."
   exit 0
 fi
 
@@ -162,10 +187,10 @@ case "$STAGE" in
 esac
 
 if [ "$EVENT" = PreCompact ]; then
-  printf '%s\n' "Keep in the summary that the active plan is $SHOWN$AT, and that its work continues from there."
+  printf '%s\n' "Keep in the summary that the active plan$IN is $SHOWN$AT, and that its work continues from there."
 elif [ -n "$STAGE" ] && [ "$STAGE" != - ]; then
-  printf '%s\n' "Active plan: $SHOWN$AT. Read that stage of the plan before continuing its work, and run the accept skill before marking the stage done."
+  printf '%s\n' "Active plan$IN: $SHOWN$AT. Read that stage of the plan before continuing its work, and run the accept skill before marking the stage done."
 else
-  printf '%s\n' "Active plan: $SHOWN$AT. Read it before continuing its work."
+  printf '%s\n' "Active plan$IN: $SHOWN$AT. Read it before continuing its work."
 fi
 exit 0

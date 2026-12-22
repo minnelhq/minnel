@@ -20,8 +20,8 @@ Reviewed on feat/paths-file, 2026-12-22 (range 24a0220..b429ed4). Re-check each 
   fix sentence of three paths-file WARNs in the doctor could be dropped unseen: no case pins it.
 - **Equivalent mutants (don't report):** the missing-`SOURCE` exit, `"$from"/*` widened to `*/*`,
   `!= PreCompact` as `= SessionStart`.
-- **Subfolder project:** the file in a subfolder of a repository isn't read, and the doctor says
-  nothing (the class in [[feedback-check-hook-review]]).
+- **Subfolder project:** the file is read there since f7da678 (2026-12-22), and marks the project's
+  folder; the two agents still read it from their own cwd ([[feedback-subfolder-root-review]]).
 
 **Why:** the hook is silent by design, so a mismatch between readers shows up nowhere.
 **How to apply:** any change to the paths file's keys, its filter or a new reader of it. See also
