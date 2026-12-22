@@ -17,7 +17,7 @@ where it belongs:
 - a new or amended subagent or skill.
 
 Then read the plan's `undelegated:` lines. /wrap adds one for work a session did in the
-main conversation though the description of a custom subagent (the project's, yours or a
+main conversation though the description of a custom subagent (the project's, mine or a
 plugin's) covers it. Where one kind of work has two or more, propose a CLAUDE.md line
 that hands it to that subagent by name, and say that delegating costs more: in a trial
 on Claude Code 2.1.354 a delegated run cost up to a fifth more, and on small work it

@@ -8,7 +8,7 @@ versions follow SemVer.
 ### Added
 - The field notes say how Claude Code 2.1.354 counts an auto-memory `MEMORY.md` against its limit,
   where it warns, and which saved memories `/doctor prompt-audit` raises.
-- `/minnel:wrap` records work a session did itself that an installed subagent covers, as
+- `/minnel:wrap` records work a session did itself that a custom subagent covers, as
   `undelegated:` lines in the plan. Where it recurs, `/minnel:retro` proposes a `CLAUDE.md` line
   that hands the work to the subagent.
 - The field notes compare `/doctor prompt-audit` with the retro's sweep on a seeded project, and

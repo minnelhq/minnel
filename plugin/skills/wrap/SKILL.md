@@ -17,7 +17,7 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
      as Appendix D's skeleton does. With no active plan, list them in your closing message
      instead.
    - Undelegated work: add anything this session did in the main conversation that the
-     description of a custom subagent (the project's, yours or a plugin's) covers, such
+     description of a custom subagent (the project's, mine or a plugin's) covers, such
      as tests written here with a test-writing subagent installed, to the same section:
      one dated `undelegated:` line each, naming the work and the subagent, such as
      `- 2026-12-22 — undelegated: wrote the importer's tests; test-writer`. Leave out

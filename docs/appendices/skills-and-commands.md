@@ -134,7 +134,7 @@ where it belongs:
 - a new or amended subagent or skill.
 
 Then read the plan's `undelegated:` lines. /wrap adds one for work a session did in the
-main conversation though the description of a custom subagent (the project's, yours or a
+main conversation though the description of a custom subagent (the project's, mine or a
 plugin's) covers it. Where one kind of work has two or more, propose a CLAUDE.md line
 that hands it to that subagent by name, and say that delegating costs more: in a trial
 on Claude Code 2.1.354 a delegated run cost up to a fifth more, and on small work it
@@ -301,7 +301,7 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
      as Appendix D's skeleton does. With no active plan, list them in your closing message
      instead.
    - Undelegated work: add anything this session did in the main conversation that the
-     description of a custom subagent (the project's, yours or a plugin's) covers, such
+     description of a custom subagent (the project's, mine or a plugin's) covers, such
      as tests written here with a test-writing subagent installed, to the same section:
      one dated `undelegated:` line each, naming the work and the subagent, such as
      `- 2026-12-22 — undelegated: wrote the importer's tests; test-writer`. Leave out

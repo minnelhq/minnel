@@ -365,9 +365,8 @@ Steps:
   line naming the subagent. With "Hand test writing to the `minnel:test-writer` subagent; do
   not write tests in the main conversation." in the project's `CLAUDE.md`, 9 of 9 suiting runs
   delegated and 0 of 6 control runs, and the tests passed after all 15, as after the other 60.
-  Across the three arms that delegated, a delegated run cost
-  up to 20% more than the shipped arm's and took up to 17 seconds longer. It left the main
-  conversation 1,300 to 6,100 tokens smaller on Sonnet 5.6 and within 1,100 either way on Opus
-  5.6.
+  Across the three arms that delegated, a delegated run cost up to 20% more than the shipped
+  arm's and took up to 17 seconds longer. It left the main conversation 1,300 to 6,100 tokens
+  smaller on Sonnet 5.6 and within 1,100 either way on Opus 5.6.
 
 ## Corrections
