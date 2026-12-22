@@ -399,15 +399,14 @@ Code's built-in `/code-review` is a separate tool, and a run of it is not this r
    it ran on, so the reviewer can cite it rather than run the command again.
 5. **Tell the user** the depth and a rough time, taken from earlier runs recorded in the plan,
    the PR description or this session. Say when it is a guess.
-6. **The bug hunt, for a standard or thorough review.** First run Claude Code's built-in
-   `/code-review` on the step 1 range, at `medium` for a standard review and `high` for a
-   thorough one. Pass the range as a revision range (`/code-review <level> <base>..HEAD`,
-   with `medium` or `high` as above), so it sees the local commits a PR target would miss.
+6. **The bug hunt, for a thorough review.** When the review is thorough, first run Claude
+   Code's built-in `/code-review high` on the step 1 range, as a revision range
+   (`/code-review high <base>..HEAD`), so it sees the local commits a PR target would miss.
    Never pass `--fix` or `--comment`. It hunts for bugs in the code, and the reviewer then
    judges its findings beside the Definition of Done. Wait for its findings before step 7:
    in a terminal it runs as a background subagent, and they arrive when it completes. Skip
-   this step for a light review, and where `/code-review` isn't available: the reviewer then
-   does the hunt itself.
+   this step for a light or standard review, and where `/code-review` isn't available: the
+   reviewer then does the hunt itself.
 7. **Start `code-reviewer`** (`minnel:code-reviewer` when it comes from the plugin) at that
    effort. For a light review, pass `model: sonnet`: in a trial on prose and docs it found
    what a larger model found, for fewer tokens at a lower price. Where the project's working

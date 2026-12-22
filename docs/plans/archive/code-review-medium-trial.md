@@ -188,6 +188,9 @@ Reviewers keep the model the project's rules give them.
   `/code-review` raised the missing changelog line in both runs and the reviewer rejected it both
   times, under that project's rule for changes before a first release. Every reviewer run was
   refused the Definition of Done's commands by the tool list, and said so.
+- 2026-12-22 — Revisit decision: drop, by the maintainer. Across both trials the pair costs about
+  twice the reviewer alone, and on Sonnet 5.6 it found no more of the later-fixed items. A
+  standard review runs the reviewer alone again; a thorough one keeps `/code-review high`.
 
 ## Corrections
 - 2026-12-15 — retro: 0 escaped of 1 fix since e910ec2; f27e67c came from its branch's review
