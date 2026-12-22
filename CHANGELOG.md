@@ -5,6 +5,15 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- The field notes say how Claude Code 2.1.354 counts an auto-memory `MEMORY.md` against its limit,
+  where it warns, and which saved memories `/doctor prompt-audit` raises.
+
+### Fixed
+- `/minnel:retro`'s audit measures an auto-memory `MEMORY.md` as Claude Code does: 25,000
+  characters, not bytes, after frontmatter and comments. It no longer flags an index that loads
+  whole.
+
 ## [0.22.0] - 2026-12-22
 
 ### Added

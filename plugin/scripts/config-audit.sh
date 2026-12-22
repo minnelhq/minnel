@@ -23,8 +23,9 @@
 # with one line, so a wrong argument (/, ~/, the projects/ folder above it) isn't walked whole.
 # Its Markdown files, none under a .git/ in it, join the line counts and the 5 KB check, and
 # their paths are checked as a project file's.
-# Its MEMORY.md is flagged when it passes what loads at session start: 200 lines or 25 KB (taken
-# as 25,000 bytes, since the docs don't say 1,000 or 1,024).
+# Its MEMORY.md is flagged when the part Claude Code measures passes what loads at session start:
+# 200 lines or 25,000 characters. The docs say 25KB; Claude Code 2.1.354 warned past 25,000
+# characters, not bytes, and measured the file as the loads function below reads it.
 #
 # --start FOLDER, before that argument, gives the folder the session started in. The retro passes
 # it, since Claude Code fills ${CLAUDE_PROJECT_DIR} into a skill's text but doesn't set it for a
@@ -152,13 +153,49 @@ echo "Memory notes over 5 KB:"
 big=$(big_notes)
 if [ -n "$big" ]; then printf '%s\n' "$big"; else echo "  none"; fi
 
-# Auto memory loads only the first 200 lines or 25 KB of its MEMORY.md at session start.
+# loads FILE: prints the part of an auto-memory index that Claude Code counts against its limits,
+# as 2.1.354 did in trials. Frontmatter goes: a "---" first line, up to the next "---" line. So
+# does each HTML comment that starts a line outside a ``` code fence, with any line it leaves
+# empty; text after its "-->" stays as a line. An indented comment, one inside a line, and a
+# comment or frontmatter block that is never closed all stay.
+loads() {
+  awk '
+    { line[NR] = $0 }
+    END {
+      i = 1
+      if (line[1] == "---")
+        for (j = 2; j <= NR; j++) if (line[j] == "---") { i = j + 1; break }
+      for (; i <= NR; i++) {
+        s = line[i]
+        if (s ~ /^```/) fence = !fence
+        if (!fence && substr(s, 1, 4) == "<!--") {
+          t = substr(s, 5)
+          for (j = i; j <= NR; j++) {
+            if (j > i) t = line[j]
+            k = index(t, "-->")
+            if (k) break
+          }
+          if (j <= NR) {                # closed on line j: skip to it, keeping what follows "-->"
+            i = j; tail = substr(t, k + 3)
+            if (tail ~ /[^ \t]/) print tail
+            continue
+          }
+        }
+        print s
+      }
+    }' "$1"
+}
+
+# Auto memory loads only the first 200 lines or 25,000 characters of its MEMORY.md at session
+# start. Characters are bytes that do not continue a UTF-8 character; a final newline is not one.
 if [ -n "$MEM_DIR" ]; then
-  echo "Auto-memory index past what loads (200 lines or 25 KB):"
+  echo "Auto-memory index past what loads (200 lines or 25,000 characters):"
   idx="$MEM_DIR/MEMORY.md"
-  lines=$(awk 'END { print NR }' "$idx"); bytes=$(wc -c < "$idx" | tr -d ' ')
-  if [ "$lines" -gt 200 ] || [ "$bytes" -gt 25000 ]; then
-    printf '  %s  (%s lines, %s bytes)\n' "$(show "$idx")" "$lines" "$bytes"
+  lines=$(loads "$idx" | awk 'END { print NR }')
+  chars=$(loads "$idx" | LC_ALL=C tr -d '\200-\277' | wc -c | tr -d ' ')
+  chars=$((chars - 1))
+  if [ "$lines" -gt 200 ] || [ "$chars" -gt 25000 ]; then
+    printf '  %s  (%s lines, %s characters)\n' "$(show "$idx")" "$lines" "$chars"
   else echo "  none"; fi
 elif [ -n "$MEM_ARG" ]; then
   printf 'No auto-memory folder with a MEMORY.md, skipped: %s\n' "$(show "$MEM_ARG")"
