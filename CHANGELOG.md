@@ -5,6 +5,10 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- Context architecture (§1) lists Claude Code's auto memory as a layer, and the field notes say
+  where its folder lives and how to move it.
+
 ## [0.23.0] - 2026-12-22
 
 ### Added
