@@ -18,7 +18,11 @@ Recorded 2026-06-20, updated 2026-12-21, from the [MCP docs](https://code.claude
 
 ### Auto memory's limit and Claude Code's own checks
 
-Observed on v2.1.354 (2026-12-22), on a memory folder seeded with defects. Claude Code counts an auto-memory `MEMORY.md` against 200 lines or 25,000 characters; its docs say 25KB. It counts characters, not bytes, and leaves a final newline out. It first drops frontmatter and each HTML comment that starts a line outside a code fence. The retro's `config-audit.sh` measures the index the same way.
+Observed on v2.1.354 (2026-12-22), on a memory folder seeded with defects. Claude Code counts an auto-memory `MEMORY.md` against 200 lines or 25,000 characters; its docs say 25KB. It counts characters as JavaScript does, not bytes: an em-dash is one and an emoji is two.
+
+It drops three things before it counts. Frontmatter goes: a `---` first line, up to the first `---` after it, even one inside a line. An index that opens with a `---` rule therefore loses everything down to the next `---`, with no warning. Each closed HTML comment that starts a line outside a code fence goes, with the empty lines after it. A comment indented up to three spaces goes too, unless it continues a paragraph or sits under a list item; a comment inside a line is counted. Blank lines at either end go, with the spaces before the first line and after the last.
+
+The retro's `config-audit.sh` follows these rules, and gave Claude Code's result on each of the 56 indexes tried. It doesn't parse Markdown in full, so an indented code fence or list can still give it a different count.
 
 Past the limit, Claude Code loads only the part within it and puts a warning in Claude's context in every session. The CLI also prints one under the start-up banner and lists it in `/status`. A headless run printed none, and the desktop app (19.39161.7) showed none.
 

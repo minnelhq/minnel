@@ -170,6 +170,49 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
   `MEMORY.md` (150 lines, 25,003 characters, just past what loads)" and wrote nothing. Not run in
   an interactive CLI session or the desktop app.
 
+- 2026-12-22, Stage 4 — pre-merge review, first run: range `4ae50b7..57bb90d`, thorough.
+  `/code-review high` ran in the session, so it has no duration or token count of its own; it
+  raised two findings. The reviewer took 12 min 52 s and 123,540 tokens. Outcome: no Critical,
+  five Warnings, two Suggestions. It confirmed `/code-review`'s emoji finding as a Warning and
+  rejected the other (a first-line `---` rule): Claude Code drops that block too.
+  - Warnings: an emoji counted once where Claude Code counts two; blank lines Claude Code leaves
+    out were counted; indented comments, two comments on a line and `~~~` fences differed; three
+    docs said the audit matches Claude Code; three mutants outside the author's list survived.
+  - Suggestions: record the first-line `---` behaviour in the field note; reword the appendix's
+    "the part that loads ... passes".
+- 2026-12-22, Stage 4 — the fix (this commit). `loads` was rewritten from the probes in Decisions,
+  the character count adds one for each four-byte character, and the field note, the appendix
+  and the changelog now state the rules and where the script can still differ. Both Suggestions
+  are taken. The reviewer's three survivors are caught: `i = j + 1` to `i = j` no longer exists,
+  and the `fenceend`, `mbover` and `comodd` cases pin the other shapes.
+- 2026-12-22, Stage 4 — mutants of `plugin/scripts/config-audit.sh` on this commit, all 57
+  caught, in 6 min 15 s at 8 jobs:
+  - counting: `LC_ALL=C tr -d '\200-\277' | ` removed; `'\200-\277'` to `'\200-\377'`;
+    `chars=$((chars + wide))` removed; `'\360-\367'` to `'\340-\367'`; each `-gt` limit raised
+    by one, and to `-ge`; `loads "$idx"` to `cat "$idx"` in each of `lines`, `chars` and `wide`;
+  - frontmatter: `line[1] ~ /^---[ \t]*$/` to `line[1] == "---"`, to `1` and to
+    `line[1] ~ /^---/`; `j = 2` to `j = 3`; `index(line[j], "---")` to `(line[j] == "---")`; the
+    closing block to `{ i = j + 1; break }` and to `{ i = j; break }`;
+  - fences: the closing test removed, and to `s ~ /^[`~]/`; the `~~~` alternative removed;
+    `/^```/` to `/```/`; `item = 0` and `text = 0` each removed from the opening line;
+  - comments: `sub(/^ ? ? ?/, "", c)` removed, and to `sub(/^ */, "", c)`; the drop condition to
+    `(!ind)` and to `(item ? ind < item : !text)`; `ind < item` to `ind <= item` and to `1`;
+    `!text` to `1`; `t = substr(c, 5)` to `t = c`; `if (k) break` to `if (k || j == NR) break`;
+    `if (j <= NR) {` to `if (1) {`; `item = 0` and `text = 0` each removed after a dropped
+    comment; the further-comments loop to `if (0)`; `a + b + 6` to `a + b + 5`; the tail test to
+    `0` and to `1`; the empty-lines loop removed, and its test to `line[i + 1] !~ /[^ \t]/`;
+  - lists and paragraphs: `item = 2` to `1` and to `3`; the numbered branch to `else if (0)`,
+    and its `index(s, " ")` to `2` and to `4`; `item = 0` removed from the text branch;
+    `text = (s !~ /^#/)` to `1` and to `0`; `else text = (s ~ /[^ \t]/)` removed, and to `1`;
+  - trimming: each of the two blank-line loops removed; each of the two `sub` calls removed;
+    the final `printf` to `print out[i]`.
+- 2026-12-22, Stage 4 — checks on this commit. `plugin/scripts/tests/all-awks.sh` passed: 593
+  cases under each of BSD awk 20200816, mawk 1.3.4 and gawk 5.4.2, in 3 min 45 s.
+  `claude plugin validate plugin` and `claude plugin validate .` passed with nothing to report.
+  `uv run zensical build --strict` found no issues, and the built pages keep the field-note
+  anchor and both links to it. The consistency hook printed nothing on any changed file. The
+  audit's output keeps its format, so no second live `/minnel:retro` run was made.
+
 ## Decisions
 - 2026-12-22 — Stage 1 results, Claude Code 2.1.354. The fixture was a one-commit project with a
   12-line `CLAUDE.md` and a memory folder of seven notes. No run wrote to either.
@@ -250,12 +293,42 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
   | A comment block that starts a line | no |
   | One-line comments on lines of their own | no |
   | A comment inside a code fence | yes |
-  | A comment indented two spaces | yes |
+  | A comment indented two spaces, under a list item (see the next entry) | yes |
   | A comment inside a line | yes |
   | A comment that is never closed | yes |
   | Text after a comment's `-->` | yes, as a line |
 
   After the change the script flags the same 10 of the 19 fixture indexes that Claude Code warned
   on, under BSD awk, mawk and gawk.
+- 2026-12-22 — what the review's probes added, from 37 more variants (one headless run on Haiku
+  5.5 for each, most over 200 lines so the warning states the count). Claude Code 2.1.354:
+
+  | Shape in `MEMORY.md` | Counted |
+  | --- | --- |
+  | An emoji | as two characters |
+  | A `---` first line, any text, a later `---` line | no, none of it |
+  | A `---` first line with spaces after it; empty frontmatter | no |
+  | A `----` first line | yes: no frontmatter opens |
+  | Frontmatter whose text holds `---` inside a line | ends there: the rest of the line counts |
+  | Blank lines, or lines of spaces, at either end | no |
+  | Spaces before the first line and after the last | no |
+  | Empty lines after a dropped comment | no |
+  | A line of spaces after a dropped comment; a blank line before one | yes |
+  | Two comments on one line | no |
+  | A `<!-->` line | yes |
+  | A comment inside a `~~~` fence, also with a ``` line inside it | yes |
+  | A comment after a ``` fence closes; after a line with ``` inside it | no |
+  | A comment indented one space under a `- ` item, or two under a `1. ` item | no |
+  | A comment indented as far as its list item's text, also after a blank line | yes |
+  | An indented comment that starts the file, or follows a heading or a fence | no |
+  | An indented comment after a blank line outside a list | no |
+  | An indented comment after a line of text outside a list | yes: it continues the paragraph |
+  | An indented comment after a dropped comment | no |
+  | A comment indented four spaces | yes |
+
+  The script now gives Claude Code's result on all 56 fixture indexes under BSD awk, mawk and
+  gawk: the same 40 flagged, with the line count Claude Code's warning states wherever it states
+  one. Not probed, and not handled: an indented fence or list, a list item whose text starts more
+  than one space after its marker, and CRLF line endings.
 
 ## Corrections

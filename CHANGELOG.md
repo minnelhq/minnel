@@ -10,9 +10,9 @@ versions follow SemVer.
   where it warns, and which saved memories `/doctor prompt-audit` raises.
 
 ### Fixed
-- `/minnel:retro`'s audit measures an auto-memory `MEMORY.md` as Claude Code does: 25,000
-  characters, not bytes, after frontmatter and comments. It no longer flags an index that loads
-  whole.
+- `/minnel:retro`'s audit counts an auto-memory `MEMORY.md` by Claude Code 2.1.354's rules: 25,000
+  characters, not bytes, after frontmatter, comments that start a line and blank lines at either
+  end. The field notes list the rules and where the audit can still differ.
 
 ## [0.22.0] - 2026-12-22
 

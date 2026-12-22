@@ -97,15 +97,16 @@ the plugin's `scripts/config-audit.sh`, which lists each configuration and memor
 each memory note over 5 KB and every path they name that no longer exists. It writes nothing and
 runs only when the retro asks, so it costs no context in other sessions. Given the folder of Claude
 Code's auto memory, which the retro passes when Claude's context names one, it audits that folder's
-notes too when it holds a `MEMORY.md`, and flags its `MEMORY.md` once the part that loads at
-session start passes 200 lines or 25,000 characters, counted as Claude Code counts it
-([field notes](../field-notes.md#auto-memorys-limit-and-claude-codes-own-checks)). Without the
-plugin, copy `plugin/scripts/config-audit.sh` from this repository to
-`.claude/scripts/config-audit.sh`, keep it executable, and replace `${CLAUDE_PLUGIN_ROOT}` with
-`${CLAUDE_PROJECT_DIR}/.claude` in both places below. Claude Code's `/doctor prompt-audit`
-(v2.1.283 or later) audits `CLAUDE.md`, rules, skills and commands without the retro, and from
-v2.1.354 the saved memories that read as instructions. The retro's sweep adds agent memory, the
-rest of auto memory and what the finished plan made obsolete.
+notes too when it holds a `MEMORY.md`, and flags its `MEMORY.md` once what Claude Code measures
+of it passes the 200 lines or 25,000 characters that load at session start. The script follows
+the counting rules in the
+[field notes](../field-notes.md#auto-memorys-limit-and-claude-codes-own-checks), which also say
+where it can still differ. Without the plugin, copy `plugin/scripts/config-audit.sh` from this
+repository to `.claude/scripts/config-audit.sh`, keep it executable, and replace
+`${CLAUDE_PLUGIN_ROOT}` with `${CLAUDE_PROJECT_DIR}/.claude` in both places below. Claude Code's
+`/doctor prompt-audit` (v2.1.283 or later) audits `CLAUDE.md`, rules, skills and commands without
+the retro, and from v2.1.354 the saved memories that read as instructions. The retro's sweep adds
+agent memory, the rest of auto memory and what the finished plan made obsolete.
 
 `.claude/commands/retro.md`
 

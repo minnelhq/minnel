@@ -25,7 +25,8 @@
 # their paths are checked as a project file's.
 # Its MEMORY.md is flagged when the part Claude Code measures passes what loads at session start:
 # 200 lines or 25,000 characters. The docs say 25KB; Claude Code 2.1.354 warned past 25,000
-# characters, not bytes, and measured the file as the loads function below reads it.
+# characters, not bytes, counting an emoji as two, and measured the file as the loads function
+# below reads it.
 #
 # --start FOLDER, before that argument, gives the folder the session started in. The retro passes
 # it, since Claude Code fills ${CLAUDE_PROJECT_DIR} into a skill's text but doesn't set it for a
@@ -153,47 +154,82 @@ echo "Memory notes over 5 KB:"
 big=$(big_notes)
 if [ -n "$big" ]; then printf '%s\n' "$big"; else echo "  none"; fi
 
-# loads FILE: prints the part of an auto-memory index that Claude Code counts against its limits,
-# as 2.1.354 did in trials. Frontmatter goes: a "---" first line, up to the next "---" line. So
-# does each HTML comment that starts a line outside a ``` code fence, with any line it leaves
-# empty; text after its "-->" stays as a line. An indented comment, one inside a line, and a
-# comment or frontmatter block that is never closed all stay.
+# loads FILE: prints an auto-memory index as Claude Code counts it against its limits, as 2.1.354
+# did in trials, with no newline after the last line.
+# - Frontmatter goes: a "---" first line, up to the first "---" after it, wherever on a line that
+#   is. Text after that "---" stays; frontmatter that is never closed stays whole.
+# - Each HTML comment that starts a line goes, with the empty lines after it, when it is closed
+#   and outside a code fence. Text after its "-->" stays as a line, less any further comments in
+#   it. A comment inside a line stays.
+# - A comment indented one to three spaces goes too, unless it continues a paragraph (the line
+#   before it is text outside a list) or sits as far in as the text of the list item above it.
+# - Blank lines at either end go, with the spaces before the first line and after the last.
+# A fence is a line that starts with ``` or ~~~, up to the next line that starts the same way.
+# Not handled: an indented fence or list, and a list item whose text starts more than one space
+# after its marker.
 loads() {
   awk '
     { line[NR] = $0 }
     END {
       i = 1
-      if (line[1] == "---")
-        for (j = 2; j <= NR; j++) if (line[j] == "---") { i = j + 1; break }
+      if (line[1] ~ /^---[ \t]*$/)
+        for (j = 2; j <= NR; j++) {
+          k = index(line[j], "---")
+          if (k) { line[j] = substr(line[j], k + 3); i = j; break }
+        }
+      # item: how far in the text of the list item above starts, 0 outside a list.
+      # text: outside a list, whether the line before is paragraph text.
       for (; i <= NR; i++) {
         s = line[i]
-        if (s ~ /^```/) fence = !fence
-        if (!fence && substr(s, 1, 4) == "<!--") {
-          t = substr(s, 5)
+        if (fence != "") {
+          if (substr(s, 1, 3) == fence) fence = ""
+          out[++n] = s; continue
+        }
+        if (s ~ /^```/ || s ~ /^~~~/) {
+          fence = substr(s, 1, 3); item = 0; text = 0
+          out[++n] = s; continue
+        }
+        c = s; sub(/^ ? ? ?/, "", c); ind = length(s) - length(c)
+        if (substr(c, 1, 4) == "<!--" && (!ind || (item ? ind < item : !text))) {
+          t = substr(c, 5)
           for (j = i; j <= NR; j++) {
             if (j > i) t = line[j]
             k = index(t, "-->")
             if (k) break
           }
           if (j <= NR) {                # closed on line j: skip to it, keeping what follows "-->"
-            i = j; tail = substr(t, k + 3)
-            if (tail ~ /[^ \t]/) print tail
+            i = j; item = 0; text = 0; tail = substr(t, k + 3)
+            while ((a = index(tail, "<!--")) && (b = index(substr(tail, a + 4), "-->")))
+              tail = substr(tail, 1, a - 1) substr(tail, a + b + 6)
+            if (tail ~ /[^ \t]/) out[++n] = tail
+            else while (i < NR && line[i + 1] == "") i++
             continue
           }
         }
-        print s
+        if (s ~ /^[-*+] /) item = 2
+        else if (s ~ /^[0-9]+[.)] /) item = index(s, " ")
+        else if (s ~ /^[^ \t]/) { item = 0; text = (s !~ /^#/) }
+        else text = (s ~ /[^ \t]/)
+        out[++n] = s
       }
+      a = 1
+      while (a <= n && out[a] !~ /[^ \t]/) a++
+      while (n >= a && out[n] !~ /[^ \t]/) n--
+      sub(/^[ \t]+/, "", out[a]); sub(/[ \t]+$/, "", out[n])
+      for (i = a; i <= n; i++) printf "%s%s", out[i], (i < n ? "\n" : "")
     }' "$1"
 }
 
 # Auto memory loads only the first 200 lines or 25,000 characters of its MEMORY.md at session
-# start. Characters are bytes that do not continue a UTF-8 character; a final newline is not one.
+# start. Claude Code counts a character as JavaScript does: one for each byte that does not
+# continue a UTF-8 character, and one more for each character of four bytes (an emoji).
 if [ -n "$MEM_DIR" ]; then
   echo "Auto-memory index past what loads (200 lines or 25,000 characters):"
   idx="$MEM_DIR/MEMORY.md"
   lines=$(loads "$idx" | awk 'END { print NR }')
   chars=$(loads "$idx" | LC_ALL=C tr -d '\200-\277' | wc -c | tr -d ' ')
-  chars=$((chars - 1))
+  wide=$(loads "$idx" | LC_ALL=C tr -cd '\360-\367' | wc -c | tr -d ' ')
+  chars=$((chars + wide))
   if [ "$lines" -gt 200 ] || [ "$chars" -gt 25000 ]; then
     printf '  %s  (%s lines, %s characters)\n' "$(show "$idx")" "$lines" "$chars"
   else echo "  none"; fi
