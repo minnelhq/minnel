@@ -1,6 +1,6 @@
 # Plan: Compare the retro's auto-memory audit with Claude Code's own checks   (approved 2026-12-22)
 
-**Status:** in progress — Stage 4 of 4
+**Status:** done — all four stages, 2026-12-22
 
 ## Goal
 Decide, for each auto-memory check `/minnel:retro` makes, whether to drop it, change it or keep
@@ -117,10 +117,10 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
 - Acceptance: `/minnel:accept` passes; the consistency hook's drift check is clean on the retro
   skill's appendix copy.
 
-## Stage 4 — Review and close   [current]
-- [ ] `/minnel:premerge` on the branch: thorough if a script changed, light if only prose (the
+## Stage 4 — Review and close   [done 2026-12-22]
+- [x] `/minnel:premerge` on the branch: thorough if a script changed, light if only prose (the
       skill proposes the depth).
-- [ ] Add a backlog item for the wider comparison if Stage 1 showed one is worth it; set the
+- [x] Add a backlog item for the wider comparison if Stage 1 showed one is worth it; set the
       backlog's Now to none; archive the plan.
 - Acceptance: no Critical findings outstanding; the backlog's Now reads none.
 
@@ -248,6 +248,10 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
   `claude plugin validate plugin` and `claude plugin validate .` passed with nothing to report.
   `uv run zensical build --strict` found no issues, and the built pages keep the field-note
   anchor and both links to it. The consistency hook printed nothing on any changed file.
+- 2026-12-22, Stage 4 — close. The backlog gains an item for the wider comparison: in Stage 1's
+  runs the prompt audit raised two contradictions between rule files that the retro didn't, and
+  it reads skills, commands and subagents. The second fix had no review run of its own, as the
+  re-run rules allow; `/minnel:accept` passed on it.
 
 ## Decisions
 - 2026-12-22 — Stage 1 results, Claude Code 2.1.354. The fixture was a one-commit project with a
