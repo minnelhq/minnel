@@ -1,6 +1,8 @@
 # Plan: The retro's sweep against `/doctor prompt-audit`, and delegation   (approved 2026-12-22)
 
-**Status:** in progress — Stage 5 of 5
+**Status:** done (2026-12-22) — the retro keeps its sweep and names skills, commands and
+subagents in it; `/minnel:wrap` records undelegated work and the retro proposes a `CLAUDE.md`
+line for it. No hint hook shipped, and `test-writer`'s description is unchanged.
 
 ## Goal
 Two pieces of work that both reopen `/minnel:retro`, planned together so the skill changes once.
@@ -200,10 +202,10 @@ Steps:
 - Acceptance: `/minnel:accept` passes; the consistency hook's drift check is clean on every
   appendix copy touched.
 
-## Stage 5 — Review and close   [current]
-- [ ] `/minnel:premerge` on the branch: thorough if a script or hook changed, standard if only
+## Stage 5 — Review and close   [done 2026-12-22]
+- [x] `/minnel:premerge` on the branch: thorough if a script or hook changed, standard if only
       skill or agent text changed, light if only docs (the skill proposes the depth).
-- [ ] Delete the backlog item and archive the plan.
+- [x] Delete the backlog item and archive the plan.
 - Acceptance: no Critical findings outstanding; the backlog's Now reads none.
 
 ---
@@ -253,6 +255,18 @@ Steps:
   issues found"; the consistency hook exited 0 on each changed file.
   `plugin/scripts/tests/all-awks.sh` passed: 604 cases under each of awk 20200816, mawk 1.3.4
   and gawk 5.4.2, with no skip.
+- 2026-12-22, Stage 5 — pre-merge review, standard depth, the reviewer alone: range
+  `b0eaf0e..0f0c96e`, 2 min 9 s, 69,990 tokens. No Critical. Two Warnings, both fixed in
+  `a0008f5`: "an available subagent" took in the built-ins, and the retro's note on the trial
+  dropped "that asked for tests". Five Suggestions, all taken.
+- 2026-12-22, Stage 5 — re-run on the fixes, standard depth: range `0f0c96e..6b70b3a`, 1 min
+  15 s, 51,807 tokens. No Critical. One Warning, fixed in `4cbe3d6` with the wording it gave:
+  "yours" in the two skills named Claude's subagent where it meant the user's. Three
+  Suggestions, all taken. That fix was checked against its finding, with no further run.
+- 2026-12-22, Stage 5 — Definition of Done commands on `3ee0cca`, the tree of `4cbe3d6` with a
+  reviewer note added: `plugin/scripts/tests/all-awks.sh` passed, 604 cases under each of awk
+  20200816, mawk 1.3.4 and gawk 5.4.2, with no skip; `claude plugin validate plugin` and
+  `claude plugin validate .` passed; `uv run zensical build --strict` gave "No issues found".
 
 ## Decisions
 - 2026-12-22 — Stage 1 results, Claude Code 2.1.354. Two runs of each model-run arm on Opus 5.6,
