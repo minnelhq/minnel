@@ -15,11 +15,16 @@
 #
 # The install checks read `claude plugin list --json` and `claude plugin marketplace list --json`
 # with jq, and the latest tag with `git ls-remote`. MINNEL_LATEST_VERSION skips that network
-# lookup. The checkout is the current directory's when it shares its repository with
-# CLAUDE_PROJECT_DIR, as in config-audit.sh: in a worktree session Claude Code points
-# CLAUDE_PROJECT_DIR at the main checkout. The project may be a subfolder of it, found with
-# find_sub. START is the folder the session started in, in that checkout: installs belong to it, and
+# lookup.
+#
+# The argument is the folder the session started in. The skill passes it, since Claude Code fills
+# ${CLAUDE_PROJECT_DIR} into a skill's text but doesn't set it for a command Claude runs. Without a
+# folder there, it is CLAUDE_PROJECT_DIR when set, else the current directory. The checkout is the
+# current directory's when it shares its repository with that folder, as in config-audit.sh: in a
+# worktree session Claude Code still names the main checkout. The project may be a subfolder of it,
+# found with find_sub. START is the start folder in that checkout: installs belong to it, and
 # CLAUDE.md files, rules and agents load from it and every folder above it in the checkout.
+# Usage: doctor.sh [START-FOLDER]
 # POSIX sh; writes nothing, and always exits 0.
 
 # find_sub TOP PREFIX: sets SUB to the project's folder below TOP: the nearest, from TOP/PREFIX up,
@@ -35,6 +40,7 @@ find_sub() {
 }
 common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
 ROOT=${CLAUDE_PROJECT_DIR:-$(pwd)}
+[ -d "${1:-}" ] && ROOT=$1
 PREFIX=$(git -C "$ROOT" rev-parse --show-prefix 2>/dev/null)
 root_common=$(common "$ROOT")
 CHECKOUT=$(git -C "$ROOT" rev-parse --show-toplevel 2>/dev/null)

@@ -25,7 +25,8 @@ at the session's folder and go up. The first folder holding `.claude/minnel.json
 - `doctor.sh` uses the project folder for the Definition of Done, paths file and agent memory, and
   the folder the session started in for installs. It looks for `CLAUDE.md` headings, the working
   agreement and agents in every folder up to the top, since those load.
-- `config-audit.sh` takes the new root and changes nothing else.
+- `config-audit.sh` takes the new root, and counts a path as present from the checkout's top too.
+- The doctor and retro skills pass the start folder to their scripts as an argument.
 
 What Claude Code 2.1.354 does, checked in live runs unless marked: `CLAUDE_PROJECT_DIR` is the
 folder the session started in. Entering a worktree mid-session moves only `cwd` (hooks docs).
@@ -90,6 +91,32 @@ Suggested model: Sonnet 5.6 for the docs, Opus 5.6 for the live run (a judgement
   and the Definition of Done. Run before the last case was added; the scripts haven't changed since
   except for `IFS=` in the doctor's loops, which the suites cover. Not run in the desktop app: the
   output is for Claude, not the user.
+- 2026-12-22, Stage 2 — `/minnel:premerge`, thorough, 836e068..f7da678: `/code-review high`, run in
+  the session, so with no figures of its own, then `minnel:code-reviewer` at `high`, 8 min 11 s and
+  137,839 tokens. No Critical finding, four Warnings, all fixed in this commit:
+  - The doctor missed a project-scope install after a `cd`, and the doctor and the audit went by the
+    current folder, not the one the session started in. A command Claude runs doesn't get
+    `CLAUDE_PROJECT_DIR`; only a hook does. Claude Code does fill it into a skill's text, so the
+    doctor and retro skills now pass it to their scripts as an argument.
+  - The audit listed a path written from the repository's top as missing. It now tries the top too.
+    The match on the end of a file's path still reads only the project's files, not the whole
+    repository as the review suggested: another project's `src/index.ts` would hide a missing one.
+  - The doctor's `TOP_P` fallback had no case.
+- 2026-12-22, Stage 2 — mutants for those fixes, 15 run, all caught. `doctor.sh`, 9: the argument
+  (ignored, and used when it isn't a folder), `TOP_P`'s fallback, `.claude/CLAUDE.md` in the
+  headings, a `paths:` line above the project, and again the switch (both ways), the start folder
+  and the main checkout's subfolder. `config-audit.sh`, 6: `--start` (ignored, and used when it
+  isn't a folder), its shift with no value, the path from the top, and again the switch (both
+  ways). No mutant: the audit's `${CHECKOUT:-$ROOT}`, which outside git only stops a path being
+  tried from `/`.
+- 2026-12-22, Stage 2 — checks on this commit's tree: `guards.sh` 489 ok and `commit-msg.sh` 55 ok
+  under each of awk, mawk and gawk, no failures or skips; both `claude plugin validate` runs and
+  `uv run zensical build --strict` pass; in this repository the scripts still print what `main`'s
+  do.
+- 2026-12-22, Stage 2 — live run of the skills, Claude Code 2.1.354, CLI, `--plugin-dir`, started in
+  `app/`: `/minnel:doctor` after `cd src` and after entering a worktree, and the retro's audit. Each
+  passed `app/` to its script and reported on that project, in the worktree's copy after entering
+  one. The doctor ran on its own `allowed-tools` rule, with no other permission to run the script.
 
 ## Decisions
 - 2026-12-22 — a marker file decides the folder, not the folder Claude started in — because a

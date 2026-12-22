@@ -122,7 +122,7 @@ When no folder has one, they use the repository's root, so starting Claude in a 
 
 Paths are relative to the project's folder. When Claude is working in another folder, the hook's lines name the project's.
 
-After `claude --worktree`, run from the project's folder, the session starts at the new worktree's root (seen on 2.1.354), so the project isn't found. Start Claude in the project's folder inside the worktree instead.
+After `claude --worktree`, run from the project's folder, the session starts at the new worktree's root (seen on 2.1.354), so the project isn't found. Start Claude in the project's folder inside the worktree instead. With the sandbox on, `git commit` fails there by default with an `index.lock` error, as Claude Code's [worktrees page](https://code.claude.com/docs/en/worktrees) says.
 
 Install the plugin for one project from that project's folder. A project-scope install counts only in sessions started in the folder it was made from, and a local-scope one counts across the checkout.
 
