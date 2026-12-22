@@ -16,6 +16,14 @@ where it belongs:
 - a PreToolUse/PostToolUse hook,
 - a new or amended subagent or skill.
 
+Then read the plan's `undelegated:` lines. /wrap adds one for work a session did in the
+main conversation though an available subagent's description covers it. Where one kind of
+work has two or more, propose a CLAUDE.md line that hands it to that subagent by name,
+and say that delegating costs more: in a trial on Claude Code 2.1.354 a delegated run
+cost up to a fifth more, and on small work it saved little context. Rewording the
+subagent's `description` isn't a fix: in that trial it changed nothing, and the CLAUDE.md
+line had every run delegate.
+
 Count the escaped defects: the `fix` commits, merges left out, that reached the main
 branch since the plan's file was added (`git log --follow --diff-filter=A` on it), up to
 the next plan's file if one has been added since, so each fix counts in one plan's
@@ -50,8 +58,9 @@ project. If your context names none, say so in one line and leave it out. Start 
 output: each file's line count, each memory note over 5 KB, an auto-memory `MEMORY.md`
 past the 200 lines or 25,000 characters that load at session start, and the paths they
 name that no longer exist. Read the files it lists (`CLAUDE.md`, `.claude/rules/`,
-`.claude/agent-memory/`, the auto-memory folder and my `~/.claude/` rules, among others)
-and list each entry that:
+`.claude/agent-memory/`, the auto-memory folder and my `~/.claude/` rules, among others).
+Read the project's skills, commands and subagents too (`.claude/skills/`,
+`.claude/commands/`, `.claude/agents/`), which it doesn't list. List each entry that:
 
 - the finished plan made obsolete;
 - repeats another entry or a Definition of Done item;

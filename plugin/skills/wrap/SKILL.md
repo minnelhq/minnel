@@ -16,6 +16,13 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
      plan's sessions. If the plan has no Corrections section, add one after its Decisions,
      as Appendix D's skeleton does. With no active plan, list them in your closing message
      instead.
+   - Undelegated work: add anything this session did in the main conversation that an
+     available subagent's description covers (tests written here with a test-writing
+     subagent installed) to the same section, one dated `undelegated:` line each, naming
+     the work and the subagent, such as `- 2026-12-22 — undelegated: wrote the importer's
+     tests; test-writer`. Leave out work I asked you to do here. It is a record for
+     /retro, not a correction. With no active plan, give the lines in your closing
+     message instead.
 2. Plan close-out: if the active plan's last stage is finished and every Definition of
    Done item passes, or is pending until merge (such as the review), close the plan.
    - Set its Status line to `**Status:** done (YYYY-MM-DD) — <outcome>`: today's date and

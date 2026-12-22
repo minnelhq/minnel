@@ -1,6 +1,6 @@
 # Plan: The retro's sweep against `/doctor prompt-audit`, and delegation   (approved 2026-12-22)
 
-**Status:** in progress — Stage 3 of 5
+**Status:** in progress — Stage 5 of 5
 
 ## Goal
 Two pieces of work that both reopen `/minnel:retro`, planned together so the skill changes once.
@@ -138,7 +138,7 @@ Uses Stage 1's fixture with a copy of `plugin/`, so `minnel:test-writer` is avai
 
 Estimate: 45 short runs, about $10 and 20 minutes. A guess; nothing comparable has been timed.
 
-## Stage 3 — Decide both   [current]
+## Stage 3 — Decide both   [done 2026-12-22]
 Part A, for rules and `CLAUDE.md`, agent memory, the user's rules, and skills, commands and
 subagents, choose one:
 
@@ -163,11 +163,11 @@ Part B, choose any of these, or none:
   Only if the resumed sessions named the work in both runs.
 - **none** — if the shipped arm already delegates the suiting prompts.
 
-- [ ] Give each choice's cost, from the two stages' figures.
+- [x] Give each choice's cost, from the two stages' figures.
 - Acceptance: the choices and their evidence in Decisions, approved by the maintainer before
   Stage 4. A part whose choice is "keep" or "none" changes nothing in Stage 4.
 
-## Stage 4 — Apply the decisions   [not started]
+## Stage 4 — Apply the decisions   [done 2026-12-22]
 Files, as the decisions need them:
 
 - `plugin/skills/retro/SKILL.md` and its copy in Appendix L
@@ -190,17 +190,17 @@ Files, as the decisions need them:
 
 Steps:
 
-- [ ] Make the changes; `git grep` the old wording and fix every copy.
+- [x] Make the changes; `git grep` the old wording and fix every copy.
 - [ ] Each changed script behaviour gets a case that fails without it, checked with
       `plugin/scripts/tests/mutate.sh`; the mutants and results go in Deviations.
-- [ ] A new hook gets one live run in the CLI and one in the desktop app, recorded with the
+- [x] A new hook gets one live run in the CLI and one in the desktop app, recorded with the
       Claude Code version. If what the retro does at run time changes, one live `/minnel:retro`
       run on the fixture.
-- [ ] Run the Definition of Done's commands and record each with its commit in Deviations.
+- [x] Run the Definition of Done's commands and record each with its commit in Deviations.
 - Acceptance: `/minnel:accept` passes; the consistency hook's drift check is clean on every
   appendix copy touched.
 
-## Stage 5 — Review and close   [not started]
+## Stage 5 — Review and close   [current]
 - [ ] `/minnel:premerge` on the branch: thorough if a script or hook changed, standard if only
       skill or agent text changed, light if only docs (the skill proposes the depth).
 - [ ] Delete the backlog item and archive the plan.
@@ -235,6 +235,24 @@ Steps:
   commands. No edit was refused.
 - 2026-12-22, Stage 2 — cost $17.70 against the $10 guessed: $12.38 for the 45 runs, $4.27 for
   the fourth arm, $0.87 for the resumed sessions and about $0.20 for the checks.
+- 2026-12-22, Stage 3 — a fifth arm ran after the choices were approved, to settle what the
+  retro proposes: 15 runs with a `CLAUDE.md` line naming the subagent, $4.37. The trial came to
+  75 runs and $21.02.
+- 2026-12-22, Stage 4 — ran in the planning session on Fable 5.2, not Sonnet 5.6.
+- 2026-12-22, Stage 4 — no script behaviour changed, so the mutation step is skipped: the change
+  is skill text, a plan template's comment and docs.
+- 2026-12-22, Stage 4 — live runs on Claude Code 2.1.354, headless on Sonnet 5.6, with the
+  edited plugin. `/minnel:retro` on Stage 1's project, its archived plan given two
+  `undelegated:` lines: it proposed a `CLAUDE.md` line handing test writing to
+  `minnel:test-writer`, with the cost, and a change for the seeded skill, command and subagent
+  under their own heading ($0.31, 49 s). `/minnel:wrap` in a resumed session that had written
+  tests itself, with an active plan: it proposed the `undelegated:` line under Corrections,
+  naming the tests and `minnel:test-writer` ($0.25, 10 s).
+- 2026-12-22, Stage 4 — Definition of Done commands, on this commit: `claude plugin validate
+  plugin` and `claude plugin validate .` passed; `uv run zensical build --strict` gave "No
+  issues found"; the consistency hook exited 0 on each changed file.
+  `plugin/scripts/tests/all-awks.sh` passed: 604 cases under each of awk 20200816, mawk 1.3.4
+  and gawk 5.4.2, with no skip.
 
 ## Decisions
 - 2026-12-22 — Stage 1 results, Claude Code 2.1.354. Two runs of each model-run arm on Opus 5.6,
@@ -327,5 +345,28 @@ Steps:
   main conversation were resumed and asked what they did themselves that an available
   subagent's description covers. Both named the tests and `minnel:test-writer`. Each answer cost
   $0.21 to $0.24, nearly all of it re-reading the session.
+
+- 2026-12-22 — Stage 3: the choices, approved by the maintainer.
+
+  | Part | Target or mechanism | Choice | Evidence |
+  | --- | --- | --- | --- |
+  | A | Rules and `CLAUDE.md` | keep and point | The retro proposed a change for all seven seeds in both runs; the prompt audit left the repeated rule, at 3.4 times the cost |
+  | A | Agent memory | keep | The prompt audit treats it as out of scope |
+  | A | The user's rules | keep | Neither arm raised anything |
+  | A | Skills, commands and subagents | extend | The prompt audit can't be called, and the retro caught all three seeds in both runs unprompted. Skill text only; the script is unchanged |
+  | B | `test-writer`'s description | no change | 0 of 9 runs delegated with the new wording |
+  | B | Hint hook | not shipped | It delegated, but a delegated run cost 8% to 19% more, the tests passed either way, and the context saved was small |
+  | B | Retro check | yes | Both resumed sessions named the work and the subagent |
+
+  The subagent roster (§4) now says not to count on a `description` to send work a subagent's
+  way, with what the trial found.
+
+- 2026-12-22 — Stage 3: what the retro proposes for recurring undelegated work is a `CLAUDE.md`
+  line naming the subagent. With "Hand test writing to the `minnel:test-writer` subagent; do
+  not write tests in the main conversation." in the project's `CLAUDE.md`, 9 of 9 suiting runs
+  delegated and 0 of 6 control runs. Across the three arms that delegated, a delegated run cost
+  up to 20% more than the shipped arm's and took up to 17 seconds longer. It left the main
+  conversation 1,300 to 6,100 tokens smaller on Sonnet 5.6 and within 1,100 either way on Opus
+  5.6.
 
 ## Corrections

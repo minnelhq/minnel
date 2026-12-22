@@ -8,12 +8,21 @@ versions follow SemVer.
 ### Added
 - The field notes say how Claude Code 2.1.354 counts an auto-memory `MEMORY.md` against its limit,
   where it warns, and which saved memories `/doctor prompt-audit` raises.
+- `/minnel:wrap` records work a session did itself that an installed subagent covers, as
+  `undelegated:` lines in the plan. Where it recurs, `/minnel:retro` proposes a `CLAUDE.md` line
+  that hands the work to the subagent.
+- The field notes compare `/doctor prompt-audit` with the retro's sweep on a seeded project, and
+  give a trial of what gets tests handed to `test-writer`.
 
 ### Changed
 - `/minnel:premerge` runs a standard review with the reviewer alone again: `/code-review medium`
   no longer runs before it. Replayed on Sonnet 5.6, the pair cost twice as much and found no more
   of the defects that two branches later had fixed. A thorough review still runs
   `/code-review high` first.
+- `/minnel:retro`'s prune reads the project's skills, commands and subagents as well as its rules
+  and memory.
+- The subagent roster (§4) says not to rely on a subagent's `description` to send work its way:
+  in a trial only a `CLAUDE.md` line or a prompt hint did.
 
 ### Fixed
 - `/minnel:retro`'s audit counts an auto-memory `MEMORY.md` by Claude Code 2.1.354's rules: 25,000

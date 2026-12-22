@@ -28,6 +28,12 @@ Past the limit, Claude Code loads only the part within it and puts a warning in 
 
 From v2.1.354, `/doctor prompt-audit` checks saved memories. In two runs on Opus 5.6 it raised the two notes that read as instructions: one contradicted `CLAUDE.md` and one named a flag the code doesn't have. It set aside a 6 KB note, a note naming a path that didn't exist and two notes stating one fact, as saved facts outside its audit. `/minnel:retro` proposed a change for all five in both of its runs, so its audit of auto memory stays. A prompt-audit run cost about $1.30 and a retro run $0.43, though the prompt audit also read skills, commands and subagents.
 
+### The prompt audit beside the retro's sweep
+
+Observed on v2.1.354 (2026-12-22), on a project seeded with fourteen defects, in two runs of each on Opus 5.6. `/minnel:retro` proposed a change for all fourteen in both runs. `/doctor prompt-audit` raised nine in both: six of the seven in rules, and the three in a skill, a command and a subagent. It left a rule that repeats `CLAUDE.md`, because the two agree, and it treats `.claude/agent-memory/` as outside its audit. Neither raised anything on a clean rule, note or skill.
+
+A retro run cost $0.55 and a prompt-audit run $1.76 to $2.00. The retro's text named no skills, commands or subagents then, though it read them in both runs; it names them now. Claude can't start the prompt audit: Claude Code refused the Skill tool's call to `doctor`, a command only the user can type, so the retro can't fold its findings in.
+
 ### Agent memory in a worktree
 
 Observed on v2.1.332 (2026-12-02). A session in a worktree writes a subagent's `project`-scope memory to that worktree's `.claude/agent-memory/`. Notes left uncommitted are lost when the worktree is removed.
@@ -39,6 +45,22 @@ These support the subagent roster (§4) and the model and mode matrix (§5).
 ### A subagent's model and effort
 
 Recorded 2026-12-12, from the [sub-agents docs](https://code.claude.com/docs/en/sub-agents) (Claude Code 2.1.334). A subagent's model is the first of: the `model` Claude passes for that run (an alias, not a full ID or `inherit`), the definition's `model` field (`inherit` included), `CLAUDE_CODE_SUBAGENT_MODEL`, and the main conversation's model. So that variable never reaches an agent whose definition says `model: inherit`; `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` (2.1.257 or later) makes it ignore definitions. Effort runs the other way round at the top: `CLAUDE_CODE_EFFORT_LEVEL` beats the `effort` Claude passes for a run (2.1.292 or later), which beats the definition's `effort` field. A plugin agent honours both fields; plugins drop only `hooks`, `mcpServers` and `permissionMode`.
+
+### What gets work delegated
+
+Observed on v2.1.354 (2026-12-22), in headless runs on a small Python project with the plugin's `test-writer` available. Three prompts asked for tests (tests for a function, a flag with tests, a failing test and then the fix) and two controls didn't (a question, a one-line rename). Each ran twice on Sonnet 5.6 and once on Opus 5.6.
+
+| Arm | Runs that asked for tests | Control runs |
+|---|---|---|
+| As shipped | 0 of 9 started `test-writer` | 0 of 6 |
+| "Use proactively" added to its `description` | 0 of 9 | 0 of 6 |
+| A `CLAUDE.md` line naming the subagent | 9 of 9 | 0 of 6 |
+| A `UserPromptSubmit` hint naming the subagent | 9 of 9 | 0 of 6 |
+| The same hint naming no subagent | 7 of 9 | 0 of 6 |
+
+The `CLAUDE.md` line was "Hand test writing to the `minnel:test-writer` subagent; do not write tests in the main conversation." The hint was one line a `UserPromptSubmit` hook printed, which Claude Code adds to the context. That hook fires under `-p` and for a slash command, and its input holds the text in `prompt`.
+
+The tests passed after every run, whoever wrote them. A delegated run cost up to 20% more than the shipped arm's and took up to 17 seconds longer. It left the main conversation 1,300 to 6,100 tokens smaller on Sonnet 5.6, of about 60,000, and within 1,100 either way on Opus 5.6. The work was small, at most 34 tests in a file, so delegating it bought little. Two saved sessions that had written tests themselves were resumed and asked what they had done that a subagent covers: both named the tests and `test-writer`, which is what `/wrap` now records.
 
 ### Explore's model
 
