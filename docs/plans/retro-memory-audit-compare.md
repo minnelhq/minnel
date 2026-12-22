@@ -135,8 +135,8 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
   one. Four variants were added (25,000, 25,001, 25,002 and 24,900 characters) to find the unit.
 - 2026-12-22, Stage 1 — `/doctor prompt-audit` ran headless, so it needed no interactive run. The
   maintainer started an interactive CLI session on the 201-line index after the stage closed and
-  ran `/status` in it; both results are in Decisions. The desktop app was not run and is recorded
-  as unchecked.
+  ran `/status` in it, then opened a desktop app session on the same index; the results are in
+  Decisions.
 - 2026-12-22, Stage 1 — every headless run was started from a desktop app session, so each was a
   child session. Auto memory loaded in all of them.
 
@@ -163,7 +163,10 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
   An interactive CLI session on the 201-line index (2.1.354, Sonnet 5.6) also printed a warning
   under the start-up banner: "Auto-memory's MEMORY.md is over 200 lines · the end won't load · ask
   Claude to move detail to topic files". The headless runs printed none. `/status` in that
-  session listed the same warning under "System diagnostics" on its Status tab.
+  session listed the same warning under "System diagnostics" on its Status tab. A desktop app
+  session on the same index reported, when asked, that the index in its context was 201 lines,
+  one over the limit, with the last line cut off: the notice reaches Claude there too. Whether
+  the app shows the user a warning was not recorded.
 
   So Claude Code counts characters, not bytes, against a limit of 25,000 (it prints the limit as
   24.4KB), leaves a final newline out of the count, and counts lines after it strips frontmatter
