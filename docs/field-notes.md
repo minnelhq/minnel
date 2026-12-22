@@ -30,7 +30,7 @@ From v2.1.354, `/doctor prompt-audit` checks saved memories. In two runs on Opus
 
 ### The prompt audit beside the retro's sweep
 
-Observed on v2.1.354 (2026-12-22), on a project seeded with fourteen defects, in two runs of each on Opus 5.6. `/minnel:retro` proposed a change for all fourteen in both runs. `/doctor prompt-audit` raised nine in both: six of the seven in rules, and the three in a skill, a command and a subagent. It left a rule that repeats `CLAUDE.md`, because the two agree, and it treats `.claude/agent-memory/` as outside its audit. Neither raised anything on a clean rule, note or skill.
+Observed on v2.1.354 (2026-12-22), on a project seeded with fourteen defects, in two runs of each on Opus 5.6. `/minnel:retro` proposed a change for all fourteen in both runs. `/doctor prompt-audit` raised nine in both: six of the seven in rules, and the three in a skill, a command and a subagent. It left a rule that repeats `CLAUDE.md`; one run said it kept it because the two agree. It treats `.claude/agent-memory/` as outside its audit. Neither raised anything on a clean rule, note or skill.
 
 A retro run cost $0.55 and a prompt-audit run $1.76 to $2.00. The retro's text named no skills, commands or subagents then, though it read them in both runs; it names them now. Claude can't start the prompt audit: Claude Code refused the Skill tool's call to `doctor`, a command only the user can type, so the retro can't fold its findings in.
 

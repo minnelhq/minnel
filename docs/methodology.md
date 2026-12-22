@@ -115,7 +115,7 @@ A hook backs this up, so recovery doesn't depend on the model choosing to re-rea
 
 The temptation is to build a zoo. Resist it. The built-ins already cover most delegation, and every custom subagent is another `description` Claude must reason about when deciding where to route. Build a custom subagent only when you keep spawning the same worker, with the same instructions and the same tool restrictions.
 
-Don't count on the `description` to send work its way. In a trial with `test-writer` installed, Claude wrote the tests itself in every run, whatever the description said. A `CLAUDE.md` line naming the subagent had every run hand them over, at up to a fifth more a run ([field notes](field-notes.md#what-gets-work-delegated)). `/wrap` records the work a session kept that a subagent covers, and the retro proposes that line where it recurs (§8).
+Don't count on the `description` to send work its way. In a trial with the roster's `test-writer` (below) installed, Claude wrote the tests itself in every run, whatever the description said. A `CLAUDE.md` line naming the subagent had every run hand them over, at up to a fifth more a run ([field notes](field-notes.md#what-gets-work-delegated)). `/wrap` records the work a session kept that a subagent covers, and the retro proposes that line where it recurs (§8).
 
 ### Built-ins worth knowing
 
