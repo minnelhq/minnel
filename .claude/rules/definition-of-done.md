@@ -85,8 +85,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       tool input; paths inside the plugin use `${CLAUDE_PLUGIN_ROOT}` and hook commands
       `$CLAUDE_PROJECT_DIR`, each quoted (`"$CLAUDE_PROJECT_DIR"/...`) so a path with a space
       still runs. A script that takes its root from the input's `cwd`, the current directory or
-      an edited file's checkout uses it only when it shares `$CLAUDE_PROJECT_DIR`'s
-      `--git-common-dir`, and
+      an edited file's checkout uses it only when it shares the `--git-common-dir` of the folder
+      the session started in (`$CLAUDE_PROJECT_DIR` in a hook, an argument in a skill's script), and
       `guards.sh` has cases for a worktree, an unrelated repository, a project that isn't one and
       a project in a subfolder.
       Tool input, and text read from a file, is printed with `printf '%s\n'`, never `echo`.

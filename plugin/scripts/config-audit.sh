@@ -12,7 +12,8 @@
 # anything with a space are skipped. A project file's relative path counts as present if it
 # resolves against the project root, the top of its checkout or the file's own directory, or ends
 # some file in the project (add-section/SKILL.md), or, for a directory ending in "/", appears in a
-# project file's path. A user file applies to every project, so only its absolute and ~/ paths are checked.
+# project file's path. A user file applies to every project, so only its absolute and ~/ paths are
+# checked.
 # This is a heuristic: read each hit before acting on it, since a note may name an old path on
 # purpose.
 #

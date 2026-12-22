@@ -14,6 +14,8 @@ found the first three missing twice, in `plan-recovery.sh` (0.12.0) and `doctor.
 - Copy the `--git-common-dir` comparison from `config-audit.sh`, `plan-recovery.sh` or
   `doctor.sh` rather than writing a new one, with `find_sub`, which finds the project's folder in
   the checkout. The three copies of `find_sub` stay identical.
+- A script a skill runs doesn't get `CLAUDE_PROJECT_DIR`. The skill passes `${CLAUDE_PROJECT_DIR}`,
+  which Claude Code fills into its text, as an argument, and the script's cases unset the variable.
 - Check each mutation fails at least one case with `plugin/scripts/tests/mutate.sh`: removing the
   switch must fail the worktree case, and making it unconditional must fail the
   unrelated-repository and not-a-repo cases.

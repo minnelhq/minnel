@@ -106,7 +106,7 @@ Suggested model: Sonnet 5.6 for the docs, Opus 5.6 for the live run (a judgement
   (ignored, and used when it isn't a folder), `TOP_P`'s fallback, `.claude/CLAUDE.md` in the
   headings, a `paths:` line above the project, and again the switch (both ways), the start folder
   and the main checkout's subfolder. `config-audit.sh`, 6: `--start` (ignored, and used when it
-  isn't a folder), its shift with no value, the path from the top, and again the switch (both
+  isn't a folder), its second `shift` dropped, the path from the top, and again the switch (both
   ways). No mutant: the audit's `${CHECKOUT:-$ROOT}`, which outside git only stops a path being
   tried from `/`.
 - 2026-12-22, Stage 2 — checks on this commit's tree: `guards.sh` 489 ok and `commit-msg.sh` 55 ok
@@ -117,6 +117,21 @@ Suggested model: Sonnet 5.6 for the docs, Opus 5.6 for the live run (a judgement
   `app/`: `/minnel:doctor` after `cd src` and after entering a worktree, and the retro's audit. Each
   passed `app/` to its script and reported on that project, in the worktree's copy after entering
   one. The doctor ran on its own `allowed-tools` rule, with no other permission to run the script.
+- 2026-12-22, Stage 2 — re-run on f7da678..7d1d002, thorough: a second `/code-review high`, then the
+  reviewer at `high`, 3 min 40 s and 95,450 tokens. No Critical finding, three Warnings and three
+  Suggestions, all taken in this commit. Cases for the argument winning over `CLAUDE_PROJECT_DIR`,
+  for `--start` with nothing after it, and for a path from the top with the shell in another
+  repository. This list's record of the `shift` mutant now names the edit that was run. The sandbox
+  note in `docs/plugin.md` covers any subfolder, not only one in a worktree. The two rules files say
+  that a skill's script gets the start folder as an argument. One comment line is reflowed. No
+  further re-run is due; each fix was checked against its finding.
+- 2026-12-22, Stage 2 — mutants for that commit, 5 run, all caught: the variable winning over the
+  argument (each script), and in `config-audit.sh` the second `shift` unguarded, `shift 2`, and the
+  path tried from the shell's checkout. The two `shift` ones ran with `sh` as dash: macOS's own `sh`
+  carries on after a failed `shift`, so they are caught only where `sh` is dash, as in CI.
+- 2026-12-22, Stage 2 — checks on this commit's tree: `guards.sh` 493 ok and `commit-msg.sh` 55 ok
+  under each of awk, mawk and gawk, no failures or skips; both validations and the strict build
+  pass; the scripts still print what `main`'s do here.
 
 ## Decisions
 - 2026-12-22 — a marker file decides the folder, not the folder Claude started in — because a

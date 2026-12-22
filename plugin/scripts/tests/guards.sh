@@ -481,16 +481,25 @@ audit app . "$r/none" "$r/app" 'a start folder that is gone falls back to the cu
 bare=$(unset CLAUDE_PROJECT_DIR; cd "$r/app/src" && HOME="$sb_dir/home" sh "$scripts/config-audit.sh" 2>&1)
 case "$bare" in *'docs/gone-app.md'*) echo "ok   config-audit.sh  subfolder: with no argument, the current folder" ;;
   *) echo "FAIL config-audit.sh  subfolder: with no argument, the current folder: got '$bare'"; fail=1 ;; esac
+over=$(cd "$r" && CLAUDE_PROJECT_DIR="$r" HOME="$sb_dir/home" sh "$scripts/config-audit.sh" --start "$r/app" 2>&1)
+case "$over" in *'docs/gone-app.md'*) echo "ok   config-audit.sh  subfolder: --start wins over CLAUDE_PROJECT_DIR" ;;
+  *) echo "FAIL config-audit.sh  subfolder: --start wins over CLAUDE_PROJECT_DIR: got '$over'"; fail=1 ;; esac
+# Shifting past the last argument ends dash, but not every sh.
+lone=$(unset CLAUDE_PROJECT_DIR; cd "$r/app/src" && HOME="$sb_dir/home" sh "$scripts/config-audit.sh" --start 2>&1); lone_rc=$?
+case "$lone_rc:$lone" in 0:*'docs/gone-app.md'*) echo "ok   config-audit.sh  subfolder: --start with nothing after it, the current folder" ;;
+  *) echo "FAIL config-audit.sh  subfolder: --start with nothing after it, the current folder: got rc $lone_rc '$lone'"; fail=1 ;; esac
 mkdir "$sb_dir/mem"; printf 'x\n' > "$sb_dir/mem/MEMORY.md"
 mem=$(unset CLAUDE_PROJECT_DIR; cd "$r" && HOME="$sb_dir/home" sh "$scripts/config-audit.sh" --start "$r/app" "$sb_dir/mem" 2>&1)
 case "$mem" in *"$sb_dir/mem/MEMORY.md"*'docs/gone-app.md'*) echo "ok   config-audit.sh  subfolder: the auto-memory folder after --start" ;;
   *) echo "FAIL config-audit.sh  subfolder: the auto-memory folder after --start: got '$mem'"; fail=1 ;; esac
 # A path written from the repository's top is there; one in neither place is gone.
 mkdir -p "$r/lib"; : > "$r/lib/a.js"; printf 'See `lib/a.js`, `lib/b.js`\n' > "$r/app/.claude/rules/paths.md"
-top=$(unset CLAUDE_PROJECT_DIR; cd "$r/app" && HOME="$sb_dir/home" sh "$scripts/config-audit.sh" --start "$r/app" 2>&1)
-case "$top" in *'paths.md:1: lib/a.js'*) echo "FAIL config-audit.sh  subfolder: a path from the repository's top is there: got '$top'"; fail=1 ;;
-  *'paths.md:1: lib/b.js'*) echo "ok   config-audit.sh  subfolder: a path from the repository's top is there" ;;
-  *) echo "FAIL config-audit.sh  subfolder: a missing path is still listed: got '$top'"; fail=1 ;; esac
+for d in "$r/app" "$sb_dir/unrel"; do
+  top=$(unset CLAUDE_PROJECT_DIR; cd "$d" && HOME="$sb_dir/home" sh "$scripts/config-audit.sh" --start "$r/app" 2>&1)
+  case "$top" in *'paths.md:1: lib/a.js'*) echo "FAIL config-audit.sh  subfolder: a path from the repository's top is there, from ${d##*/}: got '$top'"; fail=1 ;;
+    *'paths.md:1: lib/b.js'*) echo "ok   config-audit.sh  subfolder: a path from the repository's top is there, from ${d##*/}" ;;
+    *) echo "FAIL config-audit.sh  subfolder: a missing path is still listed, from ${d##*/}: got '$top'"; fail=1 ;; esac
+done
 grep -qF 'config-audit.sh --start "${CLAUDE_PROJECT_DIR}"`' ../skills/retro/SKILL.md && echo "ok   config-audit.sh  the retro passes the start folder" ||
   { echo "FAIL config-audit.sh  the retro passes the start folder"; fail=1; }
 fi
@@ -518,6 +527,9 @@ subdoc "OK    project folder: app/, in the repository at $sb_dir/wt" "$r/app" "$
 subdoc "OK    project folder: app/, in the repository at $r" "$r/app" "$sb_dir/unrel" 'a cwd in another repository keeps the project'
 subdoc 'OK    project folder: app/,' "$r/app" "$r" 'after a cd to the top, still the project'
 subdoc 'OK    project folder: app/,' - "$r/app/src" 'with no argument, the current folder'
+over=$(cd "$r" && HOME="$sb_dir/home" PATH="$sb_dir/bin:$PATH" MINNEL_LATEST_VERSION=0.12.0 CLAUDE_PROJECT_DIR="$r" sh "$scripts/doctor.sh" "$r/app" 2>&1)
+case "$over" in *'OK    project folder: app/,'*) echo "ok   doctor.sh  subfolder: the argument wins over CLAUDE_PROJECT_DIR" ;;
+  *) echo "FAIL doctor.sh  subfolder: the argument wins over CLAUDE_PROJECT_DIR: got '$over'"; fail=1 ;; esac
 subdoc 'OK    project folder: app/,' '' "$r/app" 'an empty start folder falls back to the current one'
 subdoc 'OK    project folder: app/,' "$r/none" "$r/app" 'a start folder that is gone falls back to the current one'
 subdoc 'OK    Definition of Done: .claude/rules/definition-of-done.md' "$r/dod" "$r/dod" 'the Definition of Done in the project'
