@@ -1,6 +1,6 @@
 # Field notes
 
-*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-21.*
+*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-22.*
 
 The [methodology](methodology.md) states the practice. These notes hold the detail that changes with Claude Code's version, and the step-by-step procedures the methodology points to. Claude Code moves quickly, so check a note against your installed version (`claude --version`) and the [Claude Code docs](https://code.claude.com/docs/en/overview) before relying on it.
 
@@ -15,6 +15,18 @@ Observed on v2.1.273 (2026-11-23). A user rule in `~/.claude/rules/` with `paths
 ### Tool Search
 
 Recorded 2026-06-20, updated 2026-12-21, from the [MCP docs](https://code.claude.com/docs/en/mcp). Tool Search is on by default: it defers each MCP server's full schemas and loads only tool names until Claude reaches for one. Tune it with `ENABLE_TOOL_SEARCH`. `auto:N` defers only once the combined tool definitions across all servers would exceed N% of the window, and `false` turns deferral off. To load one server eagerly again, set `alwaysLoad: true` on it in `.mcp.json`. Deferral works on Opus 4, Sonnet 4, Haiku 4.5 and later models (on Google Cloud's Agent Platform, from Opus 4.5 and Sonnet 4.5). Earlier models load everything, as do Microsoft Foundry deployments hosted on Azure.
+
+### Auto memory's limit and Claude Code's own checks
+
+Observed on v2.1.354 (2026-12-22), on a memory folder seeded with defects. Claude Code counts an auto-memory `MEMORY.md` against 200 lines or 25,000 characters; its docs say 25KB. It counts characters as JavaScript does, not bytes: an em-dash is one and an emoji is two.
+
+It drops three things before it counts. Frontmatter goes: a `---` first line, up to the first `---` after it, even one inside a line. An index that opens with a `---` rule therefore loses everything down to the next `---`, with no warning. Each closed HTML comment that starts a line outside a code fence goes, with the empty lines after it. A comment indented up to three spaces goes too, unless it continues a paragraph or is indented as far as the text of the list item above it; a comment inside a line is counted. Blank lines at either end go, with the spaces before the first line and after the last.
+
+The retro's `config-audit.sh` follows these rules. It tracks only fences, list items and paragraphs that start at the margin, and gave Claude Code's count on 69 of the 77 indexes tried. Seven of the others were one line out: a comment in an HTML block, after a rule, in a fence of four backticks, and four like them. The eighth had CRLF line endings, where the script counts the frontmatter and flagged an index that loaded whole.
+
+Past the limit, Claude Code loads only the part within it and puts a warning in Claude's context in every session. The CLI also prints one under the start-up banner and lists it in `/status`. A headless run printed none, and the desktop app (19.39161.7) showed none.
+
+From v2.1.354, `/doctor prompt-audit` checks saved memories. In two runs on Opus 5.6 it raised the two notes that read as instructions: one contradicted `CLAUDE.md` and one named a flag the code doesn't have. It set aside a 6 KB note, a note naming a path that didn't exist and two notes stating one fact, as saved facts outside its audit. `/minnel:retro` proposed a change for all five in both of its runs, so its audit of auto memory stays. A prompt-audit run cost about $1.30 and a retro run $0.43, though the prompt audit also read skills, commands and subagents.
 
 ### Agent memory in a worktree
 

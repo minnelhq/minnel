@@ -23,8 +23,10 @@
 # with one line, so a wrong argument (/, ~/, the projects/ folder above it) isn't walked whole.
 # Its Markdown files, none under a .git/ in it, join the line counts and the 5 KB check, and
 # their paths are checked as a project file's.
-# Its MEMORY.md is flagged when it passes what loads at session start: 200 lines or 25 KB (taken
-# as 25,000 bytes, since the docs don't say 1,000 or 1,024).
+# Its MEMORY.md is flagged when the part Claude Code measures passes what loads at session start:
+# 200 lines or 25,000 characters. The docs say 25KB; Claude Code 2.1.354 warned past 25,000
+# characters, not bytes, counting an emoji as two, and measured the file as the loads function
+# below reads it.
 #
 # --start FOLDER, before that argument, gives the folder the session started in. The retro passes
 # it, since Claude Code fills ${CLAUDE_PROJECT_DIR} into a skill's text but doesn't set it for a
@@ -152,13 +154,89 @@ echo "Memory notes over 5 KB:"
 big=$(big_notes)
 if [ -n "$big" ]; then printf '%s\n' "$big"; else echo "  none"; fi
 
-# Auto memory loads only the first 200 lines or 25 KB of its MEMORY.md at session start.
+# loads FILE: prints an auto-memory index as Claude Code counts it against its limits, as 2.1.354
+# did in trials, with no newline after the last line.
+# - Frontmatter goes: a "---" first line, up to the first "---" after it, wherever on a line that
+#   is. Text after that "---" stays; frontmatter that is never closed stays whole.
+# - Each HTML comment that starts a line goes, with the empty lines after it, when it is closed
+#   and outside a code fence. Text after its "-->" stays as a line, less any further comments in
+#   it. A comment inside a line stays.
+# - A comment indented one to three spaces goes too, unless it continues a paragraph (the line
+#   before it is text outside a list) or sits as far in as the text of the list item above it.
+# - Blank lines at either end go, with the spaces before the first line and after the last.
+# A fence is a line that starts with ``` or ~~~, up to the next line that starts the same way.
+# It tracks only fences, list items and paragraphs that start at the margin, so other Markdown can
+# shift the count by a comment's lines. Claude Code differed on an HTML block, a rule, a fence of
+# four backticks or with text after an inner marker, a line that opens with a ``` code span, a
+# "#tag" line, and a line of text straight after a list item. Not handled either: an indented
+# fence or list, a list item whose text starts more than one space after its marker, and CRLF
+# line endings, where frontmatter is counted too.
+loads() {
+  awk '
+    { line[NR] = $0 }
+    END {
+      i = 1
+      if (line[1] ~ /^---[ \t]*$/)
+        for (j = 2; j <= NR; j++) {
+          k = index(line[j], "---")
+          if (k) { line[j] = substr(line[j], k + 3); i = j; break }
+        }
+      # item: how far in the text of the list item above starts, 0 outside a list.
+      # text: outside a list, whether the line before is paragraph text.
+      for (; i <= NR; i++) {
+        s = line[i]
+        if (fence != "") {
+          if (substr(s, 1, 3) == fence) fence = ""
+          out[++n] = s; continue
+        }
+        if (s ~ /^```/ || s ~ /^~~~/) {
+          fence = substr(s, 1, 3); item = 0; text = 0
+          out[++n] = s; continue
+        }
+        c = s; sub(/^ ? ? ?/, "", c); ind = length(s) - length(c)
+        if (substr(c, 1, 4) == "<!--" && (!ind || (item ? ind < item : !text))) {
+          t = substr(c, 5)
+          last = (c ~ /^<!---?>/) ? i : NR  # "<!-->" and "<!--->" close on their own line or never
+          for (j = i; j <= last; j++) {
+            if (j > i) t = line[j]
+            k = index(t, "-->")
+            if (k) break
+          }
+          if (k) {                      # closed on line j: skip to it, keeping what follows "-->"
+            i = j; item = 0; text = 0; tail = substr(t, k + 3)
+            while ((a = index(tail, "<!--")) && (b = index(substr(tail, a + 4), "-->")))
+              tail = substr(tail, 1, a - 1) substr(tail, a + b + 6)
+            if (tail ~ /[^ \t]/) out[++n] = tail
+            else while (i < NR && line[i + 1] == "") i++
+            continue
+          }
+        }
+        if (s ~ /^[-*+] /) item = 2
+        else if (s ~ /^[0-9]+[.)] /) item = index(s, " ")
+        else if (s ~ /^[^ \t]/) { item = 0; text = (s !~ /^#/) }
+        else text = (s ~ /[^ \t]/)
+        out[++n] = s
+      }
+      a = 1
+      while (a <= n && out[a] !~ /[^ \t]/) a++
+      while (n >= a && out[n] !~ /[^ \t]/) n--
+      sub(/^[ \t]+/, "", out[a]); sub(/[ \t]+$/, "", out[n])
+      for (i = a; i <= n; i++) printf "%s%s", out[i], (i < n ? "\n" : "")
+    }' "$1"
+}
+
+# Auto memory loads only the first 200 lines or 25,000 characters of its MEMORY.md at session
+# start. Claude Code counts a character as JavaScript does: one for each byte that does not
+# continue a UTF-8 character, and one more for each character of four bytes (an emoji).
 if [ -n "$MEM_DIR" ]; then
-  echo "Auto-memory index past what loads (200 lines or 25 KB):"
+  echo "Auto-memory index past what loads (200 lines or 25,000 characters):"
   idx="$MEM_DIR/MEMORY.md"
-  lines=$(awk 'END { print NR }' "$idx"); bytes=$(wc -c < "$idx" | tr -d ' ')
-  if [ "$lines" -gt 200 ] || [ "$bytes" -gt 25000 ]; then
-    printf '  %s  (%s lines, %s bytes)\n' "$(show "$idx")" "$lines" "$bytes"
+  lines=$(loads "$idx" | awk 'END { print NR }')
+  chars=$(loads "$idx" | LC_ALL=C tr -d '\200-\277' | wc -c | tr -d ' ')
+  wide=$(loads "$idx" | LC_ALL=C tr -cd '\360-\367' | wc -c | tr -d ' ')
+  chars=$((chars + wide))
+  if [ "$lines" -gt 200 ] || [ "$chars" -gt 25000 ]; then
+    printf '  %s  (%s lines, %s characters)\n' "$(show "$idx")" "$lines" "$chars"
   else echo "  none"; fi
 elif [ -n "$MEM_ARG" ]; then
   printf 'No auto-memory folder with a MEMORY.md, skipped: %s\n' "$(show "$MEM_ARG")"

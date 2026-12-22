@@ -1,6 +1,6 @@
 ---
 name: feedback-config-audit-review
-description: Probes for config-audit.sh, the retro's read-only audit — path-check mutants, the 5 KB memory-note size check, and how to run it under dash
+description: Probes for config-audit.sh, the retro's read-only audit — path-check mutants, the 5 KB note-size check and the auto-memory folder argument
 metadata:
   type: feedback
 ---
@@ -32,9 +32,9 @@ Split from [[feedback-plugin-scripts-review]] on 2026-12-12, when that note pass
   mutants left out three that survived: `find -L` → `find` on the folder (no fixture passes a
   symlinked folder, and BSD find doesn't descend a symlink named on its command line), `-name
   '*.md'` dropped (no non-Markdown file in the fixture), and the slash loop's `!= /` guard (no
-  case passes `/`, which `find -L /` then walks whole). `wc -l` misses an unterminated last line,
-  so an index of exactly 201 lines without a final newline isn't flagged. Ask for a fixture with
-  a symlink, a non-matching file and a degenerate argument whenever a `find` gains a new root.
+  case passes `/`, which `find -L /` then walks whole). Ask for a fixture with a symlink, a
+  non-matching file and a degenerate argument whenever a `find` gains a new root.
+- **Index measure, `loads`.** See [[feedback-index-measure-review]].
 
 **Why:** the audit is a heuristic over arbitrary paths, and its defects showed only under
 mutation or an odd root, never by reading.

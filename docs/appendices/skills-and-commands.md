@@ -97,13 +97,16 @@ the plugin's `scripts/config-audit.sh`, which lists each configuration and memor
 each memory note over 5 KB and every path they name that no longer exists. It writes nothing and
 runs only when the retro asks, so it costs no context in other sessions. Given the folder of Claude
 Code's auto memory, which the retro passes when Claude's context names one, it audits that folder's
-notes too when it holds a `MEMORY.md`, and flags its `MEMORY.md` once it passes the 200 lines or 25
-KB that load at session start. Without the plugin, copy `plugin/scripts/config-audit.sh` from this
+notes too when it holds a `MEMORY.md`, and flags its `MEMORY.md` once what Claude Code measures
+of it passes the 200 lines or 25,000 characters that load at session start. The script follows
+the counting rules in the
+[field notes](../field-notes.md#auto-memorys-limit-and-claude-codes-own-checks), which also say
+where it can still differ. Without the plugin, copy `plugin/scripts/config-audit.sh` from this
 repository to `.claude/scripts/config-audit.sh`, keep it executable, and replace
 `${CLAUDE_PLUGIN_ROOT}` with `${CLAUDE_PROJECT_DIR}/.claude` in both places below. Claude Code's
 `/doctor prompt-audit` (v2.1.283 or later) audits `CLAUDE.md`, rules, skills and commands without
-the retro; the retro's sweep adds agent memory, auto memory and what the finished plan made
-obsolete.
+the retro, and from v2.1.354 the saved memories that read as instructions. The retro's sweep adds
+agent memory, the rest of auto memory and what the finished plan made obsolete.
 
 `.claude/commands/retro.md`
 
@@ -157,8 +160,8 @@ Then prune. Run
 more argument, the folder your context names for Claude Code's auto memory in this
 project. If your context names none, say so in one line and leave it out. Start from its
 output: each file's line count, each memory note over 5 KB, an auto-memory `MEMORY.md`
-past the 200 lines or 25 KB that load at session start, and the paths they name that no
-longer exist. Read the files it lists (`CLAUDE.md`, `.claude/rules/`,
+past the 200 lines or 25,000 characters that load at session start, and the paths they
+name that no longer exist. Read the files it lists (`CLAUDE.md`, `.claude/rules/`,
 `.claude/agent-memory/`, the auto-memory folder and my `~/.claude/` rules, among others)
 and list each entry that:
 

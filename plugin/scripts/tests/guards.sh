@@ -331,7 +331,8 @@ audit has   '     3  .claude/rules/no-final-newline.md'        'counts a last li
 audit lacks 'projects/'                                         'no argument: no auto-memory folder'
 audit lacks 'Auto-memory'                                       'no argument: no auto-memory lines'
 
-# config-audit.sh with an auto-memory folder: p is over 200 lines, q over 25 KB, e at both limits.
+# config-audit.sh with an auto-memory folder: p is over 200 lines, q over 25,000 characters, e at
+# both limits.
 am="$audit_dir/home/.claude/projects"
 mkdir -p "$am/p/memory/.git" "$am/q" "$am/e"
 awk 'BEGIN { for (i = 0; i < 201; i++) print "- [n](n.md) — a line" }' > "$am/p/memory/MEMORY.md"
@@ -359,7 +360,7 @@ mem has   "$p_out" 'KB  ~/.claude/projects/p/memory/am-big.md'       'flags an a
 mem has   "$p_out" '  ~/.claude/projects/p/memory/MEMORY.md  (201 lines,' 'flags an index over 200 lines'
 mem has   "$p_out" '.claude/agents/old.md'                           'still audits the project with a folder'
 q_out=$(mem_run "$am/q")
-mem has   "$q_out" '  ~/.claude/projects/q/MEMORY.md  (150 lines, 30000 bytes)' 'flags an index over 25 KB'
+mem has   "$q_out" '  ~/.claude/projects/q/MEMORY.md  (150 lines, 29999 characters)' 'flags an index over 25,000 characters'
 mem lacks "$q_out" 'KB  ~/.claude/projects/q/MEMORY.md'              'skips the auto-memory index in the 5 KB check'
 mkdir -p "$am/u" && awk 'BEGIN { for (i = 1; i <= 201; i++) printf "%s%s", (i > 1 ? "\n" : ""), "- a line" }' > "$am/u/MEMORY.md"
 mem has   "$(mem_run "$am/u")" '  ~/.claude/projects/u/MEMORY.md  (201 lines,' 'counts an index'"'"'s unterminated last line'
@@ -372,10 +373,138 @@ mem has   "$(mem_run "$am/link")" '~/.claude/projects/link/am-note.md' 'follows 
 printf '%s\n' 'Gone: `docs/txt-gone.md`' > "$am/p/memory/x.txt"
 txt_out=$(mem_run "$am/p/memory")
 mem lacks "$txt_out" 'x.txt'                                         'lists only Markdown files'
-mem has   "$(mem_run "$am/e")" 'Auto-memory index past what loads (200 lines or 25 KB):
-  none'                                                                'an index at 200 lines and 25,000 bytes is not over'
+mem has   "$(mem_run "$am/e")" 'Auto-memory index past what loads (200 lines or 25,000 characters):
+  none'                                                                'an index at 200 lines and under 25,000 characters is not over'
 mem has   "$(mem_run "$am/q/")" '  ~/.claude/projects/q/MEMORY.md  (150' 'a trailing slash on the folder'
 mem has   "$(mem_run '~/.claude/projects/e')" '~/.claude/projects/e/MEMORY.md' 'a quoted ~/ folder'
+
+# What Claude Code measures: characters as JavaScript counts them, after it drops frontmatter,
+# each HTML comment that starts a block, and blank lines at either end. idx NAME writes stdin to
+# that folder's MEMORY.md; over and whole run the audit on it. rows N [TEXT] prints N lines, list
+# items unless TEXT says otherwise. zeros prints 124 lines of 200 characters: 24,924 with their
+# newlines, so a last line of 76 makes 25,000.
+idx() { mkdir -p "$am/$1" && cat > "$am/$1/MEMORY.md"; }
+rows() { awk -v n="$1" -v s="${2:-- a line}" 'BEGIN { for (i = 1; i <= n; i++) print s }'; }
+zeros() { awk 'BEGIN { for (i = 0; i < 124; i++) printf "%0200d\n", 0 }'; }
+over()  { mem has "$(mem_run "$am/$1")" "  ~/.claude/projects/$1/MEMORY.md  ($2" "$3"; }
+whole() { mem has "$(mem_run "$am/$1")" 'characters):
+  none' "$2"; }
+awk 'BEGIN { for (i = 0; i < 100; i++) { for (j = 0; j < 120; j++) printf "—"; print "" } }' | idx mb
+whole mb 'counts characters, not bytes: 36,100 bytes of 12,100 characters'
+awk 'BEGIN { for (i = 0; i < 125; i++) { for (j = 0; j < (i < 124 ? 200 : 77); j++) printf "—"; print "" } }' | idx mbover
+over mbover '125 lines, 25001 characters)' 'counts a three-byte character once'
+{ zeros; printf '%076d\n' 0; } | idx c25001
+whole c25001 'a final newline is not counted: 25,001 characters with it'
+{ zeros; printf '%077d\n' 0; } | idx c25002
+over c25002 '125 lines, 25001 characters)' 'flags an index one character over'
+{ zeros; printf '%075d\360\237\230\200\n' 0; } | idx emoji
+over emoji '125 lines, 25001 characters)' 'counts an emoji as two characters'
+{ printf '  \t  '; zeros; printf '%076d  \t  \n' 0; } | idx edge
+whole edge 'spaces and tabs before the first line and after the last are not counted'
+{ printf '%s\n' '' '  ' '	'; rows 200; printf '%s\n' '   ' '' '	'; } | idx ends
+whole ends 'blank lines at either end are not counted'
+{ printf '%s\n' '---'; printf 'description: \360\237\230\200\n---\n'; zeros; printf '%076d\n' 0; } | idx fmemoji
+whole fmemoji 'an emoji in frontmatter is not counted'
+
+{ printf '%s\n' '---' 'name: index' '---'; rows 200; } | idx fm
+whole fm 'frontmatter is not counted: 203 lines, 200 after it'
+{ printf '%s\n' '---' "description: $(awk 'BEGIN { printf "%0300d", 0 }')" '---'; zeros; } | idx fmchars
+whole fmchars 'frontmatter is dropped before the characters are counted'
+{ printf '%s\n' '--- 	' 'name: index' '---'; rows 200; } | idx fmsp
+whole fmsp 'frontmatter may open with a space and a tab after its ---'
+{ printf '%s\n' '---'; rows 201; printf '%s\n' '---'; } | idx fmlast
+whole fmlast 'frontmatter may close on the last line'
+{ printf '%s\n' '---' '---'; rows 200; } | idx fmempty
+whole fmempty 'empty frontmatter is not counted'
+{ printf '%s\n' '----'; rows 100; printf '%s\n' '---'; rows 100; } | idx fmfour
+over fmfour '202 lines,' 'a first line of four dashes opens no frontmatter'
+{ printf '%s\n' '---' 'name: a---b' 'more: 1' '---'; rows 198; } | idx fmmid
+over fmmid '201 lines,' 'frontmatter ends at the first --- after its first line, even inside a line'
+{ rows 50; printf '%s\n' '---' 'name: not frontmatter' 'a: 1' '---'; rows 150; } | idx rule
+over rule '204 lines,' 'a --- pair below the first line is not frontmatter'
+{ printf '%s\n' '---' 'name: never closed'; rows 199; } | idx fmopen
+over fmopen '201 lines,' 'frontmatter that is never closed is counted'
+
+{ rows 50; printf '%s\n' '<!--' 'note 1' 'note 2' '-->' '<!-- a note -->' '<!-- another -->'; rows 150; } | idx com
+whole com 'comments that start a line are not counted: 206 lines, 200 after them'
+{ rows 100; printf '%s\n' '<!-- note -->' '' '' ''; rows 100; } | idx comblank
+whole comblank 'empty lines after a dropped comment are not counted'
+{ rows 100; printf '%s\n' '<!-- note -->' '  '; rows 100; } | idx comspace
+over comspace '201 lines,' 'a line of spaces after a dropped comment is counted'
+{ printf '%s\n' '<!-- one --> <!-- two -->'; rows 200; } | idx comcom
+whole comcom 'two comments on one line are not counted'
+awk 'BEGIN { for (i = 0; i < 100; i++) printf "- a line <!-- %0250d -->\n", 0 }' | idx inline
+over inline '100 lines, 26899 characters)' 'a comment inside a line is counted'
+{ rows 100; printf '%s\n' '<!--'; rows 100; } | idx comopen
+over comopen '201 lines,' 'a comment that is never closed is counted'
+{ rows 198; printf '%s\n' '<!-- one --> kept' '<!-- two --> kept' '<!--' 'three' '--> kept'; } | idx tail
+over tail '201 lines,' 'text after a comment stays as a line'
+{ printf '%s\n' '<!-- closed -->'; rows 100; printf '%s\n' '<!--'; rows 100; } | idx comtwo
+over comtwo '201 lines,' 'a closed comment before one that is never closed'
+{ printf '%s\n' '<!-->'; rows 200; } | idx comodd
+over comodd '201 lines,' 'a <!--> line is counted'
+{ printf '%s\n' '<!-->'; rows 100; printf '%s\n' '- a line <!-- inline -->'; rows 99; } | idx comodd2
+over comodd2 '201 lines,' 'a <!--> line does not run on to a later -->'
+{ printf '%s\n' '<!--->'; rows 100; printf '%s\n' '- a line <!-- inline -->'; rows 99; } | idx comodd3
+over comodd3 '201 lines,' 'a <!---> line does not run on to a later -->'
+{ printf '%s\n' '<!--> text -->'; rows 200; } | idx comodd4
+whole comodd4 'a <!--> line closed by a --> of its own is not counted'
+{ printf '%s\n' '<!-- a --> <!-- b --> <!-- c -->'; rows 200; } | idx comthree
+whole comthree 'three comments on one line are not counted'
+{ printf '%s\n' '<!-- a --> keep <!-- b -->'; rows 200; } | idx comkeep
+over comkeep '201 lines,' 'text between two comments stays as a line'
+{ rows 200; printf '%s\n' '<!-- note -->'; } | idx comlast
+whole comlast 'a comment on the last line is not counted'
+
+{ rows 50; printf '%s\n' '```' '<!--' 'note 1' 'note 2' '-->' '```'; rows 146; } | idx fence
+over fence '202 lines,' 'a comment in a code fence is counted'
+{ rows 50; printf '%s\n' '```' 'code' '```' '<!-- note -->'; rows 147; } | idx fenceend
+whole fenceend 'a comment after a fence closes is not counted'
+{ rows 100; printf '%s\n' '```' 'code' '```' '  <!-- note -->'; rows 97; } | idx fenceitem
+whole fenceitem 'a fence ends the list item'
+{ printf '%s\n' 'plain text' '```' 'code' '```' '  <!-- note -->'; rows 196; } | idx fencetext
+whole fencetext 'a fence ends the paragraph'
+{ rows 50; printf '%s\n' '~~~' '<!--' 'note' '-->' '~~~'; rows 146; } | idx tilde
+over tilde '201 lines,' 'a comment in a ~~~ fence is counted'
+{ rows 50; printf '%s\n' '~~~' '```' '<!--' 'note' '-->' '~~~'; rows 145; } | idx tildetick
+over tildetick '201 lines,' 'a ``` line does not close a ~~~ fence'
+{ rows 100; printf '%s\n' 'text with ``` inside' '<!-- note -->'; rows 99; } | idx tickmid
+whole tickmid 'a ``` inside a line opens no fence'
+
+{ printf '%s\n' '  <!-- note -->'; rows 200; } | idx indtop
+whole indtop 'an indented comment that starts the file is not counted'
+{ rows 100; printf '%s\n' ' <!-- note -->'; rows 100; } | idx ind1
+whole ind1 'a comment indented less than its list item'"'"'s text is not counted'
+{ rows 100 '* a line'; printf '%s\n' ' <!-- note -->'; rows 100 '+ a line'; } | idx indstar
+whole indstar 'a * marker starts a list item'
+{ rows 100 '+ a line'; printf '%s\n' ' <!-- note -->'; rows 100; } | idx indplus
+whole indplus 'a + marker starts a list item'
+{ rows 198; printf '%s\n' '  <!-- one -->' '  <!-- two -->' '  <!-- three -->'; } | idx indent
+over indent '201 lines,' 'a comment indented as far as its list item'"'"'s text is counted'
+{ rows 100; printf '%s\n' '' '  <!-- note -->'; rows 100; } | idx indblank
+over indblank '202 lines,' 'a blank line does not end the list item'
+{ rows 100 '1. a line'; printf '%s\n' '  <!-- note -->'; rows 100 '1. a line'; } | idx indord2
+whole indord2 'a numbered item'"'"'s text starts three columns in: two spaces is less'
+{ rows 100 '1. a line'; printf '%s\n' '   <!-- note -->'; rows 100 '1. a line'; } | idx indord3
+over indord3 '201 lines,' 'a numbered item'"'"'s text starts three columns in: three spaces is counted'
+{ rows 100 '10. a line'; printf '%s\n' '   <!-- note -->'; rows 100 '10. a line'; } | idx indten
+whole indten 'a two-digit item'"'"'s text starts four columns in: three spaces is less'
+{ rows 100 '1) a line'; printf '%s\n' '  <!-- note -->'; rows 100 '1) a line'; } | idx indparen
+whole indparen 'a 1) marker starts a numbered item'
+{ rows 100; printf '%s\n' ' <!-- one -->' '  <!-- two -->'; rows 100; } | idx indtwo
+whole indtwo 'a dropped comment ends the list item'
+{ rows 100; printf '%s\n' '# Heading' '  <!-- note -->'; rows 99; } | idx indhead
+whole indhead 'a heading ends the list item and is not paragraph text'
+{ rows 100; printf '%s\n' 'plain text' '  <!-- note -->'; rows 99; } | idx indpara
+over indpara '201 lines,' 'an indented comment after a line of text continues the paragraph'
+{ printf '%s\n' '# Heading' '' '  <!-- note -->'; rows 198; } | idx indgap
+whole indgap 'an indented comment after a blank line outside a list is not counted'
+{ printf '%s\n' '# Heading' '' '  indented text' '  <!-- note -->'; rows 197; } | idx indtext
+over indtext '201 lines,' 'an indented comment after indented text continues the paragraph'
+{ printf '%s\n' '# Heading' '' '    <!-- note -->'; rows 198; } | idx ind4
+over ind4 '201 lines,' 'a comment indented four spaces is counted'
+{ printf '%s\n' 'plain text' '<!-- one -->' '  <!-- two -->'; rows 199; } | idx indafter
+whole indafter 'a dropped comment ends the paragraph'
 mem has   "$(mem_run "$am/none")" 'No auto-memory folder with a MEMORY.md, skipped: ~/.claude/projects/none' 'names a folder that is not there'
 none_out=$(mem_run "$am/none"); none_rc=$?
 mem lacks "$none_out" 'Auto-memory index'                            'no index check without a folder'

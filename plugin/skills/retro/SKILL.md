@@ -48,8 +48,8 @@ Then prune. Run
 more argument, the folder your context names for Claude Code's auto memory in this
 project. If your context names none, say so in one line and leave it out. Start from its
 output: each file's line count, each memory note over 5 KB, an auto-memory `MEMORY.md`
-past the 200 lines or 25 KB that load at session start, and the paths they name that no
-longer exist. Read the files it lists (`CLAUDE.md`, `.claude/rules/`,
+past the 200 lines or 25,000 characters that load at session start, and the paths they
+name that no longer exist. Read the files it lists (`CLAUDE.md`, `.claude/rules/`,
 `.claude/agent-memory/`, the auto-memory folder and my `~/.claude/` rules, among others)
 and list each entry that:
 
