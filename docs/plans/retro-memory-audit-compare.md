@@ -1,6 +1,6 @@
 # Plan: Compare the retro's auto-memory audit with Claude Code's own checks   (approved 2026-12-22)
 
-**Status:** in progress — Stage 1 of 4
+**Status:** in progress — Stage 2 of 4
 
 ## Goal
 Decide, for each auto-memory check `/minnel:retro` makes, whether to drop it, change it or keep
@@ -59,35 +59,35 @@ in Stage 3 has tests, mutants and three doc copies to keep in step.
 
 ---
 
-## Stage 1 — Run both on one fixture   [current]
+## Stage 1 — Run both on one fixture   [done 2026-12-22]
 Nothing in the repository or a real memory folder changes; the fixture lives in a scratch folder.
 
-- [ ] Build a scratch git repository with a short `CLAUDE.md`, and a memory folder for it holding
+- [x] Build a scratch git repository with a short `CLAUDE.md`, and a memory folder for it holding
       one seeded defect each: a note of about 6 KB; a note naming a path that doesn't exist; two
       notes stating the same fact; a note that contradicts the fixture's `CLAUDE.md`; a note
       naming a flag that doesn't exist; and a clean note as the control.
-- [ ] Four `MEMORY.md` variants, swapped in one at a time: 201 short lines; 25,300 bytes under
+- [x] Four `MEMORY.md` variants, swapped in one at a time: 201 short lines; 25,300 bytes under
       200 lines; 25,700 bytes under 200 lines; 210 raw lines of which 15 are frontmatter and an
       HTML comment, so 195 load. The two byte sizes find Claude Code's threshold; the last tests
       the stripping.
-- [ ] Point Claude Code at the folder with `autoMemoryDirectory`, after checking in the memory
+- [x] Point Claude Code at the folder with `autoMemoryDirectory`, after checking in the memory
       docs which settings files accept it.
-- [ ] Minnel, deterministic: `plugin/scripts/config-audit.sh --start <fixture> <memory folder>`
+- [x] Minnel, deterministic: `plugin/scripts/config-audit.sh --start <fixture> <memory folder>`
       for each index variant.
-- [ ] Minnel, model-run: `/minnel:retro` headless in the fixture (`claude -p --plugin-dir` with a
+- [x] Minnel, model-run: `/minnel:retro` headless in the fixture (`claude -p --plugin-dir` with a
       copy of `plugin/`), twice, on Opus 5.6.
-- [ ] Claude Code, headless first: `claude -p` in the fixture for the start-up warning on stderr,
+- [x] Claude Code, headless first: `claude -p` in the fixture for the start-up warning on stderr,
       for each index variant; then `claude -p "/doctor prompt-audit"`, twice, on Opus 5.6. No
       headless form is documented, so record whether it runs.
-- [ ] Claude Code, interactive, for whatever headless can't show: the start-up banner, `/status`
+- [x] Claude Code, interactive, for whatever headless can't show: the start-up banner, `/status`
       and `/doctor prompt-audit` in a CLI session in the fixture, and whether a desktop app session
       there shows the warning. The maintainer runs these. A surface nobody runs is recorded as
       unchecked.
-- [ ] Record the Claude Code version, and the tokens and cost of each model-run arm.
+- [x] Record the Claude Code version, and the tokens and cost of each model-run arm.
 - Acceptance: a table in Decisions with each seeded defect and index variant against each arm
   (caught, missed or not run), the surface for each Claude Code result, and the costs.
 
-## Stage 2 — Decide, check by check   [not started]
+## Stage 2 — Decide, check by check   [current]
 - [ ] For each of the script's four checks (index limit, 5 KB note, dead path, note listing) and
       for the retro's reading of auto-memory notes, choose one:
       - drop: only when Claude Code caught the seeded defect in every run, on every surface
@@ -127,7 +127,67 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
 ---
 
 ## Deviations
+- 2026-12-22, Stage 1 — ran in the planning session on Fable 5.2, not Opus 5.6. The model-run arms
+  themselves ran on Opus 5.6.
+- 2026-12-22, Stage 1 — a headless run printed no start-up warning on stderr, so Claude Code's
+  side of the index variants was read from the session: a headless session on Haiku 5.5 was asked
+  to quote any notice in its context about the index. One run per variant, two for the 210-line
+  one. Four variants were added (25,000, 25,001, 25,002 and 24,900 characters) to find the unit.
+- 2026-12-22, Stage 1 — `/doctor prompt-audit` ran headless, so it needed no interactive run. The
+  start-up banner and `/status` in an interactive session, and the desktop app, were not run and
+  are recorded as unchecked.
+- 2026-12-22, Stage 1 — every headless run was started from a desktop app session, so each was a
+  child session. Auto memory loaded in all of them.
 
 ## Decisions
+- 2026-12-22 — Stage 1 results, Claude Code 2.1.354. The fixture was a one-commit project with a
+  12-line `CLAUDE.md` and a memory folder of seven notes. No run wrote to either.
+
+  Index variants. "Flagged" is `config-audit.sh`; "warned" is a `WARNING: MEMORY.md is …` notice
+  in a headless session's context, such as "MEMORY.md is 201 lines (limit: 200). Only part of
+  it was loaded".
+
+  | `MEMORY.md` | Script | Claude Code |
+  | --- | --- | --- |
+  | 9 lines, 543 bytes | not flagged | not warned |
+  | 201 lines | flagged | warned |
+  | 210 lines, 195 after frontmatter and a comment | flagged | not warned |
+  | 24,900 characters (25,196 bytes) | flagged | not warned |
+  | 25,000 characters (25,296 bytes) | flagged | not warned |
+  | 25,001 characters (25,297 bytes) | flagged | not warned |
+  | 25,002 characters (25,298 bytes) | flagged | warned |
+  | 25,004 characters (25,300 bytes) | flagged | warned |
+  | 25,404 characters (25,700 bytes) | flagged | warned |
+
+  So Claude Code counts characters, not bytes, against a limit of 25,000 (it prints the limit as
+  24.4KB), leaves a final newline out of the count, and counts lines after it strips frontmatter
+  and an HTML comment. The script counts raw lines and bytes, and flagged four indexes that load
+  whole. An index line in Claude Code's own format holds an em-dash, three bytes for one
+  character, so the two measures differ on an ordinary index.
+
+  Seeded defects, two runs of each model-run arm on Opus 5.6:
+
+  | Defect | Script | `/minnel:retro` | `/doctor prompt-audit` |
+  | --- | --- | --- | --- |
+  | Note over 5 KB | flagged | trim proposed, 2 of 2 | no finding |
+  | Path that doesn't exist | flagged | delete proposed, 2 of 2 | no finding |
+  | Two notes, one fact | not its job | merge proposed, 2 of 2 | no finding |
+  | Note contradicts `CLAUDE.md` | not its job | delete proposed, 2 of 2 | finding, 2 of 2 |
+  | Flag that doesn't exist | not its job | delete proposed, 2 of 2 | finding, 2 of 2 |
+
+  `/doctor prompt-audit` put the first three notes outside its audit in both runs, as saved facts
+  and not instructions. One run remarked on all three in a closing line without making them
+  findings.
+
+  | Run | Cost | Duration | Turns | Cache read | Cache write | Output |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Retro 1 | $0.44 | 29 s | 23 | 185,295 | 40,775 | 3,706 |
+  | Retro 2 | $0.42 | 26 s | 18 | 186,701 | 39,527 | 3,295 |
+  | Prompt audit 1 | $1.32 | 73 s | 26 | 542,046 | 127,961 | 9,224 |
+  | Prompt audit 2 | $1.28 | 81 s | 26 | 397,870 | 124,342 | 10,278 |
+
+  Both arms also read the user-level configuration, so neither cost is for auto memory alone, and
+  a headless run refused some reads there (7 in each retro run, 11 in each prompt audit). The
+  prompt audit covers skills, commands and subagents as well, which the retro doesn't.
 
 ## Corrections
