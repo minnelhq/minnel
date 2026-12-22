@@ -20,9 +20,9 @@ Recorded 2026-06-20, updated 2026-12-21, from the [MCP docs](https://code.claude
 
 Recorded 2026-12-23, from the [memory docs](https://code.claude.com/docs/en/memory#storage-location) and sessions on v2.1.354. Claude Code keeps a project's auto memory in `~/.claude/projects/<project>/memory/`: a `MEMORY.md` index and one file per memory. `<project>` comes from the git repository, so its worktrees and subfolders share one folder. A desktop-app session in a worktree read and wrote the main checkout's folder. Outside a repository, the project root names it.
 
-`autoMemoryDirectory` moves the folder, from any settings scope; a headless run given it through `--settings` used the folder it named. `/memory` lists the files and opens them. Claude Code's clean-up of old session transcripts skips the folder, so a note stays until you or Claude delete it.
+`autoMemoryDirectory` moves the folder, from any settings scope; its value must be an absolute path or start with `~/`. A headless run given it through `--settings` used the folder it named. `/memory` lists the files and opens them. Claude Code's clean-up of old session transcripts skips the folder, so a note stays until you or Claude delete it.
 
-Nothing versions the folder. Made a git repository of its own, it shows what each session added, changed or deleted.
+Nothing versions the folder. Make it a git repository of its own and commit after a session, and the history shows what each one added, changed or deleted.
 
 ### Auto memory's limit and Claude Code's own checks
 
