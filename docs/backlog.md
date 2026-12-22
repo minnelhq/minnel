@@ -14,6 +14,12 @@ ISO YYYY-MM-DD.
 ## Next
 
 ## Later / maybe
+- Compare the retro's auto-memory audit with Claude Code's own checks — chore · value M · effort L —
+  Claude Code 2.1.354 (2026-12-21) warns at start-up and in `/status` when `MEMORY.md` is over its
+  200-line or 25 KB load limit, and `/doctor prompt-audit` now checks saved memories. Neither did
+  when 0.20.0 added the audit to `/minnel:retro`. Run both on one memory folder, then drop what
+  Claude Code covers and keep the rest; the dead-path and 5 KB note checks are the likely
+  survivors. A project on an older Claude Code loses whatever is dropped.
 - `/minnel:premerge` records each finding, and `/minnel:retro` consolidates the reviewer's notes
   against them — feat · value L · effort L — the run's record in Deviations (range, depth, duration,
   tokens, outcome) gains one line per finding: severity, file and a short description. The retro
