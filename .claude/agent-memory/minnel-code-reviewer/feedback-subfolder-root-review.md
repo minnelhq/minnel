@@ -21,12 +21,13 @@ fixes (f7da678..7d1d002). Re-check against the code.
 - **config-audit in a subfolder:** paths written from the repository's top were false "missing"
   hits, since the tail match lists only the subfolder's files. 8ab99f0 tries the top too, so a file
   gone from the subfolder is hidden by one at the same path at the top (accepted, a heuristic).
-- **Mutants left out that survived:** `.claude/CLAUDE.md` in `heading_in`, a `paths:` line in a
-  working agreement above the project, and `TOP_P`'s fallback (without it, two folders outside git
-  compare as "" = "" and another folder's local-scope install counts).
-- **Argument mutants that survived at 7d1d002:** the environment variable beating the argument (no
-  case sets both to different folders), and `shift 2` for the guarded second `shift` (no case passes
-  a lone `--start`; dash exits 2 on it, macOS `sh` doesn't, so probe with dash).
+- **Mutants first left out, each caught since 8ab99f0:** `.claude/CLAUDE.md` in
+  `heading_in`, a `paths:` line in a working agreement above the project, and `TOP_P`'s fallback
+  (without it, two folders outside git compare as "" = "" and another folder's local-scope install
+  counts).
+- **Argument mutants that survived at 7d1d002, each caught since f46f104:** the environment variable
+  beating the argument, and `shift 2` for the guarded second `shift` (caught only where `sh` is
+  dash, which exits 2 on a lone `--start`; macOS `sh` doesn't).
 - **Sandbox:** starting Claude in any subfolder of a repository can make `git commit` fail with
   `index.lock` (sandbox troubleshooting docs, 2026-12-22), not only in a worktree.
 - **Held up:** folder names with spaces, brackets, `*` and accents, under sh and dash; a relative,

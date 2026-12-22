@@ -42,8 +42,7 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       `docs/` or `.claude/`.
 - [ ] **CHANGELOG.md `[Unreleased]` updated** if the change is user-facing. For a methodology
       whose docs are the product, that is most guidance changes — internal churn aside.
-      (Pre-release: corrections to not-yet-released content stay under *Added*; no separate
-      *Changed* entry until there is a released baseline.)
+      Corrections to content still in `[Unreleased]` fold into its existing entry.
 - [ ] **Doc-site build (when touched)** — if the change edits `mkdocs.yml`, `pyproject.toml`,
       `uv.lock`, `.github/workflows/docs.yml`, or a published doc (anything under `docs/` except
       the working artefacts `exclude_docs` lists in `mkdocs.yml`, such as `backlog.md`, `plans/`

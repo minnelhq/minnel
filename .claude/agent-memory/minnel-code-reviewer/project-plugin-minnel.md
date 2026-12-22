@@ -48,8 +48,8 @@ appendix and its plugin file is a defect class like a dangling §N.
   near the reviewer after any reviewer-prose edit.
 - **I am `minnel:code-reviewer`.** This memory lives in `.claude/agent-memory/minnel-code-reviewer/`
   (observed, not documented). The repo-only checks (hook safety, CI least privilege, Zensical and
-  plugin commands) are DoD items, so read the DoD every review. My re-run rule lives in my own
-  description since the 0.13.0 branch; the others point to it.
+  plugin commands) are DoD items, so read the DoD every review. The re-run rules live in the
+  premerge skill, not my description: [[feedback-carrier-drift-defects]] item 16.
 - **A plugin can't ship `.claude/rules/`.** The plugin doc's claim was confirmed on v2.1.181
   (2026-06-19) with two controls: a plugin command fired (load control) and a project rule fired
   (mechanism control), while bundled `rules/` and `.claude/rules/` did not. The plugins reference

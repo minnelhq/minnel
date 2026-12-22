@@ -139,4 +139,6 @@ Suggested model: Sonnet 5.6 for the docs, Opus 5.6 for the live run (a judgement
   session started in a plain source folder has to keep finding the repository's plan.
 
 ## Corrections
-- (none yet)
+- 2026-12-22 — retro: 1 escaped of 3 fixes since aa22c02; f7da678 repairs the switch to the
+  repository's top in 705c3b8, b3c9647 and 73d313e; 8ab99f0 and f46f104 came from its branch's
+  review
