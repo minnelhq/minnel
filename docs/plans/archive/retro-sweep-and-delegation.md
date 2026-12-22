@@ -384,3 +384,9 @@ Steps:
   smaller on Sonnet 5.6 and within 1,100 either way on Opus 5.6.
 
 ## Corrections
+- 2026-12-22 — hard-wrapped a pull request description at 100 columns; GitHub showed it with
+  forced line breaks.
+- 2026-12-22 — the first version of this plan left out the delegation item.
+- 2026-12-22 — kept offering Auto-fix after opening a pull request in this repository.
+- 2026-12-22 — undelegated: wrote the `guards.sh` cases for the auto-memory index count;
+  minnel:test-writer
