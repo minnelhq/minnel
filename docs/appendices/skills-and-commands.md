@@ -96,8 +96,9 @@ The plugin ships this as the `retro` skill, `plugin/skills/retro/SKILL.md`. Its 
 the plugin's `scripts/config-audit.sh`, which lists each configuration and memory file's line count,
 each memory note over 5 KB and every path they name that no longer exists. It writes nothing and
 runs only when the retro asks, so it costs no context in other sessions. Given the folder of Claude
-Code's auto memory, which the retro passes when Claude's context names one, it audits that folder's
-notes too when it holds a `MEMORY.md`, and flags its `MEMORY.md` once what Claude Code measures
+Code's auto memory ([field notes](../field-notes.md#where-auto-memory-lives)), which the retro
+passes when Claude's context names one, it audits that folder's notes too when it holds a
+`MEMORY.md`, and flags its `MEMORY.md` once what Claude Code measures
 of it passes the 200 lines or 25,000 characters that load at session start. The script follows
 the counting rules in the
 [field notes](../field-notes.md#auto-memorys-limit-and-claude-codes-own-checks), which also say

@@ -1,6 +1,6 @@
 # Field notes
 
-*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-22.*
+*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-23.*
 
 The [methodology](methodology.md) states the practice. These notes hold the detail that changes with Claude Code's version, and the step-by-step procedures the methodology points to. Claude Code moves quickly, so check a note against your installed version (`claude --version`) and the [Claude Code docs](https://code.claude.com/docs/en/overview) before relying on it.
 
@@ -15,6 +15,14 @@ Observed on v2.1.273 (2026-11-23). A user rule in `~/.claude/rules/` with `paths
 ### Tool Search
 
 Recorded 2026-06-20, updated 2026-12-21, from the [MCP docs](https://code.claude.com/docs/en/mcp). Tool Search is on by default: it defers each MCP server's full schemas and loads only tool names until Claude reaches for one. Tune it with `ENABLE_TOOL_SEARCH`. `auto:N` defers only once the combined tool definitions across all servers would exceed N% of the window, and `false` turns deferral off. To load one server eagerly again, set `alwaysLoad: true` on it in `.mcp.json`. Deferral works on Opus 4, Sonnet 4, Haiku 4.5 and later models (on Google Cloud's Agent Platform, from Opus 4.5 and Sonnet 4.5). Earlier models load everything, as do Microsoft Foundry deployments hosted on Azure.
+
+### Where auto memory lives
+
+Recorded 2026-12-23, from the [memory docs](https://code.claude.com/docs/en/memory#storage-location) and sessions on v2.1.354. Claude Code keeps a project's auto memory in `~/.claude/projects/<project>/memory/`: a `MEMORY.md` index and one file per memory. `<project>` comes from the git repository, so its worktrees and subfolders share one folder. A desktop-app session in a worktree read and wrote the main checkout's folder. Outside a repository, the project root names it.
+
+`autoMemoryDirectory` moves the folder, from any settings scope; its value must be an absolute path or start with `~/`. A headless run given it through `--settings` used the folder it named. `/memory` lists the files and opens them. Claude Code's clean-up of old session transcripts skips the folder, so a note stays until you or Claude delete it.
+
+Nothing versions the folder. Make it a git repository of its own and commit after a session, and the history shows what each one added, changed or deleted.
 
 ### Auto memory's limit and Claude Code's own checks
 
