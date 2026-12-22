@@ -13,18 +13,27 @@ ISO YYYY-MM-DD.
 
 ## Next
 
+### Unscheduled
+- Compare the retro's auto-memory audit with Claude Code's own checks — chore · value M · effort L —
+  Claude Code 2.1.354 (2026-12-21) warns at start-up and in `/status` when `MEMORY.md` is over its
+  200-line or 25 KB load limit, and `/doctor prompt-audit` now checks saved memories. Neither did
+  when 0.20.0 added the audit to `/minnel:retro`. Run both on one memory folder, then drop what
+  Claude Code covers and keep the rest; the dead-path and 5 KB note checks are the likely
+  survivors. A project on an older Claude Code loses whatever is dropped.
+- Revisit `/code-review medium` before a standard review — chore · value L · effort L — it
+  shipped on a narrow trial result (one defect in four pair runs, at about twice the cost), and
+  three standard pairs are now recorded here: one in PR 95, two in PR 100. `/code-review medium`
+  raised a finding that was fixed in each PR, but its own cost wasn't recorded. Decide on what it
+  found, or measure one headless pair on the 5.6 models: the trial ran on Sonnet 5.5.
+
 ## Later / maybe
 - `/minnel:premerge` records each finding, and `/minnel:retro` consolidates the reviewer's notes
   against them — feat · value L · effort L — the run's record in Deviations (range, depth, duration,
   tokens, outcome) gains one line per finding: severity, file and a short description. The retro
-  could then merge, correct and prune the reviewer's notes beside recent findings; today no
-  review's findings are stored, so it has no input. Those notes don't load at start (the
-  reviewer-usability plan found only their index does), so this buys note quality, not start-up
-  tokens.
-- Revisit `/code-review medium` before a standard review — chore · value L · effort L — it
-  shipped on a narrow trial result (one defect in four pair runs, at about twice the cost);
-  re-judge it once a few standard reviews here or in another project have recorded the pair's
-  figures.
+  could then merge, correct and prune the reviewer's notes beside recent findings. Today findings
+  are summarised unevenly, in plans or PR descriptions, so it has no consistent input. Those notes
+  don't load at start (the reviewer-usability plan found only their index does), so this buys note
+  quality, not start-up tokens.
 
 ## Parked (with reason)
 - (none)
