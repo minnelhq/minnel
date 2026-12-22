@@ -21,7 +21,7 @@
 - [Reviewing the plugin scripts](feedback-plugin-scripts-review.md) — plan-recovery, doctor, shells and echo, all-awks
 - [Reviewing the paths file](feedback-paths-file-review.md) — .claude/minnel.json: readers that disagree, pointer forms, unpinned keys
 - [Reviewing config-audit.sh](feedback-config-audit-review.md) — path-check mutants, the 5 KB note-size check's left-out mutants, MEMORY.md isn't a note
-- [Reviewing the subfolder root](feedback-subfolder-root-review.md) — find_sub; skill scripts run with CLAUDE_PROJECT_DIR unset, which no case covers
+- [Reviewing the subfolder root](feedback-subfolder-root-review.md) — find_sub; skill scripts run with CLAUDE_PROJECT_DIR unset; argument mutants
 - [Reviewing the check hook](feedback-check-hook-review.md) — check-hook.sh probes, doctor main-checkout matching
 - [Reviewing mutants and mutate.sh](feedback-mutate-runner-review.md) — DoD mutant-list rule, mutants authors leave out, probing the mutate.py runner and its filter
 - [Reviewing the update notice](feedback-update-check-review.md) — update-check.sh mutations, test races, notice vs doctor source, docs facts
