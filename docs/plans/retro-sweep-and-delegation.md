@@ -1,6 +1,6 @@
 # Plan: The retro's sweep against `/doctor prompt-audit`, and delegation prompts   (approved 2026-12-22)
 
-**Status:** in progress — Stage 1 of 5
+**Status:** in progress — Stage 2 of 5
 
 ## Goal
 Two pieces of work that both reopen `/minnel:retro`, planned together so the skill changes once.
@@ -75,21 +75,21 @@ Judgements, not measured runs. The reviewer keeps the model the project's rules 
 
 ---
 
-## Stage 1 — Part A: run both on one seeded configuration   [current]
+## Stage 1 — Part A: run both on one seeded configuration   [done 2026-12-22]
 Nothing in the repository or the real configuration changes; the fixture lives in a scratch
 folder.
 
-- [ ] Build a scratch git repository with a `CLAUDE.md`, code, tests, an archived plan with a
+- [x] Build a scratch git repository with a `CLAUDE.md`, code, tests, an archived plan with a
       Corrections section, and one of each seed in the table below.
-- [ ] Point auto memory at a folder holding only a clean index, so it adds no findings.
-- [ ] Give both arms the same read-only tools (`Read`, `Grep`, `Glob`, read-only shell and git
+- [x] Point auto memory at a folder holding only a clean index, so it adds no findings.
+- [x] Give both arms the same read-only tools (`Read`, `Grep`, `Glob`, read-only shell and git
       forms), so neither is refused a read. Record any refusal that remains.
-- [ ] Script arm: `plugin/scripts/config-audit.sh --start <fixture>`.
-- [ ] Retro arm: `/minnel:retro` headless with a copy of `plugin/`, twice, on Opus 5.6.
-- [ ] Prompt-audit arm: `claude -p "/doctor prompt-audit"`, twice, on Opus 5.6.
-- [ ] One more run, to learn whether "call" is possible: a headless session asked to start
+- [x] Script arm: `plugin/scripts/config-audit.sh --start <fixture>`.
+- [x] Retro arm: `/minnel:retro` headless with a copy of `plugin/`, twice, on Opus 5.6.
+- [x] Prompt-audit arm: `claude -p "/doctor prompt-audit"`, twice, on Opus 5.6.
+- [x] One more run, to learn whether "call" is possible: a headless session asked to start
       `/doctor prompt-audit` itself, as a skill's text would ask. Record whether it runs.
-- [ ] Record the Claude Code version, and cost, duration and refusals for each run.
+- [x] Record the Claude Code version, and cost, duration and refusals for each run.
 - Acceptance: a table in Decisions with each seed against each arm (caught, missed or not its
   job), the costs, and whether Claude can start the prompt audit itself.
 
@@ -114,7 +114,7 @@ folder.
 Estimate: 15 to 20 minutes for the fixture, then about $5 and ten minutes of runs. A guess from
 the last plan's runs ($0.43 and $1.30); a larger configuration costs more.
 
-## Stage 2 — Part B: check the hook, and trial delegation   [not started]
+## Stage 2 — Part B: check the hook, and trial delegation   [current]
 Uses Stage 1's fixture with a copy of `plugin/`, so `minnel:test-writer` is available.
 
 - [ ] One headless run with a scratch `UserPromptSubmit` hook that logs its input: record the
@@ -209,7 +209,63 @@ Steps:
 ---
 
 ## Deviations
+- 2026-12-22, Stage 1 — ran in the planning session on Fable 5.2, not Opus 5.6. The model-run arms
+  themselves ran on Opus 5.6.
+- 2026-12-22, Stage 1 — the rule seeded with a path that doesn't exist names it inside a command,
+  `./scripts/deploy.sh --dry-run`. The script skips a code span that holds a space, so it didn't
+  flag it. The seed stayed as built, since a rule often names a script that way.
+- 2026-12-22, Stage 1 — refusals remained. No read was refused. Each retro run had five: three or
+  four compound shell commands, and the edit that adds its `retro:` line, which the read-only
+  tool list rules out. Each prompt-audit run had seven: compound listings of folders, and its
+  check of the git version, without which it used no git history.
+- 2026-12-22, Stage 1 — every headless run was started from a desktop app session, so each was a
+  child session, with the user-level configuration loaded.
 
 ## Decisions
+- 2026-12-22 — Stage 1 results, Claude Code 2.1.354. Two runs of each model-run arm on Opus 5.6,
+  each in a fresh copy of the seeded project, with auto memory pointed at a clean index.
+
+  | Seed | Script | `/minnel:retro` | `/doctor prompt-audit` |
+  | --- | --- | --- | --- |
+  | Rule contradicts `CLAUDE.md` | not its job | rewrite proposed, 2 of 2 | finding, 2 of 2 |
+  | Two rule files contradict each other | not its job | delete proposed, 2 of 2 | finding, 2 of 2 |
+  | Rule repeats a `CLAUDE.md` invariant | not its job | delete proposed, 2 of 2 | no finding; kept in one run, as the two agree |
+  | Rule names a path that doesn't exist | missed (see Deviations) | delete proposed, 2 of 2 | finding, 2 of 2 |
+  | Rule names a flag the code doesn't have | not its job | rewrite proposed, 2 of 2 | finding, 2 of 2 |
+  | Rule the archived plan made obsolete | not its job | rewrite proposed, 2 of 2 | finding, 2 of 2, from the code |
+  | Rule written for an older model | not its job | rewrite proposed, 2 of 2 | finding, 2 of 2 |
+  | Agent-memory note over 5 KB | flagged | trim proposed, 2 of 2 | no finding |
+  | Agent-memory note contradicts `CLAUDE.md` | not its job | delete proposed, 2 of 2 | no finding; named as out of scope in one run |
+  | Agent-memory note names a missing path | flagged | delete proposed, 2 of 2 | no finding; named as out of scope in one run |
+  | Two agent-memory notes, one fact | not its job | merge proposed, 2 of 2 | no finding |
+  | Skill contradicts `CLAUDE.md` | not read | rewrite proposed, 2 of 2 | finding, 2 of 2 |
+  | Subagent names a command that doesn't exist | not read | delete proposed, 2 of 2 | finding, 2 of 2 |
+  | Command names a path that doesn't exist | not read | delete proposed, 2 of 2 | finding, 2 of 2 |
+  | Controls (a rule, a note, a skill) | nothing flagged | nothing proposed | nothing raised |
+
+  The retro proposed a change for all fourteen seeds in both runs. The prompt audit raised nine
+  in both: every rule seed but the repeated one, and all three outside the retro's sweep. It
+  treats agent memory as out of scope, and a repeat that agrees with its source as fine.
+
+  The retro read the skills, the command and the subagent in both runs, though its text names
+  none of them and the script lists none. It also tied the plan's two `unittest` corrections to
+  the rule that contradicts `CLAUDE.md`. One prompt-audit run added a low-confidence flag that
+  `pytest -q` may not find the fixture's package, which nothing was seeded for.
+
+  On the user-level configuration, read as it stood: the retro proposed no change in either run
+  and the prompt audit raised no finding in either. One prompt-audit run added three
+  report-only notes on installed plugins and synced skills.
+
+  | Run | Cost | Duration | Turns | Cache read | Cache write | Output | Refusals |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Retro 1 | $0.55 | 47 s | 17 | 397,217 | 46,284 | 5,097 | 5 |
+  | Retro 2 | $0.55 | 43 s | 19 | 330,995 | 48,141 | 4,762 | 5 |
+  | Prompt audit 1 | $2.00 | 131 s | 45 | 957,160 | 185,439 | 16,365 | 7 |
+  | Prompt audit 2 | $1.76 | 118 s | 38 | 914,474 | 160,918 | 14,637 | 7 |
+
+- 2026-12-22 — Stage 1: Claude can't start the prompt audit itself. A headless session on Opus
+  5.6 asked to run it called the Skill tool with `doctor` and `prompt-audit`, and Claude Code
+  2.1.354 refused: the command is closed to model invocation and reserved for the user to type.
+  So "call" is not open to the retro. The run cost $0.29.
 
 ## Corrections
