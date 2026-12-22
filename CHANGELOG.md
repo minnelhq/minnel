@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-22
+
 ### Added
 - A paths file, `.claude/minnel.json`, for a project whose layout isn't the default. It names the
   Definition of Done, backlog, plans folder, active-plan pointer and changelog. The plan-recovery
@@ -13,11 +15,15 @@ versions follow SemVer.
   `/minnel:scaffold` writes it. `MINNEL_PLAN_RECOVERY=off` leaves the paths line on.
 
 ### Changed
-- The field notes name the Opus 5.6 and Sonnet 5.6 IDs and their default effort, `medium`.
+- The field notes name the Opus 5.6 and Sonnet 5.6 IDs, which need Claude Code 2.1.354 or later,
+  and their default effort, `medium`. A level saved for the 5.5 models doesn't carry over.
 
 ### Fixed
 - The plan-recovery hook, `/minnel:doctor` and the retro's audit find a project in a subfolder of
-  its repository. One with none of Minnel's own files adds a `.claude/minnel.json` holding `{}`.
+  its repository by its paths file, or its Definition of Done or backlog at the default path. A
+  project with none of these adds a `.claude/minnel.json` holding `{}`.
+- `/minnel:doctor` no longer counts a project-scope install made at the repository's root when the
+  session started in a subfolder, where Claude Code doesn't load it.
 - The methodology no longer says the built-in Explore agent runs on Haiku: it takes the session's
   model (under Fable, usually Opus). The field notes say how to run it on a cheaper one.
 - The field notes no longer say a Haiku-backed agent loads every MCP tool schema: Tool Search
