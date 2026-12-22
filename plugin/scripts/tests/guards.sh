@@ -399,9 +399,9 @@ whole c25001 'a final newline is not counted: 25,001 characters with it'
 over c25002 '125 lines, 25001 characters)' 'flags an index one character over'
 { zeros; printf '%075d\360\237\230\200\n' 0; } | idx emoji
 over emoji '125 lines, 25001 characters)' 'counts an emoji as two characters'
-{ printf '     '; zeros; printf '%076d     \n' 0; } | idx edge
-whole edge 'spaces before the first line and after the last are not counted'
-{ printf '%s\n' '' '  '; rows 200; printf '%s\n' '   ' '' '	'; } | idx ends
+{ printf '  \t  '; zeros; printf '%076d  \t  \n' 0; } | idx edge
+whole edge 'spaces and tabs before the first line and after the last are not counted'
+{ printf '%s\n' '' '  ' '	'; rows 200; printf '%s\n' '   ' '' '	'; } | idx ends
 whole ends 'blank lines at either end are not counted'
 { printf '%s\n' '---'; printf 'description: \360\237\230\200\n---\n'; zeros; printf '%076d\n' 0; } | idx fmemoji
 whole fmemoji 'an emoji in frontmatter is not counted'
@@ -410,8 +410,10 @@ whole fmemoji 'an emoji in frontmatter is not counted'
 whole fm 'frontmatter is not counted: 203 lines, 200 after it'
 { printf '%s\n' '---' "description: $(awk 'BEGIN { printf "%0300d", 0 }')" '---'; zeros; } | idx fmchars
 whole fmchars 'frontmatter is dropped before the characters are counted'
-{ printf '%s\n' '--- ' 'name: index' '---'; rows 200; } | idx fmsp
-whole fmsp 'frontmatter may open with spaces after its ---'
+{ printf '%s\n' '--- 	' 'name: index' '---'; rows 200; } | idx fmsp
+whole fmsp 'frontmatter may open with a space and a tab after its ---'
+{ printf '%s\n' '---'; rows 201; printf '%s\n' '---'; } | idx fmlast
+whole fmlast 'frontmatter may close on the last line'
 { printf '%s\n' '---' '---'; rows 200; } | idx fmempty
 whole fmempty 'empty frontmatter is not counted'
 { printf '%s\n' '----'; rows 100; printf '%s\n' '---'; rows 100; } | idx fmfour
@@ -441,6 +443,18 @@ over tail '201 lines,' 'text after a comment stays as a line'
 over comtwo '201 lines,' 'a closed comment before one that is never closed'
 { printf '%s\n' '<!-->'; rows 200; } | idx comodd
 over comodd '201 lines,' 'a <!--> line is counted'
+{ printf '%s\n' '<!-->'; rows 100; printf '%s\n' '- a line <!-- inline -->'; rows 99; } | idx comodd2
+over comodd2 '201 lines,' 'a <!--> line does not run on to a later -->'
+{ printf '%s\n' '<!--->'; rows 100; printf '%s\n' '- a line <!-- inline -->'; rows 99; } | idx comodd3
+over comodd3 '201 lines,' 'a <!---> line does not run on to a later -->'
+{ printf '%s\n' '<!--> text -->'; rows 200; } | idx comodd4
+whole comodd4 'a <!--> line closed by a --> of its own is not counted'
+{ printf '%s\n' '<!-- a --> <!-- b --> <!-- c -->'; rows 200; } | idx comthree
+whole comthree 'three comments on one line are not counted'
+{ printf '%s\n' '<!-- a --> keep <!-- b -->'; rows 200; } | idx comkeep
+over comkeep '201 lines,' 'text between two comments stays as a line'
+{ rows 200; printf '%s\n' '<!-- note -->'; } | idx comlast
+whole comlast 'a comment on the last line is not counted'
 
 { rows 50; printf '%s\n' '```' '<!--' 'note 1' 'note 2' '-->' '```'; rows 146; } | idx fence
 over fence '202 lines,' 'a comment in a code fence is counted'
@@ -461,6 +475,10 @@ whole tickmid 'a ``` inside a line opens no fence'
 whole indtop 'an indented comment that starts the file is not counted'
 { rows 100; printf '%s\n' ' <!-- note -->'; rows 100; } | idx ind1
 whole ind1 'a comment indented less than its list item'"'"'s text is not counted'
+{ rows 100 '* a line'; printf '%s\n' ' <!-- note -->'; rows 100 '+ a line'; } | idx indstar
+whole indstar 'a * marker starts a list item'
+{ rows 100 '+ a line'; printf '%s\n' ' <!-- note -->'; rows 100; } | idx indplus
+whole indplus 'a + marker starts a list item'
 { rows 198; printf '%s\n' '  <!-- one -->' '  <!-- two -->' '  <!-- three -->'; } | idx indent
 over indent '201 lines,' 'a comment indented as far as its list item'"'"'s text is counted'
 { rows 100; printf '%s\n' '' '  <!-- note -->'; rows 100; } | idx indblank
@@ -469,6 +487,10 @@ over indblank '202 lines,' 'a blank line does not end the list item'
 whole indord2 'a numbered item'"'"'s text starts three columns in: two spaces is less'
 { rows 100 '1. a line'; printf '%s\n' '   <!-- note -->'; rows 100 '1. a line'; } | idx indord3
 over indord3 '201 lines,' 'a numbered item'"'"'s text starts three columns in: three spaces is counted'
+{ rows 100 '10. a line'; printf '%s\n' '   <!-- note -->'; rows 100 '10. a line'; } | idx indten
+whole indten 'a two-digit item'"'"'s text starts four columns in: three spaces is less'
+{ rows 100 '1) a line'; printf '%s\n' '  <!-- note -->'; rows 100 '1) a line'; } | idx indparen
+whole indparen 'a 1) marker starts a numbered item'
 { rows 100; printf '%s\n' ' <!-- one -->' '  <!-- two -->'; rows 100; } | idx indtwo
 whole indtwo 'a dropped comment ends the list item'
 { rows 100; printf '%s\n' '# Heading' '  <!-- note -->'; rows 99; } | idx indhead

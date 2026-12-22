@@ -212,6 +212,42 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
   `uv run zensical build --strict` found no issues, and the built pages keep the field-note
   anchor and both links to it. The consistency hook printed nothing on any changed file. The
   audit's output keeps its format, so no second live `/minnel:retro` run was made.
+- 2026-12-22, Stage 4 — pre-merge review, re-run: range `57bb90d..0ddc9a6`, thorough.
+  `/code-review high` ran in the session and found no important issues. The reviewer took
+  10 min 20 s and 115,592 tokens. Outcome: no Critical, three Warnings, three Suggestions.
+  - Warnings: a `<!-->` or `<!--->` line made the script drop everything down to the next `-->`;
+    the docs named two shapes where the script can differ and probes found nine more; sixteen
+    mutants outside the author's list survived.
+  - Suggestions: match three of those shapes in `loads`; tighten the field note's "sits under a
+    list item"; name CRLF in the script's comment.
+  This was the branch's one re-run, so the fix below was checked against each finding here.
+- 2026-12-22, Stage 4 — the second fix (this commit). `<!-->` and `<!--->` close on their own
+  line or never. The script's comment and the field note say what the script tracks, name the
+  eight shapes where it differed (Decisions) and give the count: 69 of 77 indexes. Eleven cases
+  pin what the surviving mutants showed unpinned. The first Suggestion is declined, for the
+  reason under the Decisions table; the other two are taken.
+- 2026-12-22, Stage 4 — mutants of `plugin/scripts/config-audit.sh` on this commit: the 57
+  above, with one changed and one dropped, and 18 more, 74 in all; 73 caught and one caught by
+  timeout, in 12 min 3 s at 8 jobs.
+  - Changed: `if (j <= NR) {` is now `if (k) {`, mutated to `if (1) {`. That makes
+    `if (k) break` to `if (k || j == NR) break` equivalent, so it is off the list: leaving the
+    loop on the last line with no `-->` found keeps the comment either way.
+  - New: `last = (c ~ /^<!---?>/) ? i : NR` to `last = NR`, to `last = i` and with `-?`
+    removed; `/^[-*+] /` to `/^- /`, to `/^[-*] /` and to `/^[-+] /`; `[.)]` to `[.]`;
+    `[0-9]+` to `[0-9]`; `item = index(s, " ")` to `item = 3`; the tail rebuilt without
+    `substr(tail, 1, a - 1)`; the further-comments `while` to `if`; `for (j = 2; j <= NR` to
+    `j < NR`; `[ \t]` narrowed to a space in the frontmatter opener, each trim and each
+    blank-line loop.
+  - Caught by timeout: the empty-lines loop without `i < NR`. It never ends on an index whose
+    last line is a dropped comment, alone at one job too (261 s).
+  - No case, by reason: `[ \t]` narrowed to a space in `/^[^ \t]/`, the tail test and
+    `else text` (Claude Code was not probed with tabs there, and the first changes no result);
+    `'\360-\367'` to `'\360-\377'` (bytes F8 to FF don't occur in UTF-8).
+- 2026-12-22, Stage 4 — checks on this commit. `plugin/scripts/tests/all-awks.sh` passed: 604
+  cases under each of BSD awk 20200816, mawk 1.3.4 and gawk 5.4.2, in 3 min 48 s.
+  `claude plugin validate plugin` and `claude plugin validate .` passed with nothing to report.
+  `uv run zensical build --strict` found no issues, and the built pages keep the field-note
+  anchor and both links to it. The consistency hook printed nothing on any changed file.
 
 ## Decisions
 - 2026-12-22 — Stage 1 results, Claude Code 2.1.354. The fixture was a one-commit project with a
@@ -330,5 +366,36 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
   gawk: the same 40 flagged, with the line count Claude Code's warning states wherever it states
   one. Not probed, and not handled: an indented fence or list, a list item whose text starts more
   than one space after its marker, and CRLF line endings.
+- 2026-12-22 — what the re-run's probes added, from 21 more variants, each run again here on
+  Haiku 5.5. The script gives Claude Code's count on 13 of them, the first only since the fix:
+
+  | Shape in `MEMORY.md` | Claude Code |
+  | --- | --- |
+  | A `<!-->` line with a `-->` on a later line | counts every line between |
+  | `<!--> text -->` on one line | drops it |
+  | A comment indented one space under a `*` or `+` item | drops it |
+  | A comment indented two spaces under `1)`, or three under `10.` | drops it |
+  | Three comments on one line | drops them |
+  | Text between two comments on one line | keeps the line |
+  | A comment on the last line | drops it |
+  | Frontmatter closed on the last line | drops it all: no warning |
+  | A tab after the opening `---`; a tab line at the top; tabs at either end | not counted |
+
+  It differs on eight, by one line on the first seven:
+
+  | Shape in `MEMORY.md` | Script | Claude Code |
+  | --- | --- | --- |
+  | A comment inside a `<details>` block | 212 | 213 |
+  | A `***` rule, then a comment indented two spaces | 212 | 211 |
+  | A four-backtick fence holding a three-backtick line and a comment | 213 | 214 |
+  | A three-backtick fence, a `js` line after three more, a comment | 213 | 214 |
+  | A line that opens with a three-backtick code span, then a comment | 212 | 211 |
+  | `#tag text`, then a comment indented two spaces | 211 | 212 |
+  | A list item, `plain text`, then a comment indented one space | 212 | 211 |
+  | CRLF line endings: frontmatter and 199 rows | 202, flagged | no warning |
+
+  The script's comment and the field note name these. They stay unhandled: each needs more of
+  Markdown's block rules than the script has, for a comment's lines in a shape an index seldom
+  holds.
 
 ## Corrections

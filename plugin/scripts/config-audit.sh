@@ -165,8 +165,12 @@ if [ -n "$big" ]; then printf '%s\n' "$big"; else echo "  none"; fi
 #   before it is text outside a list) or sits as far in as the text of the list item above it.
 # - Blank lines at either end go, with the spaces before the first line and after the last.
 # A fence is a line that starts with ``` or ~~~, up to the next line that starts the same way.
-# Not handled: an indented fence or list, and a list item whose text starts more than one space
-# after its marker.
+# It tracks only fences, list items and paragraphs that start at the margin, so other Markdown can
+# shift the count by a comment's lines. Claude Code differed on an HTML block, a rule, a fence of
+# four backticks or with text after an inner marker, a line that opens with a ``` code span, a
+# "#tag" line, and a line of text straight after a list item. Not handled either: an indented
+# fence or list, a list item whose text starts more than one space after its marker, and CRLF
+# line endings, where frontmatter is counted too.
 loads() {
   awk '
     { line[NR] = $0 }
@@ -192,12 +196,13 @@ loads() {
         c = s; sub(/^ ? ? ?/, "", c); ind = length(s) - length(c)
         if (substr(c, 1, 4) == "<!--" && (!ind || (item ? ind < item : !text))) {
           t = substr(c, 5)
-          for (j = i; j <= NR; j++) {
+          last = (c ~ /^<!---?>/) ? i : NR  # "<!-->" and "<!--->" close on their own line or never
+          for (j = i; j <= last; j++) {
             if (j > i) t = line[j]
             k = index(t, "-->")
             if (k) break
           }
-          if (j <= NR) {                # closed on line j: skip to it, keeping what follows "-->"
+          if (k) {                      # closed on line j: skip to it, keeping what follows "-->"
             i = j; item = 0; text = 0; tail = substr(t, k + 3)
             while ((a = index(tail, "<!--")) && (b = index(substr(tail, a + 4), "-->")))
               tail = substr(tail, 1, a - 1) substr(tail, a + b + 6)
