@@ -26,12 +26,8 @@ plugin's skills; these are the checked facts to hold them against.
     install and left user scope behind. Prose naming only "project-scope install, that one"
     misses a local-scope install (fix/retro-0.15.0 review).
   - Auto-update is off by default for a third-party marketplace.
-  - Worktree entries (caller's test, 2.1.332, 2026-12-02): a CLI session in a `git worktree add`
-    worktree writes its own project entry when the main checkout has a project-scope install.
-    Untested: desktop-app worktrees (docs: they read config from the main checkout's root), and
-    whether `update --scope project` run in a worktree moves that worktree's entry; doctor.sh's
-    own stale-entry WARN says a project-scope update "can act on" another entry. Hold
-    `docs/plugin.md`'s worktree paragraph and doctor's fix line against both.
+  - Worktree entries: `docs/plugin.md`'s worktree paragraph records the CLI and desktop-app tests
+    (2.1.332, 2026-12-02). Hold doctor's worktree lines against it.
   - Minimums (Claude Code CHANGELOG): in-session `/plugin install <p> --marketplace <src>` 2.1.275;
     shell `claude plugin install --marketplace` 2.1.292.
   - Unverified gap: a *fresh* install clones `main` at HEAD, so it can get unreleased plugin

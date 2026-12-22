@@ -24,11 +24,11 @@ scripts. Probes for the guards are in [[feedback-guard-review]], for the other p
   invisible to the drift check, so read that block by eye.
 - **Hard-coded skill lists drift.** Prefer a glob over `plugin/skills/*/SKILL.md`, and check "every
   plugin skill" wording against what a loop covers. Since the 0.13.0 branch (2026-12-02) the
-  every-skill check skips the skills named in `CLAUDE_RUN_SKILLS` (`accept` and `doctor`, which
-  Claude may run; doctor isn't in §10, so prose saying "the ones §10 lets Claude run" or "except
-  `/accept`" under-counts): check that list against skills and commands (§10), `docs/plugin.md`, the
-  changelog line and the skills' frontmatter, and that a skill left off it still fails when it loses
-  the key.
+  every-skill check skips the skills named in `CLAUDE_RUN_SKILLS` (`accept`, `doctor` and
+  `premerge` as of 2026-12-22, which Claude may run; doctor isn't in §10, so prose saying "the ones
+  §10 lets Claude run" or "except `/accept`" under-counts): check that list against skills and
+  commands (§10), `docs/plugin.md`, the changelog line and the skills' frontmatter, and that a skill
+  left off it still fails when it loses the key.
 - **Guards CI (`.github/workflows/guards.yml`).** Read the job logs (`gh run view --job <id> --log`),
   not the tick: the awk check step should print `mawk …` / `GNU Awk …` and the tests 0 `FAIL`.
   Older mawk (20200120) is untested, and lacks `{n,m}` and `[[:class:]]`; re-grep for them if the

@@ -10,14 +10,14 @@ Reviewed on feat/paths-file, 2026-12-22 (range 24a0220..b429ed4). Re-check each 
 - **One rule, several readers.** The `usable` jq filter sits in `plan-recovery.sh` and `doctor.sh`.
   Since d53714e (2026-12-22) the two agreed on 18 odd values (edge spaces, `a//b`, `a/./b`, a tab,
   a newline, non-strings); re-run such a table when the filter changes. The rule's prose copies
-  drift instead: the two agents leave out the character rule, and the scaffold the edge spaces.
-  `git grep "letters, digits"` finds most copies; the agents' wording is "relative, has no `..`".
+  drift instead: until f417e9c the two agents left out the character rule, and the scaffold the
+  edge spaces. `git grep "letters, digits"` finds most copies; the agents say "letters (A to Z)".
 - **Pointer forms.** Try the pointer file inside the plans folder (`[r](r.md)`), beside it
   (`../plans/r.md`), above it, and with `%20` in a link. On review only a path holding the plans
   folder's name, or one below the pointer's folder, was found; the rest gave silence.
-- **Mutants left out:** dropping `planPointer` or `changelog` from the doctor's known keys both
-  survived. For a list of keys in code, check a case uses each one. On the re-run (2026-12-22) the
-  fix sentence of three paths-file WARNs in the doctor could be dropped unseen: no case pins it.
+- **Mutants first left out, each caught since d53714e or f417e9c:** dropping `planPointer` or
+  `changelog` from the doctor's known keys, and the fix sentence of three paths-file WARNs. For a
+  list of keys in code, check a case uses each one.
 - **Equivalent mutants (don't report):** the missing-`SOURCE` exit, `"$from"/*` widened to `*/*`,
   `!= PreCompact` as `= SessionStart`.
 - **Subfolder project:** the file is read there since f7da678 (2026-12-22), and marks the project's

@@ -8,7 +8,7 @@ metadata:
 Both doc sites return Markdown when the page path ends in `.md` (worked with plain `curl -sSL`, 2026-11-24):
 
 - Claude Code commands reference: `https://code.claude.com/docs/en/commands.md`. Built-in commands appear in its table without a "**[Skill]**" tag; bundled skills carry one. `/security-review` was untagged (built-in) on 2026-11-24.
-- Models overview: `https://platform.claude.com/docs/en/about-claude/models/overview.md`. Its "Claude API ID" row holds the current IDs (2026-11-24: `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`).
+- Models overview: `https://platform.claude.com/docs/en/about-claude/models/overview.md`. Its "Claude API ID" row holds the current IDs.
 - Claude Code's own CHANGELOG for version gates: `https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md`; find the `## 2.1.N` header above the entry. It outranks `--help` and the validator's hints.
 
 - Hooks reference: `https://code.claude.com/docs/en/hooks.md`. On 2026-12-02 it said: `PreCompact`
@@ -43,5 +43,5 @@ Both doc sites return Markdown when the page path ends in `.md` (worked with pla
   and a project skill or command takes a bundled skill's name. So a skill or command named
   `review` collides with the `/code-review` alias: check any new skill name against commands.md.
 
-Save fetched pages in the scratchpad and grep them there. Re-fetch rather than trusting the IDs
-above: the model and mode matrix's (§5) example IDs go stale with each model release.
+Save fetched pages in the scratchpad and grep them there. Fetch model IDs each time: the
+example IDs in the docs go stale with each model release.
