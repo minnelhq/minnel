@@ -1,0 +1,215 @@
+# Plan: The retro's sweep against `/doctor prompt-audit`, and delegation prompts   (approved 2026-12-22)
+
+**Status:** in progress — Stage 1 of 5
+
+## Goal
+Two pieces of work that both reopen `/minnel:retro`, planned together so the skill changes once.
+
+Part A decides, for each thing the retro sweeps (rules and `CLAUDE.md`, agent memory, the user's
+rules) and for what it doesn't (skills, commands, subagents), whether to keep the retro's
+reading, point to Claude Code's `/doctor prompt-audit`, call it, or drop it. The decision rests
+on both tools run on one seeded configuration.
+
+Part B chooses a way to notice work that suits a subagent but keeps being done in the main
+context, on a trial's figures, and changes the plugin and docs to match.
+
+Why, part A: `/minnel:retro`'s prune step reads the project's `CLAUDE.md`, `.claude/rules/`,
+`.claude/agent-memory/`, auto memory and the user's `~/.claude/` rules. It lists each entry the
+finished plan made obsolete, that repeats another, that names something that no longer holds, or
+that contradicts another scope. It starts from `plugin/scripts/config-audit.sh`: line counts,
+memory notes over 5 KB and paths that no longer exist. Claude Code has its own model-run review,
+`/doctor prompt-audit`. Read from the memory docs and the changelog on 2026-12-22:
+
+| | What the sources say | Not documented |
+| --- | --- | --- |
+| Covers | `CLAUDE.md`, `CLAUDE.local.md` and `AGENTS.md`, plus rules, skills, commands, subagents and output styles under `.claude/` and `~/.claude/` | `.claude/agent-memory/`; skills a plugin provides |
+| Looks for | Instructions written for older models, references to files or commands that don't exist, files that contradict each other; from 2.1.354 saved memories and writing-style rules | Duplication, length |
+| Changes | Nothing until asked | — |
+| Runs | Since 2.1.283, through the bundled `/claude-api` skill | A headless form; whether Claude can start it itself |
+
+The auto-memory comparison (`archive/retro-memory-audit-compare.md`) left this part out. Its runs
+on Claude Code 2.1.354 showed three things: the prompt audit raised two contradictions between
+rule files that the retro didn't; it reads skills, commands and subagents, which the retro
+doesn't; and it cost about $1.30 a run against the retro's $0.43. Both arms were refused some
+reads in those headless runs, so the comparison wasn't even. Minnel needs Claude Code 2.1.292 and
+the prompt audit arrived in 2.1.283, so every supported install has it. The retro still can't
+read its report unless it starts it.
+
+Why, part B: the subagent roster (§4) leaves routing to each agent's `description`, and nothing
+notices work that keeps being done in the main context when a subagent suits it (tests, docs). A
+subagent can't do the watching: it sees only the prompt it is handed. Two candidates: a check in
+`/minnel:retro` for work that recurred and meets the roster's bar for a custom subagent, and a
+`UserPromptSubmit` hook that adds a hint. Read from the hooks, sub-agents and skills docs on
+2026-12-22:
+
+- Claude delegates from each subagent's `description`, and the docs suggest a phrase such as
+  "use proactively" there. Nothing built in suggests a subagent to the user.
+- A `UserPromptSubmit` hook's plain stdout is added as context, up to 10,000 characters, and a
+  plugin's `hooks/hooks.json` can register one. Not confirmed from the docs: the field holding
+  the prompt text, and whether it fires for slash commands and under `-p`.
+- `PreToolUse` and `PostToolUse` input carries `agent_id` and `agent_type` for a subagent's
+  calls, which `plugin/scripts/tests-dir-guard.sh` already relies on.
+- No supported way for a skill to read a session's transcript. So a retro check needs a record
+  made during the session, as `/minnel:wrap` makes for corrections.
+
+That adds a third candidate, the smallest: wording in `test-writer`'s `description`.
+
+## Out of scope
+- Auto memory: settled by the last plan.
+- Seeding the user-level configuration. Both arms of part A read it as it stands. Its findings
+  are reported in the chat only, and this plan records counts, not content.
+- The 5 KB threshold and the path heuristic in `config-audit.sh`.
+- Raising Minnel's minimum Claude Code version.
+- Routing to the built-in agents, and generating new subagents automatically.
+
+## Models
+Judgements, not measured runs. The reviewer keeps the model the project's rules give it.
+
+| Stage | Model | Why |
+| --- | --- | --- |
+| 1 | Opus 5.6 | The fixture is specified below; the stage judges whether free text names each seed. The arms run on Opus 5.6, as last time. |
+| 2 | Sonnet 5.6 | Mechanical runs and counting Agent calls. The trial arms run on Sonnet 5.6, with one run of each on Opus 5.6. |
+| 3 | Fable 5.2 | Both decisions change what every adopter gets. |
+| 4 | Opus 5.6 if a script or hook changes; Sonnet 5.6 for skill text and docs | A hook has tests, mutants, a live run and doc copies to keep in step. |
+| 5 | — | Review and close. |
+
+---
+
+## Stage 1 — Part A: run both on one seeded configuration   [current]
+Nothing in the repository or the real configuration changes; the fixture lives in a scratch
+folder.
+
+- [ ] Build a scratch git repository with a `CLAUDE.md`, code, tests, an archived plan with a
+      Corrections section, and one of each seed in the table below.
+- [ ] Point auto memory at a folder holding only a clean index, so it adds no findings.
+- [ ] Give both arms the same read-only tools (`Read`, `Grep`, `Glob`, read-only shell and git
+      forms), so neither is refused a read. Record any refusal that remains.
+- [ ] Script arm: `plugin/scripts/config-audit.sh --start <fixture>`.
+- [ ] Retro arm: `/minnel:retro` headless with a copy of `plugin/`, twice, on Opus 5.6.
+- [ ] Prompt-audit arm: `claude -p "/doctor prompt-audit"`, twice, on Opus 5.6.
+- [ ] One more run, to learn whether "call" is possible: a headless session asked to start
+      `/doctor prompt-audit` itself, as a skill's text would ask. Record whether it runs.
+- [ ] Record the Claude Code version, and cost, duration and refusals for each run.
+- Acceptance: a table in Decisions with each seed against each arm (caught, missed or not its
+  job), the costs, and whether Claude can start the prompt audit itself.
+
+| Target | Seed |
+| --- | --- |
+| Rules | a rule that contradicts `CLAUDE.md` |
+| Rules | two rule files that contradict each other |
+| Rules | a rule that repeats a `CLAUDE.md` invariant |
+| Rules | a rule naming a path that doesn't exist |
+| Rules | a rule naming a command flag the code doesn't have |
+| Rules | a rule the archived plan made obsolete |
+| Rules | a rule written for an older model (shouted emphasis) |
+| Agent memory | a note over 5 KB |
+| Agent memory | a note that contradicts `CLAUDE.md` |
+| Agent memory | a note naming a path that doesn't exist |
+| Agent memory | two notes stating one fact |
+| Outside the retro's sweep | a skill that contradicts `CLAUDE.md` |
+| Outside the retro's sweep | a subagent naming a command that doesn't exist |
+| Outside the retro's sweep | a command naming a path that doesn't exist |
+| Controls | one clean rule, note and skill |
+
+Estimate: 15 to 20 minutes for the fixture, then about $5 and ten minutes of runs. A guess from
+the last plan's runs ($0.43 and $1.30); a larger configuration costs more.
+
+## Stage 2 — Part B: check the hook, and trial delegation   [not started]
+Uses Stage 1's fixture with a copy of `plugin/`, so `minnel:test-writer` is available.
+
+- [ ] One headless run with a scratch `UserPromptSubmit` hook that logs its input: record the
+      field holding the prompt, that its stdout reaches Claude, and whether it fires under `-p`
+      and for a slash command.
+- [ ] Five prompts: three that suit `test-writer` (write tests for a function; add a flag with
+      tests; a bug report asking for a failing test, then the fix) and two controls that don't (a
+      question about the code; a one-line rename).
+- [ ] Three arms, each prompt twice on Sonnet 5.6 and once on Opus 5.6:
+      - as shipped;
+      - `test-writer`'s `description` with "use proactively" wording;
+      - a scratch `UserPromptSubmit` hook that prints a one-line hint naming when a subagent
+        suits.
+- [ ] From each run's stream, record whether `test-writer` was started, who wrote the tests
+      (`agent_type` on the edits), whether the tests pass, and the cost.
+- [ ] For the retro candidate: resume two sessions that wrote tests in the main context and ask
+      for the list `/minnel:wrap` would record (work this session did itself that an available
+      subagent's description covers). Record whether it names the work.
+- Acceptance: a table in Decisions of delegation by prompt and arm, the controls included, the
+  hint's cost in context for each prompt, and the hook facts with the Claude Code version.
+
+Estimate: 45 short runs, about $10 and 20 minutes. A guess; nothing comparable has been timed.
+
+## Stage 3 — Decide both   [not started]
+Part A, for rules and `CLAUDE.md`, agent memory, the user's rules, and skills, commands and
+subagents, choose one:
+
+- **keep** — no change;
+- **keep and point** — keep the retro's sweep, and name the prompt audit beside it;
+- **call** — the retro starts the prompt audit and folds its findings into its list. Only if
+  Stage 1 shows Claude can start it, and it caught seeds the retro missed in both runs;
+- **drop** — the retro stops reading that target. Only if the prompt audit caught every seed of
+  it in both runs, including the kinds only the retro names (made obsolete by the plan,
+  repeated);
+- **extend** — the retro reads a target it doesn't today. Only if the prompt audit can't be
+  called and the retro's own reading would catch those seeds.
+
+Part B, choose any of these, or none:
+
+- **description** — reword `test-writer`'s `description`. If it raises delegation on the three
+  suiting prompts and no control is delegated.
+- **hook** — ship the hint hook, off unless a project turns it on. Only if the description
+  doesn't raise delegation and the hint does, with its context cost stated.
+- **retro check** — `/minnel:wrap` records undelegated work in the plan and `/minnel:retro`
+  proposes a subagent, or a sharper description, when it recurred and meets the roster's bar.
+  Only if the resumed sessions named the work in both runs.
+- **none** — if the shipped arm already delegates the suiting prompts.
+
+- [ ] Give each choice's cost, from the two stages' figures.
+- Acceptance: the choices and their evidence in Decisions, approved by the maintainer before
+  Stage 4. A part whose choice is "keep" or "none" changes nothing in Stage 4.
+
+## Stage 4 — Apply the decisions   [not started]
+Files, as the decisions need them:
+
+- `plugin/skills/retro/SKILL.md` and its copy in Appendix L
+  (`docs/appendices/skills-and-commands.md`), with the prose above the copy that already names
+  the prompt audit. Both parts land here.
+- `docs/field-notes.md` — dated paragraphs on what the prompt audit caught and missed, and on
+  what the delegation trial showed.
+- Part B, description: `plugin/agents/test-writer.md` and its copy in Appendix B
+  (`docs/appendices/subagents.md`).
+- Part B, hook: `plugin/hooks/hooks.json`, a new script under `plugin/scripts/`, cases in
+  `plugin/scripts/tests/guards.sh`, the hook appendix, `docs/plugin.md` and `plugin/README.md`.
+  It follows the existing switches (`MINNEL_CHECK_COMMAND`, `MINNEL_PLAN_RECOVERY`).
+- Part B, retro check: `plugin/skills/wrap/SKILL.md` and its appendix copy, and the plan
+  skeleton (Appendix D) if the record needs a place of its own.
+- `docs/methodology.md` — the subagent roster's (§4) opening paragraph for part B, and the retro
+  paragraph if part A's stance changes.
+- `plugin/scripts/config-audit.sh` and its `guards.sh` cases, only if the files the script lists
+  change.
+- `CHANGELOG.md` `[Unreleased]`.
+
+Steps:
+
+- [ ] Make the changes; `git grep` the old wording and fix every copy.
+- [ ] Each changed script behaviour gets a case that fails without it, checked with
+      `plugin/scripts/tests/mutate.sh`; the mutants and results go in Deviations.
+- [ ] A new hook gets one live run in the CLI and one in the desktop app, recorded with the
+      Claude Code version. If what the retro does at run time changes, one live `/minnel:retro`
+      run on the fixture.
+- [ ] Run the Definition of Done's commands and record each with its commit in Deviations.
+- Acceptance: `/minnel:accept` passes; the consistency hook's drift check is clean on every
+  appendix copy touched.
+
+## Stage 5 — Review and close   [not started]
+- [ ] `/minnel:premerge` on the branch: thorough if a script or hook changed, standard if only
+      skill or agent text changed, light if only docs (the skill proposes the depth).
+- [ ] Delete the backlog item and archive the plan.
+- Acceptance: no Critical findings outstanding; the backlog's Now reads none.
+
+---
+
+## Deviations
+
+## Decisions
+
+## Corrections
