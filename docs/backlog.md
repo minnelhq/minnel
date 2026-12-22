@@ -12,9 +12,8 @@ ISO YYYY-MM-DD.
 - (none — no active plan)
 
 ## Next
-- (none)
 
-## Later / maybe
+### 0.24.0
 - Rule out a merge of commits pushed after the review — feat · value L · effort L — the
   methodology puts the review before the merge, on the final branch diff, and says nothing of a
   merge that happens by itself. GitHub's auto-merge (the desktop app's "Merge when ready") merges
@@ -23,6 +22,8 @@ ISO YYYY-MM-DD.
   say nothing about pairing it with Auto-fix (read 2026-12-22). Add a sentence to solo-developer
   discipline (§7) and a clause to the template's "Review before merge" rule. A plugin can't ship a
   rule and a guard sees neither switch, so guidance is all Minnel can add.
+
+## Later / maybe
 - `/minnel:premerge` records each finding, and `/minnel:retro` consolidates the reviewer's notes
   against them — feat · value L · effort L — the run's record in Deviations (range, depth, duration,
   tokens, outcome) gains one line per finding: severity, file and a short description. The retro
