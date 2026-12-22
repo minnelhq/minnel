@@ -21,7 +21,7 @@ versions follow SemVer.
 ### Fixed
 - The plan-recovery hook, `/minnel:doctor` and the retro's audit find a project in a subfolder of
   its repository by its paths file, or its Definition of Done or backlog at the default path. A
-  project with none of these adds a `.claude/minnel.json` holding `{}`.
+  project with none of these needs a `.claude/minnel.json` holding `{}`.
 - `/minnel:doctor` no longer counts a project-scope install made at the repository's root when the
   session started in a subfolder, where Claude Code doesn't load it.
 - The methodology no longer says the built-in Explore agent runs on Haiku: it takes the session's
