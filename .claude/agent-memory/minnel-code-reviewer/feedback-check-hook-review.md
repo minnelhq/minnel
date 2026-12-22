@@ -32,10 +32,10 @@ Split from [[feedback-plugin-scripts-review]] on 2026-12-02 (feat/release-0.14.0
   matching local scope against `MAIN_P` both survived; each now fails a case (ff8a873).
 - **Open:** Claude Code's docs say a timed-out hook is cancelled and its output discarded, not
   whether the `sh -c` child dies, so "stops a command after two minutes" is unverified.
-- **Subfolder-project class.** `doctor.sh`, `config-audit.sh` and `plan-recovery.sh` still
-  switch ROOT to `--show-toplevel`, so a session started in a repo subfolder
-  (`CLAUDE_PROJECT_DIR` = the subfolder) reads at the repo root. `tests-dir-guard.sh` and (since
-  ff8a873) `check-hook.sh` use `--show-prefix`. Probe any new root switch with a `mono/sub` project.
+- **Subfolder-project class.** Since f7da678 (2026-12-22) `doctor.sh`, `config-audit.sh` and
+  `plan-recovery.sh` find the project's folder with `find_sub`; see
+  [[feedback-subfolder-root-review]]. `tests-dir-guard.sh` and `check-hook.sh` use `--show-prefix`.
+  Probe any new root switch with a `mono/sub` project.
 
 **Why:** the check hook runs arbitrary project commands on every edit, so where it runs matters
 more than for the read-only scripts; these gaps only showed under execution.
