@@ -9,17 +9,12 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- (none — no active plan)
+- Compare the retro's auto-memory audit with Claude Code's own checks — plan:
+  docs/plans/retro-memory-audit-compare.md
 
 ## Next
 
 ### Unscheduled
-- Compare the retro's auto-memory audit with Claude Code's own checks — chore · value M · effort L —
-  Claude Code 2.1.354 (2026-12-21) warns at start-up and in `/status` when `MEMORY.md` is over its
-  200-line or 25 KB load limit, and `/doctor prompt-audit` now checks saved memories. Neither did
-  when 0.20.0 added the audit to `/minnel:retro`. Run both on one memory folder, then drop what
-  Claude Code covers and keep the rest; the dead-path and 5 KB note checks are the likely
-  survivors. A project on an older Claude Code loses whatever is dropped.
 - Revisit `/code-review medium` before a standard review — chore · value L · effort L — it
   shipped on a narrow trial result (one defect in four pair runs, at about twice the cost), and
   three standard pairs are now recorded here: one in PR 95, two in PR 100. `/code-review medium`
