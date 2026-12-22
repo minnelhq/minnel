@@ -1,6 +1,6 @@
 ---
 name: feedback-config-audit-review
-description: Probes for config-audit.sh, the retro's read-only audit — path-check mutants, the 5 KB note-size check, the auto-memory index measure and how to probe Claude Code for it
+description: Probes for config-audit.sh, the retro's read-only audit — path-check mutants, the 5 KB note-size check and the auto-memory folder argument
 metadata:
   type: feedback
 ---
@@ -34,18 +34,7 @@ Split from [[feedback-plugin-scripts-review]] on 2026-12-12, when that note pass
   '*.md'` dropped (no non-Markdown file in the fixture), and the slash loop's `!= /` guard (no
   case passes `/`, which `find -L /` then walks whole). Ask for a fixture with a symlink, a
   non-matching file and a degenerate argument whenever a `find` gains a new root.
-- **Index measure, `loads` (92fae7f, reviewed 2026-12-22).** Probe Claude Code, don't reason:
-  `claude -p --model haiku --strict-mcp-config --tools "" --no-session-persistence --settings
-  '{"autoMemoryDirectory": "<dir>"}'` in a scratch repo, asking it to quote any MEMORY.md
-  warning, cost $0.003 a run. Make each index well over 200 lines: the warning then states the
-  count Claude Code measured. On 2.1.354 it behaved as a Markdown lexer plus a trim, counting
-  UTF-16 units: an emoji counts two; blank lines at the end, after frontmatter and after a
-  dropped comment aren't counted; a comment indented under four spaces is dropped unless it
-  sits in a list item; every comment on a line goes; `~~~` fences protect a comment; `<!-->`
-  stays; a `---` first line with any later `---` drops all between. The author's probes put
-  each shape after list rows, which hid the list dependence. Mutants left out that survived:
-  `i = j + 1` to `i = j`, `fence = !fence` to `fence = 1`, `'\200-\277'` to `'\200-\377'`.
-  A "whole" fixture far under the limit pins a count from one side only.
+- **Index measure, `loads`.** See [[feedback-index-measure-review]].
 
 **Why:** the audit is a heuristic over arbitrary paths, and its defects showed only under
 mutation or an odd root, never by reading.

@@ -20,7 +20,8 @@
 - [Reviewing the guards](feedback-guard-review.md) — tests-dir path and symlink escapes, git-guard decisions, hook-skipping rule, segmenter
 - [Reviewing the plugin scripts](feedback-plugin-scripts-review.md) — plan-recovery, doctor, shells and echo, all-awks
 - [Reviewing the paths file](feedback-paths-file-review.md) — .claude/minnel.json: readers that disagree, pointer forms, unpinned keys
-- [Reviewing config-audit.sh](feedback-config-audit-review.md) — path-check and 5 KB mutants, the index measure, probing Claude Code headless
+- [Reviewing config-audit.sh](feedback-config-audit-review.md) — path-check and 5 KB mutants, the auto-memory folder argument
+- [Reviewing the index measure](feedback-index-measure-review.md) — loads: probing Claude Code headless, the marked model, shapes that differ, mutants
 - [Reviewing the subfolder root](feedback-subfolder-root-review.md) — find_sub; skill scripts run with CLAUDE_PROJECT_DIR unset; argument mutants
 - [Reviewing the check hook](feedback-check-hook-review.md) — check-hook.sh probes, doctor main-checkout matching
 - [Reviewing mutants and mutate.sh](feedback-mutate-runner-review.md) — DoD mutant-list rule, mutants authors leave out, probing the mutate.py runner and its filter
