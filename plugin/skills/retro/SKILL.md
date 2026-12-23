@@ -25,6 +25,16 @@ saved little context. Rewording the subagent's `description` isn't a fix: in tha
 it changed nothing, and the CLAUDE.md line had every run that asked for tests delegate,
 and no other.
 
+Then read the plan's review findings: the lines /premerge adds under each `review:` line
+in Deviations, one for each finding. Where one kind of finding came up in two or more
+runs, treat it as a correction that recurred and propose its most durable fix from the
+list above. A check that catches it before the review is worth more than a reviewer's
+note that catches it during one. Then read the reviewer's memory notes
+(`.claude/agent-memory/` by default) beside the findings. Propose correcting a note that
+a finding contradicts, merging notes that record one kind of finding, and deleting a note
+that a fix you propose makes redundant. With no finding lines in the plan, say so in one
+line and skip this.
+
 Count the escaped defects: the `fix` commits, merges left out, that reached the main
 branch since the plan's file was added (`git log --follow --diff-filter=A` on it), up to
 the next plan's file if one has been added since, so each fix counts in one plan's

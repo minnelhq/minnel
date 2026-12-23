@@ -12,6 +12,9 @@ versions follow SemVer.
   auto-merge off while anything that pushes on its own, such as Auto-fix or a `/ship` or
   `/steward` watch, can push to the pull request: a commit pushed after the review would merge
   unread.
+- `/premerge` (Appendix R) records each finding under its run's `review:` line in the plan.
+  `/retro` (Appendix L) reads them: it proposes a durable fix for a kind of finding that recurs,
+  and proposes tidying the reviewer's notes against them.
 
 ## [0.23.0] - 2026-12-22
 

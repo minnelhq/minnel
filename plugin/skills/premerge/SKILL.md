@@ -51,9 +51,15 @@ Code's built-in `/code-review` is a separate tool, and a run of it is not this r
    `/code-review` finding once, as the reviewer rated it, then the durations and tokens of
    both runs as their results give them. In the desktop app, `/code-review` also lists its
    own findings at its own severities: say that the ratings in the report are the
-   reviewer's. Record the run (range, depth, duration, tokens, outcome) in the active plan's
-   Deviations, so a re-run can start from its head. With no active plan, give the user the
-   record to add to the PR description.
+   reviewer's. Record the run in the active plan's Deviations as a dated `review:` line
+   (depth, range, duration, tokens, outcome), so a re-run can start from its head, such as
+   `- 2026-12-23 — review: light, a7cbbe0..6f95930, 21 s, 37,842 tokens, 1 Warning`. Under
+   it add one line for each finding: its severity, its file where it has one, and what it
+   found, in a dozen words or fewer, such as
+   `  - Warning · docs/guide.md · an inserted sentence rebinds "it" in the next one`.
+   A re-run adds lines only for findings no earlier run on the branch recorded. /retro
+   reads these lines for kinds of finding that recur. With no active plan, give the user
+   the record and its lines to add to the PR description.
 
 Re-run rules:
 - A fix for a Critical finding always gets a re-run.
