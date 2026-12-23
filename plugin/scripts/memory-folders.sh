@@ -22,13 +22,14 @@
 # - the number of notes, the index's line count ("none" with no index), whether the memory
 #   folder is a git repository, and whether a note or a transcript changed in the last 30 days.
 #   A session started in a worktree or a subfolder under the project's folder keeps its
-#   transcripts in a folder of its own, whose name starts with the project's. Those transcripts
-#   count when the newest began under the project's path and that folder has no memory of its
-#   own, which would make it another project. A worktree kept outside the project's folder
-#   isn't found, so its sessions don't count;
+#   transcripts in a folder of its own, whose name starts with the project's, or with its
+#   first 200 characters when the project's name is longer. Those transcripts count when the
+#   newest began under the project's path and that folder has no memory of its own, which
+#   would make it another project. A worktree kept outside the project's folder isn't found,
+#   so its sessions don't count;
 # - the index's lines as written, the first 200 of them (what loads at session start);
-# - the notes the index doesn't name: a name counts as named when it follows a character that
-#   couldn't be part of a file name, so one.md isn't named by phone.md.
+# - the notes the index doesn't name: a name counts as named when it follows a character
+#   other than a letter, a digit, "_", "." or "-", so one.md isn't named by phone.md.
 # A memory folder with neither an index nor a note is counted, not listed: Claude Code removes one
 # once it has stayed empty for its transcript retention period. Notes in subfolders aren't
 # counted. A folder moved with autoMemoryDirectory isn't under <projects>, so it isn't found.
@@ -112,13 +113,13 @@ find_project() {
   if [ -n "$PPATH" ]; then PHOW=name; else PHOW=nomatch; fi
 }
 
-# named NOTE INDEX: true when INDEX names the file NOTE, after a character that isn't part of
-# a file name.
+# named NOTE INDEX: true when INDEX names the file NOTE, at the start of a line or after a
+# character other than a letter, a digit, "_", "." or "-".
 named() {
   MF_NOTE=$1 awk 'BEGIN { b = ENVIRON["MF_NOTE"] }
     { l = " " $0
       while ((i = index(l, b)) > 0) {
-        if (i > 1 && substr(l, i - 1, 1) !~ /[A-Za-z0-9_.-]/) { f = 1; exit }
+        if (substr(l, i - 1, 1) !~ /[A-Za-z0-9_.-]/) { f = 1; exit }
         l = substr(l, i + length(b) - 1)
       }
     }
@@ -164,7 +165,9 @@ for d in "$PROJECTS"/*/; do
   recent=no
   set -- "$d"
   if [ -n "$PPATH" ]; then   # with the folders of sessions that began under the project's path
-    for s in "$d"-*/; do
+    stem=$d n=${d##*/}
+    [ "${#n}" -gt 200 ] && stem=${d%-*}   # a long name shares only its first 200 characters
+    for s in "$stem"-*/; do
       ls "$s"memory/*.md >/dev/null 2>&1 && continue   # a project of its own
       c=$(ls -t "$s"*.jsonl 2>/dev/null | head -1 | while IFS= read -r t; do cwd_of "$t"; done)
       case "$c" in "$PPATH"/*) set -- "$@" "$s" ;; esac

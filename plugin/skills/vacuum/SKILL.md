@@ -46,9 +46,11 @@ this project's. Draft only: change nothing until I approve.
    Where the script gives a path, give `claude purge --dry-run <project path>`, which lists what
    the real command would delete: the project's transcripts and history as well as its memory.
    For a quiet folder, say that the purge would take a live project's history, and that deleting
-   its notes by hand is the smaller step. Where the script gives no path, say so and give no
-   command. Delete nothing, and don't run `claude purge` yourself. Leave the empty folders the
-   script counts: Claude Code removes one once it has stayed empty for its retention period.
+   its notes by hand is the smaller step. For a folder whose name is longer than 200 characters
+   the path may be a subfolder's, so say to check it before running the command. Where the
+   script gives no path, say so and give no command. Delete nothing, and don't run
+   `claude purge` yourself. Leave the empty folders the script counts: Claude Code removes one
+   once it has stayed empty for its retention period.
 4. Report the misplaced notes first (the note, the folder it is in, where it belongs, and a
    line of reason), then the leftover folders, then the script's closing counts. Say so plainly
    when there is nothing to move and nothing left over.
