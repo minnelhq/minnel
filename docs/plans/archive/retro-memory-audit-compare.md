@@ -403,3 +403,5 @@ Nothing in the repository or a real memory folder changes; the fixture lives in 
   holds.
 
 ## Corrections
+- 2026-12-23 — retro: 2 escaped of 5 fixes since 0f57410, up to the next plan at 11f3007;
+  92fae7f repairs 8001c25, cd013d8 repairs be5b9b9
