@@ -1,6 +1,6 @@
 # Contributing
 
-Minnel is mostly Markdown: the methodology under `docs/` and the starter template under
+Minnel is mostly Markdown: the methodology under `docs/` and the starter templates under
 `templates/`. The plugin under `plugin/` adds shell scripts with their own tests. None of it needs a
 build.
 

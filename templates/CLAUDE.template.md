@@ -8,6 +8,8 @@
     - explanatory architecture           -> docs/architecture.md (linked below)
     - detailed specs and plans           -> docs/plans/
   A good ceiling is roughly one screen. If it grows past that, move things out.
+  With no architecture document yet, delete the two pointers to it below and add them
+  back with the file.
 -->
 
 # <Project name>

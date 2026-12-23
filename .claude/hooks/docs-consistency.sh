@@ -176,6 +176,7 @@ docs/appendices/skills-and-commands.md|`.claude/commands/wrap.md`|-|plugin/skill
 docs/appendices/skills-and-commands.md|`.claude/commands/triage.md`|-|plugin/skills/triage/SKILL.md|whole|drop_skill_keys|Appendix P
 docs/appendices/skills-and-commands.md|`.claude/commands/premerge.md`|-|plugin/skills/premerge/SKILL.md|whole|drop_skill_keys|Appendix R
 templates/CLAUDE.template.md|whole|-|plugin/skills/scaffold/templates/CLAUDE.md|whole|-|CLAUDE template
+templates/architecture.template.md|whole|-|plugin/skills/scaffold/templates/architecture.md|whole|-|architecture template
 PAIRS
   for sk in "$ROOT"/plugin/skills/*/SKILL.md; do  # every plugin skill, frontmatter only
     [ -f "$sk" ] || continue
@@ -251,7 +252,7 @@ esac
 
 drift_findings=""
 case "$REL" in
-  docs/appendices/*|plugin/*|templates/CLAUDE.template.md)
+  docs/appendices/*|plugin/*|templates/CLAUDE.template.md|templates/architecture.template.md)
     if [ -d "$ROOT/plugin" ]; then check_drift; drift_findings=$drift_out; fi ;;
 esac
 case "$REL" in
