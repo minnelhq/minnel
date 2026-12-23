@@ -390,3 +390,9 @@ Steps:
 - 2026-12-22 — kept offering Auto-fix after opening a pull request in this repository.
 - 2026-12-22 — undelegated: wrote the `guards.sh` cases for the auto-memory index count;
   minnel:test-writer
+- 2026-12-23 — drafted two lines for this section that didn't belong in a public file; both were
+  dropped before the commit.
+- 2026-12-23 — left a pull request's description covering one commit after pushing a second to
+  its branch.
+- 2026-12-23 — retro: 0 escaped of 8 fixes since 11f3007; each fix came from its own branch's
+  review
