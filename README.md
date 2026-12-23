@@ -28,8 +28,8 @@ older versions, install scopes and updates.
 
 - **Project files**, written by the scaffold: a lean `CLAUDE.md`, a Definition of Done,
   `docs/plans/`, `docs/backlog.md`, `docs/design/` and `CHANGELOG.md`, filled in with the
-  conventions it asks you for. It skips any that exist, and can install a `commit-msg` hook that
-  checks the commit style.
+  conventions it asks you for. It skips any that exist, and can add a `docs/architecture.md`
+  skeleton and install a `commit-msg` hook that checks the commit style.
 - **Six rituals**. You start them, and Claude also runs `/minnel:accept` before it reports a stage
   done:
   - `/minnel:plan` explores read-only and proposes a plan;
