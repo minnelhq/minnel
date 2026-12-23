@@ -8,6 +8,10 @@ versions follow SemVer.
 ### Added
 - Context architecture (§1) lists Claude Code's auto memory as a layer, and the field notes say
   where its folder lives and how to move it.
+- Solo-developer discipline (§7) and the template's "Review before merge" rule say to keep
+  auto-merge off while anything that pushes on its own, such as Auto-fix or a `/ship` or
+  `/steward` watch, can push to the pull request: a commit pushed after the review would merge
+  unread.
 
 ## [0.23.0] - 2026-12-22
 

@@ -12,16 +12,7 @@ ISO YYYY-MM-DD.
 - (none — no active plan)
 
 ## Next
-
-### 0.24.0
-- Rule out a merge of commits pushed after the review — feat · value L · effort L — the
-  methodology puts the review before the merge, on the final branch diff, and says nothing of a
-  merge that happens by itself. GitHub's auto-merge (the desktop app's "Merge when ready") merges
-  once the required checks pass, so a commit that Auto-fix or a `/ship` or `/steward` watch pushes
-  after the review goes in unread. Claude Code's docs advise turning auto-merge off for a watch and
-  say nothing about pairing it with Auto-fix (read 2026-12-22). Add a sentence to solo-developer
-  discipline (§7) and a clause to the template's "Review before merge" rule. A plugin can't ship a
-  rule and a guard sees neither switch, so guidance is all Minnel can add.
+- (none)
 
 ## Later / maybe
 - `/minnel:premerge` records each finding, and `/minnel:retro` consolidates the reviewer's notes
