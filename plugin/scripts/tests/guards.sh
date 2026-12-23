@@ -1259,7 +1259,8 @@ touch "$mf/-usr-bin/memory/a.md" "$mf/-usr-bin/memory/b.md" "$mf/-usr-bin/memory
 # nothing spells, with a transcript that has no cwd; two that "." and ".." would spell; one
 # spelt only from its third letter (b/.b/c); one spelt only if "p" could stand for "pq" (p/.r); two
 # that end in a dash, one beside a folder its name spells without the dash (gone/b) and one
-# spelt by a_ and not by a; one whose path has a part ending in a space; one behind a folder that can't be read (lock, unless root runs this); one
+# spelt by a_ and not by a; one whose path has a part ending in a space; one behind a folder
+# that can't be read (lock, unless root runs this); one
 # whose transcript began in another folder; one with no leading dash; and a cwd with a JSON
 # escape, in a folder whose name it would spell.
 for n in -my-app--hidden-x-y -am-b -fi-le -f-unknown-x ---dotx ----up -zz-b-c -pq-r -gone-b- -proj-a- -tr--x -lock-in -x-other tests C--Users-x; do
@@ -1362,7 +1363,9 @@ mfc has   "$(blk -pq-r)" 'project: no folder matches the folder name' 'a path pa
 mfc has   "$(blk -gone-b-)" 'project: no folder matches the folder name' 'a name ending in a dash is not spelt by a path without it'
 mfc has   "$(blk -proj-a-)" "project: $mf_dir/root/proj/a_ (exists; from the folder name)" 'a name ending in a dash is spelt by a path that ends in such a character'
 mfc has   "$(blk -tr--x)" "project: $mf_dir/root/tr /x (exists; from the folder name)" 'a path part that ends in a space'
-mfc has   "$(blk -lock-in)" 'project: no folder matches the folder name' 'a folder that cannot be read spells nothing'
+# Root reads a folder whatever its mode, so the case is left out when the folder can be listed.
+ls "$mf_dir/root/lock" >/dev/null 2>&1 ||
+  mfc has "$(blk -lock-in)" 'project: no folder matches the folder name' 'a folder that cannot be read spells nothing'
 mfc has   "$(blk tests)" 'project: unknown'                         'a name with no leading dash spells no path'
 mfc has   "$(blk tests)" 'changed in the last 30 days: no'          'with no path, a folder beside it counts for nothing'
 mfc has   "$(blk "$S")" 'changed in the last 30 days: yes'          'a session in a worktree of the project counts as a change'

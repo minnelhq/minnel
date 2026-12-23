@@ -16,8 +16,8 @@ this project's. Draft only: change nothing until I approve.
    counts, its index and the notes the index doesn't name. An argument names another projects
    folder, such as `$CLAUDE_CONFIG_DIR/projects` when that variable is set; with none it reads
    `~/.claude/projects`. This skill allows reads under `~/.claude/projects` only, so with an
-   argument tell me that Claude Code asks before each read. A folder moved with `autoMemoryDirectory` isn't there, so say that this sweep doesn't
-   see one.
+   argument tell me that Claude Code asks before each read. A folder moved with
+   `autoMemoryDirectory` isn't there, so say that this sweep doesn't see one.
 2. **Misplaced notes.** Go through each index, this project's included, and pick the notes that
    aren't about the project whose folder holds them: a note about another project, or a fact
    about me that holds in every project. Read a note before you judge it: its index line is a
