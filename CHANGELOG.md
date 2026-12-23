@@ -14,6 +14,14 @@ versions follow SemVer.
   delete its two pointers while there is no document.
 - `/plan` (Appendix J) reads the architecture document for a structural task, and context
   architecture (§1) says a project with nothing to explain yet carries no pointer to one.
+- `/minnel:vacuum` sweeps Claude Code's auto memory across every project on the machine. A new
+  read-only script, `memory-folders.sh`, lists each memory folder under `~/.claude/projects/`
+  with its project's path and index. The skill finds notes saved in a project they aren't about
+  and says where each belongs, and names the folders a finished project left behind, with the
+  `claude purge --dry-run` command for each. It changes nothing until approved, then moves the
+  notes; it deletes no folder. It ships only with the plugin.
+- The field notes say what Claude Code 2.1.355 lets a skill read in other projects' memory
+  folders, and what `claude purge` and the transcript clean-up remove.
 
 ## [0.24.0] - 2026-12-23
 

@@ -49,6 +49,9 @@ older versions, install scopes and updates.
 - **A doctor**, `/minnel:doctor`, that checks the install: the plugin's version at each scope and
   in the copy that runs, stale install entries, a competing reviewer, and the files and tools the
   rest relies on.
+- **A memory sweep**, `/minnel:vacuum`, that looks across every project's auto memory on the
+  machine: it finds notes saved in the wrong project, names the folders finished projects left
+  behind, and changes nothing until you approve.
 - **An update notice** at startup when a newer release is out, pointing to the doctor for the
   update command.
 - **Two subagents**: `minnel:code-reviewer`, which reviews a branch before merge, and

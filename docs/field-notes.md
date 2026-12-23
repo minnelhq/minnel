@@ -24,6 +24,12 @@ Recorded 2026-12-23, from the [memory docs](https://code.claude.com/docs/en/memo
 
 Nothing versions the folder. Make it a git repository of its own and commit after a session, and the history shows what each one added, changed or deleted.
 
+### Other projects' memory folders
+
+Observed on v2.1.355 (2026-12-23), in headless runs from a scratch project. A `Read` of another project's `MEMORY.md` was refused in the default and `acceptEdits` modes, and so was an `Edit` of a file outside the working directory. A plugin skill whose `allowed-tools` names `Read(~/.claude/projects/**)` read the same file with no prompt, and a script named there read every project's index. A headless run refuses what an interactive session would ask about, so a skill can list and read other projects' notes unasked, and each write still needs your approval.
+
+`claude purge <path>` deletes what Claude Code holds for one project. Its `--dry-run` listed the project's folder under `~/.claude/projects/` with its transcripts and `memory/`, the file history of its sessions and its entry in `~/.claude.json`. The [docs](https://code.claude.com/docs/en/claude-directory) say the clean-up of old transcripts doesn't delete memory files, and removes a memory folder only once it has been empty for the whole retention period, 30 days by default. Neither moves a note saved in the wrong project, and nothing documented reads across projects' folders. `/minnel:vacuum` does that, and leaves deleting a leftover folder to `claude purge`.
+
 ### Auto memory's limit and Claude Code's own checks
 
 Observed on v2.1.354 (2026-12-22), on a memory folder seeded with defects. Claude Code counts an auto-memory `MEMORY.md` against 200 lines or 25,000 characters; its docs say 25KB. It counts characters as JavaScript does, not bytes: an em-dash is one and an emoji is two.
