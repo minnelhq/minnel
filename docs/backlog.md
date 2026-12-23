@@ -15,6 +15,17 @@ ISO YYYY-MM-DD.
 - (none)
 
 ## Later / maybe
+- Rituals keep the architecture document — feat · value M · effort M — `docs/architecture.md` is
+  the one layer of context architecture (§1) that no ritual writes or reads. `/minnel:scaffold`
+  leaves the template's two pointers to it in `CLAUDE.md` and writes no file, so a new project
+  starts with a link to nothing. The only check is the retro's audit, which lists the path as
+  missing at a plan's end. Once the file exists, no step asks whether a change made it stale:
+  `/minnel:plan` reads the invariants and the active plan, and the reviewer reads `CLAUDE.md` and
+  the Definition of Done. Candidates, cheapest first: scaffold writes a skeleton (components,
+  data model, rationale) or drops the pointers when the project wants none; `/minnel:plan` reads the
+  document for a structural task; `/minnel:wrap` asks whether the session changed what it
+  describes, as it asks about decisions. Decide first whether a small project needs the file at
+  all. No stale architecture document has been recorded as costing a session anything.
 - A `/minnel:vacuum` skill sweeps auto memory across projects — feat · value L · effort M — the
   retro audits only the folder of the project it runs in, so nothing looks across the folders under
   `~/.claude/projects/`. Two kinds of leftover build up there. A note saved in a project it isn't
