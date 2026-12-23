@@ -8,8 +8,10 @@ versions follow SemVer.
 ### Added
 - `/minnel:scaffold` asks whether to write an architecture document. Yes writes a skeleton to
   `docs/architecture.md` (components, data model, boundaries, rationale); no leaves the pointers
-  to it out of `CLAUDE.md`. The skeleton is `templates/architecture.template.md`, and the
-  consistency hook's drift check compares it with the scaffold's copy.
+  to it out of `CLAUDE.md`; a document the project keeps elsewhere gets the pointers. The
+  skeleton is `templates/architecture.template.md`, and the consistency hook's drift check
+  compares it with the scaffold's copy. The `CLAUDE.md` template's opening comment says to
+  delete its two pointers while there is no document.
 - `/plan` (Appendix J) reads the architecture document for a structural task, and context
   architecture (§1) says a project with nothing to explain yet carries no pointer to one.
 

@@ -30,6 +30,8 @@ Question 6 can move the changelog, and question 13 the Definition of Done, plans
    - the commit style from `git log --oneline -20`;
    - the changelog's format, path and unreleased heading from an existing changelog;
    - a Definition of Done, backlog or plans folder kept somewhere other than the table's path;
+   - an architecture document kept somewhere other than `docs/architecture.md`, such as
+     `ARCHITECTURE.md` at the root;
    - a notes folder named in `.gitignore`, confirmed with `git check-ignore`;
    - whether this repository sets `core.hooksPath` (`git config --local core.hooksPath`), and
      whether a global one is set; whether a `commit-msg` hook is already active
@@ -76,9 +78,11 @@ Question 6 can move the changelog, and question 13 the Definition of Done, plans
        (default: what step 2 found, else the table's paths). Say that a Definition of Done outside
        `.claude/rules/` no longer loads each session, only when a ritual or an agent reads it.
    14. Whether to write an architecture document at `docs/architecture.md`, which `CLAUDE.md`
-       points to for the detail that isn't an invariant: components, data model, rationale
-       (default: yes when the project has source to describe, no for an empty one). Skip this
-       question when the file exists.
+       points to for the detail that isn't an invariant: components, data model, boundaries,
+       rationale (default: yes when the project has source to describe, no for an empty one).
+       If step 2 found one elsewhere, propose pointing `CLAUDE.md` at that file and writing
+       nothing. Skip this question when `docs/architecture.md` exists and I didn't name it in
+       step 1.
 4. Write each missing file from its template, filling the placeholders my answers cover:
    - `CLAUDE.md`: the name and description, the Commands block, the Conventions lines
      (language, spelling, tone and date format on the first; commit style; changelog; the
@@ -96,12 +100,15 @@ Question 6 can move the changelog, and question 13 the Definition of Done, plans
    - `CHANGELOG.md`: write it only for Keep a Changelog. For another format, skip it and say so.
    - `docs/plans/README.md` and `docs/design/README.md`: copy them, changing only a path that
      moved.
-   - `docs/architecture.md`: copy it if I asked for it in question 14. If I didn't and the file
-     doesn't exist, leave the pointers to it out of the `CLAUDE.md` you write: the paragraph
-     after the invariants that starts "Architecture" and the Architecture line under "Where to
-     find more". Either way, leave out the opening comment's sentence about deleting them. A
-     `CLAUDE.md` that already exists stays as it is: if I declined, name any pointer in it for
-     me to remove.
+   - `docs/architecture.md`: copy it if I asked for it in question 14. The `CLAUDE.md` you
+     write points to the document twice: the paragraph after the invariants that starts
+     "Architecture" and the Architecture line under "Where to find more". If the project keeps
+     the document elsewhere, write nothing and give that path in both. If there is no document
+     and I declined, leave both out, and in the opening comment replace "(linked below)" with
+     "(add both pointers when it exists)". In every case, leave out the opening comment's
+     sentence about deleting them. A `CLAUDE.md` that already exists stays as it is: if the
+     project now has an architecture document that it doesn't name, give me the two pointer
+     lines to add; if I declined, name any pointer in it for me to remove.
    - `.claude/minnel.json`: only when a path differs from the default. It is one JSON object that
      holds just the paths that differ, relative to the project root: `definitionOfDone`, `backlog`,
      `plans` (the folder), `changelog`, and `planPointer` when the pointer lives in neither the
@@ -155,7 +162,8 @@ Question 6 can move the changelog, and question 13 the Definition of Done, plans
      a local `core.hooksPath` stops the global hooks running in this repository, and ask me
      whether to set it.
 7. Report, file by file, what you wrote, what you skipped, and the placeholders I still need to
-   fill, the invariants first, then the architecture document's if you wrote it. If you left the
+   fill, the invariants first, then the architecture document's if you wrote it. Give any
+   architecture pointer lines an existing `CLAUDE.md` needs added or removed. If you left the
    Working agreement section out of `CLAUDE.md`, say so and name
    `.claude/rules/working-agreement.md` as the reason.
 

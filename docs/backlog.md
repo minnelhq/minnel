@@ -28,4 +28,7 @@ ISO YYYY-MM-DD.
   index lines loaded in each session.
 
 ## Parked (with reason)
-- (none)
+- `/minnel:wrap` asks whether a session changed what the architecture document describes — feat ·
+  value L · effort L — parked 2026-12-23. Once `docs/architecture.md` exists, no step asks whether
+  a change made it stale: `/minnel:plan` reads it, and nothing else touches it. No stale document
+  has been recorded as costing a session anything, so the question waits for one that does.
