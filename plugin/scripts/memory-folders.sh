@@ -6,15 +6,23 @@
 # Claude Code keeps a project's auto memory in <projects>/<project>/memory/: a MEMORY.md index and
 # one Markdown file a note. For each folder that holds an index or a note, this prints:
 # - the folder's name;
-# - the project's path and whether it still exists. The path is the "cwd" a session transcript
-#   (<project>/*.jsonl) records: the five newest are read, a /.claude/worktrees/<name> tail is
-#   dropped, and the first path that exists wins over one that is gone. A cwd holding a backslash
-#   (a JSON escape) is skipped. With no transcript to go by, it is the folder's name with each
-#   "-" turned into "/", when that names a folder that exists; a path part with a "-" or "." of
-#   its own defeats that, and the path is then unknown. Claude Code documents neither form, so
-#   each line says which one it came from;
+# - the project's path and whether it still exists. Claude Code names a project's folder after
+#   the path the session started in, with each character that isn't an ASCII letter or digit
+#   turned into "-". The path is the "cwd" a session transcript (<project>/*.jsonl) records: the
+#   five newest are read, a /.claude/worktrees/<name> tail is dropped, and the first path that
+#   exists wins over one that is gone. A cwd holding a backslash (a JSON escape) is skipped, and
+#   so is one whose letters and digits aren't the folder name's: a session can begin elsewhere
+#   and move in. Claude Code deletes old transcripts, so an idle folder often has none. The
+#   script then walks the filesystem from ROOT for a folder whose path spells the name, and
+#   says so when none does: the project is gone or moved, or its path holds a character outside
+#   ASCII or runs past 200 characters, which Claude Code cuts short. Two paths can spell one
+#   name (a-b and a/b); the first found is printed. Claude Code documents none of this, so each
+#   line says where its path came from;
 # - the number of notes, the index's line count ("none" with no index), whether the memory
-#   folder is a git repository, and whether a note or a transcript changed in the last 30 days;
+#   folder is a git repository, and whether a note or a transcript changed in the last 30 days.
+#   A session started in a worktree or a subfolder of the project keeps its transcripts in a
+#   folder of its own, whose name starts with the project's. Those transcripts count when the
+#   newest began under the project's path;
 # - the index's lines as written, the first 200 of them (what loads at session start);
 # - the notes the index doesn't name.
 # A memory folder with neither an index nor a note is counted, not listed: Claude Code removes one
@@ -23,7 +31,9 @@
 #
 # Run it by hand or from /minnel:vacuum. POSIX sh, writes nothing, and always exits 0: a missing
 # folder or tool means less output.
-# Usage: memory-folders.sh [PROJECTS-FOLDER]   (default ~/.claude/projects)
+# Usage: memory-folders.sh [PROJECTS-FOLDER [ROOT]]
+# PROJECTS-FOLDER defaults to ~/.claude/projects. ROOT is the folder the names are resolved
+# under, "/" by default: name another for a copy of a disk, as the tests do.
 
 PROJECTS=${1:-}
 [ -n "$PROJECTS" ] || PROJECTS="$HOME/.claude/projects"
@@ -33,6 +43,8 @@ if [ ! -d "$PROJECTS" ]; then
   printf 'No projects folder, nothing to list: %s\n' "$PROJECTS"
   exit 0
 fi
+ROOT=${2:-}
+ROOT=${ROOT%/}   # "/" and no argument are both the root
 
 # cwd_of FILE: prints the first "cwd" value in a transcript, and stops reading there.
 cwd_of() {
@@ -42,21 +54,42 @@ cwd_of() {
        }' "$1"
 }
 
-# cwds FOLDER: prints "E path" (exists) or "G path" (gone) for each of its five newest transcripts.
-# A function of its own: bash 3.2 can't parse a case pattern inside $( ).
+# skel TEXT: prints its ASCII letters and digits, which a path and its folder name share.
+skel() { printf '%s' "$1" | LC_ALL=C tr -cd 'A-Za-z0-9'; }
+
+# cwds FOLDER SKEL: prints "E path" (exists) or "G path" (gone) for each of the folder's five
+# newest transcripts whose cwd spells SKEL. A function of its own: bash 3.2 can't parse a case
+# pattern inside $( ).
 cwds() {
   ls -t "$1"/*.jsonl 2>/dev/null | head -5 | while IFS= read -r t; do
     c=$(cwd_of "$t")
     case "$c" in *\\*) continue ;; esac
     case "$c" in */.claude/worktrees/*) c=${c%%/.claude/worktrees/*} ;; esac
+    [ "$(skel "$c")" = "$2" ] || continue
     if [ -d "$c" ]; then printf 'E %s\n' "$c"; else printf 'G %s\n' "$c"; fi
   done
 }
 
-# find_project FOLDER NAME: sets PHOW (exists, gone, name or empty) and PPATH.
+# resolve DIR REST: prints each folder under DIR whose path below it spells REST, once every
+# character that isn't a letter or digit is turned into "-". Each awk line is what is left of
+# REST, a slash, and the entry that spelt the part before it.
+resolve() {
+  ls -a "${1:-/}" 2>/dev/null | awk -v rest="$2" '
+    $0 == "." || $0 == ".." { next }
+    { s = $0; gsub(/[^A-Za-z0-9]/, "-", s) }
+    s == rest { print "/" $0; next }
+    index(rest, s "-") == 1 { print substr(rest, length(s) + 2) "/" $0 }' |
+    while IFS= read -r line; do
+      [ -d "$1/${line#*/}" ] || continue
+      if [ -z "${line%%/*}" ]; then printf '%s\n' "$1/${line#*/}"
+      else resolve "$1/${line#*/}" "${line%%/*}"; fi
+    done
+}
+
+# find_project FOLDER NAME: sets PHOW (exists, gone, name, nomatch or empty) and PPATH.
 find_project() {
   PHOW='' PPATH=''
-  res=$(cwds "$1" | awk '
+  res=$(cwds "$1" "$(skel "$2")" | awk '
     /^E / && e == "" { e = substr($0, 3) }
     /^G / && g == "" { g = substr($0, 3) }
     END { if (e != "") print "exists " e; else if (g != "") print "gone " g }')
@@ -64,8 +97,9 @@ find_project() {
     PHOW=${res%% *} PPATH=${res#* }
     return
   fi
-  cand=$(printf '%s' "$2" | tr - /)
-  case "$cand" in /*) [ -d "$cand" ] && PHOW=name PPATH=$cand ;; esac
+  case "$2" in -*) ;; *) return ;; esac   # not a name Claude Code made from a path
+  PPATH=$(resolve "$ROOT" "${2#-}" | head -1)
+  if [ -n "$PPATH" ]; then PHOW=name; else PHOW=nomatch; fi
 }
 
 listed=0 empty=0
@@ -94,6 +128,7 @@ for d in "$PROJECTS"/*/; do
   case "$PHOW" in
     exists|gone) printf '   project: %s (%s; from a session transcript)\n' "$PPATH" "$PHOW" ;;
     name)        printf '   project: %s (exists; from the folder name)\n' "$PPATH" ;;
+    nomatch)     printf '   project: no folder matches the folder name\n' ;;
     *)           printf '   project: unknown\n' ;;
   esac
   if [ -f "$m/MEMORY.md" ]; then
@@ -104,7 +139,14 @@ for d in "$PROJECTS"/*/; do
   git=no
   [ -e "$m/.git" ] && git=yes
   recent=no
-  find "$d" -maxdepth 2 \( -name '*.md' -o -name '*.jsonl' \) -mtime -30 |
+  set -- "$d"
+  if [ -n "$PPATH" ]; then   # with the folders of sessions that began under the project's path
+    for s in "$d"-*/; do
+      c=$(ls -t "$s"*.jsonl 2>/dev/null | head -1 | while IFS= read -r t; do cwd_of "$t"; done)
+      case "$c" in "$PPATH"/*) set -- "$@" "$s" ;; esac
+    done
+  fi
+  find "$@" -maxdepth 2 \( -name '*.md' -o -name '*.jsonl' \) -mtime -30 |
     grep -q . && recent=yes
   printf '   notes: %s, index lines: %s, git repository: %s, ' "$notes" "$index" "$git"
   printf 'changed in the last 30 days: %s\n' "$recent"

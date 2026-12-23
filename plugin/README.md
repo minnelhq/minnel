@@ -21,11 +21,13 @@ methodology's artefacts so a project can adopt them without copying files by han
   command, shows Claude a failure, and says when the check passes again.
 - An update notice at startup when a newer release is out. `MINNEL_UPDATE_CHECK=off` turns it
   off.
-- Nine skills: the rituals `/minnel:plan`, `/minnel:accept`, `/minnel:retro`, `/minnel:release`,
+- Ten skills: the rituals `/minnel:plan`, `/minnel:accept`, `/minnel:retro`, `/minnel:release`,
   `/minnel:wrap` and `/minnel:triage`; `/minnel:premerge`, which starts `minnel:code-reviewer` on
   the branch at a depth sized to the change; `/minnel:scaffold`, which asks for the project's
-  conventions and writes the project files a plugin cannot ship, filled in with them; and
-  `/minnel:doctor`, which checks how the plugin is installed and wired for the project.
+  conventions and writes the project files a plugin cannot ship, filled in with them;
+  `/minnel:doctor`, which checks how the plugin is installed and wired for the project; and
+  `/minnel:vacuum`, which sweeps Claude Code's auto memory across every project on the machine
+  for notes saved in the wrong project and folders a finished project left behind.
   `/minnel:retro` proposes additions to the project's configuration and prunings of it, starting
   from `config-audit.sh`, a read-only script that lists each rule and memory file's length,
   Claude Code's auto memory included, and the paths they name that no longer exist.
