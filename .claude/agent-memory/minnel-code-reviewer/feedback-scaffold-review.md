@@ -22,6 +22,10 @@ skill's current text.
 - **Step 2 must look for what a question proposes to write.** A document kept elsewhere
   (`ARCHITECTURE.md` at the root) otherwise gets an empty twin, and `CLAUDE.md` points at the
   twin. Check whether the answer can name another path and whether the pointers follow it.
+  Once the skill handles a document elsewhere, the matrix gains a third state per file (absent,
+  at the default path, elsewhere) and the leftover cells are: both exist; the proposal to point
+  at the other file is declined; the template's opening comment still names the default path
+  (2026-12-23 re-run: a live run fixed the comment unprompted, the skill doesn't say to).
 - **A sentence the scaffold strips from a template** may be the only cue for a later step
   ("add them back with the file"). Read what the written file still says once it's gone: the
   template's opening comment kept "(linked below)" with nothing linked below.
