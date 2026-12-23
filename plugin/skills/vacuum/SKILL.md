@@ -14,9 +14,9 @@ this project's. Draft only: change nothing until I approve.
 1. Run `${CLAUDE_PLUGIN_ROOT}/scripts/memory-folders.sh "$ARGUMENTS"` and start from its
    output: each memory folder with its project's path, whether that path still exists, its
    counts, its index and the notes the index doesn't name. An argument names another projects
-   folder; with none it reads `~/.claude/projects`. This skill allows reads under
-   `~/.claude/projects` only, so with an argument tell me that Claude Code asks before each
-   read. A folder moved with `autoMemoryDirectory` isn't there, so say that this sweep doesn't
+   folder, such as `$CLAUDE_CONFIG_DIR/projects` when that variable is set; with none it reads
+   `~/.claude/projects`. This skill allows reads under `~/.claude/projects` only, so with an
+   argument tell me that Claude Code asks before each read. A folder moved with `autoMemoryDirectory` isn't there, so say that this sweep doesn't
    see one.
 2. **Misplaced notes.** Go through each index, this project's included, and pick the notes that
    aren't about the project whose folder holds them: a note about another project, or a fact
@@ -39,8 +39,9 @@ this project's. Draft only: change nothing until I approve.
      name. The second can also mean a path the script can't spell (one with a character outside
      ASCII, or longer than 200 characters), so say that;
    - quiet: the project is still there, and its folder holds at most two notes with nothing
-     changed in the last 30 days. The script counts sessions in the project's worktrees and
-     subfolders as changes.
+     changed in the last 30 days. The script counts a session in a worktree or subfolder
+     under the project's folder as a change. It can't see a worktree kept elsewhere, so say
+     that a quiet folder may still be in use from one.
 
    Where the script gives a path, give `claude purge --dry-run <project path>`, which lists what
    the real command would delete: the project's transcripts and history as well as its memory.
