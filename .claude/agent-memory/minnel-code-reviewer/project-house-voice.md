@@ -6,8 +6,8 @@ metadata:
 ---
 
 `.claude/rules/house-voice.md` ("House voice") is an
-authoring convention for prose. It is a path-scoped rule (`*.md`, `docs/**/*.md`,
-`plugin/README.md`), so it loads when a Markdown file is read or edited. Its scope line names the
+authoring convention for prose. It is a path-scoped rule (`*.md` alone since 2026-12-23, when two
+redundant patterns were dropped), so it loads when a Markdown file is read or edited. Its scope line names the
 narrative docs in full (read the list there); it also covers changelog entries and plan and backlog notes. Reference artefacts under
 `docs/appendices/` are exempt where structure/punctuation is deliberate. `CLAUDE.md` Conventions
 points at it in one line.
@@ -42,7 +42,7 @@ about hiding that the repo is built with Claude.
   restating them; keep it that way to avoid the duplication defect.
 - **Path matching (observed 2026-11-23).** The rule was injected into this reviewer's context
   right after it read a file under `.claude/agent-memory/`, which only `*.md` could match. So a
-  bare `*.md` matches at any depth, `docs/**/*.md` beside it is redundant (as is the DoD's
+  bare `*.md` matches at any depth, `docs/**/*.md` beside it was redundant (as is the DoD's
   `**/*.md`), and the rule loads for every Markdown file, appendices and plugin skills included.
   The memory docs' pattern table now confirms it (fetched 2026-11-25,
   `https://code.claude.com/docs/en/memory.md`, "Path-specific rules"): `*.md` matches anywhere,

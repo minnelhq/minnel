@@ -2,7 +2,8 @@
 - [Changelog defects](feedback-changelog-defects.md) — over-claims, status lines, category
 - [Claim-consistency defects](feedback-claim-consistency-defects.md) — pointers, paths, counts, reconciliations, Claude Code claims, diagrams, DoD rule placement; why and how to apply
 - [Carrier-drift defects](feedback-carrier-drift-defects.md) — review-cadence, guard-stance and reviewer-model carriers drifting apart
-- [Plan and ritual defects](feedback-plan-ritual-defects.md) — convention scope, backlog invariants and reorders, acceptance greps, procedures as programs
+- [Plan and ritual defects](feedback-plan-ritual-defects.md) — convention scope, plan groupings, acceptance greps, procedures as programs
+- [Backlog defects](feedback-backlog-defects.md) — items that plan against the repo's invariants, reorders and reflows
 - [Prose-pass defects](feedback-prose-pass-defects.md) — rebound pronouns, one-way doors, front-page compression, splices
 - [Repo-artefact defects](feedback-repo-artefact-defects.md) — ADRs, local-notes folder, retired copies, reviewer checks, scaffold templates (incl. retiring tailored copies)
 - [Reviewing the bash hooks](feedback-hook-script-review.md) — shebang and shell portability, BSD grep `\b`, testing grep, INT traps
