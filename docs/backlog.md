@@ -15,13 +15,6 @@ ISO YYYY-MM-DD.
 - (none)
 
 ## Later / maybe
-- `/minnel:premerge` records each finding, and `/minnel:retro` consolidates the reviewer's notes
-  against them — feat · value L · effort L — the run's record in Deviations (range, depth, duration,
-  tokens, outcome) gains one line per finding: severity, file and a short description. The retro
-  could then merge, correct and prune the reviewer's notes beside recent findings. Today findings
-  are summarised unevenly, in plans or PR descriptions, so it has no consistent input. Those notes
-  don't load at start (the reviewer-usability plan found only their index does), so this buys note
-  quality, not start-up tokens.
 - A `/minnel:vacuum` skill sweeps auto memory across projects — feat · value L · effort M — the
   retro audits only the folder of the project it runs in, so nothing looks across the folders under
   `~/.claude/projects/`. Two kinds of leftover build up there. A note saved in a project it isn't

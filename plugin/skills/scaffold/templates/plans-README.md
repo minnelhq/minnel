@@ -46,6 +46,9 @@ Skeleton:
 
 ## Deviations
 - YYYY-MM-DD, Stage 2 — changed X because Y.
+- YYYY-MM-DD — review: <depth>, `<base>..<head>`, <duration>, <tokens> tokens, <outcome>
+  - <severity> · `<file>` · <what it found>
+  <!-- The premerge ritual adds a `review:` line for each run, with one line under it for each finding; the retro reads them. -->
 
 ## Decisions
 - YYYY-MM-DD — <decision> — because <reason>.
