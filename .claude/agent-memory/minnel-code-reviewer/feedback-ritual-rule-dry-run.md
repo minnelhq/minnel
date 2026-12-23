@@ -59,3 +59,9 @@ Cases the wording tends to skip:
   `git tag --contains X --sort=v:refname | head -1` (2214645 was written as v0.10.0, is v0.6.0).
 
 Related: [[feedback-plan-ritual-defects]] item 25 (a ritual's procedure read as a program).
+
+- A rule that counts lines across runs (the retro's "a kind of finding in two or more runs",
+  from /premerge's finding lines; 2026-12-23): dry-run each re-run shape the premerge skill
+  allows. The deeper re-run repeats the last range, so it raises the same findings again and
+  one defect reads as recurring. Also check a "proposes" ritual isn't described as doing the
+  change ("tidies") in the changelog and the retro paragraph in backlog and retro (§8).
