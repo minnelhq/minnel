@@ -24,7 +24,7 @@ other, so keep them consistent.
   and new work after the last re-run against the Definition of Done.
   Keep auto-merge off while Auto-fix, a `/ship` or `/steward` watch, or anything else that pushes
   on its own can push to the pull request: a commit pushed after the review would merge unread.
-  Skip it for a trivial branch: one that touches nothing outside `docs/backlog.md`, `docs/plans/`
-  and `.claude/agent-memory/`, or only fixes spelling, punctuation, grammar or formatting in
-  Markdown prose (not headings, link targets, code fences or front matter) without changing what
-  any line claims.
+  Skip the review for a trivial branch: one that touches nothing outside `docs/backlog.md`,
+  `docs/plans/` and `.claude/agent-memory/`, or only fixes spelling, punctuation, grammar or
+  formatting in Markdown prose (not headings, link targets, code fences or front matter) without
+  changing what any line claims.
