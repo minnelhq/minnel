@@ -14,7 +14,7 @@ versions follow SemVer.
   unread.
 - `/premerge` (Appendix R) records each finding under its run's `review:` line in the plan.
   `/retro` (Appendix L) reads them: it proposes a durable fix for a kind of finding that recurs,
-  and tidies the reviewer's notes against them.
+  and proposes tidying the reviewer's notes against them.
 
 ## [0.23.0] - 2026-12-22
 

@@ -395,7 +395,7 @@ approve.
 
 ## Appendix R — `/premerge` command
 
-The plugin ships this as the `premerge` skill, `plugin/skills/premerge/SKILL.md`. It starts the Appendix A reviewer, so the re-run rules live here rather than in the agent's description. Claude may run it unasked: it changes no file except the record of the run in the active plan, and the working agreement asks for the review before every merge. That record is a dated `review:` line with one line under it for each finding, which the retro (Appendix L) reads. The name keeps clear of `/review`, which Claude Code uses as an alias of its built-in `/code-review`. The skill version takes an optional depth and range (`/minnel:premerge thorough`), which the plugin declares with `argument-hint`.
+The plugin ships this as the `premerge` skill, `plugin/skills/premerge/SKILL.md`. It starts the Appendix A reviewer, so the re-run rules live here rather than in the agent's description. Claude may run it unasked: it changes no file except the record of the run in the active plan, and the working agreement asks for the review before every merge. That record is a dated `review:` line with one line under it for each finding, which the retro (Appendix L) reads. With no plan the lines go in the PR description, which the retro does not read. The name keeps clear of `/review`, which Claude Code uses as an alias of its built-in `/code-review`. The skill version takes an optional depth and range (`/minnel:premerge thorough`), which the plugin declares with `argument-hint`.
 
 `.claude/commands/premerge.md`
 
@@ -454,12 +454,12 @@ Code's built-in `/code-review` is a separate tool, and a run of it is not this r
    reviewer's. Record the run in the active plan's Deviations as a dated `review:` line
    (depth, range, duration, tokens, outcome), so a re-run can start from its head, such as
    `- 2026-12-23 — review: light, a7cbbe0..6f95930, 21 s, 37,842 tokens, 1 Warning`. Under
-   it add one line for each finding: its severity, its file and what it found, in a dozen
-   words or fewer, such as
+   it add one line for each finding: its severity, its file where it has one, and what it
+   found, in a dozen words or fewer, such as
    `  - Warning · docs/guide.md · an inserted sentence rebinds "it" in the next one`.
-   A re-run adds lines only for the findings it raises itself. /retro reads these lines
-   for kinds of finding that recur. With no active plan, give the user the record and its
-   lines to add to the PR description.
+   A re-run adds lines only for findings no earlier run on the branch recorded. /retro
+   reads these lines for kinds of finding that recur. With no active plan, give the user
+   the record and its lines to add to the PR description.
 
 Re-run rules:
 - A fix for a Critical finding always gets a re-run.
