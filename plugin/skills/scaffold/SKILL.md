@@ -82,7 +82,7 @@ Question 6 can move the changelog, and question 13 the Definition of Done, plans
        rationale (default: yes when the project has source to describe, no for an empty one).
        If step 2 found one elsewhere, propose pointing `CLAUDE.md` at that file and writing
        nothing. Skip this question when `docs/architecture.md` exists and I didn't name it in
-       step 1.
+       step 1: the pointers then name that file, even if step 2 found another elsewhere.
 4. Write each missing file from its template, filling the placeholders my answers cover:
    - `CLAUDE.md`: the name and description, the Commands block, the Conventions lines
      (language, spelling, tone and date format on the first; commit style; changelog; the
@@ -103,9 +103,10 @@ Question 6 can move the changelog, and question 13 the Definition of Done, plans
    - `docs/architecture.md`: copy it if I asked for it in question 14. The `CLAUDE.md` you
      write points to the document twice: the paragraph after the invariants that starts
      "Architecture" and the Architecture line under "Where to find more". If the project keeps
-     the document elsewhere, write nothing and give that path in both. If there is no document
-     and I declined, leave both out, and in the opening comment replace "(linked below)" with
-     "(add both pointers when it exists)". In every case, leave out the opening comment's
+     the document elsewhere and I agreed to point at it, write nothing and give that path in
+     both, and in the opening comment's line. If I declined, whether to write one or to point
+     at the one elsewhere, leave both out, and in the opening comment replace "(linked below)"
+     with "(add both pointers when it exists)". In every case, leave out the opening comment's
      sentence about deleting them. A `CLAUDE.md` that already exists stays as it is: if the
      project now has an architecture document that it doesn't name, give me the two pointer
      lines to add; if I declined, name any pointer in it for me to remove.
