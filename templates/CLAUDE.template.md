@@ -73,13 +73,13 @@ other, so keep them consistent.
   (`code-reviewer` and `/premerge` if you copied Appendices A and R instead of installing the
   plugin) once on the final branch diff before any merge to the main branch, not after every
   change. Re-run it only where that skill says; check any other fix against its finding
-  yourself, and new work after the last re-run against the Definition of Done. Keep auto-merge
-  off while Auto-fix or a `/ship` or `/steward` watch can push to the pull request: a commit
-  pushed after the review would merge unread. <Keep one:
+  yourself, and new work after the last re-run against the Definition of Done. <Keep one:
   "There is no second reviewer; this is it." or "The subagent runs before the human review.">
   <Optional: "Pass `model: <alias>` when you start it.", e.g. `sonnet` (an alias, not a
   full ID), to run it on that model; delete to let `/minnel:premerge` run a light review on
-  Sonnet and the rest on the main session's model.> Commit the
+  Sonnet and the rest on the main session's model.> Keep auto-merge off while Auto-fix, a
+  `/ship` or `/steward` watch, or anything else that pushes on its own can push to the pull
+  request: a commit pushed after the review would merge unread. Commit the
   reviewer's memory notes (`.claude/agent-memory/`) on the branch: in a worktree,
   uncommitted notes are lost when the worktree is removed.
   <Optional: name the trivial branches that skip review, e.g. typo-only prose
