@@ -109,7 +109,9 @@ find_project() {
     return
   fi
   case "$2" in -*) ;; *) return ;; esac   # not a name Claude Code made from a path
-  PPATH=$(resolve "$ROOT" "${2#-}" | head -1)
+  # sed reads every path: head would stop at the first, and where SIGPIPE is ignored (a CI
+  # runner) the next one printed would be an error on standard error.
+  PPATH=$(resolve "$ROOT" "${2#-}" | sed -n 1p)
   if [ -n "$PPATH" ]; then PHOW=name; else PHOW=nomatch; fi
 }
 
@@ -174,7 +176,7 @@ for d in "$PROJECTS"/*/; do
     done
   fi
   find "$@" -maxdepth 2 \( -name '*.md' -o -name '*.jsonl' \) -mtime -30 |
-    grep -q . && recent=yes
+    sed -n 1p | grep -q . && recent=yes   # sed reads every line, as above
   printf '   notes: %s, index lines: %s, git repository: %s, ' "$notes" "$index" "$git"
   printf 'changed in the last 30 days: %s\n' "$recent"
   if [ -f "$m/MEMORY.md" ]; then

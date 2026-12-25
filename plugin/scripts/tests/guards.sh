@@ -1194,6 +1194,7 @@ mkdir -p "$mf_dir/live" "$mf_dir/live2" "$mf_dir/pre/fer" "$mf_dir/fi/ve" "$mf_d
   "$mf_dir/par/kid" "$mf_dir/sp ace" "$mf_dir/gl[ob]" "$mf_dir/root/gone/b" "$mf_dir/root/proj/a_" \
   "$mf_dir/root/proj/a" "$mf_dir/root/lock/in" "$mf_dir/root/tr /x" \
   "$mf_dir/root/usr/bin" "$mf_dir/root/my/app" "$mf_dir/root/my-app/.hidden/x y" "$mf_dir/root/x/other" \
+  "$mf_dir/root/e/f/g/h" "$mf_dir/root/e-f/g/h" "$mf_dir/root/e-f-g/h" "$mf_dir/root/e-f-g-h" \
   "$mf_dir/root/am-b" "$mf_dir/root/am/b" "$mf_dir/root/dotx" "$mf_dir/root/tests" "$mf_dir/root/b/.b/c" "$mf_dir/root/p/.r" \
   "$mf_dir/alt/-alt-one/memory" "$mf_dir/home/alt2/-alt-two/memory"
 touch "$mf_dir/root/fi-le"
@@ -1269,10 +1270,11 @@ touch "$mf/-usr-bin/memory/a.md" "$mf/-usr-bin/memory/b.md" "$mf/-usr-bin/memory
 # spelt only from its third letter (b/.b/c); one spelt only if "p" could stand for "pq" (p/.r); two
 # that end in a dash, one beside a folder its name spells without the dash (gone/b) and one
 # spelt by a_ and not by a; one whose path has a part ending in a space; one behind a folder
-# that can't be read (lock, unless root runs this); one
+# that can't be read (lock, unless root runs this); one four paths spell, each found after the
+# last through more folders, so a reader that stopped at the first would be gone by the next; one
 # whose transcript began in another folder; one with no leading dash; and a cwd with a JSON
 # escape, in a folder whose name it would spell.
-for n in -my-app--hidden-x-y -am-b -fi-le -f-unknown-x ---dotx ----up -zz-b-c -pq-r -gone-b- -proj-a- -tr--x -lock-in -x-other tests C--Users-x; do
+for n in -my-app--hidden-x-y -am-b -fi-le -f-unknown-x ---dotx ----up -zz-b-c -e-f-g-h -pq-r -gone-b- -proj-a- -tr--x -lock-in -x-other tests C--Users-x; do
   mkdir -p "$mf/$n/memory"; touch "$mf/$n/memory/MEMORY.md"
 done
 printf '%s\n' '{"type":"summary"}' > "$mf/-f-unknown-x/t1.jsonl"
@@ -1327,6 +1329,9 @@ mf_out=$(mf_run '' "$mf_dir/root" 2>&1); mf_rc=$?
 mf_err=$(mf_run '' "$mf_dir/root" 2>&1 >/dev/null)
 mf_locked=yes; ls "$mf_dir/root/lock" >/dev/null 2>&1 && mf_locked=no   # root reads it anyway
 chmod 755 "$mf_dir/root/lock"
+# With SIGPIPE ignored, as a CI runner leaves it, a write to a pipe whose reader has gone is an
+# error and not a quiet end.
+mf_pipe=$( (trap '' PIPE; mf_run '' "$mf_dir/root") 2>&1 >/dev/null )
 blk() { printf '%s\n' "$mf_out" | sed -n "/^== $1\$/,/^\$/p"; }   # one folder's lines
 mfc() { # has|lacks output text label
   case "$2" in *"$3"*) found=has ;; *) found=lacks ;; esac
@@ -1336,6 +1341,8 @@ mfc() { # has|lacks output text label
 [ "$mf_rc" = 0 ] && echo "ok   memory-folders.sh  exits 0" || { echo "FAIL memory-folders.sh  exits 0: got $mf_rc"; fail=1; }
 [ -z "$mf_err" ] && echo "ok   memory-folders.sh  prints nothing on standard error" ||
   { echo "FAIL memory-folders.sh  prints nothing on standard error: $mf_err"; fail=1; }
+[ -z "$mf_pipe" ] && echo "ok   memory-folders.sh  prints nothing on standard error with SIGPIPE ignored" ||
+  { echo "FAIL memory-folders.sh  prints nothing on standard error with SIGPIPE ignored: $mf_pipe"; fail=1; }
 mfc has   "$(blk "$A")" "project: $mf_dir/live (exists; from a session transcript)" 'a path from a transcript, past a line with no cwd'
 mfc lacks "$(blk "$A")" 'second-cwd-in-the-file'                    'reads only the first cwd in a transcript'
 mfc has   "$(blk "$A")" 'notes: 19, index lines: 7, git repository: yes, changed in the last 30 days: yes' 'counts notes and index lines, without the index as a note'
@@ -1374,6 +1381,7 @@ mfc has   "$(blk -f-unknown-x)" 'project: no folder matches the folder name' 'a 
 mfc has   "$(blk ---dotx)" 'project: no folder matches the folder name' 'does not read "." as part of a path'
 mfc has   "$(blk ----up)" 'project: no folder matches the folder name' 'does not climb above the root through ".."'
 mfc has   "$(blk -zz-b-c)" 'project: no folder matches the folder name' 'a name is spelt from its first letter'
+mfc has   "$(blk -e-f-g-h)" "project: $mf_dir/root/e/f/g/h (exists; from the folder name)" 'of four paths that spell a name, the first found'
 mfc has   "$(blk -pq-r)" 'project: no folder matches the folder name' 'a path part is spelt whole'
 mfc has   "$(blk -gone-b-)" 'project: no folder matches the folder name' 'a name ending in a dash is not spelt by a path without it'
 mfc has   "$(blk -proj-a-)" "project: $mf_dir/root/proj/a_ (exists; from the folder name)" 'a name ending in a dash is spelt by a path that ends in such a character'
@@ -1393,7 +1401,7 @@ mfc has   "$(blk -age-new)" 'changed in the last 30 days: yes'      'a change 20
 mfc lacks "$mf_out" '== -h-empty'                                   'an empty memory folder is not listed'
 mfc lacks "$mf_out" '== -j-other'                                   'a memory folder with no Markdown is not listed'
 mfc lacks "$mf_out" '== -i-nomem'                                   'a project with no memory folder is not listed'
-mfc has   "$mf_out" 'Memory folders with an index or a note: 37. Empty ones, not listed: 3.' 'the closing counts'
+mfc has   "$mf_out" 'Memory folders with an index or a note: 38. Empty ones, not listed: 3.' 'the closing counts'
 mfc has   "$(blk -k-long)" '     - line 200 of the index'           'prints the first 200 index lines'
 mfc lacks "$(blk -k-long)" 'line 201 of'                            'stops after 200 index lines'
 mfc has   "$(blk -k-long)" '     (3 more lines not shown)'          'says how many index lines it left out'
