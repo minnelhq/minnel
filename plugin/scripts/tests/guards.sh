@@ -1270,10 +1270,10 @@ touch "$mf/-usr-bin/memory/a.md" "$mf/-usr-bin/memory/b.md" "$mf/-usr-bin/memory
 # spelt only from its third letter (b/.b/c); one spelt only if "p" could stand for "pq" (p/.r); two
 # that end in a dash, one beside a folder its name spells without the dash (gone/b) and one
 # spelt by a_ and not by a; one whose path has a part ending in a space; one behind a folder
-# that can't be read (lock, unless root runs this); one four paths spell, each found after the
-# last through more folders, so a reader that stopped at the first would be gone by the next; one
-# whose transcript began in another folder; one with no leading dash; and a cwd with a JSON
-# escape, in a folder whose name it would spell.
+# that can't be read (lock, unless root runs this); one four paths spell, the second found only
+# after two more folders are listed, so a reader that stopped at the first would be gone by
+# then; one whose transcript began in another folder; one with no leading dash; and a cwd with
+# a JSON escape, in a folder whose name it would spell.
 for n in -my-app--hidden-x-y -am-b -fi-le -f-unknown-x ---dotx ----up -zz-b-c -e-f-g-h -pq-r -gone-b- -proj-a- -tr--x -lock-in -x-other tests C--Users-x; do
   mkdir -p "$mf/$n/memory"; touch "$mf/$n/memory/MEMORY.md"
 done
@@ -1320,6 +1320,13 @@ mkdir -p "$mf_dir/-rel/$A/memory"
 touch "$mf_dir/alt/-alt-one/memory/MEMORY.md" "$mf_dir/home/alt2/-alt-two/memory/MEMORY.md" \
   "$mf_dir/-rel/$A/memory/MEMORY.md"
 mf_cwd "$mf_dir/-rel/$A" t1 "$mf_dir/live"
+
+# -busy: 2,000 fresh transcripts, more names than one write to a pipe holds, so find is still
+# writing them after a reader that stopped at the first has gone.
+mkdir -p "$mf/-busy/memory"; touch "$mf/-busy/memory/MEMORY.md"
+( cd "$mf/-busy" &&
+  awk 'BEGIN { for (i = 1; i <= 2000; i++) print "a-recent-session-transcript-" i ".jsonl" }' |
+    xargs touch )
 
 mf_run() { HOME="$mf_dir/home" sh ./memory-folders.sh "$@" </dev/null; }
 # root/lock can't be read for these two runs only, so a suite stopped later leaves nothing that
@@ -1401,7 +1408,7 @@ mfc has   "$(blk -age-new)" 'changed in the last 30 days: yes'      'a change 20
 mfc lacks "$mf_out" '== -h-empty'                                   'an empty memory folder is not listed'
 mfc lacks "$mf_out" '== -j-other'                                   'a memory folder with no Markdown is not listed'
 mfc lacks "$mf_out" '== -i-nomem'                                   'a project with no memory folder is not listed'
-mfc has   "$mf_out" 'Memory folders with an index or a note: 38. Empty ones, not listed: 3.' 'the closing counts'
+mfc has   "$mf_out" 'Memory folders with an index or a note: 39. Empty ones, not listed: 3.' 'the closing counts'
 mfc has   "$(blk -k-long)" '     - line 200 of the index'           'prints the first 200 index lines'
 mfc lacks "$(blk -k-long)" 'line 201 of'                            'stops after 200 index lines'
 mfc has   "$(blk -k-long)" '     (3 more lines not shown)'          'says how many index lines it left out'
