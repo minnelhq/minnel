@@ -39,6 +39,10 @@ metadata:
   and the `project:` line kinds, never names or index lines, and delete the output afterwards.
   Run any loop over the folders under `sh` with `./*/`: the names start with a dash, and zsh
   prints each name when a glob has no match.
+- **Closed pipes (2026-12-25).** The name-resolution reader and the 30-day check's reader
+  must read every line: see [[feedback-closed-pipe-review]]. The fixture's four-path folder
+  (`-e-f-g-h`) pins the first; the second had no case and needs a folder of about 2,000 recent
+  transcripts.
 - **Skill grants.** `allowed-tools` lasts for the turn that ran the skill; the approval turn asks
   for each read and write. The author's headless runs record this, so check a changed step 5
   against those records rather than assuming the grant carries over.
