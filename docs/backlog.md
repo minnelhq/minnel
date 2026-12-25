@@ -15,17 +15,7 @@ ISO YYYY-MM-DD.
 - (none)
 
 ## Later / maybe
-- A `/minnel:vacuum` skill sweeps auto memory across projects — feat · value L · effort M — the
-  retro audits only the folder of the project it runs in, so nothing looks across the folders under
-  `~/.claude/projects/`. Two kinds of leftover build up there. A note saved in a project it isn't
-  about is indexed where it doesn't apply and never recalled where it does. A folder of one or two
-  notes is left by a scratch workspace or a project no longer worked on. On one machine
-  (2026-12-23), 16 projects had a folder: six held at most two notes, and two notes sat in the
-  wrong project. The skill would list each candidate and where it belongs (another project's
-  folder, the user's rules, or nowhere), and change nothing until approved. Check first that a
-  skill can read other projects' folders without a prompt for each, and what it adds to Claude
-  Code's own memory checks, which the field notes cover. No cost has been measured beyond a few
-  index lines loaded in each session.
+- (none)
 
 ## Parked (with reason)
 - `/minnel:wrap` asks whether a session changed what the architecture document describes — feat ·

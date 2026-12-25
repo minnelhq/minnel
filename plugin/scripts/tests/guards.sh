@@ -3,8 +3,8 @@
 # payload on stdin and compares the result: 2 blocks, 0 allows, and ask means exit 0 with a
 # permissionDecision of "ask" on stdout, which prompts the user. The last sections run
 # config-audit.sh, the read-only script /retro starts from, plan-recovery.sh, the SessionStart
-# and PreCompact hook, doctor.sh and check-hook.sh, the PostToolUse check, against throwaway
-# projects.
+# and PreCompact hook, doctor.sh, check-hook.sh, the PostToolUse check, and memory-folders.sh,
+# which /minnel:vacuum starts from, against throwaway projects.
 # Run from anywhere: plugin/scripts/tests/guards.sh. Run by another shell, it restarts under bash:
 # dash can't parse the cases' bash quoting, and on macOS bash in POSIX mode (its sh, or
 # POSIXLY_CORRECT set) expands the backslashes in the payloads' echo.
@@ -1175,6 +1175,245 @@ upd '' 'no cache yet: nothing this session'
 for _ in 1 2 3 4 5; do [ -s "$cache" ] && break; sleep 1; done
 [ "$(cat "$cache" 2>/dev/null)" = 0.14.0 ]; uc_expect $? 'no data folder yet: the lookup makes it and fills the cache'
 rm -rf "$uc_dir"
+fi
+# memory-folders.sh: a throwaway projects folder, one project folder for each behaviour. A
+# folder's name spells its project's path, as nm does: paths from a transcript are under
+# $mf_dir, and names resolved without one are looked up under $mf_dir/root, never under "/".
+if want memory-folders.sh; then
+mf_dir=$(scratch) && mf="$mf_dir/home/.claude/projects"
+nm() { printf '%s' "$1" | sed 's/[^A-Za-z0-9]/-/g'; }
+mf_cwd() { # project transcript cwd... — a transcript whose first line has no cwd, then one line a cwd
+  local f="$1/$2.jsonl"; case "$f" in /*) ;; *) f="$mf/$f" ;; esac; shift 2
+  printf '%s\n' '{"type":"summary","leafUuid":"x"}' > "$f"
+  for c in "$@"; do printf '{"type":"user","cwd":"%s","sessionId":"s"}\n' "$c" >> "$f"; done
+}
+old() { touch -t 202001010000 "$@"; }
+ago() { date -v-"$1"d +%Y%m%d%H%M 2>/dev/null || date -d "$1 days ago" +%Y%m%d%H%M; }   # BSD, then GNU
+mkdir -p "$mf_dir/live" "$mf_dir/live2" "$mf_dir/pre/fer" "$mf_dir/fi/ve" "$mf_dir/tw-o" "$mf_dir/tw/o" \
+  "$mf_dir/sib" "$mf_dir/sub" "$mf_dir/near" "$mf_dir/up" "$mf_dir/empty-home" "$mf_dir/no-projects" \
+  "$mf_dir/par/kid" "$mf_dir/sp ace" "$mf_dir/gl[ob]" "$mf_dir/root/gone/b" "$mf_dir/root/proj/a_" \
+  "$mf_dir/root/proj/a" "$mf_dir/root/lock/in" "$mf_dir/root/tr /x" \
+  "$mf_dir/root/usr/bin" "$mf_dir/root/my/app" "$mf_dir/root/my-app/.hidden/x y" "$mf_dir/root/x/other" \
+  "$mf_dir/root/am-b" "$mf_dir/root/am/b" "$mf_dir/root/dotx" "$mf_dir/root/tests" "$mf_dir/root/b/.b/c" "$mf_dir/root/p/.r" \
+  "$mf_dir/alt/-alt-one/memory" "$mf_dir/home/alt2/-alt-two/memory"
+touch "$mf_dir/root/fi-le"
+A=$(nm "$mf_dir/live") B=$(nm "$mf_dir/nowhere") C=$(nm "$mf_dir/live2") D=$(nm "$mf_dir/pre-fer")
+E=$(nm "$mf_dir/fi-ve") M=$(nm "$mf_dir/tw-o") N=$(nm "$mf_dir/go-ne") S=$(nm "$mf_dir/sib")
+U=$(nm "$mf_dir/sub") V=$(nm "$mf_dir/near") P=$(nm "$mf_dir/par") SP=$(nm "$mf_dir/sp ace")
+G=$(nm "$mf_dir/gl[ob]")
+# A: an index naming one.md, -dash.md, v1.2.md, bare.md at the start of a line, later.md the
+# second time the line holds it, and a note with a backslash in its name; notes it doesn't name
+# (o.e.md would match "one.md" as a pattern; ne.md, 2.md, testing.md, b.md, c.md and d.md each
+# end a longer name after a letter, ".", "_", a digit, a capital and "-"; rep.md is there twice
+# with nothing between); a .git; a fresh transcript.
+mkdir -p "$mf/$A/memory/.git"
+printf '%s\n' '- [One](one.md) — a hook' '-n starts with a dash, holds a back\slash and %s' \
+  '- [Dash](-dash.md) — named with a leading dash' '- [V](v1.2.md)' 'bare.md starts its line' \
+  '- xlater.md, and later.md again' \
+  '- [More](feedback_testing.md) (a9b.md) (Xc.md) (my-d.md) (q\n.md) xrep.mdrep.md' > "$mf/$A/memory/MEMORY.md"
+for n in one two -dash o.e ne 2 v1.2 bare later feedback_testing a9b Xc my-d 'q\n' testing b c d rep; do
+  touch "$mf/$A/memory/$n.md"
+done
+mf_cwd "$A" t1 "$mf_dir/live" "$mf_dir/second-cwd-in-the-file"
+# B: an index alone, a transcript whose cwd is gone, everything old but a file of another kind.
+mkdir -p "$mf/$B/memory"
+printf '%s\n' '- nothing here' > "$mf/$B/memory/MEMORY.md"
+mf_cwd "$B" t1 "$mf_dir/nowhere"
+old "$mf/$B/memory/MEMORY.md" "$mf/$B/t1.jsonl"
+touch "$mf/$B/fresh.txt" "$mf/$B/memory/fresh.txt"
+# C: the cwd is a worktree of live2, written with spaces round the colon.
+mkdir -p "$mf/$C/memory"
+touch "$mf/$C/memory/MEMORY.md"
+printf '{"type":"user","cwd" : "%s"}\n' "$mf_dir/live2/.claude/worktrees/wt" > "$mf/$C/t1.jsonl"
+# D: the newest transcript's cwd (pre-fer) is gone, an older one's (pre/fer) exists; both spell
+# the name. Only the newest is fresh.
+mkdir -p "$mf/$D/memory"
+touch "$mf/$D/memory/MEMORY.md"
+mf_cwd "$D" t-new "$mf_dir/pre-fer"
+mf_cwd "$D" t-old "$mf_dir/pre/fer"
+old "$mf/$D/memory/MEMORY.md" "$mf/$D/t-old.jsonl"
+# E: the five newest transcripts name a folder that is gone; the sixth, the oldest and the first
+# by name, one that exists.
+mkdir -p "$mf/$E/memory"
+touch "$mf/$E/memory/MEMORY.md"
+for n in 1 2 3 4 5; do mf_cwd "$E" "t$n" "$mf_dir/fi-ve"; touch -t "20200101000$((n + 1))" "$mf/$E/t$n.jsonl"; done
+mf_cwd "$E" t0 "$mf_dir/fi/ve"; touch -t 202001010001 "$mf/$E/t0.jsonl"
+# M: both transcripts name a folder that exists. N: both name one that is gone.
+mkdir -p "$mf/$M/memory" "$mf/$N/memory"
+touch "$mf/$M/memory/MEMORY.md" "$mf/$N/memory/MEMORY.md"
+mf_cwd "$M" t-new "$mf_dir/tw-o"; mf_cwd "$M" t-old "$mf_dir/tw/o"; old "$mf/$M/t-old.jsonl"
+mf_cwd "$N" t-new "$mf_dir/go-ne"; mf_cwd "$N" t-old "$mf_dir/go/ne"; old "$mf/$N/t-old.jsonl"
+# SP: a cwd with a space in it.
+mkdir -p "$mf/$SP/memory"; touch "$mf/$SP/memory/MEMORY.md"; mf_cwd "$SP" t1 "$mf_dir/sp ace"
+# LG: a path past 200 characters, whose folder is named with its first 200 and a suffix;
+# everything in it is old, and a worktree's folder, named with the same 200 and another suffix,
+# has a fresh transcript. LG2: the same kind of name, and a transcript whose cwd holds the
+# name's letters after two others. EX: a name of exactly 200 characters,
+# and a transcript whose cwd only starts as the name does.
+mf_pad() { awk -v n="$1" 'BEGIN { while (n-- > 0) printf "b"; print "" }'; }
+mf_long="$mf_dir/long/$(mf_pad 210)/p"; mkdir -p "$mf_long"
+LG="$(nm "$mf_long" | cut -c1-200)-abc123" LG2="$(nm "$mf_dir/else/$(mf_pad 210)/q" | cut -c1-200)-def456"
+mf_ex="$mf_dir/mid/$(mf_pad $((200 - ${#mf_dir} - 13)))/one-two"; EX=$(nm "$mf_ex")
+[ "${#EX}" = 200 ] || { echo "FAIL memory-folders.sh  fixture: a name of 200 characters, got ${#EX}"; fail=1; }
+for n in "$LG" "$LG2" "$EX"; do mkdir -p "$mf/$n/memory"; touch "$mf/$n/memory/MEMORY.md"; done
+mf_cwd "$LG" t1 "$mf_long"; mf_cwd "$LG2" t1 "/zz$mf_dir/else/$(mf_pad 210)/q"; mf_cwd "$EX" t1 "${mf_ex}three"
+old "$mf/$LG/memory/MEMORY.md" "$mf/$LG/t1.jsonl"
+mkdir -p "$mf/${LG%-*}-wt9999"; mf_cwd "${LG%-*}-wt9999" t1 "$mf_long/.claude/worktrees/w"
+# -usr-bin: no transcript and no index; the name spells a folder under the root. A note in a
+# subfolder isn't counted.
+mkdir -p "$mf/-usr-bin/memory/sub"
+touch "$mf/-usr-bin/memory/a.md" "$mf/-usr-bin/memory/b.md" "$mf/-usr-bin/memory/sub/deep.md"
+# Names resolved under the root: a path with a hyphen, a dot and a space, beside my/app, which
+# spells the start of the name and leads nowhere; a name two paths spell; one a file spells; one
+# nothing spells, with a transcript that has no cwd; two that "." and ".." would spell; one
+# spelt only from its third letter (b/.b/c); one spelt only if "p" could stand for "pq" (p/.r); two
+# that end in a dash, one beside a folder its name spells without the dash (gone/b) and one
+# spelt by a_ and not by a; one whose path has a part ending in a space; one behind a folder
+# that can't be read (lock, unless root runs this); one
+# whose transcript began in another folder; one with no leading dash; and a cwd with a JSON
+# escape, in a folder whose name it would spell.
+for n in -my-app--hidden-x-y -am-b -fi-le -f-unknown-x ---dotx ----up -zz-b-c -pq-r -gone-b- -proj-a- -tr--x -lock-in -x-other tests C--Users-x; do
+  mkdir -p "$mf/$n/memory"; touch "$mf/$n/memory/MEMORY.md"
+done
+printf '%s\n' '{"type":"summary"}' > "$mf/-f-unknown-x/t1.jsonl"
+mf_cwd -x-other t1 "$mf_dir/live"
+printf '%s\n' '{"cwd":"C:\\Users\\x"}' > "$mf/C--Users-x/t1.jsonl"
+# -age-old: an index 45 days old. -age-new: one 20 days old.
+mkdir -p "$mf/-age-old/memory" "$mf/-age-new/memory"
+touch -t "$(ago 45)" "$mf/-age-old/memory/MEMORY.md"; touch -t "$(ago 20)" "$mf/-age-new/memory/MEMORY.md"
+# tests is old, and tests-x beside it has a fresh transcript: with no path, no sibling counts.
+old "$mf/tests/memory/MEMORY.md"
+mkdir -p "$mf/tests-x"; mf_cwd tests-x t1 "$mf_dir/live"
+# S, U and V: everything old. S has a worktree's folder beside it with two fresh transcripts. U
+# has a subfolder's, whose newest transcript began under U's path and whose older one, the first
+# by name, began elsewhere. V has the folder of another project whose path starts the same. P
+# has a subfolder's that holds a note and no index, so is a project of its own. G's path holds a
+# glob pattern, and it has a subfolder's. U's subfolder has an empty memory folder.
+for n in "$S" "$U" "$V" "$P" "$G"; do
+  mkdir -p "$mf/$n/memory"; touch "$mf/$n/memory/MEMORY.md"; old "$mf/$n/memory/MEMORY.md"
+done
+mf_cwd "$S" t1 "$mf_dir/sib"; mf_cwd "$U" t1 "$mf_dir/sub"; mf_cwd "$V" t1 "$mf_dir/near"
+mf_cwd "$P" t1 "$mf_dir/par"; mf_cwd "$G" t1 "$mf_dir/gl[ob]"
+old "$mf/$S/t1.jsonl" "$mf/$U/t1.jsonl" "$mf/$V/t1.jsonl" "$mf/$P/t1.jsonl" "$mf/$G/t1.jsonl"
+mkdir -p "$mf/$S--claude-worktrees-w" "$mf/$U-pkg/memory" "$mf/$V-by" "$mf/$P-kid/memory" "$mf/$G-sub"
+touch "$mf/$P-kid/memory/n.md"; mf_cwd "$P-kid" t1 "$mf_dir/par/kid"; mf_cwd "$G-sub" t1 "$mf_dir/gl[ob]/sub"
+mf_cwd "$S--claude-worktrees-w" t1 "$mf_dir/sib/.claude/worktrees/w"
+mf_cwd "$S--claude-worktrees-w" t2 "$mf_dir/sib/.claude/worktrees/w"
+mf_cwd "$U-pkg" t1 "$mf_dir/sub/pkg"
+mf_cwd "$U-pkg" t0 "$mf_dir/live"; old "$mf/$U-pkg/t0.jsonl"
+mf_cwd "$V-by" t1 "$mf_dir/near-by"
+# h-empty and j-other: memory folders with no index and no note. i-nomem: no memory folder.
+mkdir -p "$mf/-h-empty/memory" "$mf/-i-nomem" "$mf/-j-other/memory"
+touch "$mf/-j-other/memory/notes.txt"
+# k-long: an index of 203 lines.
+mkdir -p "$mf/-k-long/memory"
+awk 'BEGIN { for (i = 1; i <= 203; i++) print "- line " i " of the index" }' > "$mf/-k-long/memory/MEMORY.md"
+# l-deep: everything old but a file below the two levels read.
+mkdir -p "$mf/-l-deep/memory/.git"
+touch "$mf/-l-deep/memory/MEMORY.md" "$mf/-l-deep/memory/.git/inside.md"
+old "$mf/-l-deep/memory/MEMORY.md"
+# Other projects folders: one named by an absolute path, one by ~/, one by a relative path that
+# starts with a dash.
+mkdir -p "$mf_dir/-rel/$A/memory"
+touch "$mf_dir/alt/-alt-one/memory/MEMORY.md" "$mf_dir/home/alt2/-alt-two/memory/MEMORY.md" \
+  "$mf_dir/-rel/$A/memory/MEMORY.md"
+mf_cwd "$mf_dir/-rel/$A" t1 "$mf_dir/live"
+
+mf_run() { HOME="$mf_dir/home" sh ./memory-folders.sh "$@" </dev/null; }
+# root/lock can't be read for these two runs only, so a suite stopped later leaves nothing that
+# can't be removed.
+chmod 000 "$mf_dir/root/lock"
+mf_out=$(mf_run '' "$mf_dir/root" 2>&1); mf_rc=$?
+mf_err=$(mf_run '' "$mf_dir/root" 2>&1 >/dev/null)
+mf_locked=yes; ls "$mf_dir/root/lock" >/dev/null 2>&1 && mf_locked=no   # root reads it anyway
+chmod 755 "$mf_dir/root/lock"
+blk() { printf '%s\n' "$mf_out" | sed -n "/^== $1\$/,/^\$/p"; }   # one folder's lines
+mfc() { # has|lacks output text label
+  case "$2" in *"$3"*) found=has ;; *) found=lacks ;; esac
+  if [ "$found" = "$1" ]; then echo "ok   memory-folders.sh  $4"
+  else echo "FAIL memory-folders.sh  $4: output $found '$3'"; fail=1; fi
+}
+[ "$mf_rc" = 0 ] && echo "ok   memory-folders.sh  exits 0" || { echo "FAIL memory-folders.sh  exits 0: got $mf_rc"; fail=1; }
+[ -z "$mf_err" ] && echo "ok   memory-folders.sh  prints nothing on standard error" ||
+  { echo "FAIL memory-folders.sh  prints nothing on standard error: $mf_err"; fail=1; }
+mfc has   "$(blk "$A")" "project: $mf_dir/live (exists; from a session transcript)" 'a path from a transcript, past a line with no cwd'
+mfc lacks "$(blk "$A")" 'second-cwd-in-the-file'                    'reads only the first cwd in a transcript'
+mfc has   "$(blk "$A")" 'notes: 19, index lines: 7, git repository: yes, changed in the last 30 days: yes' 'counts notes and index lines, without the index as a note'
+mfc has   "$(blk "$A")" '     -n starts with a dash, holds a back\slash and %s' 'prints an index line as written'
+mfc has   "$(blk "$A")" '   index:
+     - [One](one.md)'                                               'heads the index lines'
+mfc has   "$(blk "$A")" '   not in the index: 2.md, b.md, c.md, d.md, ne.md, o.e.md, rep.md, testing.md, two.md' 'the notes the index does not name: fixed text, and not the tail of a longer name'
+mfc lacks "$(blk "$A" | grep 'not in the index')" 'dash'            'a named note with a leading dash is not listed'
+mfc lacks "$(blk "$A" | grep 'not in the index')" 'bare'            'a note named at the start of an index line is not listed'
+mfc lacks "$(blk "$A" | grep 'not in the index')" 'later'           'a note named the second time a line holds its name is not listed'
+mfc lacks "$(blk "$A" | grep 'not in the index')" 'q\n'             'a named note with a backslash in its name is not listed'
+mfc has   "$(blk "$B")" "project: $mf_dir/nowhere (gone; from a session transcript)" 'a path that is gone'
+mfc has   "$(blk "$B")" 'notes: 0, index lines: 1, git repository: no, changed in the last 30 days: no' 'nothing changed in 30 days, a file of another kind aside'
+mfc lacks "$(blk "$B")" 'not in the index'                          'no line when every note is named'
+mfc has   "$(blk "$C")" "project: $mf_dir/live2 (exists; from a session transcript)" 'drops a worktree tail, and reads a cwd with spaces round the colon'
+mfc has   "$(blk "$D")" "project: $mf_dir/pre/fer (exists; from a session transcript)" 'a path that exists wins over a newer one that is gone'
+mfc has   "$(blk "$D")" 'changed in the last 30 days: yes'          'a fresh transcript counts as a change'
+mfc has   "$(blk "$E")" "project: $mf_dir/fi-ve (gone; from a session transcript)" 'reads the five newest transcripts only'
+mfc has   "$(blk "$M")" "project: $mf_dir/tw-o (exists;"            'of two paths that exist, the newest transcript wins'
+mfc has   "$(blk "$N")" "project: $mf_dir/go-ne (gone;"             'of two paths that are gone, the newest transcript wins'
+mfc has   "$(blk "$SP")" "project: $mf_dir/sp ace (exists; from a session transcript)" 'a path with a space, from a transcript'
+mfc has   "$(blk "$LG")" "project: $mf_long (exists; from a session transcript)" 'a name past 200 characters matches the start of its path'
+mfc has   "$(blk "$LG")" 'changed in the last 30 days: yes'         'a long name counts a worktree session, in a folder that shares its first 200 characters'
+mfc has   "$(blk "$LG2")" 'project: no folder matches the folder name' 'a long name skips a transcript whose path does not start as the name does'
+mfc has   "$(blk "$EX")" 'project: no folder matches the folder name' 'a name of 200 characters is matched whole'
+mfc has   "$(blk -x-other)" "project: $mf_dir/root/x/other (exists; from the folder name)" 'skips a transcript that began in another folder'
+mfc has   "$(blk C--Users-x)" 'project: unknown'                    'skips a cwd holding a backslash'
+mfc has   "$(blk -usr-bin)" "project: $mf_dir/root/usr/bin (exists; from the folder name)" 'a path from the folder name, under the root'
+mfc has   "$(blk -usr-bin)" 'notes: 2, index lines: none, git repository: no, changed in the last 30 days: yes' 'notes and no index; a fresh note counts as a change, one in a subfolder is not a note'
+mfc has   "$(blk -usr-bin)" 'not in the index: a.md, b.md'          'with no index, every note is listed'
+mfc lacks "$(blk -usr-bin)" '   index:'                             'no index heading without an index'
+mfc has   "$(blk -my-app--hidden-x-y)" "project: $mf_dir/root/my-app/.hidden/x y (exists; from the folder name)" 'a name spelt by a path with a hyphen, a dot and a space'
+mfc has   "$(blk -am-b)" "project: $mf_dir/root/am/b (exists; from the folder name)" 'of two paths that spell a name, the first found'
+mfc has   "$(blk -fi-le)" 'project: no folder matches the folder name' 'a file that spells the name is no project'
+mfc has   "$(blk -f-unknown-x)" 'project: no folder matches the folder name' 'a name no folder spells, with a transcript that has no cwd'
+mfc has   "$(blk ---dotx)" 'project: no folder matches the folder name' 'does not read "." as part of a path'
+mfc has   "$(blk ----up)" 'project: no folder matches the folder name' 'does not climb above the root through ".."'
+mfc has   "$(blk -zz-b-c)" 'project: no folder matches the folder name' 'a name is spelt from its first letter'
+mfc has   "$(blk -pq-r)" 'project: no folder matches the folder name' 'a path part is spelt whole'
+mfc has   "$(blk -gone-b-)" 'project: no folder matches the folder name' 'a name ending in a dash is not spelt by a path without it'
+mfc has   "$(blk -proj-a-)" "project: $mf_dir/root/proj/a_ (exists; from the folder name)" 'a name ending in a dash is spelt by a path that ends in such a character'
+mfc has   "$(blk -tr--x)" "project: $mf_dir/root/tr /x (exists; from the folder name)" 'a path part that ends in a space'
+# Root reads a folder whatever its mode, so the case is left out when the folder could be listed.
+[ "$mf_locked" = no ] ||
+  mfc has "$(blk -lock-in)" 'project: no folder matches the folder name' 'a folder that cannot be read spells nothing'
+mfc has   "$(blk tests)" 'project: unknown'                         'a name with no leading dash spells no path'
+mfc has   "$(blk tests)" 'changed in the last 30 days: no'          'with no path, a folder beside it counts for nothing'
+mfc has   "$(blk "$S")" 'changed in the last 30 days: yes'          'a session in a worktree of the project counts as a change'
+mfc has   "$(blk "$U")" 'changed in the last 30 days: yes'          'a session in a subfolder counts as a change, going by its newest transcript, though it has an empty memory folder'
+mfc has   "$(blk "$V")" 'changed in the last 30 days: no'           'a session in another project whose path starts the same does not'
+mfc has   "$(blk "$P")" 'changed in the last 30 days: no'           'a subfolder with a note of its own is another project'
+mfc has   "$(blk "$G")" 'changed in the last 30 days: yes'          'a project path is matched as text, not as a pattern'
+mfc has   "$(blk -age-old)" 'changed in the last 30 days: no'       'a change 45 days ago is not in the last 30'
+mfc has   "$(blk -age-new)" 'changed in the last 30 days: yes'      'a change 20 days ago is'
+mfc lacks "$mf_out" '== -h-empty'                                   'an empty memory folder is not listed'
+mfc lacks "$mf_out" '== -j-other'                                   'a memory folder with no Markdown is not listed'
+mfc lacks "$mf_out" '== -i-nomem'                                   'a project with no memory folder is not listed'
+mfc has   "$mf_out" 'Memory folders with an index or a note: 37. Empty ones, not listed: 3.' 'the closing counts'
+mfc has   "$(blk -k-long)" '     - line 200 of the index'           'prints the first 200 index lines'
+mfc lacks "$(blk -k-long)" 'line 201 of'                            'stops after 200 index lines'
+mfc has   "$(blk -k-long)" '     (3 more lines not shown)'          'says how many index lines it left out'
+mfc has   "$(blk -k-long)" 'index lines: 203,'                      'counts every index line'
+mfc has   "$(blk -l-deep)" 'git repository: yes, changed in the last 30 days: no' 'a change below the memory folder does not count'
+mfc has   "$(mf_run '' "$mf_dir/root/" 2>&1)" "project: $mf_dir/root/usr/bin (exists;" 'a root named with a trailing slash'
+mf_alt=$(mf_run "$mf_dir/alt" "$mf_dir/root" 2>&1)
+mfc has   "$mf_alt" '== -alt-one'                                   'reads the folder its argument names'
+mfc lacks "$mf_alt" "== $A"                                         'with an argument, leaves the default folder'
+mfc has   "$(mf_run '~/alt2' "$mf_dir/root" 2>&1)" '== -alt-two'    'a quoted ~/ argument'
+mf_rel=$(cd "$mf_dir" && HOME="$mf_dir/home" sh "$OLDPWD/memory-folders.sh" -rel "$mf_dir/root" 2>&1 </dev/null)
+mfc has   "$mf_rel" "== $A"                                         'a relative argument that starts with a dash'
+mfc has   "$mf_rel" "project: $mf_dir/live (exists;"                'reads transcripts under a relative argument'
+mfc has   "$mf_rel" 'changed in the last 30 days: yes'              'finds changes under a relative argument'
+mfc has   "$(mf_run "$mf_dir/empty-home" "$mf_dir/root" 2>&1)" 'Memory folders with an index or a note: 0. Empty ones, not listed: 0.' 'a projects folder with nothing in it'
+mf_none=$(HOME="$mf_dir/no-projects" sh ./memory-folders.sh '' "$mf_dir/root" 2>&1 </dev/null); mf_none_rc=$?
+mfc has   "$mf_none" "No projects folder, nothing to list: $mf_dir/no-projects/.claude/projects" 'says so when there is no projects folder'
+[ "$mf_none_rc" = 0 ] && echo "ok   memory-folders.sh  exits 0 with no projects folder" ||
+  { echo "FAIL memory-folders.sh  exits 0 with no projects folder: got $mf_none_rc"; fail=1; }
+rm -rf "$mf_dir"
 fi
 # hooks.json: the wiring the docs describe. Each compares the whole list of entries, in every
 # event, that run the script, so wiring it into a second entry or event fails too.

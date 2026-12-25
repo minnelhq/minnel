@@ -29,6 +29,7 @@
 - [Reviewing mutants and mutate.sh](feedback-mutate-runner-review.md) — DoD mutant-list rule, mutants authors leave out, probing the mutate.py runner and its filter
 - [Reviewing the update notice](feedback-update-check-review.md) — update-check.sh mutations, test races, notice vs doctor source, docs facts
 - [Reviewing the commit-msg hook](feedback-commit-msg-review.md) — real commits, Husky's sh -e, merge titles, signing, config isolation
+- [Reviewing memory-folders.sh and the sweep](feedback-memory-folders-review.md) — name resolution, long names, sibling transcripts, the index check, a safe claude purge dry run
 - [Memory-scope precedence and loading](project-memory-scope-precedence.md) — context architecture's (§1) table loading column and no-precedence note, working agreement in CLAUDE.md or a rules file
 - [Fetching docs as Markdown](reference-docs-fetch.md) — curl URLs for Claude Code commands, plugin CLI, hooks, subagent model precedence, models, /code-review and name clashes
 - [Dry-running a ritual's git rule](feedback-ritual-rule-dry-run.md) — re-apply a commit-classifying step; insertions, mixed blame, merge style, self-reference, end bounds
