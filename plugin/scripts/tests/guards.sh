@@ -522,6 +522,41 @@ esac
 rm -r "$audit_dir"
 fi
 
+# config-audit.sh in a repository whose file list is longer than a pipe holds, with SIGPIPE
+# ignored as a CI runner leaves it: a reader that stopped at the first match would leave printf
+# writing to a closed pipe. The rule names a folder and a file that only the list has, and both
+# come first in it; a folder and a file it lacks; a folder that matches only if its "." is
+# read as a pattern; and one that is the tail of a folder's name.
+if want config-audit.sh; then
+big_dir=$(scratch) && mkdir -p "$big_dir/proj/aa/deep/sub" "$big_dir/proj/zz" "$big_dir/home"
+: > "$big_dir/proj/aa/deep/sub/first.md"
+( cd "$big_dir/proj/zz" &&
+  awk 'BEGIN { for (i = 1; i <= 4000; i++) print "a-file-with-a-name-long-enough-" i ".txt" }' |
+    xargs touch )
+printf '%s\n' 'By its path: `deep/sub/`. By its tail: `sub/first.md`.' \
+  'Gone: `deep/gone.md`, `deep/nope/`, `deep/s.b/`, `eep/sub/`' \
+  > "$big_dir/proj/CLAUDE.md"
+git -C "$big_dir/proj" init -q
+big_out=$(CLAUDE_PROJECT_DIR="$big_dir/proj" HOME="$big_dir/home" sh ./config-audit.sh 2>/dev/null)
+big_err=$( (trap '' PIPE; CLAUDE_PROJECT_DIR="$big_dir/proj" HOME="$big_dir/home" sh ./config-audit.sh) 2>&1 >/dev/null )
+[ -z "$big_err" ] && echo "ok   config-audit.sh  a long file list: nothing on standard error with SIGPIPE ignored" ||
+  { echo "FAIL config-audit.sh  a long file list: nothing on standard error with SIGPIPE ignored: $big_err"; fail=1; }
+big() { # has|lacks text label
+  case "$big_out" in *"$2"*) found=has ;; *) found=lacks ;; esac
+  if [ "$found" = "$1" ]; then echo "ok   config-audit.sh  a long file list: $3"
+  else echo "FAIL config-audit.sh  a long file list: $3: output $found '$2'"; fail=1; fi
+}
+big has   'CLAUDE.md:2: deep/gone.md'  'a file the list lacks is reported'
+big has   'CLAUDE.md:2: deep/nope/'    'a folder the list lacks is reported'
+big has   'CLAUDE.md:2: deep/s.b/'     'a folder name is fixed text, not a pattern'
+big has   'CLAUDE.md:2: eep/sub/'      'a folder name starts at a slash'
+big lacks 'CLAUDE.md:1:'               'a folder and a file in the list are found'
+if printf '%s\n' "$big_out" | grep -E '^[0-9]+$' >/dev/null; then
+  echo "FAIL config-audit.sh  a long file list: prints no count of the matches"; fail=1
+else echo "ok   config-audit.sh  a long file list: prints no count of the matches"; fi
+rm -r "$big_dir"
+fi
+
 # config-audit.sh from a worktree: CLAUDE_PROJECT_DIR names the main checkout, and the
 # worktree's own rules are the ones to read.
 if want config-audit.sh; then

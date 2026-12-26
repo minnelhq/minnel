@@ -25,6 +25,10 @@ versions follow SemVer.
   folders, how it names a project's folder, and what `claude purge` and the transcript clean-up
   remove.
 
+### Fixed
+- `/minnel:retro`'s audit prints no `printf` error on standard error in a project with a long
+  file list, where SIGPIPE is ignored, as on a GitHub Actions runner.
+
 ## [0.24.0] - 2026-12-23
 
 ### Added
