@@ -38,6 +38,11 @@ Split from [[feedback-config-audit-review]] on 2026-12-22. Covers `loads` in
   further comments to `if`, and a loop bound that only stops a hang (`i < NR &&`: no fixture
   ended in a dropped comment). A "whole" fixture far under the limit pins a count from one
   side only.
+- **Ubuntu 24.04's mawk (1.3.4 20240123), found 2026-12-26 and open then.** Its
+  `sub(/^ ? ? ?/, "", c)` strips one space from a line that starts with two (`/^ */` strips
+  both), so `loads` keeps a comment indented two or three spaces that it should drop: ten
+  "whole" cases fail there, on main too, on arm64 and amd64. CI doesn't show it: its image is
+  ubuntu-26.04 with mawk 20260129, and Homebrew's mawk passes. Re-check when `loads` changes.
 
 **Why:** the author's probes and fixtures each put a shape in one setting (after `- ` rows, one
 digit, spaces not tabs), which hid the dependence on the setting.

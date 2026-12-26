@@ -23,13 +23,14 @@
 - [Reviewing the plugin scripts](feedback-plugin-scripts-review.md) — plan-recovery, doctor, shells and echo, all-awks
 - [Reviewing the paths file](feedback-paths-file-review.md) — .claude/minnel.json: readers that disagree, pointer forms, unpinned keys
 - [Reviewing config-audit.sh](feedback-config-audit-review.md) — path-check and 5 KB mutants, the auto-memory folder argument
-- [Reviewing the index measure](feedback-index-measure-review.md) — loads: probing Claude Code headless, the marked model, shapes that differ, mutants
+- [Reviewing the index measure](feedback-index-measure-review.md) — loads: probing Claude Code headless, the marked model, shapes that differ, mutants, Ubuntu 24.04's mawk
 - [Reviewing the subfolder root](feedback-subfolder-root-review.md) — find_sub; skill scripts run with CLAUDE_PROJECT_DIR unset; argument mutants
 - [Reviewing the check hook](feedback-check-hook-review.md) — check-hook.sh probes, doctor main-checkout matching
 - [Reviewing mutants and mutate.sh](feedback-mutate-runner-review.md) — DoD mutant-list rule, mutants authors leave out, probing the mutate.py runner and its filter
 - [Reviewing the update notice](feedback-update-check-review.md) — update-check.sh mutations, test races, notice vs doctor source, docs facts
 - [Reviewing the commit-msg hook](feedback-commit-msg-review.md) — real commits, Husky's sh -e, merge titles, signing, config isolation
 - [Reviewing memory-folders.sh and the sweep](feedback-memory-folders-review.md) — name resolution, long names, sibling transcripts, the index check, a safe claude purge dry run
+- [Closed pipes where SIGPIPE is ignored](feedback-closed-pipe-review.md) — CI-only stderr from early-exit readers, readers that drain (GNU grep, mawk), fixture sizes, container matched to CI's image
 - [Memory-scope precedence and loading](project-memory-scope-precedence.md) — context architecture's (§1) table loading column and no-precedence note, working agreement in CLAUDE.md or a rules file
 - [Fetching docs as Markdown](reference-docs-fetch.md) — curl URLs for Claude Code commands, plugin CLI, hooks, subagent model precedence, models, /code-review and name clashes
 - [Dry-running a ritual's git rule](feedback-ritual-rule-dry-run.md) — re-apply a commit-classifying step; insertions, mixed blame, merge style, self-reference, end bounds
