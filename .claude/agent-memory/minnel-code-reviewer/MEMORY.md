@@ -26,7 +26,7 @@
 - [Reviewing the index measure](feedback-index-measure-review.md) — loads: probing Claude Code headless, the marked model, shapes that differ, mutants, Ubuntu 24.04's mawk
 - [Reviewing the subfolder root](feedback-subfolder-root-review.md) — find_sub; skill scripts run with CLAUDE_PROJECT_DIR unset; argument mutants
 - [Reviewing the check hook](feedback-check-hook-review.md) — check-hook.sh probes, doctor main-checkout matching
-- [Reviewing mutants and mutate.sh](feedback-mutate-runner-review.md) — DoD mutant-list rule, mutants authors leave out, probing the mutate.py runner and its filter
+- [Reviewing mutants and mutate.sh](feedback-mutate-runner-review.md) — DoD mutant-list rule, mutants authors leave out, probing the mutate.py runner, its filter and the `--added` sweep
 - [Reviewing the update notice](feedback-update-check-review.md) — update-check.sh mutations, test races, notice vs doctor source, docs facts
 - [Reviewing the commit-msg hook](feedback-commit-msg-review.md) — real commits, Husky's sh -e, merge titles, signing, config isolation
 - [Reviewing memory-folders.sh and the sweep](feedback-memory-folders-review.md) — name resolution, long names, sibling transcripts, the index check, a safe claude purge dry run

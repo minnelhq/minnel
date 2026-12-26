@@ -36,9 +36,22 @@ and [[feedback-plugin-scripts-review]] for which lines to mutate.
   case would sit in the caller's block. Probe with `set -m` in the probe script, or `kill -INT` to
   a background job is ignored. On 2026-12-15 INT and TERM both exited 130 with no suite or
   folder left; a filtered config-audit run takes about 4 s, three mutants 9 s at 8 jobs.
-- **Old shell runner (to 73e3955):** traps found 2026-12-02: `status` is read-only in zsh;
-  `./skills/...commit-msg` routed to guards.sh; INT exited 130 and TERM 143. Running scripts from
-  the scratchpad: see [[feedback-review-from-archive]].
+- **The sweep, `--added BASE FILE` (since e560248, 2026-12-26):** deletes each line FILE gained
+  since BASE, taken from `git diff -U0` hunk headers; a deletion `sh -n` rejects prints
+  "unparsed", isn't run and doesn't fail the run. Found at 124ce6d, so check whether fixed:
+  `GIT_DIFF_OPTS=-u3` in the environment overrides `-U0` (git 2.54), so unchanged lines are
+  swept; and every line of an `if …; then` / one statement / `fi` block is unparsed, while a
+  case that exits before the block passes on the parse error, so a one-statement block no case
+  reaches reports nothing.
+- **Probing the sweep:** import `mutate.py` with `importlib`, set `mutate.PLUGIN`, and call
+  `added_lines` and `added_mutants` on scratch repositories (config, environment, form feed,
+  lone CR, U+2028, CRLF, no final newline, a file BASE lacks). To run the unparsed ones, wrap
+  `added_mutants` to return them with `runs=True`, plus each retried with `:` in the line's
+  place, and call `mutate.main` with `PLUGIN` on the worktree's `plugin/`, which it only reads.
+  On `memory-folders.sh` against v0.24.0: 129 mutants, 53 unparsed, 3 of them a block's only
+  statement, all 56 caught, 29 s at 4 jobs. In zsh an unquoted `$spec` isn't split.
+- **Old shell runner (to 73e3955):** see `git log`. Running scripts from the scratchpad:
+  [[feedback-review-from-archive]].
 
 **Why:** the rule only saves reviewer time if the list is complete and readable; mutate.sh's own
 correctness decides whether "caught" means anything.
