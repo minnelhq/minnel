@@ -25,10 +25,13 @@ that run, so a typo doesn't wait behind it.
 
 With --added BASE, the mutants are FILE's lines that the commit BASE lacks, each deleted in
 turn: a sweep for lines no case reads, to run before a review and after each fix. Blank lines
-and comment lines are left out. A deletion that leaves a shell script its shell can't parse is
-printed as "unparsed" and not run, since any case would fail on it. A catch may still be a
-script that no longer runs, so the sweep's result is its survivors: it doesn't replace mutants
-chosen by hand.
+and lines that start with # are left out, such a line of a here-document included. Where a
+deletion leaves a shell script its shell can't parse, ":" takes the line's place if that parses,
+as it does for a block's only statement. Otherwise the deletion runs as it is, marked "(no
+longer parses)": a shell runs a script as it reads it, so that mutant survives when no case
+reads as far as the line, and a catch shows only that one does. A catch of any deleted line may
+be a script that no longer runs, so the sweep's result is its survivors: it doesn't replace
+mutants chosen by hand.
 
 Usage: plugin/scripts/tests/mutate.sh FILE OLD NEW [OLD NEW]...
        plugin/scripts/tests/mutate.sh --added BASE FILE
@@ -74,7 +77,7 @@ class Mutant:
     n: int
     label: str
     text: str | None  # FILE's text with the change made; None when the change can't be made
-    runs: bool = True  # False for a deletion that leaves a script its shell can't parse
+    parses: bool = True  # False for a deletion that leaves a script its shell can't parse
 
 
 def fail(message: str, code: int = 2) -> NoReturn:
@@ -140,7 +143,27 @@ def lines_of(text: str) -> list[str]:
 
 
 def git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(PLUGIN), *args], capture_output=True, text=True)
+    """git's result, its output as bytes: decoding as text would turn a carriage return into a
+    newline."""
+    return subprocess.run(["git", "-C", str(PLUGIN), *args], capture_output=True)
+
+
+def added_in(diff: str) -> list[int]:
+    """The new-side numbers of the lines a unified diff of one file adds. It reads each hunk's
+    body, so the context git shows doesn't matter: GIT_DIFF_OPTS can widen it past -U0."""
+    numbers: list[int] = []
+    n = None  # the new-side number of the next body line; None before the first hunk
+    for line in diff.split("\n"):
+        if h := HUNK.match(line):
+            n = int(h[1]) if h[2] != "0" else int(h[1]) + 1  # "+N,0" names the line before
+        elif n is None:
+            continue  # the file header, whose "+++" line is no added line
+        elif line.startswith("+"):
+            numbers.append(n)
+            n += 1
+        elif line.startswith(" ") or not line:  # context; diff.suppressBlankEmpty bares a blank
+            n += 1
+    return numbers
 
 
 def added_lines(base: str, file: str, total: int) -> list[int]:
@@ -149,14 +172,11 @@ def added_lines(base: str, file: str, total: int) -> list[int]:
         fail(f"not a commit git can read: {base}")
     if git("cat-file", "-e", f"{base}:./{file}").returncode:
         return list(range(1, total + 1))  # BASE has no such file, so every line is new
-    # With no context and no joining of nearby hunks, a hunk's new side is only added lines.
     diff = git("diff", "--no-ext-diff", "--no-textconv", "--no-color", "-U0",
                "--inter-hunk-context=0", base, "--", file)
     if diff.returncode:
-        fail(f"git diff {base} failed: {diff.stderr.strip()}")
-    hunks = (HUNK.match(line) for line in diff.stdout.split("\n"))
-    return [n for h in hunks if h
-            for n in range(int(h[1]), int(h[1]) + int(h[2] if h[2] is not None else 1))]
+        fail(f"git diff {base} failed: {diff.stderr.decode(errors='replace').strip()}")
+    return added_in(diff.stdout.decode(errors="replace"))
 
 
 def shell_of(text: str) -> str | None:
@@ -174,18 +194,26 @@ def parses(shell: str, text: str) -> bool:
 
 
 def added_mutants(text: str, numbers: list[int]) -> list[Mutant]:
-    """One mutant for each numbered line that isn't blank or a comment: TEXT without it."""
+    """One mutant for each numbered line that isn't blank and doesn't start with #: TEXT without
+    it, or with ":" in its place where only that parses."""
     lines = lines_of(text)
     shell = shell_of(text)
     if shell and not parses(shell, text):
-        shell = None  # the check would call every deletion unparsed
+        shell = None  # no deletion would parse either, so the check says nothing
     picked = [n for n in numbers
               if lines[n - 1].strip() and not lines[n - 1].lstrip().startswith("#")]
 
     def one(i: int, n: int) -> Mutant:
+        line = lines[n - 1]
+        shown = f"line {n}: {line.strip()}"[:80]
         without = "".join(lines[:n - 1] + lines[n:])
-        return Mutant(i, f"line {n}: {lines[n - 1].strip()}"[:100], without,
-                      runs=not shell or parses(shell, without))
+        if not shell or parses(shell, without):
+            return Mutant(i, shown, without)
+        end = "\n" if line.endswith("\n") else ""
+        colon = "".join(lines[:n - 1] + [":" + end] + lines[n:])
+        if parses(shell, colon):
+            return Mutant(i, f"{shown} (as :)", colon)
+        return Mutant(i, f"{shown} (no longer parses)", without, parses=False)
 
     return [one(i, n) for i, n in enumerate(picked, 1)]
 
@@ -307,24 +335,26 @@ def main(argv: list[str]) -> int:
         def one(m: Mutant) -> str:
             return runner.run(copy_of(str(m.n), m.text), suite, env_with(only), timeout)
 
-        counts = {"caught": 0, "survived": 0, "timeout": 0, "unparsed": 0}
+        counts = {"caught": 0, "survived": 0, "timeout": 0}
+        unparsed = 0  # caught, but the mutant didn't parse: a case reads that far, no more
         with ThreadPoolExecutor(max_workers=jobs) as pool:
-            futures = [(m, pool.submit(one, m) if m.runs else None) for m in mutants]
+            futures = [(m, pool.submit(one, m)) for m in mutants]
             try:
                 for m, future in futures:  # in the order given, each as soon as it is known
-                    outcome = "unparsed" if future is None else {
-                        "pass": "survived", "fail": "caught"}.get(future.result(), "timeout")
+                    outcome = {"pass": "survived", "fail": "caught"}.get(future.result(),
+                                                                          "timeout")
                     counts[outcome] += 1
+                    unparsed += outcome == "caught" and not m.parses
                     print(f"{outcome:<9} {m.label}", flush=True)
             except KeyboardInterrupt:
                 runner.stop_all()
                 pool.shutdown(cancel_futures=True)
                 raise
         cases = f"{only}'s cases" if only else "all cases"
-        unparsed = f", {counts['unparsed']} unparsed and not run" if counts["unparsed"] else ""
-        print(f"{len(mutants)} mutants: {counts['caught']} caught, {counts['survived']} survived,"
-              f" {counts['timeout']} timed out{unparsed}; {round(time.monotonic() - started)} s,"
-              f" {jobs} at a time, {cases}")
+        weak = f" ({unparsed} of them no longer parse)" if unparsed else ""
+        print(f"{len(mutants)} mutants: {counts['caught']} caught{weak},"
+              f" {counts['survived']} survived, {counts['timeout']} timed out;"
+              f" {round(time.monotonic() - started)} s, {jobs} at a time, {cases}")
         if counts["timeout"]:
             print("A timeout isn't a catch: re-run those mutants with MINNEL_MUTATE_JOBS=1 or a"
                   " larger MINNEL_MUTATE_TIMEOUT.")
