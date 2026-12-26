@@ -41,8 +41,8 @@ metadata:
   prints each name when a glob has no match.
 - **Closed pipes (2026-12-25).** The name-resolution reader and the 30-day check's reader
   must read every line: see [[feedback-closed-pipe-review]]. The fixture's four-path folder
-  (`-e-f-g-h`) pins the first; the second had no case and needs a folder of about 2,000 recent
-  transcripts.
+  (`-e-f-g-h`) pins the first; the `-busy` folder of 2,000 recent transcripts pins the second
+  (294d9eb; the mutant fails on macOS and on Ubuntu 26.04).
 - **Skill grants.** `allowed-tools` lasts for the turn that ran the skill; the approval turn asks
   for each read and write. The author's headless runs record this, so check a changed step 5
   against those records rather than assuming the grant carries over.

@@ -1,6 +1,6 @@
 ---
 name: feedback-closed-pipe-review
-description: Probing a plugin script for writes to a pipe whose reader left (SIGPIPE ignored on CI) — messages by tool, fixture sizes, a Linux container recipe, the open config-audit.sh case
+description: Probing a plugin script for writes to a pipe whose reader left (SIGPIPE ignored on CI) — messages by tool, readers that drain, fixture sizes, a Linux container recipe matched to CI's image
 metadata:
   type: feedback
 ---
@@ -8,37 +8,43 @@ metadata:
 A GitHub Actions runner starts every step with SIGPIPE ignored; Claude Code's Bash tool on the
 review machine leaves it at its default (`yes | head -1` gave 141 on 2026-12-25). So a pipe
 whose reader leaves early (`head -1`, `grep -q`, `sed 1q`, an awk `exit`) is silent locally and
-prints on standard error on CI, by a race. First seen in `memory-folders.sh`
-(fix/vacuum-closed-pipe, 2026-12-25); see [[feedback-memory-folders-review]] and [[feedback-plugin-scripts-review]].
+prints on standard error on CI, by a race. First seen in `memory-folders.sh`, then in
+`config-audit.sh`'s `in_repo` (fix/vacuum-closed-pipe, 2026-12-26); see
+[[feedback-memory-folders-review]] and [[feedback-config-audit-review]].
 
 - **What each writer prints.** dash `printf: I/O error`; bash `printf: write error: Broken pipe`;
-  GNU find 4.9 `find: 'standard output': Broken pipe` and `find: write error`; BSD find (macOS
-  27.2) `find: stdout: Undefined error: 0`. A writer with `2>/dev/null` (the script's `ls -t`)
-  stays quiet.
+  GNU find `find: 'standard output': Broken pipe`; BSD find (macOS 27.2) `find: stdout:
+  Undefined error: 0`. A writer with `2>/dev/null` (the script's `ls -t`) stays quiet.
+- **Readers that look early but drain (checked 2026-12-26).** GNU grep 3.11 and 3.12 with
+  standard output on `/dev/null` read a piped input to its end (`yes | grep -c y >/dev/null` ran
+  until stopped; `grep -q` left at once), so `grep -c … >/dev/null` is safe and dropping `-c` is
+  an equivalent mutant. mawk (20260129 on Linux, 20260302 on macOS) reads the whole pipe before
+  an `exit` takes effect, so a mutant that adds `exit` to an awk reader survives under mawk and
+  is caught under gawk and BSD awk: ask which awk a "caught" record ran under.
 - **Probe.** `(trap '' PIPE; sh SCRIPT ARGS) 2>&1 >/dev/null`, under dash and bash, 20 or more
   runs, with a fixture large enough for the writer to still be writing when the reader goes.
   A shell `printf` failed with a second line to print; find needed far more: 2,000 long-named
-  files failed every run on both systems, 41 KB of paths failed 29 of 30 on macOS, and 5 KB
-  never failed on Linux.
+  files failed every run on both systems, and 5 KB never failed on Linux. Never `export` the
+  list to the tested shell: Linux caps one environment string at 128 KB, every exec then fails
+  with "Argument list too long", and the probe reads "0 of 20". Have the shell `cat` a file.
 - **Re-run the author's tool probes.** The author recorded "BSD find is silent" from a probe of
-  3,000 files and gave it as the reason a mutant survived; the same probe here printed the error
-  29 of 30 times. A survivor explained by "this tool can't fail here" needs the probe repeated
-  with a bigger input before the reason is accepted.
+  3,000 files; the same probe here printed the error 29 of 30 times. My own guess that GNU grep
+  stops at the first match with `>/dev/null` was wrong too. A reason that rests on how a tool
+  behaves needs the probe, on the system the reason is about.
 - **Old script against new tests.** Copy only the old script into a copy of the new tree. An
-  archive of the old commit carries the old tests, and "the new case did not fail" then means
-  nothing (I made that mistake once in the Linux probe).
-- **Linux without CI.** `podman machine start`, then pipe the trees in:
-  `tar -C DIR -c . | podman run -i --rm --sig-proxy=false docker.io/library/ubuntu:24.04 bash -c
-  'mkdir /w && tar -x -C /w; useradd -m rev; chown -R rev /w; su rev -c "bash /w/probe.sh"'`.
-  Start it with `run_in_background` or keep it under three minutes: a foreground run moved to
-  the background was stopped (state T) through podman's signal proxy. apt had no network, and
-  the memory-folders cases needed neither git nor jq. Afterwards `podman rmi` the image and
-  `podman machine stop`: the machine was stopped when the review began.
-- **Open on 2026-12-25:** `config-audit.sh`'s `in_repo` pipes the whole file list from a shell
-  `printf` into `grep -qF` or an awk that exits. In a repository of 4,000 files it printed the
-  I/O error in 20 of 20 runs under dash and bash with SIGPIPE ignored; this repository's 152
-  files never did. Grep `plugin/scripts/*.sh` for `| grep -q`, `| head` and awk `exit` on any
-  branch that touches them.
+  archive of the old commit carries the old tests.
+- **Linux without CI.** Read the image from the last CI log first (`gh run view ID --log`, the
+  `Image:` line and the awk version): on 2026-12-25 it was ubuntu-26.04 with mawk 1.3.4
+  20260129. `podman machine start`, then
+  `tar -C DIR -c . | podman run -i --rm --sig-proxy=false docker.io/library/ubuntu:26.04 bash -c
+  'mkdir /w && tar -x -C /w; apt-get update -q; apt-get install -y -q git jq gawk mawk python3;
+  useradd -m rev; chown -R rev /w; su rev -c "bash /w/probe.sh"'`, with `run_in_background`.
+  apt had network on 2026-12-26 and none the day before. Ubuntu 24.04 is the wrong image: its
+  mawk fails ten index-measure cases on main too ([[feedback-index-measure-review]]).
+  Afterwards `podman rmi` the images and `podman machine stop`.
+- **Scope of a search.** `plugin/scripts/*.sh` leaves out the scaffold's `commit-msg` template
+  and the repository's consistency hook. Their early readers take a subject line or a short
+  list, never more than a pipe holds (checked 2026-12-26).
 
 **Why:** the suites pass locally and on a pull request, then fail on the push to main, so the
 defect reaches main before anyone sees it.

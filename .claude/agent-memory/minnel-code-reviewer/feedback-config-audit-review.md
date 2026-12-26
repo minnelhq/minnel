@@ -16,6 +16,9 @@ Split from [[feedback-plugin-scripts-review]] on 2026-12-12, when that note pass
   environment. To run it under dash, put an `sh -> /bin/dash` link first on PATH and run
   `./guards.sh`. Claude Code's `/doctor prompt-audit` overlaps it for instruction files; check the
   docs keep that positioning.
+- **`in_repo`'s readers (ba1558c, 2026-12-26)** read the whole file list, so `printf` never
+  writes to a closed pipe: see [[feedback-closed-pipe-review]] for the mutants and which awk
+  catches them. Its folder branch had no case before the long-list fixture.
 - **Size check, `big_notes` (added bc37dc5, reviewed 2026-12-12).** The author's mutant list
   covered the threshold, the filter widened and narrowed one way, the section and the rounding.
   Three mutants it left out survived: dropping the `*/agent-memory-local/*` alternative,
