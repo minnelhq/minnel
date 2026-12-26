@@ -27,11 +27,12 @@ With --added BASE, the mutants are FILE's lines that the commit BASE lacks, each
 turn: a sweep for lines no case reads, to run before a review and after each fix. Blank lines
 and lines that start with # are left out, such a line of a here-document included. Where a
 deletion leaves a shell script its shell can't parse, ":" takes the line's place if that parses,
-as it does for a block's only statement. Otherwise the deletion runs as it is, marked "(no
-longer parses)": a shell runs a script as it reads it, so that mutant survives when no case
-reads as far as the line, and a catch shows only that one does. A catch of any deleted line may
-be a script that no longer runs, so the sweep's result is its survivors: it doesn't replace
-mutants chosen by hand.
+as it does for a block's only statement, and the mutant is marked "(as :)". A loop whose only
+statement goes this way may never end, and then times out. Otherwise the deletion runs as it
+is, marked "(no longer parses)": a shell runs a script as it reads it, so that mutant survives
+when no case reads as far as the line, and a catch shows only that one does. A catch of any
+deleted line may be a script that no longer runs, so the sweep's result is its survivors: it
+doesn't replace mutants chosen by hand.
 
 Usage: plugin/scripts/tests/mutate.sh FILE OLD NEW [OLD NEW]...
        plugin/scripts/tests/mutate.sh --added BASE FILE
@@ -152,12 +153,14 @@ def added_in(diff: str) -> list[int]:
     """The new-side numbers of the lines a unified diff of one file adds. It reads each hunk's
     body, so the context git shows doesn't matter: GIT_DIFF_OPTS can widen it past -U0."""
     numbers: list[int] = []
-    n = None  # the new-side number of the next body line; None before the first hunk
+    n = None  # the new-side number of the next body line; None in a file header
     for line in diff.split("\n"):
         if h := HUNK.match(line):
-            n = int(h[1]) if h[2] != "0" else int(h[1]) + 1  # "+N,0" names the line before
+            n = int(h[1])
+        elif line.startswith("diff --git "):
+            n = None  # a second header, as git prints when a symlink became a file
         elif n is None:
-            continue  # the file header, whose "+++" line is no added line
+            continue  # a header's "+++" line is no added line
         elif line.startswith("+"):
             numbers.append(n)
             n += 1
@@ -172,7 +175,8 @@ def added_lines(base: str, file: str, total: int) -> list[int]:
         fail(f"not a commit git can read: {base}")
     if git("cat-file", "-e", f"{base}:./{file}").returncode:
         return list(range(1, total + 1))  # BASE has no such file, so every line is new
-    diff = git("diff", "--no-ext-diff", "--no-textconv", "--no-color", "-U0",
+    # --text: a file git takes for binary would otherwise show no hunk and no added line.
+    diff = git("diff", "--no-ext-diff", "--no-textconv", "--no-color", "--text", "-U0",
                "--inter-hunk-context=0", base, "--", file)
     if diff.returncode:
         fail(f"git diff {base} failed: {diff.stderr.decode(errors='replace').strip()}")

@@ -81,8 +81,8 @@ plugin/scripts/tests/mutate.sh --added "$(git merge-base origin/main HEAD)" scri
 Give each survivor a case or a reason, in the same list. A deleted line that is caught may only
 have broken the script, so the sweep adds to the mutants you choose and doesn't replace them.
 Where a deletion leaves a script its shell can't parse, `:` takes the line's place if that
-parses. Otherwise the deletion runs marked "(no longer parses)": a catch there shows only that a
-case reads as far as the line.
+parses, marked "(as :)". Otherwise the deletion runs marked "(no longer parses)": a catch there
+shows only that a case reads as far as the line.
 
 The runner needs Python 3.11 or later. A mutant of a `scripts/*.sh` file runs only that script's
 `guards.sh` cases; any other file runs a whole suite. Mutants run in parallel, one per CPU unless
