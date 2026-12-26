@@ -23,16 +23,27 @@ reach it, and the working tree is never changed. The suite runs once unchanged f
 fails there, every mutant would look caught, so nothing else runs. Every OLD is checked before
 that run, so a typo doesn't wait behind it.
 
+With --added BASE, the mutants are FILE's lines that the commit BASE lacks, each deleted in
+turn: a sweep for lines no case reads, to run before a review and after each fix. Blank lines
+and comment lines are left out. A deletion that leaves a shell script its shell can't parse is
+printed as "unparsed" and not run, since any case would fail on it. A catch may still be a
+script that no longer runs, so the sweep's result is its survivors: it doesn't replace mutants
+chosen by hand.
+
 Usage: plugin/scripts/tests/mutate.sh FILE OLD NEW [OLD NEW]...
+       plugin/scripts/tests/mutate.sh --added BASE FILE
   FILE is relative to plugin/ (scripts/check-hook.sh). OLD and NEW are fixed strings, not
-  patterns, and OLD must appear exactly once in FILE. NEW may be empty, to delete OLD.
+  patterns, and OLD must appear exactly once in FILE. NEW may be empty, to delete OLD. BASE is
+  a commit, such as the branch's merge base; FILE is read from the working tree.
 Exits 0 when every mutant is caught, 1 when one survives or times out, 2 on a usage error, an
-OLD that doesn't appear exactly once, or a suite that fails unchanged; 130 when interrupted.
+OLD that doesn't appear exactly once, a BASE git can't read, or a suite that fails unchanged;
+130 when interrupted.
 Python 3.11 or later, standard library only; the suites need what they always need (bash, jq,
 git).
 """
 
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -47,17 +58,23 @@ from typing import NoReturn
 
 PLUGIN = Path(__file__).resolve().parent.parent.parent
 COMMIT_MSG_HOOK = "skills/scaffold/templates/commit-msg"
+USAGE = "usage: mutate.sh FILE OLD NEW [OLD NEW]...\n       mutate.sh --added BASE FILE"
+HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+
+
+@dataclass(frozen=True)
+class Request:
+    file: str
+    pairs: tuple[tuple[str, str], ...] = ()
+    base: str | None = None  # set for --added
 
 
 @dataclass(frozen=True)
 class Mutant:
     n: int
-    old: str
-    new: str
-
-    @property
-    def label(self) -> str:
-        return f"{self.old} -> {self.new}".replace("\n", " ")[:100]
+    label: str
+    text: str | None  # FILE's text with the change made; None when the change can't be made
+    runs: bool = True  # False for a deletion that leaves a script its shell can't parse
 
 
 def fail(message: str, code: int = 2) -> NoReturn:
@@ -65,17 +82,27 @@ def fail(message: str, code: int = 2) -> NoReturn:
     sys.exit(code)
 
 
-def parse(argv: list[str]) -> tuple[str, list[Mutant]]:
-    if len(argv) < 3 or (len(argv) - 1) % 2:
-        print("usage: mutate.sh FILE OLD NEW [OLD NEW]...", file=sys.stderr)
-        sys.exit(2)
-    file = argv[0].removeprefix("./")
+def checked_file(arg: str) -> str:
+    file = arg.removeprefix("./")
     if file.startswith(("/", "..")) or "/.." in file:
         fail(f"FILE must be a path inside plugin/: {file}")
     if not (PLUGIN / file).is_file():
         fail(f"no such file under plugin/: {file}")
+    return file
+
+
+def parse(argv: list[str]) -> Request:
+    if argv[:1] == ["--added"]:
+        if len(argv) != 3 or not argv[1] or argv[1].startswith("-"):
+            print(USAGE, file=sys.stderr)
+            sys.exit(2)
+        return Request(checked_file(argv[2]), base=argv[1])
+    if len(argv) < 3 or (len(argv) - 1) % 2:
+        print(USAGE, file=sys.stderr)
+        sys.exit(2)
     pairs = argv[1:]
-    return file, [Mutant(i // 2 + 1, pairs[i], pairs[i + 1]) for i in range(0, len(pairs), 2)]
+    return Request(checked_file(argv[0]),
+                   tuple((pairs[i], pairs[i + 1]) for i in range(0, len(pairs), 2)))
 
 
 def suite_for(file: str) -> str:
@@ -90,11 +117,65 @@ def only_for(file: str) -> str | None:
     return None
 
 
-def mutate(text: str, m: Mutant) -> str | None:
+def mutate(text: str, old: str, new: str) -> str | None:
     """TEXT with OLD replaced by NEW, or None unless OLD appears exactly once."""
-    if not m.old or text.count(m.old) != 1:
+    if not old or text.count(old) != 1:
         return None
-    return text.replace(m.old, m.new, 1)
+    return text.replace(old, new, 1)
+
+
+def pair_mutants(text: str, pairs: tuple[tuple[str, str], ...]) -> list[Mutant]:
+    return [Mutant(n, f"{old} -> {new}".replace("\n", " ")[:100], mutate(text, old, new))
+            for n, (old, new) in enumerate(pairs, 1)]
+
+
+def git(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(PLUGIN), *args], capture_output=True, text=True)
+
+
+def added_lines(base: str, file: str, total: int) -> list[int]:
+    """The numbers, from 1, of the lines of the working tree's FILE that the commit BASE lacks."""
+    if git("rev-parse", "--verify", "--quiet", f"{base}^{{commit}}").returncode:
+        fail(f"not a commit git can read: {base}")
+    if git("cat-file", "-e", f"{base}:./{file}").returncode:
+        return list(range(1, total + 1))  # BASE has no such file, so every line is new
+    diff = git("diff", "--no-ext-diff", "--no-textconv", "--no-color", "-U0", base, "--", file)
+    if diff.returncode:
+        fail(f"git diff {base} failed: {diff.stderr.strip()}")
+    hunks = (HUNK.match(line) for line in diff.stdout.splitlines())
+    return [n for h in hunks if h
+            for n in range(int(h[1]), int(h[1]) + int(h[2] if h[2] is not None else 1))]
+
+
+def shell_of(text: str) -> str | None:
+    """The shell a script's first line names, when it is one whose -n checks syntax."""
+    first = text.split("\n", 1)[0]
+    if not first.startswith("#!"):
+        return None
+    names = (Path(word).name for word in first[2:].split())
+    return next((name for name in names if name in ("sh", "bash", "dash")), None)
+
+
+def parses(shell: str, text: str) -> bool:
+    return subprocess.run([shell, "-n"], input=text, capture_output=True,
+                          text=True).returncode == 0
+
+
+def added_mutants(text: str, numbers: list[int]) -> list[Mutant]:
+    """One mutant for each numbered line that isn't blank or a comment: TEXT without it."""
+    lines = text.splitlines(keepends=True)
+    shell = shell_of(text)
+    if shell and not parses(shell, text):
+        shell = None  # the check would call every deletion unparsed
+    picked = [n for n in numbers
+              if lines[n - 1].strip() and not lines[n - 1].lstrip().startswith("#")]
+
+    def one(i: int, n: int) -> Mutant:
+        without = "".join(lines[:n - 1] + lines[n:])
+        return Mutant(i, f"line {n}: {lines[n - 1].strip()}"[:100], without,
+                      runs=not shell or parses(shell, without))
+
+    return [one(i, n) for i, n in enumerate(picked, 1)]
 
 
 def env_with(only: str | None) -> dict[str, str]:
@@ -167,12 +248,22 @@ def on_term(_signum: int, _frame: object) -> NoReturn:
 
 
 def main(argv: list[str]) -> int:
-    file, mutants = parse(argv)
+    request = parse(argv)
+    file = request.file
     base_text = (PLUGIN / file).read_text()
-    for m in mutants:
-        if mutate(base_text, m) is None:
-            print(f"error     {m.label}: OLD must appear exactly once in {file}")
-            return 2
+    if request.base is None:
+        mutants = pair_mutants(base_text, request.pairs)
+        for m in mutants:
+            if m.text is None:
+                print(f"error     {m.label}: OLD must appear exactly once in {file}")
+                return 2
+    else:
+        numbers = added_lines(request.base, file, len(base_text.splitlines()))
+        mutants = added_mutants(base_text, numbers)
+        if not mutants:
+            print(f"no line of {file} to delete: none is new since {request.base}, apart from"
+                  " blank lines and comments")
+            return 0
     suite, only = suite_for(file), only_for(file)
     jobs = int_setting("MINNEL_MUTATE_JOBS", os.cpu_count() or 1)
     timeout_set = int_setting("MINNEL_MUTATE_TIMEOUT", 0)  # 0: not set
@@ -201,16 +292,15 @@ def main(argv: list[str]) -> int:
         timeout = timeout_set or max(30, round(10 * (time.monotonic() - t0)))
 
         def one(m: Mutant) -> str:
-            return runner.run(copy_of(str(m.n), mutate(base_text, m)), suite, env_with(only),
-                              timeout)
+            return runner.run(copy_of(str(m.n), m.text), suite, env_with(only), timeout)
 
-        counts = {"caught": 0, "survived": 0, "timeout": 0}
+        counts = {"caught": 0, "survived": 0, "timeout": 0, "unparsed": 0}
         with ThreadPoolExecutor(max_workers=jobs) as pool:
-            futures = [(m, pool.submit(one, m)) for m in mutants]
+            futures = [(m, pool.submit(one, m) if m.runs else None) for m in mutants]
             try:
                 for m, future in futures:  # in the order given, each as soon as it is known
-                    outcome = {"pass": "survived", "fail": "caught"}.get(future.result(),
-                                                                          "timeout")
+                    outcome = "unparsed" if future is None else {
+                        "pass": "survived", "fail": "caught"}.get(future.result(), "timeout")
                     counts[outcome] += 1
                     print(f"{outcome:<9} {m.label}", flush=True)
             except KeyboardInterrupt:
@@ -218,8 +308,9 @@ def main(argv: list[str]) -> int:
                 pool.shutdown(cancel_futures=True)
                 raise
         cases = f"{only}'s cases" if only else "all cases"
+        unparsed = f", {counts['unparsed']} unparsed and not run" if counts["unparsed"] else ""
         print(f"{len(mutants)} mutants: {counts['caught']} caught, {counts['survived']} survived,"
-              f" {counts['timeout']} timed out; {round(time.monotonic() - started)} s,"
+              f" {counts['timeout']} timed out{unparsed}; {round(time.monotonic() - started)} s,"
               f" {jobs} at a time, {cases}")
         if counts["timeout"]:
             print("A timeout isn't a catch: re-run those mutants with MINNEL_MUTATE_JOBS=1 or a"

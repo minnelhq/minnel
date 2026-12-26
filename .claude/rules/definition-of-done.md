@@ -65,6 +65,11 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       next. The author checks each with `plugin/scripts/tests/mutate.sh` and lists the mutants,
       their results and those reasons in the plan's Deviations (the PR description when there
       is no plan); the reviewer adds only mutants that list leaves out.
+      Before the review, and again after each fix to a script, the author also runs
+      `mutate.sh --added <merge base> <script>` on each script the branch changes. It deletes
+      each added line in turn, and every survivor gets a case or a reason in the same list.
+      A reason that rests on how a tool behaves (what `find` prints, when `grep` stops reading)
+      names the probe that showed it and the system the probe ran on.
       A new hook, or a change to what one prints, gets one live run in a Claude Code session,
       recorded with the Claude Code version in the plan or PR description: in the CLI, and in
       the desktop app too when the output is meant for the user. The suites stub Claude Code, so
