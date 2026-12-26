@@ -36,20 +36,24 @@ and [[feedback-plugin-scripts-review]] for which lines to mutate.
   case would sit in the caller's block. Probe with `set -m` in the probe script, or `kill -INT` to
   a background job is ignored. On 2026-12-15 INT and TERM both exited 130 with no suite or
   folder left; a filtered config-audit run takes about 4 s, three mutants 9 s at 8 jobs.
-- **The sweep, `--added BASE FILE` (since e560248, 2026-12-26):** deletes each line FILE gained
-  since BASE, taken from `git diff -U0` hunk headers; a deletion `sh -n` rejects prints
-  "unparsed", isn't run and doesn't fail the run. Found at 124ce6d, so check whether fixed:
-  `GIT_DIFF_OPTS=-u3` in the environment overrides `-U0` (git 2.54), so unchanged lines are
-  swept; and every line of an `if …; then` / one statement / `fi` block is unparsed, while a
-  case that exits before the block passes on the parse error, so a one-statement block no case
-  reaches reports nothing.
-- **Probing the sweep:** import `mutate.py` with `importlib`, set `mutate.PLUGIN`, and call
-  `added_lines` and `added_mutants` on scratch repositories (config, environment, form feed,
-  lone CR, U+2028, CRLF, no final newline, a file BASE lacks). To run the unparsed ones, wrap
-  `added_mutants` to return them with `runs=True`, plus each retried with `:` in the line's
-  place, and call `mutate.main` with `PLUGIN` on the worktree's `plugin/`, which it only reads.
-  On `memory-folders.sh` against v0.24.0: 129 mutants, 53 unparsed, 3 of them a block's only
-  statement, all 56 caught, 29 s at 4 jobs. In zsh an unquoted `$spec` isn't split.
+- **The sweep, `--added BASE FILE` (since e560248; this shape since 103632d, 2026-12-26):**
+  deletes each line FILE gained since BASE. `added_in` reads the `+` lines of each hunk body, so
+  `GIT_DIFF_OPTS=-u3` (which overrides `-U0`, git 2.54) no longer sweeps context. A deletion
+  `sh -n` rejects runs with `:` in the line's place when that parses, "(as :)", else as it is,
+  "(no longer parses)"; both can survive and fail the run. Three suggestions were taken the
+  same day, after the re-run, and checked only by the author: `--text`, since a file git calls
+  binary (`-diff`, a NUL byte) reported "none is new"; a reset at `diff --git`, since a symlink
+  at BASE gives two diffs and the second's `+++` line counted as line 1; and the "+N,0" branch,
+  which changed no result, dropped. Still open: `added_in` has no test.
+- **Probing the sweep:** import `mutate.py` with `importlib`, set `mutate.PLUGIN`. Fuzz
+  `added_in`: random old and new files from an alphabet of awkward lines (blank, lone CR, text
+  shaped like a hunk or file header, `\ No newline`, invalid UTF-8), each diff algorithm, with
+  the `-U0` hunk headers under a clean environment as the oracle and `GIT_DIFF_OPTS`,
+  `diff.suppressBlankEmpty` and prefix settings as variants; then mutate a scratch copy of
+  `added_in` to see the fuzz fail. For the run itself, build a scratch plugin (`scripts/x.sh`
+  and a two-line `scripts/tests/guards.sh`) in a scratch repository and call `mutate.main`: a
+  block no case reaches must print three survivors. A counter loop's only statement "(as :)"
+  times out, so set `MINNEL_MUTATE_TIMEOUT`. In zsh an unquoted `$spec` isn't split or globbed.
 - **Old shell runner (to 73e3955):** see `git log`. Running scripts from the scratchpad:
   [[feedback-review-from-archive]].
 
