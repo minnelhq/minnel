@@ -250,17 +250,17 @@ exists() { # scope file path — true when the path resolves
              [ -e "$(dirname "$2")/$3" ] || in_repo "$3" ;;
   esac
 }
-# Both readers read the whole list: one that stopped at the first match would leave printf
-# writing to a closed pipe, an error on standard error where SIGPIPE is ignored (a CI runner).
+# The awk has no exit, so it reads the whole list: a reader that stopped at the first match
+# would leave printf writing to a closed pipe, an error on standard error where SIGPIPE is
+# ignored (a CI runner).
 in_repo() { # path — a directory appears in a project file's path; a file ends one
   while [ "${1#./}" != "$1" ]; do set -- "${1#./}"; done   # ./x is written relative to somewhere
   [ -n "$1" ] || return 1
-  case "$1" in
-    */) printf '%s\n' "$repo_files" | grep -cF -- "/$1" >/dev/null ;;
-    *)  printf '%s\n' "$repo_files" | t="/$1" awk 'BEGIN { t = ENVIRON["t"] }
-          length($0) >= length(t) && substr($0, length($0) - length(t) + 1) == t { f = 1 }
-          END { exit !f }' ;;
-  esac
+  printf '%s\n' "$repo_files" | t="/$1" awk 'BEGIN { t = ENVIRON["t"]; dir = (t ~ /\/$/) }
+    dir ? index($0, t) : length($0) >= length(t) && substr($0, length($0) - length(t) + 1) == t {
+      f = 1
+    }
+    END { exit !f }'
 }
 find_missing() {
   printf '%s\n' "$files" | while IFS='	' read -r scope f; do
