@@ -50,6 +50,9 @@ tests and both plugin validations:
 plugin/scripts/tests/all-awks.sh
 ```
 
+`all-awks.sh` runs the suites with SIGPIPE ignored, as every step on a GitHub Actions runner does.
+A script that writes to a pipe whose reader has left then prints an error here, as it would on CI.
+
 ```sh
 claude plugin validate plugin
 ```

@@ -5,11 +5,13 @@ metadata:
   type: feedback
 ---
 
-A GitHub Actions runner starts every step with SIGPIPE ignored; Claude Code's Bash tool on the
-review machine leaves it at its default (`yes | head -1` gave 141 on 2026-12-25). So a pipe
-whose reader leaves early (`head -1`, `grep -q`, `sed 1q`, an awk `exit`) is silent locally and
-prints on standard error on CI, by a race. First seen in `memory-folders.sh`, then in
-`config-audit.sh`'s `in_repo` (fix/vacuum-closed-pipe, 2026-12-26); see
+`.claude/rules/plugin-scripts.md` has the rule since 2026-12-26 (a pipe's reader reads to the
+end) and why: a runner ignores SIGPIPE, so a writer whose reader left early (`head -1`,
+`grep -q`, `sed 1q`, an awk `exit`) prints on standard error there, by a race. This note keeps
+the probes. Claude Code's Bash tool on the review machine leaves SIGPIPE at its default
+(`yes | head -1` gave 141 on 2026-12-25); `all-awks.sh` ignores it from the same date as the
+rule, and a suite run by itself or under `mutate.sh` doesn't. First seen in `memory-folders.sh`,
+then in `config-audit.sh`'s `in_repo` (fix/vacuum-closed-pipe, 2026-12-26); see
 [[feedback-memory-folders-review]] and [[feedback-config-audit-review]].
 
 - **What each writer prints.** dash `printf: I/O error`; bash `printf: write error: Broken pipe`;
@@ -17,8 +19,9 @@ prints on standard error on CI, by a race. First seen in `memory-folders.sh`, th
   Undefined error: 0`. A writer with `2>/dev/null` (the script's `ls -t`) stays quiet.
 - **Readers that look early but drain (checked 2026-12-26).** GNU grep 3.11 and 3.12 with
   standard output on `/dev/null` read a piped input to its end (`yes | grep -c y >/dev/null` ran
-  until stopped; `grep -q` left at once), so `grep -c … >/dev/null` is safe and dropping `-c` is
-  an equivalent mutant. mawk (20260129 on Linux, 20260302 on macOS) reads the whole pipe before
+  until stopped; `grep -q` left at once). A script can't count on that: `in_repo` used
+  `grep -cF … >/dev/null` for one commit (ba1558c) and has read the list with an awk that has
+  no `exit` since 613d09f. mawk (20260129 on Linux, 20260302 on macOS) reads the whole pipe before
   an `exit` takes effect, so a mutant that adds `exit` to an awk reader survives under mawk and
   is caught under gawk and BSD awk: ask which awk a "caught" record ran under.
 - **Probe.** `(trap '' PIPE; sh SCRIPT ARGS) 2>&1 >/dev/null`, under dash and bash, 20 or more
