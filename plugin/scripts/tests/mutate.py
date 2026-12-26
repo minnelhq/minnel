@@ -129,6 +129,16 @@ def pair_mutants(text: str, pairs: tuple[tuple[str, str], ...]) -> list[Mutant]:
             for n, (old, new) in enumerate(pairs, 1)]
 
 
+def read(path: Path) -> str:
+    with path.open(newline="") as f:  # as written: a carriage return stays one
+        return f.read()
+
+
+def lines_of(text: str) -> list[str]:
+    """TEXT's lines, ends kept, split where git splits them: at a newline and nowhere else."""
+    return re.findall(r"[^\n]*\n|[^\n]+", text)
+
+
 def git(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(PLUGIN), *args], capture_output=True, text=True)
 
@@ -139,10 +149,12 @@ def added_lines(base: str, file: str, total: int) -> list[int]:
         fail(f"not a commit git can read: {base}")
     if git("cat-file", "-e", f"{base}:./{file}").returncode:
         return list(range(1, total + 1))  # BASE has no such file, so every line is new
-    diff = git("diff", "--no-ext-diff", "--no-textconv", "--no-color", "-U0", base, "--", file)
+    # With no context and no joining of nearby hunks, a hunk's new side is only added lines.
+    diff = git("diff", "--no-ext-diff", "--no-textconv", "--no-color", "-U0",
+               "--inter-hunk-context=0", base, "--", file)
     if diff.returncode:
         fail(f"git diff {base} failed: {diff.stderr.strip()}")
-    hunks = (HUNK.match(line) for line in diff.stdout.splitlines())
+    hunks = (HUNK.match(line) for line in diff.stdout.split("\n"))
     return [n for h in hunks if h
             for n in range(int(h[1]), int(h[1]) + int(h[2] if h[2] is not None else 1))]
 
@@ -163,7 +175,7 @@ def parses(shell: str, text: str) -> bool:
 
 def added_mutants(text: str, numbers: list[int]) -> list[Mutant]:
     """One mutant for each numbered line that isn't blank or a comment: TEXT without it."""
-    lines = text.splitlines(keepends=True)
+    lines = lines_of(text)
     shell = shell_of(text)
     if shell and not parses(shell, text):
         shell = None  # the check would call every deletion unparsed
@@ -250,7 +262,7 @@ def on_term(_signum: int, _frame: object) -> NoReturn:
 def main(argv: list[str]) -> int:
     request = parse(argv)
     file = request.file
-    base_text = (PLUGIN / file).read_text()
+    base_text = read(PLUGIN / file)
     if request.base is None:
         mutants = pair_mutants(base_text, request.pairs)
         for m in mutants:
@@ -258,7 +270,7 @@ def main(argv: list[str]) -> int:
                 print(f"error     {m.label}: OLD must appear exactly once in {file}")
                 return 2
     else:
-        numbers = added_lines(request.base, file, len(base_text.splitlines()))
+        numbers = added_lines(request.base, file, len(lines_of(base_text)))
         mutants = added_mutants(base_text, numbers)
         if not mutants:
             print(f"no line of {file} to delete: none is new since {request.base}, apart from"
@@ -279,7 +291,8 @@ def main(argv: list[str]) -> int:
             dest = tmp / name / "plugin"
             shutil.copytree(base, dest, symlinks=True)
             if text is not None:
-                (dest / file).write_text(text)
+                with (dest / file).open("w", newline="") as f:
+                    f.write(text)
             return dest
 
         # The unchanged run gets a copy of its own, so nothing a suite leaves behind reaches a
