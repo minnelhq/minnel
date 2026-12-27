@@ -503,6 +503,8 @@ whole indgap 'an indented comment after a blank line outside a list is not count
 over indtext '201 lines,' 'an indented comment after indented text continues the paragraph'
 { printf '%s\n' '# Heading' '' '    <!-- note -->'; rows 198; } | idx ind4
 over ind4 '201 lines,' 'a comment indented four spaces is counted'
+{ printf '%s\n' '# Heading' '' 'a <!-- note -->'; rows 198; } | idx comcol
+over comcol '201 lines,' 'a comment two characters into its line is counted'
 { printf '%s\n' 'plain text' '<!-- one -->' '  <!-- two -->'; rows 199; } | idx indafter
 whole indafter 'a dropped comment ends the paragraph'
 mem has   "$(mem_run "$am/none")" 'No auto-memory folder with a MEMORY.md, skipped: ~/.claude/projects/none' 'names a folder that is not there'
