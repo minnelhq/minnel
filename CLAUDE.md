@@ -48,7 +48,8 @@ the Markdown; see `docs/design/0002-publish-as-doc-site.md` and ADR 0003.)
   neutral "local" terminology, and state the evidence itself.
 - Prose follows the house voice in `.claude/rules/house-voice.md` (its scope line says where),
   which loads when a Markdown file is read or edited.
-- Hand test writing to the `minnel:test-writer` subagent; do not write tests in the main
-  conversation.
+- Hand the tests for a new script or hook, or a new behaviour of one, to the
+  `minnel:test-writer` subagent. Write in the main conversation only a case that pins a
+  surviving mutant, or one whose expected result a probe has already shown.
 - A correction that recurs (`/minnel:retro`, `/minnel:wrap`) may mean the documented guidance is
   unclear: propose a fix to `docs/methodology.md` or the template as well as to the config.
