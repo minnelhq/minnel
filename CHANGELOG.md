@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-27
+
 ### Added
 - `/minnel:scaffold` asks whether to write an architecture document. Yes writes a skeleton to
   `docs/architecture.md` (components, data model, boundaries, rationale); no leaves the pointers
@@ -19,8 +21,8 @@ versions follow SemVer.
   with its project's path and index. The skill finds notes saved in a project they aren't about
   and says where each belongs. It names the folders whose project is gone and the quiet ones,
   with the `claude purge --dry-run` command for each whose path is known. It changes nothing
-  until approved, then moves the notes; it overwrites no note and deletes no folder. It ships
-  only with the plugin.
+  until approved, then moves the notes approved for another folder; it overwrites no note and
+  deletes no folder. It ships only with the plugin.
 - The field notes say what Claude Code 2.1.355 lets a skill read in other projects' memory
   folders, how it names a project's folder, and what `claude purge` and the transcript clean-up
   remove.
