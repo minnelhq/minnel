@@ -38,11 +38,16 @@ Split from [[feedback-config-audit-review]] on 2026-12-22. Covers `loads` in
   further comments to `if`, and a loop bound that only stops a hang (`i < NR &&`: no fixture
   ended in a dropped comment). A "whole" fixture far under the limit pins a count from one
   side only.
-- **Ubuntu 24.04's mawk (1.3.4 20240123), found 2026-12-26 and open then.** Its
-  `sub(/^ ? ? ?/, "", c)` strips one space from a line that starts with two (`/^ */` strips
-  both), so `loads` keeps a comment indented two or three spaces that it should drop: ten
-  "whole" cases fail there, on main too, on arm64 and amd64. CI doesn't show it: its image is
-  ubuntu-26.04 with mawk 20260129, and Homebrew's mawk passes. Re-check when `loads` changes.
+- **Ubuntu 24.04's mawk (1.3.4 20240123), found 2026-12-26, fixed on fix/audit-index-old-mawk
+  (reviewed 2026-12-27).** It matches the same optional item twice at the end of a regular
+  expression one short (`/^ ? ?/`, `/^a?a?/`, `/^-?-?/`; `/^a?b?/`, `/^a?a?b/` and `/ ? ?$/` are
+  right), so ten "whole" cases failed. `loads` now counts the indent with `substr`. To check a
+  later change, extract the awk program of `loads`, generate a few thousand random indexes
+  (comments at each indent, list markers, fences) and `cmp` the output under that mawk against
+  gawk: 4,000 gave no difference. A mutant the author left out survived: `== " "` to `!= "<"`
+  in the indent loop, since every fixture with a comment inside a line had it after
+  `- a line `. The `comcol` fixture (955406e) now catches it, and only it: when a case is added
+  for a survivor, apply the mutant by hand and read which case fails.
 
 **Why:** the author's probes and fixtures each put a shape in one setting (after `- ` rows, one
 digit, spaces not tabs), which hid the dependence on the setting.

@@ -28,6 +28,9 @@ versions follow SemVer.
 ### Fixed
 - `/minnel:retro`'s audit prints no `printf` error on standard error in a project with a long
   file list, where SIGPIPE is ignored, as on a GitHub Actions runner.
+- `/minnel:retro`'s audit measures the auto-memory index correctly under mawk 1.3.4 20240123,
+  the `awk` of Ubuntu 24.04. There it counted comments indented two or three spaces that
+  Claude Code drops, so it could report an index as past what loads when it wasn't.
 
 ## [0.24.0] - 2026-12-23
 

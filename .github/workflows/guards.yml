@@ -4,7 +4,8 @@ name: guards
 # through plugin/scripts/command-segments.awk, and /retro's plugin/scripts/config-audit.sh uses
 # awk too, as does the commit-msg hook the scaffold installs (Appendix Q). They must work under
 # any POSIX awk, so the tests run once with each awk most Linux users have: mawk (Debian and
-# Ubuntu's default) and gawk.
+# Ubuntu's default) and gawk. They run once more on Ubuntu 24.04, whose mawk (1.3.4 20240123)
+# matched a run of optional spaces wrongly, where the newer mawk of ubuntu-latest passed.
 on:
   push:
     branches: [main]
@@ -15,14 +16,22 @@ permissions:
 
 jobs:
   guards:
-    name: guards (${{ matrix.awk }})
-    runs-on: ubuntu-latest
+    name: guards (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
     # A guard that hangs on stdin would otherwise hold the runner for the six-hour default.
     timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
-        awk: [mawk, gawk]
+        include:
+          - { label: mawk, awk: mawk, os: ubuntu-latest }
+          - { label: gawk, awk: gawk, os: ubuntu-latest }
+          # expect: the version this entry is there for. With another mawk it would only
+          # repeat the first entry, so the version check below fails instead.
+          - label: "mawk, Ubuntu 24.04"
+            awk: mawk
+            os: ubuntu-24.04
+            expect: mawk 1.3.4 20240123
     steps:
       # Actions pinned to commit SHAs (immutable); version in the trailing comment.
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -42,8 +51,14 @@ jobs:
       - name: Check which awk runs
         env:
           AWK_IMPL: ${{ matrix.awk }}
+          EXPECT: ${{ matrix.expect }}
         run: |
           test "$(readlink -f "$(command -v awk)")" = "$(readlink -f "$(command -v "$AWK_IMPL")")"
-          awk -W version 2>&1 | head -n 1
+          version=$(awk -W version 2>&1 | head -n 1)
+          printf '%s\n' "$version"
+          case "$version" in
+            *"$EXPECT"*) ;;
+            *) echo "expected $EXPECT"; exit 1 ;;
+          esac
       - run: plugin/scripts/tests/guards.sh
       - run: plugin/scripts/tests/commit-msg.sh

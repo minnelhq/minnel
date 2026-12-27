@@ -396,3 +396,6 @@ Steps:
   its branch.
 - 2026-12-23 — retro: 0 escaped of 8 fixes since 11f3007; each fix came from its own branch's
   review
+- 2026-12-26 — retro: 2 escaped of 16 fixes since 11f3007; e14c695 repaired 4af4071 and ba1558c
+  repaired f03377f, both a write to a closed pipe that prints an error only where SIGPIPE is
+  ignored

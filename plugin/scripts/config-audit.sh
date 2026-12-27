@@ -193,7 +193,10 @@ loads() {
           fence = substr(s, 1, 3); item = 0; text = 0
           out[++n] = s; continue
         }
-        c = s; sub(/^ ? ? ?/, "", c); ind = length(s) - length(c)
+        # ind: up to three leading spaces, counted one at a time. The awk of Ubuntu 24.04, mawk
+        # 1.3.4 20240123, strips only one with sub(/^ ? ? ?/, ...) where there are two or three.
+        ind = 0; while (ind < 3 && substr(s, ind + 1, 1) == " ") ind++
+        c = substr(s, ind + 1)
         if (substr(c, 1, 4) == "<!--" && (!ind || (item ? ind < item : !text))) {
           t = substr(c, 5)
           last = (c ~ /^<!---?>/) ? i : NR  # "<!-->" and "<!--->" close on their own line or never

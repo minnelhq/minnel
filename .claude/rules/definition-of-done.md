@@ -52,6 +52,9 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       each installed awk; CI covers mawk and gawk, so install them to check before a push, and
       report a `skip` line as unchecked, not as a pass), and `claude plugin validate plugin` and
       `claude plugin validate .` pass. Warnings are allowed only where `main` gives them too.
+      CI also runs the suites under the older mawk of Ubuntu 24.04 (1.3.4 20240123). To
+      reproduce a failure there, run `all-awks.sh` in an `ubuntu:24.04` container with git and
+      jq installed: its `mawk` is that version, and is `awk` unless gawk is installed too.
       A new hook, guard or other plugin script gets a paragraph in its appendix saying how to
       copy and wire it without the plugin, unless it acts only on the plugin's own install or
       releases, as `doctor.sh` and `update-check.sh` do, or only on Claude Code's own folders
@@ -65,6 +68,11 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       next. The author checks each with `plugin/scripts/tests/mutate.sh` and lists the mutants,
       their results and those reasons in the plan's Deviations (the PR description when there
       is no plan); the reviewer adds only mutants that list leaves out.
+      Before the review, and again after each fix to a script, the author also runs
+      `mutate.sh --added <merge base> <script>` on each script the branch changes. It deletes
+      each added line in turn, and every survivor gets a case or a reason in the same list.
+      A reason that rests on how a tool behaves (what `find` prints, when `grep` stops reading)
+      names the probe that showed it and the system the probe ran on.
       A new hook, or a change to what one prints, gets one live run in a Claude Code session,
       recorded with the Claude Code version in the plan or PR description: in the CLI, and in
       the desktop app too when the output is meant for the user. The suites stub Claude Code, so
