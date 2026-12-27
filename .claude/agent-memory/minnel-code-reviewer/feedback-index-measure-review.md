@@ -45,7 +45,9 @@ Split from [[feedback-config-audit-review]] on 2026-12-22. Covers `loads` in
   later change, extract the awk program of `loads`, generate a few thousand random indexes
   (comments at each indent, list markers, fences) and `cmp` the output under that mawk against
   gawk: 4,000 gave no difference. A mutant the author left out survived: `== " "` to `!= "<"`
-  in the indent loop, since no fixture has a comment one to three characters into a line.
+  in the indent loop, since every fixture with a comment inside a line had it after
+  `- a line `. The `comcol` fixture (955406e) now catches it, and only it: when a case is added
+  for a survivor, apply the mutant by hand and read which case fails.
 
 **Why:** the author's probes and fixtures each put a shape in one setting (after `- ` rows, one
 digit, spaces not tabs), which hid the dependence on the setting.

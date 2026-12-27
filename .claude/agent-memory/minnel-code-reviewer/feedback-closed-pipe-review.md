@@ -41,10 +41,10 @@ prints on standard error on CI, by a race. First seen in `memory-folders.sh`, th
   useradd -m rev; chown -R rev /w; su rev -c "bash /w/probe.sh"'`, with `run_in_background`.
   apt had network on 2026-12-26 and none the day before. Ubuntu 24.04's older mawk behaves
   differently ([[feedback-index-measure-review]]); CI gained a job for it on 2026-12-27
-  ([[project-ci-required-checks]]). As root one `memory-folders.sh` case doesn't print (629
-  `ok` lines, not 630): `podman exec --user 12345:12345 -e HOME=DIR -e TMPDIR=DIR` runs
-  unprivileged without adding a user. Afterwards `podman rmi` the images and
-  `podman machine stop`, unless the caller's container is in use.
+  ([[project-ci-required-checks]]). As root one `memory-folders.sh` case doesn't print, so
+  `guards.sh` gives one `ok` line fewer than unprivileged: `podman exec --user 12345:12345 -e
+  HOME=DIR -e TMPDIR=DIR` runs unprivileged without adding a user. Afterwards `podman rmi` the
+  images and `podman machine stop`, unless the caller's container is in use.
 - **Scope of a search.** `plugin/scripts/*.sh` leaves out the scaffold's `commit-msg` template
   and the repository's consistency hook. Their early readers take a subject line or a short
   list, never more than a pipe holds (checked 2026-12-26).
