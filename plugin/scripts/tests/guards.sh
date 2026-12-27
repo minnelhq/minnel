@@ -4,7 +4,8 @@
 # permissionDecision of "ask" on stdout, which prompts the user. The last sections run
 # config-audit.sh, the read-only script /retro starts from, plan-recovery.sh, the SessionStart
 # and PreCompact hook, doctor.sh, check-hook.sh, the PostToolUse check, and memory-folders.sh,
-# which /minnel:vacuum starts from, against throwaway projects.
+# which /minnel:vacuum starts from, against throwaway projects, and then added_in from
+# mutate.py, the mutation runner, against the text of sample diffs.
 # Run from anywhere: plugin/scripts/tests/guards.sh. Run by another shell, it restarts under bash:
 # dash can't parse the cases' bash quoting, and on macOS bash in POSIX mode (its sh, or
 # POSIXLY_CORRECT set) expands the backslashes in the payloads' echo.
@@ -1465,7 +1466,43 @@ mf_none=$(HOME="$mf_dir/no-projects" sh ./memory-folders.sh '' "$mf_dir/root" 2>
 mfc has   "$mf_none" "No projects folder, nothing to list: $mf_dir/no-projects/.claude/projects" 'says so when there is no projects folder'
 [ "$mf_none_rc" = 0 ] && echo "ok   memory-folders.sh  exits 0 with no projects folder" ||
   { echo "FAIL memory-folders.sh  exits 0 with no projects folder: got $mf_none_rc"; fail=1; }
+[ "$mf_none" = "No projects folder, nothing to list: $mf_dir/no-projects/.claude/projects" ] &&
+  echo "ok   memory-folders.sh  stops there with no projects folder" ||
+  { echo "FAIL memory-folders.sh  stops there with no projects folder: got '$mf_none'"; fail=1; }
 rm -rf "$mf_dir"
+fi
+# mutate.py: added_in, which gives the new-side numbers of the lines a diff of one file adds, so
+# that --added knows which to delete. Each row is the numbers, a label and the diff's lines. The
+# diff is read as bytes, as added_lines reads git's, so a carriage return stays one; -B leaves no
+# __pycache__ beside mutate.py.
+if want mutate.py; then
+adds() { # expected label diff-line...
+  local want=$1 label=$2 got; shift 2
+  got=$(printf '%s\n' "$@" | python3 -B -c 'import sys; sys.path.insert(0, "tests"); import mutate
+print(mutate.added_in(sys.stdin.buffer.read().decode()))')
+  if [ "$got" = "$want" ]; then echo "ok   mutate.py  added_in: $label"
+  else echo "FAIL mutate.py  added_in: $label: want $want, got $got"; fail=1; fi
+}
+if python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
+head=('diff --git a/f b/f' '--- a/f' '+++ b/f')
+adds '[2, 6]' 'no context, as -U0 prints' "${head[@]}" \
+  '@@ -1,0 +2 @@ a' '+X' '@@ -4,0 +6 @@ d' '+Y'
+adds '[2, 6]' 'three lines of context' "${head[@]}" \
+  '@@ -1,6 +1,8 @@' ' a' '+X' ' b' ' c' ' d' '+Y' ' e' ' f'
+adds '[3, 4]' 'deletions, then additions, one shaped like a hunk header' "${head[@]}" \
+  '@@ -2,2 +1,0 @@' '-b' '-c' '@@ -5 +3,2 @@ x' '-e' '+E' '+@@ -1 +1 @@' '\ No newline at end of file'
+adds '[1, 2]' 'the no-newline marker before the added lines is not one of them' "${head[@]}" \
+  '@@ -1 +1,2 @@' '-a' '\ No newline at end of file' '+a' '+b'
+adds '[3]' 'a blank context line printed bare' "${head[@]}" \
+  '@@ -1,3 +1,4 @@' ' a' '' '+X' ' c'
+adds '[2]' 'a carriage return does not end a line' "${head[@]}" \
+  '@@ -1,0 +2 @@' $'+a\r@@ -9 +10,3 @@ z'
+adds '[1, 2]' 'a second file header, as for a symlink that became a file' "${head[@]}" \
+  '@@ -1 +0,0 @@' '-target' 'diff --git a/f b/f' '--- /dev/null' '+++ b/f' \
+  '@@ -0,0 +1,2 @@' '+echo a' '+echo b'
+else
+  echo "skip mutate.py  added_in: needs python3 (3.11 or later)"
+fi
 fi
 # hooks.json: the wiring the docs describe. Each compares the whole list of entries, in every
 # event, that run the script, so wiring it into a second entry or event fails too.

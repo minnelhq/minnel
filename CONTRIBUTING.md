@@ -50,6 +50,9 @@ tests and both plugin validations:
 plugin/scripts/tests/all-awks.sh
 ```
 
+`all-awks.sh` runs the suites with SIGPIPE ignored, as every step on a GitHub Actions runner does.
+A script that writes to a pipe whose reader has left then prints an error here, as it would on CI.
+
 ```sh
 claude plugin validate plugin
 ```
@@ -66,6 +69,20 @@ keep, in the plan's Deviations, or in the PR description when there is no plan:
 ```sh
 plugin/scripts/tests/mutate.sh scripts/check-hook.sh 'command -v jq >/dev/null 2>&1 || exit 0' ''
 ```
+
+Before the review, and after each fix to a script, sweep the lines the branch added. With
+`--added` and a commit, the runner deletes each line the script has gained since that commit, one
+at a time, and prints "survived" for a line no case noticed:
+
+```sh
+plugin/scripts/tests/mutate.sh --added "$(git merge-base origin/main HEAD)" scripts/check-hook.sh
+```
+
+Give each survivor a case or a reason, in the same list. A deleted line that is caught may only
+have broken the script, so the sweep adds to the mutants you choose and doesn't replace them.
+Where a deletion leaves a script its shell can't parse, `:` takes the line's place if that
+parses, marked "(as :)". Otherwise the deletion runs marked "(no longer parses)": a catch there
+shows only that a case reads as far as the line.
 
 The runner needs Python 3.11 or later. A mutant of a `scripts/*.sh` file runs only that script's
 `guards.sh` cases; any other file runs a whole suite. Mutants run in parallel, one per CPU unless
