@@ -26,7 +26,12 @@ jobs:
         include:
           - { label: mawk, awk: mawk, os: ubuntu-latest }
           - { label: gawk, awk: gawk, os: ubuntu-latest }
-          - { label: "mawk, Ubuntu 24.04", awk: mawk, os: ubuntu-24.04 }
+          # expect: the version this entry is there for. With another mawk it would only
+          # repeat the first entry, so the version check below fails instead.
+          - label: "mawk, Ubuntu 24.04"
+            awk: mawk
+            os: ubuntu-24.04
+            expect: mawk 1.3.4 20240123
     steps:
       # Actions pinned to commit SHAs (immutable); version in the trailing comment.
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -46,8 +51,14 @@ jobs:
       - name: Check which awk runs
         env:
           AWK_IMPL: ${{ matrix.awk }}
+          EXPECT: ${{ matrix.expect }}
         run: |
           test "$(readlink -f "$(command -v awk)")" = "$(readlink -f "$(command -v "$AWK_IMPL")")"
-          awk -W version 2>&1 | head -n 1
+          version=$(awk -W version 2>&1 | head -n 1)
+          printf '%s\n' "$version"
+          case "$version" in
+            *"$EXPECT"*) ;;
+            *) echo "expected $EXPECT"; exit 1 ;;
+          esac
       - run: plugin/scripts/tests/guards.sh
       - run: plugin/scripts/tests/commit-msg.sh

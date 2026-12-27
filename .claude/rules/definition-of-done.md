@@ -52,6 +52,9 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       each installed awk; CI covers mawk and gawk, so install them to check before a push, and
       report a `skip` line as unchecked, not as a pass), and `claude plugin validate plugin` and
       `claude plugin validate .` pass. Warnings are allowed only where `main` gives them too.
+      CI also runs the suites under the older mawk of Ubuntu 24.04 (1.3.4 20240123). To
+      reproduce a failure there, run them in an `ubuntu:24.04` container, where that mawk is
+      `awk`.
       A new hook, guard or other plugin script gets a paragraph in its appendix saying how to
       copy and wire it without the plugin, unless it acts only on the plugin's own install or
       releases, as `doctor.sh` and `update-check.sh` do, or only on Claude Code's own folders
