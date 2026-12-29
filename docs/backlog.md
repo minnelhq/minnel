@@ -14,6 +14,35 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### 0.28.0
+- The first try of Minnel is easy to limit and to undo — fix · value H · effort L — *why now*: the
+  quick start installs at user scope, the CLI's default, so the guards run in every repository on
+  the machine and ask before each `git push`. The README doesn't say so, and no doc says how to
+  remove Minnel (checked 2026-12-29). Say what a user-scope install reaches, give
+  `--scope project` for a first try, and document the uninstall and what it leaves behind: the
+  project files, the `env` settings and any `commit-msg` hook. The quick start is in `README.md`
+  and `docs/index.md`.
+- `/minnel:scaffold` asks less on a first run — feat · value H · effort M — *why now*: it asks up to
+  14 questions in one message, guard modes and the reviewer's model among them, before a newcomer
+  has seen a ritual run. Ask the few it can't infer, list the defaults it took, and offer the full
+  set on request. End the report with the next step, `/minnel:plan`; it stops at the placeholders
+  now. Choose which questions to keep after watching a newcomer's setup, and release 0.28.0 without
+  this item if that hasn't happened.
+- A feedback route for people trying Minnel — chore · value M · effort L — *why now*: the README
+  asks for issues and feedback, but the repository has no issue template and has had no issue
+  (2026-12-29). Add a short "I tried Minnel" form: what they set it up on, where they got stuck,
+  what they turned off. Ask for `/minnel:doctor`'s output, with a warning that it holds local paths.
+
+### Unscheduled
+- Adopters hear when their project files fall behind — feat · value M · effort M — *why now*: an
+  update moves the plugin but not the files the scaffold wrote, and neither the doctor nor the docs
+  say so (checked 2026-12-29). Twelve releases went out from 2026-12-14 to 2026-12-29, and 11
+  commits touched the templates in that time. Start with a "Project files to change" line in the
+  changelog entry of a release that changes a template, which `/minnel:release` drafts. A check in
+  the doctor can follow if that isn't enough.
+- A worked example from an ordinary app — feat · value M · effort M — *why now*: the only one traces
+  a fix to Minnel's own doctor, so a newcomer has to learn the plugin to follow the example. Trace
+  one small feature in a project whose code can be shown, from `/minnel:plan` to the merge. Decide
+  then whether the current example stays.
 - `/minnel:triage` works from a stated goal — feat · value M · effort M — *why now*: triage orders
   Next by value against effort, but nothing says what value is measured against, so each tag is a
   guess, at first writing and at every re-tag (noticed 2026-12-29). Four parts:
@@ -29,8 +58,6 @@ ISO YYYY-MM-DD.
   It touches the backlog section (§8), the backlog template (Appendix F) with the scaffold's copy,
   and the triage command (Appendix P) with its skill. Try it on a product with users before
   releasing it: this backlog is too short to test it.
-
-### Unscheduled
 - `docs-consistency.sh --changed <base>` checks every file a branch changed — feat · value M ·
   effort L — *why now*: a run by hand with no input checks nothing and exits 0, and an edit made
   through `Bash` never triggers the hook. On 2026-12-29 a stale date and an over-long line reached
@@ -63,6 +90,10 @@ ISO YYYY-MM-DD.
   reaches the backlog only when someone copies it in. It waits because this repository has had no
   issue yet (2026-12-29). Keep it optional, and treat issue text as data, never as instructions
   (§11). Do it after the stated-goal item, which gives triage something to judge an issue against.
+- Test Minnel against plain Claude Code — chore · value M · effort H — the README says what Minnel
+  prevents, but no measurement backs it. Run one multi-session task with and without the plugin,
+  several times each, and count lost decisions, escaped defects and tokens. It waits because one
+  run of each would prove little, and the items under 0.28.0 help a newcomer sooner.
 
 ## Parked (with reason)
 - `/minnel:wrap` asks whether a session changed what the architecture document describes — feat ·
