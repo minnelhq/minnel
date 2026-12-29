@@ -1,8 +1,7 @@
 # Plan: 0.27.0   (approved 2026-12-29)
 
-**Status:** in progress, Stage 2 of 3 done — `test-writer` can write tests kept beside their
-source, and the doctor gives a command that works when another entry is in an update's way. Stage 3,
-the live run and the review, waits for the maintainer's word.
+**Status:** in progress, Stage 3 of 3 — both changes are built and checked, and the live run is done.
+The pre-merge review found nothing Critical; its fixes are in, and their re-run is what's left.
 
 ## Goal
 Ship the backlog's two 0.27.0 items. First, the `test-writer` guard accepts a test file by its name
@@ -153,6 +152,25 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
   pass; it wrote `pkg/add_test.go`, which wasn't run, since Go isn't installed here. One `Edit` of
   `slug.py` and one `Write` of `pkg/helper.go` were refused, and the agent got the new message.
   Not run in the desktop app: the message is for the agent, not the user.
+- 2026-12-29 — review: thorough, b696cd2..08b0f96, 247 s, 109,809 tokens, about $1.00 on Opus 5.6,
+  2 Warnings, 7 Suggestions; `/code-review high` ran first, in the main conversation, so it has no
+  separate duration or tokens
+  - Warning · plugin/scripts/doctor.sh · local-scope update advice can fail the same way
+  - Warning · plugin/scripts/doctor.sh · no case covers resetting `front` for each entry
+  - Suggestion · plugin/scripts/doctor.sh · the advice doesn't say the reinstall reorders settings
+  - Suggestion · docs/plugin.md · `*.test.*` reads wider than the guard's pattern
+  - Suggestion · docs/plugin.md · production folders ending in `Tests` get through, unsaid
+  - Suggestion · .claude/rules/definition-of-done.md · the release step leaves out the reinstall
+  - Suggestion · docs/plugin.md · doesn't say the warning can return next release
+  - Suggestion · plugin/scripts/tests-dir-guard.sh · a subfolder project isn't confined to its folder
+  - Suggestion · .claude/rules/guard-changes.md · says the docs list only directories
+- 2026-12-29, Stage 3 — the local-scope and subfolder findings predate the branch and went to the
+  backlog; the rest are fixed. Four mutants survived before the fixes and are caught by new cases:
+  the `front` reset, `*.test.*s`, `*.spec.*s` and `*_test.py*`. `mutate.sh --added` on the doctor's
+  2 new lines: both caught.
+- 2026-12-29, Stage 3 — checks on the fixes' tree: `all-awks.sh` passes, 789 cases under each of
+  awk, mawk and gawk; `claude plugin validate plugin` and `claude plugin validate .` pass;
+  `uv run zensical build --strict` finds no issues; the consistency hook is clean.
 
 ## Decisions
 - 2026-12-29 — file names decide, not a setting — because a newcomer meets the block before they

@@ -173,7 +173,8 @@ EOF
       front=; [ "$scope" = project ] && front=$(in_front "$id")
       if [ -n "$front" ]; then
         warn "$at: $version, but the latest release is $LATEST. A project-scope update moves the" \
-          "entry for $front instead, which is listed first. In $path, run:" \
+          "entry for $front instead, which is listed first. Reinstalling moves this one; it may" \
+          "reorder the keys in .claude/settings.json, with the same content. In $path, run:" \
           "claude plugin marketplace update ${id#*@} &&" \
           "claude plugin uninstall $id --scope project --keep-data &&" \
           "claude plugin install $id --scope project"

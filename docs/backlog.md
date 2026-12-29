@@ -27,10 +27,19 @@ ISO YYYY-MM-DD.
     reword or retire it;
   - triage argues against the top two or three items in Next, before any of them has a plan.
 
-  It touches §8, Appendix F with the scaffold's backlog template, and Appendix P with the triage
-  skill. Try it on a product with users before releasing it: this backlog is too short to test it.
+  It touches the backlog section (§8), the backlog template (Appendix F) with the scaffold's copy,
+  and the triage command (Appendix P) with its skill. Try it on a product with users before
+  releasing it: this backlog is too short to test it.
 
 ### Unscheduled
+- The doctor gives a local-scope install advice that works when another entry is in the way — fix ·
+  value L · effort L — *why now*: on Claude Code 2.1.358 (2026-12-29) `update --scope local` also
+  moves the first entry listed, such as a worktree's, so the warning never clears. Give `in_front`
+  the scope; the reinstall works at local scope too. Probe a local install made in a subfolder.
+- The `test-writer` guard keeps a subfolder project's agent inside that project — fix · value L ·
+  effort L — *why now*: with the project in `app/`, a test in `lib/` of the same repository is
+  allowed (seen 2026-12-29), and no case pins it. `check-hook.sh` already skips edits outside the
+  subfolder. An agent in a worktree must still work.
 - `commit-msg.sh` deletes its throwaway folder without asking — fix · value L · effort L —
   *why now*: run by itself at a terminal, it finishes its cases and then stops at `rm -r`'s
   prompt for git's read-only objects (seen 2026-12-29). `all-awks.sh` had the same fault, fixed

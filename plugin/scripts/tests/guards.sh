@@ -225,6 +225,9 @@ check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/latest.ts)
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/latest.go)" 'test-writer, latest.go'
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/aspec.ts)" 'test-writer, aspec.ts'
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/pkg/a_test.go.txt)" 'test-writer, a_test.go.txt'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a_test.py.txt)" 'test-writer, a_test.py.txt'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.test.helper.ts)" 'test-writer, a.test.helper.ts'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.spec.helper.ts)" 'test-writer, a.spec.helper.ts'
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.test.md)"     'test-writer, a.test.md'
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.spec.md)" 'test-writer, a.spec.md'
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a_test.rb)"     'test-writer, a_test.rb'
@@ -802,6 +805,7 @@ stuck() { # label front-folder our-folder line
   line_check "$behind" "$1: the versions" "$4"
   line_check "$2" "$1: names the folder in front" "$4"
   line_check "In $3, run: $reinstall" "$1: advises a reinstall" "$4"
+  line_check 'may reorder the keys in .claude/settings.json' "$1: says what the reinstall rewrites" "$4"
   line_check '!claude plugin update minnel@minnel --scope project' "$1: no update advice" "$4"
 }
 update_advice() { # label our-folder line — the whole line, unchanged
@@ -1105,6 +1109,8 @@ printf '[{"id":"minnel@other","scope":"project","version":"0.9.0","projectPath":
 doctor 'run: claude plugin marketplace update other && claude plugin uninstall minnel@other --scope project' 'the reinstall names the entry'"'"'s own marketplace'
 entries "project 0.9.0 $dr_dir/wt" "user 0.10.0"
 doctor '0.10.0, but the latest release is 0.12.0. Run: claude plugin update minnel@minnel --scope user' 'a worktree'"'"'s project-scope entry in front doesn'"'"'t change the user-scope advice'
+entries "project 0.9.0 $dr_dir/wt" "project 0.10.0 $dr_dir/proj" "user 0.10.0"
+doctor 'Run: claude plugin update minnel@minnel --scope user' 'a blocked project entry doesn'"'"'t change the user-scope advice after it'
 entries "project 0.9.0 $dr_dir/wt" "project 0.12.0 $dr_dir/proj"
 doctor 'OK    minnel@minnel at project scope: 0.12.0, the latest release' 'ours up to date behind the worktree'"'"'s entry'
 doctor '!WARN  minnel@minnel' 'ours up to date behind the worktree'"'"'s entry: no warning'

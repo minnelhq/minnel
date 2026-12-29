@@ -90,8 +90,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       GitHub Release published from it carries the version's changelog section as its notes.
       Report this part as *pending* until the merge. Once the tag is pushed, run
       `/minnel:doctor` and give the maintainer each WARN about the plugin's version with the fix
-      it names (an update command with its `--scope` and the folder it names, or a refresh of
-      the synced copy), rather than recalling which scope a bare update picks.
+      it names (an update or reinstall command with its `--scope` and the folder it names, or a
+      refresh of the synced copy), rather than recalling which scope a bare update picks.
 - [ ] **Hook and guard scripts safe (when touched)** — no unquoted expansions and no injection via
       tool input; paths inside the plugin use `${CLAUDE_PLUGIN_ROOT}` and hook commands
       `$CLAUDE_PROJECT_DIR`, each quoted (`"$CLAUDE_PROJECT_DIR"/...`) so a path with a space

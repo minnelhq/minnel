@@ -9,8 +9,8 @@ versions follow SemVer.
 - The test-directory guard (Appendix B) lets `test-writer` write a test that sits outside a test
   directory. It accepts Go, Python, JavaScript and TypeScript files by the names their test runners
   collect, such as `a_test.go`, `test_a.py`, `conftest.py` and `a.test.ts`, and any folder whose
-  name ends in `Tests`, such as Swift's `Tests/`. A production file named that way gets through
-  too.
+  name ends in `Tests`, such as Swift's `Tests/`. A production file named that way, or kept in
+  such a folder, gets through too.
 
 ### Fixed
 - `/minnel:doctor` gives a command that works when another entry of the repository, such as a

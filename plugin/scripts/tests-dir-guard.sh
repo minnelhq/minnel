@@ -67,5 +67,5 @@ case "${REL##*/}" in
   *.test.[jt]s|*.test.[jt]sx|*.test.[cm][jt]s) exit 0 ;;
   *.spec.[jt]s|*.spec.[jt]sx|*.spec.[cm][jt]s) exit 0 ;;
 esac
-echo "Blocked: test-writer edits only test files: under a test directory (test/, tests/, __tests__/, spec/, specs/, or a name ending in Tests), or named as a test (*_test.go, test_*.py, *_test.py, conftest.py, *.test.* or *.spec.* in JavaScript or TypeScript). Report the production change needed instead." >&2
+echo "Blocked: test-writer edits only test files: under a test directory (test/, tests/, __tests__/, spec/, specs/, or a name ending in Tests), or named as a test (*_test.go, test_*.py, *_test.py, conftest.py, *.test.<ext> or *.spec.<ext> with a JavaScript or TypeScript extension). Report the production change needed instead." >&2
 exit 2
