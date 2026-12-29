@@ -22,9 +22,10 @@ the rule says it holds.
   (0.12.0, 2026-12-02): it walks up to the nearest existing dir, compares `--git-common-dir` with
   `CLAUDE_PROJECT_DIR`'s and rebuilds REL from `git -C "$DIR" rev-parse --show-prefix`. Git
   resolves `..` physically, so a raw `..` in the given path is rejected before git runs (the
-  `src/link/../x.py` case is pinned). Since the 0.13.0 branch, when the file's checkout isn't the project's repository, the nearest existing dir must
-  resolve (`cd -P`, `pwd -P`) inside the project: a `tests/` symlink to another repo, to an outside
-  folder, and out of a project without git are pinned blocks.
+  `src/link/../x.py` case is pinned). Since the 0.13.0 branch, when the file's checkout isn't the
+  project's repository, the nearest existing dir must resolve (`cd -P`, `pwd -P`) inside the
+  project: a `tests/` symlink to another repo, to an outside folder, and out of a project without
+  git are pinned blocks.
 - **Git guard decisions (allow/ask/block).** A test must tell exit 0 *with* "ask" JSON from a
   plain 0. Cases: `git commit -a`/`-am`/`--all` and clusters where `a` isn't first (`-qam`),
   global options before the subcommand (`git -C dir push`, `-c k=v`, `--no-pager`), mixed-case and
