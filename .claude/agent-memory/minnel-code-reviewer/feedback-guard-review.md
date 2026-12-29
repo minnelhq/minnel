@@ -11,9 +11,11 @@ the rule says it holds.
 
 - **`tests-dir-guard.sh` path escapes:** `..` mid-path, trailing `/..`, a path outside the project
   containing `tests/`, a sibling prefix (`/proj2/...` with project `/proj`). Pin them in
-  `plugin/scripts/tests/guards.sh`. Since f022aff (2026-11-29) each of the five allowed
-  directories has a pass case and `Tests/` a block case; mutate by dropping one glob arm or
-  lower-casing the matched path. Worktree shape (0.12.0, 2026-12-02): it walks up to the nearest
+  `plugin/scripts/tests/guards.sh`. Each allowed directory has a pass case. Since
+  the 0.27.0 branch (2026-12-29) a folder ending in `Tests` and a file named as a Go, Python, JS or
+  TS test pass too, and `TESTS/` is the block case. The name is matched on `${REL##*/}`, since `*`
+  crosses `/`. Prose saying `*.test.*` is wider than the glob: `a.test.helper.ts` is blocked. With
+  the project in a subfolder, a test elsewhere in the repository passes; no case pins that. Worktree shape (0.12.0, 2026-12-02): it walks up to the nearest
   existing dir, compares `--git-common-dir` with `CLAUDE_PROJECT_DIR`'s and rebuilds REL from
   `git -C "$DIR" rev-parse --show-prefix`. Git resolves `..` physically, so a raw `..` in the given
   path is rejected before git runs (the `src/link/../x.py` case is pinned). Since the 0.13.0
