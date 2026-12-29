@@ -13,7 +13,7 @@ tmp=$(mktemp -d) || exit 1
 pids=
 # A background run ignores Ctrl-C, so stop each one before its folder goes.
 stop() { [ -z "$pids" ] || { kill $pids; wait $pids; } 2>/dev/null; }
-trap 'rm -r "$tmp"' EXIT
+trap 'rm -rf "$tmp"' EXIT   # -f: git's objects are read-only, and rm asks about each at a terminal
 trap 'stop; exit 130' INT; trap 'stop; exit 143' TERM   # dash runs EXIT only on a normal exit
 trap '' PIPE                                # the suites and the scripts they run inherit it
 fail=0
