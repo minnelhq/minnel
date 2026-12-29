@@ -5,6 +5,11 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- `/wrap` (Appendix N) ends with three fixed lines, `Name`, `Landed` and `Left open`. The last is
+  new: it lists what the session left unfinished, each item with the file that records it, or
+  "not recorded".
+
 ## [0.25.0] - 2026-12-27
 
 ### Added
