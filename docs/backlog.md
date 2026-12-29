@@ -22,6 +22,11 @@ ISO YYYY-MM-DD.
   value M · effort L — *why now*: both say it moves the main checkout's version from any checkout.
   On Claude Code 2.1.358 (2026-12-27) it moved a worktree's entry and left the main checkout's
   behind.
+- A goal line at the top of the backlog, which `/minnel:triage` scores value against — feat ·
+  value M · effort M — *why now*: triage orders Next by value against effort, but nothing says
+  what value is measured against, so each tag is a guess, at first writing and at every re-tag
+  (noticed 2026-12-29). It touches §8, Appendix F and the scaffold's backlog template, and
+  Appendix P and the triage skill. Settle first what triage does when a backlog has no goal line.
 - `commit-msg.sh` deletes its throwaway folder without asking — fix · value L · effort L —
   *why now*: run by itself at a terminal, it finishes its cases and then stops at `rm -r`'s
   prompt for git's read-only objects (seen 2026-12-29). `all-awks.sh` had the same fault, fixed
