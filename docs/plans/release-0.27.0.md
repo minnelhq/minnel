@@ -103,13 +103,13 @@ settings).
 
 ## Stage 3 — live run and review   [current]
 Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the project's rules.
-- [ ] Live CLI run with `--plugin-dir`: `test-writer` writes a colocated test in a throwaway Go or
+- [x] Live CLI run with `--plugin-dir`: `test-writer` writes a colocated test in a throwaway Go or
       Python project, and is still blocked from a production file, with the new message
-- [ ] Mutants for each new behaviour, and `mutate.sh --added` on both scripts, listed under
+- [x] Mutants for each new behaviour, and `mutate.sh --added` on both scripts, listed under
       Deviations with a reason for each survivor
-- [ ] `all-awks.sh`, both plugin validations and the strict site build, recorded with their commit
+- [x] `all-awks.sh`, both plugin validations and the strict site build, recorded with their commit
 - [ ] `/minnel:premerge` at thorough depth, since the branch changes a guard
-- [ ] Delete both items from the backlog's 0.27.0 group, and the heading with them
+- [x] Delete both items from the backlog's 0.27.0 group, and the heading with them
 - Acceptance: every Definition of Done item holds, with no Critical finding outstanding.
 
 ---
@@ -135,9 +135,9 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
 - 2026-12-29, Stage 2 — `minnel:test-writer` wrote the cases before the script changed: 19 failed,
   all for the missing behaviour. One fixture was wrong (a worktree whose branch name would hold a
   space, which git refuses) and was corrected.
-- 2026-12-29, Stage 2 — walkthrough on the real CLI, 2.1.358, in a separate `CLAUDE_CONFIG_DIR`: with
-  a worktree's entry first, and with another subfolder project's first, the doctor's command run
-  word for word moved the blocked entry, left the other, and cleared the warning. With the main
+- 2026-12-29, Stage 2 — walkthrough on the real CLI, 2.1.358, in a separate `CLAUDE_CONFIG_DIR`:
+  with a worktree's entry first, and with another subfolder project's first, the doctor's command
+  run word for word moved the blocked entry, left the other, and cleared the warning. With the main
   checkout's entry first, its output matched `main`'s apart from the corrected sentence.
 - 2026-12-29, Stage 2 — mutants of `doctor.sh`, with `mutate.sh`: 12 run, 10 caught. `in_front`, 7,
   all caught: outside git, the id, the scope, the repository, a path through a symlink, the
@@ -148,6 +148,11 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
 - 2026-12-29, Stage 2 — checks on this commit's tree: `all-awks.sh` passes, 779 cases under each of
   awk, mawk and gawk; `claude plugin validate plugin` and `claude plugin validate .` pass;
   `uv run zensical build --strict` finds no issues; the consistency hook is clean.
+- 2026-12-29, Stage 3 — live run, Claude Code 2.1.358, CLI, `--plugin-dir`, headless, in two
+  throwaway projects. `minnel:test-writer` wrote `test_slug.py` beside `slug.py`, and its 8 tests
+  pass; it wrote `pkg/add_test.go`, which wasn't run, since Go isn't installed here. One `Edit` of
+  `slug.py` and one `Write` of `pkg/helper.go` were refused, and the agent got the new message.
+  Not run in the desktop app: the message is for the agent, not the user.
 
 ## Decisions
 - 2026-12-29 — file names decide, not a setting — because a newcomer meets the block before they

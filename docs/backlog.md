@@ -14,19 +14,6 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### 0.27.0
-- The `test-writer` guard allows a test file outside a test directory — feat · value H · effort M —
-  *why now*: it blocks `a_test.go` and `a.test.ts` beside their source, Swift's `Tests/` and a
-  root `test_slug.py` (each run through the guard, 2026-12-29), and Go keeps its tests beside the
-  source. In a trial that day the main conversation wrote the tests that `test-writer` had
-  drafted.
-- Recheck what a project-scope update moves, then correct `docs/plugin.md` and `doctor.sh` — fix ·
-  value M · effort M — *why now*: both say it moves the main checkout's version from any checkout.
-  On Claude Code 2.1.358 (2026-12-27), run in the main checkout, it moved a worktree's entry and
-  left the main checkout's behind. A second run said it was already at the latest, so the doctor's
-  warning stayed until the worktree's entry was deleted by hand. The plan
-  holds the rule.
-
 ### 0.28.0
 - `/minnel:triage` works from a stated goal — feat · value M · effort M — *why now*: triage orders
   Next by value against effort, but nothing says what value is measured against, so each tag is a
