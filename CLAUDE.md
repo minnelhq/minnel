@@ -38,7 +38,8 @@ the Markdown; see `docs/design/0002-publish-as-doc-site.md` and ADR 0003.)
 - Commits: Conventional Commits, imperative mood, one concern per commit. The methodology is
   the product, so type by what changed for a reader — `feat` new guidance/artefact, `fix`
   corrected guidance, `refactor` restructuring, `chore` repo plumbing; reserve `docs` for
-  trivial infra. Types mirror the backlog's feat/fix/debt/chore (§8) and pre-sort into
+  trivial infra. A fix for a review finding on the same branch is `fix` too: the retro counts it as
+  caught. Types mirror the backlog's feat/fix/debt/chore (§8) and pre-sort into
   CHANGELOG categories at `/minnel:release`.
 - Changelog: Keep a Changelog, SemVer, ISO dates. The docs are the product, so changed guidance,
   new appendices, renumbering or re-lettering, template changes and `refactor` restructuring a

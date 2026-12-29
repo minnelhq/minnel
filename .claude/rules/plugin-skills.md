@@ -20,3 +20,14 @@ rules, and a note of the same name already in the other folder.
   project may keep it.
 - An approval names what it covers. A proposal the approval doesn't cover stays unapplied, and
   the skill says so.
+- A report built from a list an earlier step made also covers what a later step leaves open: a
+  declined commit, or a write made with no commit offered. One item gets one label.
+- Before the review, list the combinations and the outcome of each in the plan's Deviations (the PR
+  description when there is no plan), as mutants are listed. This rule was in place when three
+  reviews in a row of `/wrap`'s closing lines (2026-12-29) each found a case left unstated.
+
+# A summary says no more than the skill does
+
+After changing a skill's text, read each summary of it against the new text: its `description`, the
+paragraph in `docs/methodology.md` and the changelog entry. Two of those three reviews found a
+summary that claimed more than the skill did, or left out a case it had gained.
