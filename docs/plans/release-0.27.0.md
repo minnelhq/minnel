@@ -2,7 +2,7 @@
 
 **Status:** done 2026-12-29 — `test-writer` can write tests kept beside their source, and the doctor
 gives a command that works when another entry is in an update's way. Both reviews found nothing
-Critical, and their findings are fixed or in the backlog. Not merged or released yet.
+Critical, and their findings are fixed or in the backlog. Merged on 2026-12-29, not released yet.
 
 ## Goal
 Ship the backlog's two 0.27.0 items. First, the `test-writer` guard accepts a test file by its name
@@ -131,7 +131,8 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
   the suite's `check` drops standard error; Stage 3's live run reads it.
 - 2026-12-29, Stage 1 — checks on this commit's tree: `all-awks.sh` passes, 740 cases under each of
   awk, mawk and gawk; `claude plugin validate plugin` and `claude plugin validate .` pass;
-  `uv run zensical build --strict` finds no issues; the consistency hook is clean.
+  `uv run zensical build --strict` finds no issues. The consistency hook wasn't checked: its run
+  had no input (see Corrections).
 - 2026-12-29, Stage 2 — `minnel:test-writer` wrote the cases before the script changed: 19 failed,
   all for the missing behaviour. One fixture was wrong (a worktree whose branch name would hold a
   space, which git refuses) and was corrected.
@@ -147,7 +148,8 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
   what worktree sessions load survived. All three survivors have cases now and are caught.
 - 2026-12-29, Stage 2 — checks on this commit's tree: `all-awks.sh` passes, 779 cases under each of
   awk, mawk and gawk; `claude plugin validate plugin` and `claude plugin validate .` pass;
-  `uv run zensical build --strict` finds no issues; the consistency hook is clean.
+  `uv run zensical build --strict` finds no issues. The consistency hook wasn't checked: its run
+  had no input (see Corrections).
 - 2026-12-29, Stage 3 — live run, Claude Code 2.1.358, CLI, `--plugin-dir`, headless, in two
   throwaway projects. `minnel:test-writer` wrote `test_slug.py` beside `slug.py`, and its 8 tests
   pass; it wrote `pkg/add_test.go`, which wasn't run, since Go isn't installed here. One `Edit` of
@@ -163,7 +165,7 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
   - Suggestion · docs/plugin.md · production folders ending in `Tests` get through, unsaid
   - Suggestion · .claude/rules/definition-of-done.md · the release step leaves out the reinstall
   - Suggestion · docs/plugin.md · doesn't say the warning can return next release
-  - Suggestion · plugin/scripts/tests-dir-guard.sh · a subfolder project isn't confined to its folder
+  - Suggestion · plugin/scripts/tests-dir-guard.sh · a subfolder project isn't confined to it
   - Suggestion · .claude/rules/guard-changes.md · says the docs list only directories
 - 2026-12-29, Stage 3 — the local-scope and subfolder findings predate the branch and went to the
   backlog; the rest are fixed. Four mutants survived before the fixes and are caught by new cases:
@@ -171,7 +173,8 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
   2 new lines: both caught.
 - 2026-12-29, Stage 3 — checks on the fixes' tree: `all-awks.sh` passes, 789 cases under each of
   awk, mawk and gawk; `claude plugin validate plugin` and `claude plugin validate .` pass;
-  `uv run zensical build --strict` finds no issues; the consistency hook is clean.
+  `uv run zensical build --strict` finds no issues. The consistency hook wasn't checked: its run
+  had no input (see Corrections).
 - 2026-12-29 — review: thorough re-run, 08b0f96..9c666c8, 228 s, 102,161 tokens, about $0.88 on
   Opus 5.6, 1 Warning, 2 Suggestions; `/code-review high` ran first, in the main conversation
   - Warning · plugin/scripts/tests-dir-guard.sh · the reworded block message had no live run
@@ -187,7 +190,8 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
   worktree. They leave out a test elsewhere in the repository, which the backlog item covers.
 - 2026-12-29, Stage 3 — checks on this commit's tree: `all-awks.sh` passes, 802 cases under each of
   awk, mawk and gawk; `claude plugin validate plugin` and `claude plugin validate .` pass;
-  `uv run zensical build --strict` finds no issues; the consistency hook is clean.
+  `uv run zensical build --strict` finds no issues. The consistency hook wasn't checked: its run
+  had no input (see Corrections).
 
 ## Decisions
 - 2026-12-29 — file names decide, not a setting — because a newcomer meets the block before they
