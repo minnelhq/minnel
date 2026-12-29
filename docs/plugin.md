@@ -1,6 +1,6 @@
 # Minnel as a plugin
 
-*Companion to "Minnel: a file-first operating model for Claude Code". Last updated 2026-12-23.*
+*Companion to "Minnel: a file-first operating model for Claude Code". Last updated 2026-12-29.*
 
 ---
 

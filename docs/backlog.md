@@ -9,8 +9,7 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- 0.27.0: the `test-writer` guard and the project-scope update — plan:
-  docs/plans/release-0.27.0.md
+- (none — no active plan)
 
 ## Next
 
@@ -32,6 +31,16 @@ ISO YYYY-MM-DD.
   releasing it: this backlog is too short to test it.
 
 ### Unscheduled
+- `docs-consistency.sh --changed <base>` checks every file a branch changed — feat · value M ·
+  effort L — *why now*: a run by hand with no input checks nothing and exits 0, and an edit made
+  through `Bash` never triggers the hook. On 2026-12-29 a stale date and an over-long line reached
+  main that way, recorded as clean. Print how many files it read, and name the command in the
+  Definition of Done's internal consistency item.
+- `mutate.sh --added` loosens patterns and deletes single statements — feat · value M · effort M —
+  *why now*: both reviews of the 0.27.0 branch found mutants the sweep can't make, since it only
+  deletes whole lines: a `case` pattern loosened at the front or back, and a variable's reset that
+  shares its line with other statements. The reviewer's memory notes that ask for these by hand can
+  go once it ships.
 - The doctor gives a local-scope install advice that works when another entry is in the way — fix ·
   value L · effort L — *why now*: on Claude Code 2.1.358 (2026-12-29) `update --scope local` also
   moves the first entry listed, such as a worktree's, so the warning never clears. Give `in_front`
