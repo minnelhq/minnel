@@ -346,10 +346,12 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
 3. Closing lines: once I have answered every write and commit offered above, or there was
    none to offer, end your message with these three lines, as a list. Anything else the
    steps above put in your closing message goes before them.
-   - `Name:` a session name mirroring the active plan, or the one just closed (e.g.
-     add-importer), so the session and plan cross-reference. With neither, name the work.
-   - `Landed:` which artefacts this session touched and where things landed — not a
-     re-narration of the work.
+   - `Name:` a session name for the work this session did: a plain phrase of two to six
+     words in sentence case, such as `Importer retry on timeout`. Make it specific enough to
+     tell this session from others on the same plan, so name the outcome, not the plan or a
+     stage number. If the session did several things, name the main one.
+   - `Landed:` which artefacts this session touched and where things landed, with the path
+     of the plan it worked on, if any — not a re-narration of the work.
    - `Left open:` every item of these four kinds, each in a few words, on the one line with
      semicolons between them. With nothing open, write `none`.
      - Unfinished work from step 1, with the file or issue that records it, such as
