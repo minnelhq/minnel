@@ -26,13 +26,11 @@ Always `git fetch`, compare `git rev-parse main origin/main`, and diff `origin/m
 the prompt). The site build runs in the extracted copy itself with
 `uv run --locked zensical build --strict --clean` (see [[project-doc-site]]).
 
-**Worktree-isolated sessions.** Expect only read-only `git` to run without approval: scripts,
-`mktemp -d`, `git archive -o`, `mutate.sh` and `curl` have all needed it (2026-12-12; on
-2026-12-15 `git archive | tar`, scripts and `mutate.sh` all ran, so try first). Then
-cite the author's records, derive mutant outcomes by reading, and say so in the report. Where
-commands do run, keep each one plain: a compound command, or one naming a `*-guard.sh` path or
-an absolute path under `~/src/github/…`, is refused as "too complex to verify", so put probes in
-a script written with the Write tool. The sandbox pins `TMPDIR`, so temp dirs land in
+**Worktree-isolated sessions.** Try each command first: on 2026-12-12 scripts, `mktemp -d`,
+`git archive -o`, `mutate.sh` and `curl` all needed approval, and since 2026-12-15 they have run.
+On 2026-12-29 two reviews ran 66 compound commands, and only two were refused, both for `rm -rf`
+on a scratch folder. Where commands don't run, cite the author's records, derive mutant outcomes
+by reading, and say so in the report. The sandbox pins `TMPDIR`, so temp dirs land in
 `/var/folders/…/T/`: list the ones your probes made in the report rather than removing them.
 
 **How to apply:** never switch the checkout back yourself (it belongs to the other session); say
