@@ -204,4 +204,10 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
   covers project scope.
 
 ## Corrections
-- (none yet)
+- 2026-12-29 — recorded "the consistency hook is clean" four times from runs with no input, which
+  check nothing and exit 0. Run on each changed file, it flags a stale "Last updated" date in
+  `docs/plugin.md` and a 101-column line in this plan; both reached main in the merge.
+- 2026-12-29 — the first walkthrough of the doctor's advice also checked nothing, since its stub
+  manifest was one the doctor couldn't read; it was rerun once the install line had to appear.
+- 2026-12-29 — retro: 1 escaped of 3 fixes since 1a70363; cedf7cf repaired ede6a38, whose account of
+  what a project-scope update moves doesn't hold on Claude Code 2.1.358
