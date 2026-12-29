@@ -45,7 +45,9 @@ Split from [[feedback-plugin-review]] on 2026-12-02.
   reads as empty and allows.
 - **`all-awks.sh`** runs `guards.sh` per awk; probe it with a broken fake awk first on PATH (exit
   1), a PATH holding only `/usr/bin:/bin` plus a jq link (skips, exit 0), `CDPATH` set, and
-  `kill -TERM` under dash (EXIT trap doesn't run, temp dir leaks).
+  `kill -TERM` under dash (EXIT trap doesn't run, temp dir leaks). Since 51ada3d (2026-12-29) the
+  awks run at once with TMPDIR inside `$tmp`: interrupt it from a pty (`pty.fork`, write `\x03`),
+  since `rm -r` asks about git's 0444 objects only on a terminal; a stdin of /dev/null hides it.
 
 **Why:** these scripts read files and tool input in shells whose `echo` and parsing differ, and
 their defects showed only under execution.
