@@ -1,8 +1,8 @@
 # Plan: 0.27.0   (approved 2026-12-29)
 
-**Status:** done 2026-12-29 — `test-writer` can write tests kept beside their source, and the doctor
-gives a command that works when another entry is in an update's way. Both reviews found nothing
-Critical, and their findings are fixed or in the backlog. Merged on 2026-12-29, not released yet.
+**Status:** done (2026-12-29) — `test-writer` can write tests kept beside their source, and the
+doctor gives a command that works when another entry is in an update's way. No stage was cut. Merged
+in #131, not released yet.
 
 ## Goal
 Ship the backlog's two 0.27.0 items. First, the `test-writer` guard accepts a test file by its name
@@ -63,7 +63,7 @@ way. Stage 2 probed further, the same way:
 
 ---
 
-## Stage 1 — the guard   [done 2026-12-29]
+## Stage 1 — the guard   [done]
 Suggested model: Opus 5.6 (a judgement: it widens what a guard allows). Sonnet 5.6 would do if the
 patterns above are taken as they stand.
 - [x] Cases first, through `minnel:test-writer`: each name and folder pattern; near misses that stay
@@ -80,7 +80,7 @@ patterns above are taken as they stand.
   `Tests/AppTests/a.swift`, `test_slug.py`) are allowed; every other existing case passes unedited;
   each pattern has a mutant that fails a case.
 
-## Stage 2 — the project-scope update   [done 2026-12-29]
+## Stage 2 — the project-scope update   [done]
 Suggested model: Opus 5.6 (a judgement: shell path handling, and advice that edits a user's
 settings).
 - [x] Two more probes in a separate `CLAUDE_CONFIG_DIR`: a project in a subfolder of its repository,
@@ -101,7 +101,7 @@ settings).
   commands word for word clears its warning; with the main checkout's entry first, its output is
   what `main`'s is, apart from the corrected sentence.
 
-## Stage 3 — live run and review   [done 2026-12-29]
+## Stage 3 — live run and review   [done]
 Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the project's rules.
 - [x] Live CLI run with `--plugin-dir`: `test-writer` writes a colocated test in a throwaway Go or
       Python project, and is still blocked from a production file, with the new message
@@ -211,7 +211,9 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
 - 2026-12-29 — recorded "the consistency hook is clean" four times from runs with no input, which
   check nothing and exit 0. Run on each changed file, it flags a stale "Last updated" date in
   `docs/plugin.md` and a 101-column line in this plan; both reached main in the merge.
+  250b720 fixes both, and the hook, given each file, now passes on every file the branch changed.
 - 2026-12-29 — the first walkthrough of the doctor's advice also checked nothing, since its stub
   manifest was one the doctor couldn't read; it was rerun once the install line had to appear.
+- 2026-12-29 — undelegated: wrote the guard's five subfolder cases; minnel:test-writer
 - 2026-12-29 — retro: 1 escaped of 3 fixes since 1a70363; cedf7cf repaired ede6a38, whose account of
   what a project-scope update moves doesn't hold on Claude Code 2.1.358

@@ -9,8 +9,7 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- 0.27.0: the `test-writer` guard and the project-scope update — plan:
-  docs/plans/release-0.27.0.md
+- (none — no active plan)
 
 ## Next
 
