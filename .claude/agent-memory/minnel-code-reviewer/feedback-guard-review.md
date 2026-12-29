@@ -14,7 +14,10 @@ the rule says it holds.
   `plugin/scripts/tests/guards.sh`. Each allowed directory has a pass case. Since
   the 0.27.0 branch (2026-12-29) a folder ending in `Tests` and a file named as a Go, Python, JS or
   TS test pass too, and `TESTS/` is the block case. The name is matched on `${REL##*/}`, since `*`
-  crosses `/`. Prose saying `*.test.*` is wider than the glob: `a.test.helper.ts` is blocked. With
+  crosses `/`. Prose saying `*.test.*` is wider than the glob: `a.test.helper.ts` is blocked.
+  Loosen every arm, front and back, not a sample: at 9c666c8 eight such mutants survived
+  (`*test_*.py`, which lets `contest_a.py` in, `conftest.py*`, `*.test.*[jt]sx`). The suite drops
+  the block message, so a reworded one needs a new live run. With
   the project in a subfolder, a test elsewhere in the repository passes; no case pins that. Worktree shape (0.12.0, 2026-12-02): it walks up to the nearest
   existing dir, compares `--git-common-dir` with `CLAUDE_PROJECT_DIR`'s and rebuilds REL from
   `git -C "$DIR" rev-parse --show-prefix`. Git resolves `..` physically, so a raw `..` in the given

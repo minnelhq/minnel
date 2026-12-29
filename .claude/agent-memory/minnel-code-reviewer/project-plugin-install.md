@@ -28,7 +28,9 @@ plugin's skills; these are the checked facts to hold them against.
   - Within a scope, project or local, the update moves the repository's first listed entry whose
     folder exists, from any checkout, so a worktree's entry can block the main checkout's (2.1.358,
     2026-12-29). Uninstall with `--keep-data`, then install, in the blocked folder moves only that
-    one. Order stays, so the block returns at the next release.
+    one. The reinstalled entry goes to the end of the list, so the block returns at the next
+    release. A local-scope install in a worktree writes the main checkout's
+    `.claude/settings.local.json` (probed the same day).
   - Auto-update is off by default for a third-party marketplace.
   - Worktree entries: `docs/plugin.md`'s worktree paragraph records the CLI and desktop-app tests
     (2.1.332, 2026-12-02). Hold doctor's worktree lines against it.
