@@ -18,20 +18,34 @@ The strategic payoff matters more, and it is the reason to treat this as the nat
 
 ## Install this plugin
 
-This repository ships the methodology as a plugin in `plugin/`, listed by a marketplace at the repository root. From a terminal, on Claude Code 2.1.292 or later:
+This repository ships the methodology as a plugin in `plugin/`, listed by a marketplace at the repository root. From a terminal, on Claude Code 2.1.292 or later, try it in one repository first. Run this in it:
 
 ```bash
-claude plugin install minnel --marketplace minnelhq/minnel
+claude plugin install minnel --marketplace minnelhq/minnel --scope local
+```
+
+To use Minnel in every repository, install it at user scope instead:
+
+```bash
+claude plugin install minnel --marketplace minnelhq/minnel --scope user
 ```
 
 This adds the marketplace to your user settings if you haven't added it yet, then installs the plugin. Inside a session, `/plugin install minnel --marketplace minnelhq/minnel` does the same from 2.1.275, after asking you to confirm the marketplace. From the shell before 2.1.292, add the marketplace first:
 
 ```bash
 claude plugin marketplace add minnelhq/minnel
-claude plugin install minnel@minnel
+claude plugin install minnel@minnel --scope local
 ```
 
-Pass `--scope project` or `--scope local` to the install to limit it to one project. The one-step form still adds the marketplace to your user settings; `claude plugin marketplace add` takes its own `--scope`. Inside a session, `/plugin` opens the same catalogue.
+The scope decides where Minnel loads and which file records it:
+
+| Scope | Loads in | Recorded in |
+|---|---|---|
+| `local` | this repository, its subfolders and worktrees included, for you alone | `.claude/settings.local.json` |
+| `project` | sessions started in the folder you installed it in, and in the same folder of a worktree once you commit the file | `.claude/settings.json`, for everyone who works on the project |
+| `user`, the default | every repository on this machine | `~/.claude/settings.json` |
+
+Every scope brings the guards: they check each `Bash` command Claude runs, and by default `git push` waits for your approval. At user scope that holds in repositories that never adopted Minnel too. Outside a git repository, a local-scope install loads only in sessions started in the folder you installed it in. Claude Code doesn't add `.claude/settings.local.json` to `.gitignore` when it installs a plugin, so add it yourself if `git status` lists it. The one-step form adds the marketplace to your user settings at any scope; `claude plugin marketplace add` takes its own `--scope`. Where Minnel loads was tested on Claude Code 2.1.358 (2026-12-30) in the CLI, with a scratch plugin. Inside a session, `/plugin` opens the same catalogue.
 
 To move to a later release, update the plugin:
 
@@ -86,6 +100,48 @@ What else is active once installed:
 The guards need `jq`. Without it they cannot read the tool call, and they let it through rather than block everything. The check hook and the update notice need it too, and do nothing without it, and the paths file goes unread. `/minnel:doctor` says whether it is installed. The bash and git guards also need `command-segments.awk`, which ships beside them; if it goes missing, they block every `Bash` call and say why.
 
 The reviewer, the Definition of Done and the rituals have run on this repository across its releases, `/triage` several times. The bash and git guards have run here since 0.4.0, when this repository began running the plugin. `test-writer`, its test-directory guard and the scaffold ship as the appendices give them and have had less use. `/minnel:doctor` is new in 0.13.0, and the check hook and the update notice in 0.14.0. Treat `test-writer` and its guard, the scaffold, the doctor, the check hook and the update notice as starting points.
+
+---
+
+## Remove Minnel
+
+You can turn Minnel off and keep it installed, move it to another scope, or take it out. Run each command in the repository it is about. A change takes effect in your next session.
+
+**Turn it off in one repository.** This works for an install at any scope, and `enable` in place of `disable` turns it back on:
+
+```bash
+claude plugin disable minnel@minnel --scope local
+```
+
+To relax one guard and keep the rest, change its setting instead ([above](#install-this-plugin)).
+
+**Move from a trial to user scope.** Remove the marketplace, then install again:
+
+```bash
+claude plugin marketplace remove minnel && claude plugin install minnel --marketplace minnelhq/minnel --scope user
+```
+
+Use this rather than `claude plugin uninstall`. A session in a worktree or a subfolder writes a local-scope entry of its own, and `uninstall` leaves that entry behind. The leftover then sets the version this repository loads, ahead of the user-scope install, so Minnel can stay on an old release here after you update it.
+
+**Take it out.** Uninstall it at the scope you installed it at (`local`, `project` or `user`), then remove the marketplace:
+
+```bash
+claude plugin uninstall minnel@minnel --scope local
+claude plugin marketplace remove minnel
+```
+
+The first command stops Minnel loading where that scope reached: this repository, or every one for a user-scope install. The second removes every install of Minnel on this machine, at any scope and in any repository, along with the entries worktrees left and the plugin's data folder. Leave it out if you use Minnel elsewhere. Another repository's settings keep their `minnel@minnel` line, which can bring Minnel back there if you add the marketplace again, so uninstall it in each one first. A copy synced from your claude.ai account is separate: remove it in claude.ai's plugin settings.
+
+What stays, all of it yours to keep or delete:
+
+- `.claude/settings.local.json`, or `.claude/settings.json` at project scope, with an empty `enabledPlugins`. If you had turned Minnel off with `disable`, its `false` can stay there, and it keeps a later install off in this repository. Delete the key, or the file if nothing else is in it.
+- The files the scaffold wrote: `CLAUDE.md`, `.claude/rules/definition-of-done.md`, `docs/plans/`, `docs/backlog.md`, `docs/design/`, `CHANGELOG.md`, and `docs/architecture.md` if you asked for it. They are plain Markdown and work without the plugin, though `CLAUDE.md` names `/minnel:` commands that no longer exist.
+- `.claude/minnel.json`, if you wrote one, and the reviewer's notes in `.claude/agent-memory/minnel-code-reviewer/`. Nothing reads either without the plugin.
+- `MINNEL_*` settings under `env` in `.claude/settings.json`. They do nothing without the plugin.
+- The `commit-msg` hook, if you asked for it. Git runs it, not the plugin, so it goes on checking commits. If you set `core.hooksPath` for it, and `.githooks/` holds no other hook, run `git config --local --unset core.hooksPath` and delete `.githooks/`. If you moved hooks from `.git/hooks` into `.githooks/`, move them back first. If the scaffold gave you a command that writes a stub instead, delete `commit-msg` from `hooks/` in the git directory as well.
+- A cached copy under `~/.claude/plugins/cache/`, which nothing loads.
+
+What the commands remove and leave was tested on Claude Code 2.1.358 (2026-12-30) in the CLI, with a scratch plugin.
 
 ---
 

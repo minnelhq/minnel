@@ -34,21 +34,33 @@ methodology's artefacts so a project can adopt them without copying files by han
 
 ## Install
 
-On Claude Code 2.1.292 or later:
+The guards need `jq`. On Claude Code 2.1.292 or later, try Minnel in one repository first. Run this
+in it:
 
 ```bash
-claude plugin install minnel --marketplace minnelhq/minnel
+claude plugin install minnel --marketplace minnelhq/minnel --scope local
 ```
 
-Inside a session, `/plugin install minnel --marketplace minnelhq/minnel` works
-from 2.1.275. From the shell before 2.1.292, add the marketplace first:
+Then start a session there and run `/minnel:scaffold`. This install loads in that repository alone,
+its worktrees included, and edits no tracked file. To use Minnel in every repository, install it at
+user scope instead, and run the scaffold in each project that adopts it:
+
+```bash
+claude plugin install minnel --marketplace minnelhq/minnel --scope user
+```
+
+Its guards then check every `Bash` command Claude runs, in every repository, and each `git push`
+waits for your approval until a project changes that.
+[Remove Minnel](https://minnelhq.github.io/minnel/plugin/#remove-minnel) says how to move from a
+trial to user scope, turn Minnel off or take it out.
+
+Inside a session, `/plugin install minnel --marketplace minnelhq/minnel` works from 2.1.275. From
+the shell before 2.1.292, add the marketplace first, and pass the same `--scope`:
 
 ```bash
 claude plugin marketplace add minnelhq/minnel
-claude plugin install minnel@minnel
+claude plugin install minnel@minnel --scope local
 ```
-
-Then run `/minnel:scaffold` in each project that adopts it. The guards need `jq`.
 
 To move to a later release, update the plugin and start a new session; with installs at more
 than one scope, pass `--scope` (the plugin doc says which one a bare update picks). The update

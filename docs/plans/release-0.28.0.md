@@ -1,6 +1,6 @@
 # Plan: 0.28.0, a newcomer's first run   (approved 2026-12-30)
 
-**Status:** in progress — Stage 2 of 5
+**Status:** in progress — Stage 3 of 5
 
 ## Context
 
@@ -74,40 +74,40 @@ Steps:
     2026-12-23 but last committed 2026-12-29.
   - A branch of 20 files takes under 10 s. One file takes about 0.2 s now.
 
-## Stage 2 — the first try is easy to limit and undo   [current]
+## Stage 2 — the first try is easy to limit and undo   [done 2026-12-30]
 
 Suggested model: Opus 5.6. It turns on probes and a choice of scope.
 
-- [ ] Probe on the installed Claude Code, in a separate `CLAUDE_CONFIG_DIR` and a scratch
+- [x] Probe on the installed Claude Code, in a separate `CLAUDE_CONFIG_DIR` and a scratch
       repository, with a scratch plugin whose startup hook prints a marker. For local and project
       scope: which files change, and whether the plugin loads in the main checkout, a subfolder, a
       `claude --worktree` session and a session after `EnterWorktree`. After `uninstall` and after
       `marketplace remove`: what is left in settings, `installed_plugins.json`, the cache and the
       data folder. At user scope: whether hooks run in a folder not yet trusted. Record it here
-- [ ] Choose the scope: **local**, if it loads in a worktree. Claude Code's docs recommend local
+- [x] Choose the scope: **local**, if it loads in a worktree. Claude Code's docs recommend local
       for trying a plugin in one repository, and it leaves tracked files alone, but don't say
       whether a worktree loads it. If it doesn't, recommend local with that limit stated, since a
       first try seldom starts in a worktree
-- [ ] Rewrite the quick start in its three copies: the trial command first, then user scope with
+- [x] Rewrite the quick start in its three copies: the trial command first, then user scope with
       what it reaches (guards on every `Bash` call in every repository, a prompt before each `git
       push`) — files: `README.md`, `docs/index.md`, `plugin/README.md`
-- [ ] Add "Remove Minnel" to the plugin doc, linked from the quick starts: turn it off without
+- [x] Add "Remove Minnel" to the plugin doc, linked from the quick starts: turn it off without
       removing it, uninstall at each scope, remove the marketplace, and what stays (project files,
       `MINNEL_*` settings under `env`, a `commit-msg` hook and its `core.hooksPath`), with how to
       remove each. Say how to go from a trial to user scope — files: `docs/plugin.md`
-- [ ] The doctor's local-scope advice, now that local is recommended: `in_front` takes the scope
-      and the entry's own folder, and the wording, `--scope` and settings file follow it. Cases
-      first, through `minnel:test-writer`, including a subfolder. Take that item out of
-      Unscheduled — files: `plugin/scripts/doctor.sh`, `plugin/scripts/tests/guards.sh`,
-      `docs/plugin.md`
-- [ ] Changelog — files: `CHANGELOG.md`
+- [x] The doctor's local-scope advice, now that local is recommended: it checks the entry that
+      sets the repository's version (see Deviations for why not a reinstall). Cases first, through
+      `minnel:test-writer`, including a subfolder. Take that item out of Unscheduled — files:
+      `plugin/scripts/doctor.sh`, `plugin/scripts/tests/guards.sh`, `docs/plugin.md`
+- [x] Changelog — files: `CHANGELOG.md`
 - Acceptance:
   - In a scratch repository, the trial command, the scaffold and then the removal steps, each run
     word for word, leave exactly what the doc says stays, and `git status` shows nothing else.
   - With a worktree's local entry first, the doctor's command clears its own warning.
   - The three quick starts give the same commands.
+  - Met, but for the scaffold's own run, which Stage 4 has (see Deviations).
 
-## Stage 3 — a feedback route   [not started]
+## Stage 3 — a feedback route   [current]
 
 Suggested model: Sonnet 5.6. Small and easy to check.
 
@@ -126,7 +126,9 @@ Suggested model: Sonnet 5.6. Small and easy to check.
 
 Suggested model: Opus 5.6 for the live run. The reviewer follows the project's rules.
 
-- [ ] Live run of the hook and the doctor in a CLI session, recorded with the Claude Code version
+- [ ] Live run of the hook, the doctor and the scaffold in a signed-in CLI session, recorded with
+      the Claude Code version. The scaffold's run finishes Stage 2's first acceptance line: after
+      it, the removal steps leave what the doc lists
 - [ ] Mutants for each new behaviour of the doctor and the hook, and `mutate.sh --added` on
       `doctor.sh`. That runner covers only `plugin/`, so the hook's mutants are made by hand
 - [ ] `all-awks.sh`, the hook's suite, both plugin validations and the strict site build, run at
@@ -200,8 +202,54 @@ Stage by stage as above. End to end, before the merge: in a scratch repository w
   input, which stops a run by hand waiting for input.
 - 2026-12-30, Stage 1 — `/minnel:accept` found the finding header printed the edited file's path
   with `echo`, as it had before the branch. It uses `printf` now.
+- 2026-12-30, Stage 2 — probes on Claude Code 2.1.358, CLI, macOS, with a scratch plugin and its
+  own `CLAUDE_CONFIG_DIR`. Where it loads: local scope in the main checkout, a subfolder, a `git
+  worktree` outside it and a `claude --worktree` session; project scope only in the folder it was
+  installed in, and in a worktree once `.claude/settings.json` is committed; user scope
+  everywhere. Outside git, a local install loads in its own folder and no subfolder.
+- 2026-12-30, Stage 2 — what changes: local writes `.claude/settings.local.json`, which Claude
+  Code doesn't add to an ignore file; project edits `.claude/settings.json`; each adds the
+  marketplace to the user settings. `disable` sets the key to `false` and keeps the install.
+  `uninstall` deletes the key and leaves `{"enabledPlugins":{}}`, the marketplace, the cache, and
+  entries that sessions in worktrees wrote; the data folder goes with the last entry. `marketplace
+  remove` deletes every entry in every repository and the data folder, and keeps the cache and
+  other repositories' keys.
+- 2026-12-30, Stage 2 — user-scope hooks don't run before the folder is trusted: an interactive
+  session stops at the trust prompt first. A `-p` run has no prompt and runs them.
+- 2026-12-30, Stage 2 — not probed: a session after `EnterWorktree`, which needs a signed-in model
+  call, and anything in the desktop app.
+- 2026-12-30, Stage 2 — the backlog's fix for the doctor, a reinstall at local scope, would have
+  done harm. The first local entry listed for the repository sets the version everywhere in it,
+  and a reinstall puts the current one last. The update command does move the first one, so the
+  doctor now checks that entry and keeps the update advice.
+- 2026-12-30, Stage 2 — found and not changed: the same holds at project scope. With a worktree's
+  entry at 1.0.0 listed first, reinstalling in the main checkout left its entry at 2.0.0 and 1.0.0
+  loading in both. The doctor and the plugin doc still advise that reinstall, from 0.27.0.
+- 2026-12-30, Stage 2 — acceptance: the trial command, the scaffold's files and the removal
+  commands, read out of the docs and run with GitHub's address redirected to a copy of this
+  branch, left what the removal section lists. The scaffold itself needs a signed-in session, so
+  its files were copied from its templates by hand; its run belongs to Stage 4.
+- 2026-12-30, Stage 2 — acceptance: with an older local entry of a worktree, a subfolder or a
+  deleted worktree listed first, the doctor's command cleared its own warning against the real
+  CLI. The update skips the marketplace refresh when one ran moments before, so the test aged that
+  date.
+- 2026-12-30, Stage 2 — `minnel:test-writer` wrote the doctor's cases before the change: ten lines
+  failed, one of them an existing case that pinned the old belief about a worktree's local entry.
+  Four more pin mutants that survived. Those runs also found a loop that never ended on a folder
+  name with no slash, and a test that was always true; both are fixed.
+- 2026-12-30, Stage 2 — mutants of `doctor.sh`: ten by hand, nine caught. The survivor swaps an
+  empty path for the home folder, which isn't in the repository either, so nothing changes.
+  `mutate.sh --added` from the merge base: 34 added lines, 33 caught and one timed out, which
+  counts as caught: it empties the loop that looks for a surviving parent, so the loop never ends.
+- 2026-12-30, Stage 2 — on this commit's tree: `all-awks.sh` passes 823 cases under awk 20200816,
+  mawk 1.3.4 20260302 and gawk 5.4.2 on macOS; `claude plugin validate plugin` and `claude plugin
+  validate .` pass; `uv run zensical build --strict` finds no issues.
 
 ## Decisions
+- 2026-12-30, Stage 2 — recommend local scope — because it loads in worktrees and subfolders and
+  edits no tracked file.
+- 2026-12-30, Stage 2 — go from a trial to user scope with `marketplace remove` and a new install
+  — because `uninstall` leaves worktree entries that keep an old version loading.
 - 2026-12-30, Stage 1 — `--changed` takes its root from the current directory, with no check
   against the session's folder — because a person or a skill runs it in the checkout they mean,
   and it only reads.
