@@ -351,17 +351,19 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
      tell this session from others on the same plan, so name the outcome, not the plan or a
      stage number. If the session did several things, name the main one.
    - `Landed:` which artefacts this session touched and where things landed, with the path
-     of the plan it worked on, if any — not a re-narration of the work.
+     of the plan it worked on, if any (its archive path if step 2 moved it) — not a
+     re-narration of the work.
    - `Left open:` every item of these four kinds, each in a few words, on the one line with
      semicolons between them. With nothing open, write `none`.
      - Unfinished work from step 1, with the file or issue that records it, such as
        `retry on timeout (docs/backlog.md)`, or with `not recorded` when nothing does, as
-       when I declined the line. Name a plan closed in step 2 by its archive path.
+       when I declined the line. A plan closed in step 2 doesn't count as a record.
      - A live plan's remaining stages, as one item naming the current stage and the plan
        file.
      - Definition of Done items pending until merge, and the merge, as one item with the
        branch or pull request, such as `review and merge (feat/add-importer)`.
-     - A change left uncommitted because I declined the commit, with its state, such as
+     - Changes this session made that are still uncommitted (check `git status`), whether I
+       declined a commit or none was offered, as one item with their state, such as
        `plan archive move (staged, not committed)`.
 
 Produce all of the above yourself from the session and git history. Do not rely on the
