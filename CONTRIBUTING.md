@@ -41,6 +41,20 @@ appendix that has drifted from the plugin file it ships as, a line over 100 colu
 hard-wrapped file such as this one or `CHANGELOG.md`, and a `docs/` path that git ignores, so
 private notes stay unnamed. Review covers the rest.
 
+The hook sees only edits Claude Code makes with its edit tools. To check every file a branch
+changed, however it was edited, run it yourself:
+
+```sh
+.claude/hooks/docs-consistency.sh --changed origin/main
+```
+
+It lists the checks each file got, or says that none covers it, and exits 1 when it finds
+something. The hook has its own tests, which need `git` and `jq`:
+
+```sh
+.claude/hooks/tests/docs-consistency.sh
+```
+
 ## Checks
 
 Before merging a change to `plugin/` or `.claude-plugin/`, run the guard and `commit-msg` hook

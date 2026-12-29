@@ -1,6 +1,6 @@
 # Plan: 0.28.0, a newcomer's first run   (approved 2026-12-30)
 
-**Status:** in progress — Stage 1 of 5
+**Status:** in progress — Stage 2 of 5
 
 ## Context
 
@@ -35,7 +35,7 @@ cut 0.28.0, Stage 5 goes back to the backlog and the plan closes without it.
 
 ---
 
-## Stage 1 — `docs-consistency.sh --changed <base>`   [current]
+## Stage 1 — `docs-consistency.sh --changed <base>`   [done 2026-12-30]
 
 Suggested model: Sonnet 5.6. The behaviour is settled below and easy to check. Move up to Opus 5.6
 if the hook's existing output changes and the cause isn't plain.
@@ -46,24 +46,23 @@ Behaviour:
   spaces.
 - Prints a line for each file: the checks it got with `ok` or its findings, or that no check
   covers it. Ends with a count of files read, with findings, covered by no check, and deleted.
-- Exits 0 when clean, 1 with findings, and 2 when it couldn't run (no base, unknown base, no `jq`,
-  no git).
+- Exits 0 when clean, 1 with findings, and 2 when it couldn't run (no base, unknown base, no git).
 - "Last updated" is compared with today for a file with uncommitted edits, else with the date of
   the file's last commit. Otherwise a doc edited yesterday would fail today.
 - Run by hand with empty input and no `--changed`, it says nothing was checked and exits 1, where
   it now exits 0 in silence.
 
 Steps:
-- [ ] Cases first, through `minnel:test-writer`, in a new
+- [x] Cases first, through `minnel:test-writer`, in a new
       `.claude/hooks/tests/docs-consistency.sh` with throwaway repositories: each behaviour above,
       plus a bad line in a committed, an uncommitted and an untracked file, a file no check
       covers, and a worktree. The hook has no tests today, so add one case for each of its eight
       checks through the normal JSON input
-- [ ] The mode. Replace the four copies of the "print findings and exit" block with one function
+- [x] The mode. Replace the four copies of the "print findings and exit" block with one function
       that also records which checks ran, so the report can't disagree with the gates — files:
       `.claude/hooks/docs-consistency.sh`
-- [ ] Run the new suite in CI beside `guards.sh` — files: `.github/workflows/guards.yml`
-- [ ] Name the command in the Definition of Done's internal consistency item, in place of
+- [x] Run the new suite in CI beside `guards.sh` — files: `.github/workflows/guards.yml`
+- [x] Name the command in the Definition of Done's internal consistency item, in place of
       `add-section`'s one-file recipe (step 4), and in `CONTRIBUTING.md`; changelog — files:
       `.claude/rules/definition-of-done.md`, `.claude/skills/add-section/SKILL.md`,
       `CONTRIBUTING.md`, `CHANGELOG.md`
@@ -75,7 +74,7 @@ Steps:
     2026-12-23 but last committed 2026-12-29.
   - A branch of 20 files takes under 10 s. One file takes about 0.2 s now.
 
-## Stage 2 — the first try is easy to limit and undo   [not started]
+## Stage 2 — the first try is easy to limit and undo   [current]
 
 Suggested model: Opus 5.6. It turns on probes and a choice of scope.
 
@@ -185,8 +184,27 @@ Stage by stage as above. End to end, before the merge: in a scratch repository w
 ---
 
 ## Deviations
+- 2026-12-30, Stage 1 — `--changed` doesn't need `jq`, which the plan listed as a reason not to
+  run: it hands each file to the script as an argument, not as JSON.
+- 2026-12-30, Stage 1 — `minnel:test-writer` wrote the cases on Sonnet 5.6 before the mode
+  existed: 18 passed, 53 failed, each for the missing mode. Nine more pin the mutants that
+  survived. The 80 cases pass under `sh` and `dash`, and with mawk and gawk as `awk`, on macOS.
+- 2026-12-30, Stage 1 — the hook's output and exit code through JSON are the same as `main`'s for
+  all 157 tracked files, and for the 145 text files with a fault of each kind seeded.
+- 2026-12-30, Stage 1 — at `0da10bc` with base `b696cd2`, it reads 17 files and reports the two
+  faults that reached `main`, and nothing else.
+- 2026-12-30, Stage 1 — mutants of the hook, each run through its suite: 36, of which 13 survived
+  at first and have cases now, and one survives. That one drops the `sort`, which only sets the
+  report's order. Lines with no case: the two messages for a `git` that fails part-way and the one
+  for a check that doesn't finish, which no input reaches, and the terminal test on standard
+  input, which stops a run by hand waiting for input.
+- 2026-12-30, Stage 1 — `/minnel:accept` found the finding header printed the edited file's path
+  with `echo`, as it had before the branch. It uses `printf` now.
 
 ## Decisions
+- 2026-12-30, Stage 1 — `--changed` takes its root from the current directory, with no check
+  against the session's folder — because a person or a skill runs it in the checkout they mean,
+  and it only reads.
 - 2026-12-30 — recommend local scope for a first try, if it loads in a worktree — because Claude
   Code's docs recommend it for one repository and it leaves tracked files alone.
 

@@ -5,6 +5,11 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- `docs-consistency.sh --changed <base>`, in this repository's consistency hook, checks every file
+  a branch changed and names the checks each one got. Run by hand with no input, the hook now says
+  that nothing was checked.
+
 ## [0.27.0] - 2026-12-29
 
 ### Added

@@ -27,6 +27,9 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
 - [ ] **Internal consistency** — every `§N` cross-reference and appendix letter (A–R) touched
       by the change resolves to the right target; nothing dangling or mis-lettered. When a
       number or letter moved, every reference to it moved too.
+      `.claude/hooks/docs-consistency.sh --changed origin/main` reads every file the branch
+      changed, edits made through `Bash` included, and names the checks each one got. Fix each
+      finding or say why it stands, and don't call a file it lists as `none` checked.
 - [ ] **No contradiction or duplication** — new guidance does not conflict with, or silently
       restate, what another doc already says. When the change corrects a name or claim,
       `git grep` its old wording and fix every copy, or say why one stays. Grep the stance as
@@ -100,6 +103,7 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       the session started in (`$CLAUDE_PROJECT_DIR` in a hook, an argument in a skill's script), and
       `guards.sh` has cases for a worktree, an unrelated repository, a project that isn't one and
       a project in a subfolder.
+      A change to the consistency hook passes `.claude/hooks/tests/docs-consistency.sh`.
       Tool input, and text read from a file, is printed with `printf '%s\n'`, never `echo`.
 - [ ] **CI workflows (when touched)** — `.github/workflows/*.yml` grant least-privilege
       `permissions`, and any publish or deploy step is gated as the docs say (the Pages deploy
