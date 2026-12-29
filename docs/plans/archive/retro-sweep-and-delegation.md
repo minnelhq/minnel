@@ -399,3 +399,5 @@ Steps:
 - 2026-12-26 — retro: 2 escaped of 16 fixes since 11f3007; e14c695 repaired 4af4071 and ba1558c
   repaired f03377f, both a write to a closed pipe that prints an error only where SIGPIPE is
   ignored
+- 2026-12-29 — retro: 3 escaped of 20 fixes since 11f3007; the third, 924c6f5, repaired 0ddc9a6,
+  whose measure of a comment's indent is wrong under mawk 1.3.4 20240123
