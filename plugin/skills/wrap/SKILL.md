@@ -26,9 +26,12 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
    - Unfinished work: list each thing I asked for that isn't finished, and each step either
      of us said is still to do, leaving out what was done, dropped or overtaken. For each
      that no file or issue records yet, propose one line: in the active plan when it belongs
-     to a stage still to finish, otherwise in the backlog (docs/backlog.md by default). With
-     no backlog, ask me where it should go. If I decline, leave it unrecorded and don't
-     propose it again this session.
+     to a stage still to finish, otherwise in the backlog (docs/backlog.md by default), in
+     the format its header or existing lines use. With no backlog, ask me where it should
+     go. An item held only in a plan that step 2 will close counts as unrecorded: propose it
+     for the backlog. Propose nothing for a Definition of Done item that is pending until
+     merge, or for the merge itself. If I decline a line, don't add it, and don't propose it
+     again this session.
 2. Plan close-out: if the active plan's last stage is finished and every Definition of
    Done item passes, or is pending until merge (such as the review), close the plan.
    - Set its Status line to `**Status:** done (YYYY-MM-DD) — <outcome>`: today's date and
@@ -50,11 +53,17 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
      add-importer), so the session and plan cross-reference. With neither, name the work.
    - `Landed:` which artefacts this session touched and where things landed — not a
      re-narration of the work.
-   - `Left open:` each item of unfinished work from step 1, in a few words with the file or
-     issue that records it, such as `retry on timeout (docs/backlog.md)`. Put `not recorded`
-     in its place when nothing does, as when I declined the line. Give a live plan's
-     remaining stages as one item, naming the current stage and the plan file. With nothing
-     open, write `none`.
+   - `Left open:` every item of these four kinds, each in a few words, on the one line with
+     semicolons between them. With nothing open, write `none`.
+     - Unfinished work from step 1, with the file or issue that records it, such as
+       `retry on timeout (docs/backlog.md)`, or with `not recorded` when nothing does, as
+       when I declined the line. Name a plan closed in step 2 by its archive path.
+     - A live plan's remaining stages, as one item naming the current stage and the plan
+       file.
+     - Definition of Done items pending until merge, and the merge, as one item with the
+       branch or pull request, such as `review and merge (feat/add-importer)`.
+     - A change left uncommitted because I declined the commit, with its state, such as
+       `plan archive move (staged, not committed)`.
 
 Produce all of the above yourself from the session and git history. Do not rely on the
 native /recap — it may be unavailable in this environment.
