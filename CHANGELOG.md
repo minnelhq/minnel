@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-29
+
 ### Added
 - The test-directory guard (Appendix B) lets `test-writer` write a test that sits outside a test
   directory. It accepts Go, Python, JavaScript and TypeScript files by the names their test runners
@@ -13,10 +15,12 @@ versions follow SemVer.
   such a folder, gets through too.
 
 ### Fixed
-- `/minnel:doctor` gives a command that works when another entry of the repository, such as a
-  worktree's, is listed before the project's own. On Claude Code 2.1.358 a project-scope update
-  moves only the first one listed, so the update it advised never cleared the warning. It now
-  names the entry in front and gives the command that reinstalls Minnel in the project's folder.
+- `/minnel:doctor` gives a command that works when another project-scope entry of the repository,
+  such as a worktree's, is listed before the project's own. On Claude Code 2.1.358 a project-scope
+  update moves only the first one listed whose folder still exists, so the update it advised never
+  cleared the warning. It now names the entry in front and gives the command that reinstalls Minnel
+  in the project's folder. The other entry stays first, so the warning can return at the next
+  release, with the same fix.
 - The plugin doc says which entry a project-scope update moves. It said the update always moves the
   main checkout's.
 
