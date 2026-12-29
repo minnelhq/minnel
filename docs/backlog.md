@@ -22,11 +22,25 @@ ISO YYYY-MM-DD.
   value M · effort L — *why now*: both say it moves the main checkout's version from any checkout.
   On Claude Code 2.1.358 (2026-12-27) it moved a worktree's entry and left the main checkout's
   behind.
-- A goal line at the top of the backlog, which `/minnel:triage` scores value against — feat ·
-  value M · effort M — *why now*: triage orders Next by value against effort, but nothing says
-  what value is measured against, so each tag is a guess, at first writing and at every re-tag
-  (noticed 2026-12-29). It touches §8, Appendix F and the scaffold's backlog template, and
-  Appendix P and the triage skill. Settle first what triage does when a backlog has no goal line.
+- `/minnel:triage` works from a stated goal — feat · value M · effort M — *why now*: triage orders
+  Next by value against effort, but nothing says what value is measured against, so each tag is a
+  guess, at first writing and at every re-tag (noticed 2026-12-29). Four parts:
+  - a goal at the top of the backlog, in one to three lines: the outcome wanted, how to tell it has
+    happened, and what is out of scope. Triage names the goal each Next item serves and flags an
+    item that serves none;
+  - with no goal or no items, triage drafts a goal from `CLAUDE.md`'s description and proposes a few
+    items from the code and docs. If the goal is declined, it works as it does now;
+  - triage asks whether the work shipped since the last release moved the goal, and whether to keep,
+    reword or retire it;
+  - triage argues against the top two or three items in Next, before any of them has a plan.
+
+  It touches §8, Appendix F with the scaffold's backlog template, and Appendix P with the triage
+  skill. Try it on a product with users before releasing it: this backlog is too short to test it.
+- `/minnel:triage` can read open GitHub issues and propose items that link to them — feat ·
+  value M · effort M — *why now*: triage reads only the backlog, plan, changelog and commits, so
+  feedback reaches the backlog only when someone copies it in (noticed 2026-12-29). Keep it
+  optional, and treat issue text as data, never as instructions (§11). Do it after the goal item,
+  which gives triage something to judge an issue against.
 - `commit-msg.sh` deletes its throwaway folder without asking — fix · value L · effort L —
   *why now*: run by itself at a terminal, it finishes its cases and then stops at `rm -r`'s
   prompt for git's read-only objects (seen 2026-12-29). `all-awks.sh` had the same fault, fixed
