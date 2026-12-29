@@ -12,6 +12,14 @@ versions follow SemVer.
   name ends in `Tests`, such as Swift's `Tests/`. A production file named that way gets through
   too.
 
+### Fixed
+- `/minnel:doctor` gives a command that works when another entry of the repository, such as a
+  worktree's, is listed before the project's own. On Claude Code 2.1.358 a project-scope update
+  moves only the first one listed, so the update it advised never cleared the warning. It now
+  names the entry in front and gives the command that reinstalls Minnel in the project's folder.
+- The plugin doc says which entry a project-scope update moves. It said the update always moves the
+  main checkout's.
+
 ## [0.26.0] - 2026-12-29
 
 ### Changed

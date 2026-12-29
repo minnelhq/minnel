@@ -1,7 +1,8 @@
 # Plan: 0.27.0   (approved 2026-12-29)
 
-**Status:** in progress, Stage 1 of 3 done — `test-writer` can write tests kept beside their
-source. Stage 2, the doctor's advice on project-scope updates, waits for the maintainer's word.
+**Status:** in progress, Stage 2 of 3 done — `test-writer` can write tests kept beside their
+source, and the doctor gives a command that works when another entry is in an update's way. Stage 3,
+the live run and the review, waits for the maintainer's word.
 
 ## Goal
 Ship the backlog's two 0.27.0 items. First, the `test-writer` guard accepts a test file by its name
@@ -47,8 +48,18 @@ in a repository with one worktree:
 | `uninstall --keep-data` in the worktree, then `update` in the main one | the main checkout's |
 
 So an update moves the first entry listed for the repository whose folder exists.
-`claude plugin list --json` keeps that order, so the doctor can tell when a worktree's entry is in
-the way. `uninstall` also empties `enabledPlugins` in the worktree's `.claude/settings.json`.
+`claude plugin list --json` keeps that order, so the doctor can tell when another entry is in the
+way. Stage 2 probed further, the same way:
+
+| Case | Result |
+|---|---|
+| an entry for another folder or the top, before a subfolder project's | the update moves that one |
+| an unrelated repository's entry listed first | the update moves the project's own |
+| `uninstall --keep-data`, then `install`, in the blocked folder | only its own entry moves |
+| the settings file after that | same content, keys in another order |
+| a worktree's tracked settings restored after `uninstall` there | the entry doesn't come back |
+| `update --scope user` | the user-scope entry only |
+| `update --scope local`, a worktree's local entry listed first | the worktree's |
 
 ---
 
@@ -69,28 +80,28 @@ patterns above are taken as they stand.
   `Tests/AppTests/a.swift`, `test_slug.py`) are allowed; every other existing case passes unedited;
   each pattern has a mutant that fails a case.
 
-## Stage 2 — the project-scope update   [current]
+## Stage 2 — the project-scope update   [done 2026-12-29]
 Suggested model: Opus 5.6 (a judgement: shell path handling, and advice that edits a user's
 settings).
-- [ ] Two more probes in a separate `CLAUDE_CONFIG_DIR`: a project in a subfolder of its repository,
+- [x] Two more probes in a separate `CLAUDE_CONFIG_DIR`: a project in a subfolder of its repository,
       and a worktree whose `.claude/settings.json` is tracked, where `git restore` should bring the
       file back without the entry returning. Record both here
-- [ ] When the main checkout's entry is behind and another entry of the repository is listed before
-      it, the doctor names that entry's folder and gives the commands in order: uninstall there with
-      `--keep-data`, restore its settings file, update in the main checkout. Otherwise its advice
-      stays as it is — files: `plugin/scripts/doctor.sh`
-- [ ] Correct "neither a project-scope nor a user-scope update moves it", in the script's comment,
+- [x] When the main checkout's entry is behind and another entry of the repository is listed before
+      it, the doctor names that entry's folder and gives one command for the main checkout: refresh
+      the marketplace, uninstall with `--keep-data`, install. Otherwise its advice stays as it
+      is — files: `plugin/scripts/doctor.sh`
+- [x] Correct "neither a project-scope nor a user-scope update moves it", in the script's comment,
       its output and the doc, with the version and date tested — files: `plugin/scripts/doctor.sh`,
       `docs/plugin.md`
-- [ ] Cases: worktree's entry first and last, run from each checkout; a first entry whose folder is
+- [x] Cases: worktree's entry first and last, run from each checkout; a first entry whose folder is
       gone; a first entry from an unrelated repository; a subfolder project; a folder with a
       space — files: `plugin/scripts/tests/guards.sh`
-- [ ] The changelog — files: `CHANGELOG.md`
+- [x] The changelog — files: `CHANGELOG.md`
 - Acceptance: in a scratch repository with the worktree's entry first, following the doctor's
   commands word for word clears its warning; with the main checkout's entry first, its output is
   what `main`'s is, apart from the corrected sentence.
 
-## Stage 3 — live run and review   [not started]
+## Stage 3 — live run and review   [current]
 Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the project's rules.
 - [ ] Live CLI run with `--plugin-dir`: `test-writer` writes a colocated test in a throwaway Go or
       Python project, and is still blocked from a production file, with the new message
@@ -121,6 +132,22 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
 - 2026-12-29, Stage 1 — checks on this commit's tree: `all-awks.sh` passes, 740 cases under each of
   awk, mawk and gawk; `claude plugin validate plugin` and `claude plugin validate .` pass;
   `uv run zensical build --strict` finds no issues; the consistency hook is clean.
+- 2026-12-29, Stage 2 — `minnel:test-writer` wrote the cases before the script changed: 19 failed,
+  all for the missing behaviour. One fixture was wrong (a worktree whose branch name would hold a
+  space, which git refuses) and was corrected.
+- 2026-12-29, Stage 2 — walkthrough on the real CLI, 2.1.358, in a separate `CLAUDE_CONFIG_DIR`: with
+  a worktree's entry first, and with another subfolder project's first, the doctor's command run
+  word for word moved the blocked entry, left the other, and cleared the warning. With the main
+  checkout's entry first, its output matched `main`'s apart from the corrected sentence.
+- 2026-12-29, Stage 2 — mutants of `doctor.sh`, with `mutate.sh`: 12 run, 10 caught. `in_front`, 7,
+  all caught: outside git, the id, the scope, the repository, a path through a symlink, the
+  comparison with the main checkout, and stopping at the first match. The advice, 5: the project
+  scope test and the marketplace's name survived; the skip past the old advice, the folder to run
+  in and the folder in front were caught. `mutate.sh --added`, 24 lines: 23 caught; the line saying
+  what worktree sessions load survived. All three survivors have cases now and are caught.
+- 2026-12-29, Stage 2 — checks on this commit's tree: `all-awks.sh` passes, 779 cases under each of
+  awk, mawk and gawk; `claude plugin validate plugin` and `claude plugin validate .` pass;
+  `uv run zensical build --strict` finds no issues; the consistency hook is clean.
 
 ## Decisions
 - 2026-12-29 — file names decide, not a setting — because a newcomer meets the block before they
@@ -128,7 +155,13 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
 - 2026-12-29 — accept that a production file named like a test (`test_utils.py`) gets through —
   because the guard catches slips, and the agent is still told not to change production code.
 - 2026-12-29 — the doctor advises `uninstall` over editing `installed_plugins.json` by hand —
-  because it is a supported command. Stage 2's settings probe can overturn this.
+  because it is a supported command.
+- 2026-12-29, Stage 2 — the reinstall runs in the blocked folder, not in the folder of the entry in
+  front as first planned — because that entry can be another project's real install, and removing a
+  worktree's edits its tracked settings. The entry in front stays, so the warning can return with
+  the next release, with the same fix.
+- 2026-12-29, Stage 2 — local scope is left alone. The probe shows the same rule there, but the plan
+  covers project scope.
 
 ## Corrections
 - (none yet)

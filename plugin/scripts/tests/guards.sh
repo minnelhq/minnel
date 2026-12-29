@@ -787,6 +787,40 @@ mkdir "$sb_dir/plain"; installed_at local 0.10.0 "$sb_dir/plain"
 subdoc "--scope local in $sb_dir/plain" "$sb_dir/plain" "$sb_dir/plain" 'a local-scope install in a project that isn'"'"'t a repository'
 mkdir "$sb_dir/plain2"
 subdoc 'SKIP  install checks: no user-scope entry' "$sb_dir/plain2" "$sb_dir/plain2" 'another folder'"'"'s local-scope install, both outside git'
+# An update at project scope moves the repository's first project-scope entry listed whose folder
+# exists, so with another one listed before ours the advice is to reinstall. These helpers judge the
+# project-scope WARN line alone.
+line_check() { # want|!unwanted label line — a missing line fails both
+  case "$1" in
+    !*) [[ -n "$3" && "$3" != *"${1#!}"* ]] ;;
+    *)  [[ "$3" == *"$1"* ]] ;;
+  esac && echo "ok   doctor.sh  $2" || { echo "FAIL doctor.sh  $2: got '$3'"; fail=1; }
+}
+behind='WARN  minnel@minnel at project scope: 0.10.0, but the latest release is 0.12.0.'
+reinstall='claude plugin marketplace update minnel && claude plugin uninstall minnel@minnel --scope project --keep-data && claude plugin install minnel@minnel --scope project'
+stuck() { # label front-folder our-folder line
+  line_check "$behind" "$1: the versions" "$4"
+  line_check "$2" "$1: names the folder in front" "$4"
+  line_check "In $3, run: $reinstall" "$1: advises a reinstall" "$4"
+  line_check '!claude plugin update minnel@minnel --scope project' "$1: no update advice" "$4"
+}
+update_advice() { # label our-folder line — the whole line, unchanged
+  if [ "$3" = "$behind Run: claude plugin update minnel@minnel --scope project in $2" ]; then echo "ok   doctor.sh  $1"
+  else echo "FAIL doctor.sh  $1: got '$3'"; fail=1; fi
+}
+sub_line() { # start-folder cwd — the project-scope WARN line, as subdoc runs the doctor
+  (unset CLAUDE_PROJECT_DIR; cd "$2" && HOME="$sb_dir/home" PATH="$sb_dir/bin:$PATH" MINNEL_LATEST_VERSION=0.12.0 \
+    sh "$scripts/doctor.sh" "$1" 2>&1) | grep '^WARN  minnel@minnel at project scope'
+}
+listed_at() { # path... — writes list.json: project-scope entries in that order, the last one ours
+  jq -n '$ARGS.positional as $p | [$p | to_entries[] | {id:"minnel@minnel", scope:"project",
+    version:(if .key == ($p | length) - 1 then "0.10.0" else "0.9.0" end), projectPath:.value}]' \
+    --args "$@" > "$sb_dir/list.json"
+}
+listed_at "$r/src" "$r/app"
+stuck 'subfolder: another folder of the repository listed first' "$r/src" "$r/app" "$(sub_line "$r/app" "$r/app")"
+listed_at "$sb_dir/wt/app" "$r/app"
+stuck 'subfolder: the worktree'"'"'s same folder listed first' "$sb_dir/wt/app" "$r/app" "$(sub_line "$r/app" "$r/app")"
 grep -qF 'doctor.sh "${CLAUDE_PROJECT_DIR}"`' "$scripts/../skills/doctor/SKILL.md" && echo "ok   doctor.sh  the skill passes the start folder" ||
   { echo "FAIL doctor.sh  the skill passes the start folder"; fail=1; }
 fi
@@ -1034,11 +1068,53 @@ dr_cwd=$dr_dir/wt doctor "0.10.0, but the latest release is 0.12.0. Run: claude 
 entries "project 0.12.0 $dr_dir/proj" "project 0.9.0 $dr_dir/wt"
 dr_cwd=$dr_dir/wt doctor 'OK    minnel@minnel at project scope for this worktree: 0.9.0. This entry decides nothing' 'in a worktree, its own entry is reported as deciding nothing'
 dr_cwd=$dr_dir/wt doctor '!WARN  minnel@minnel' 'in a worktree, its own older entry is not a warning'
+dr_cwd=$dr_dir/wt doctor "This entry decides nothing: sessions here load the main checkout's version, or the user-scope one" 'in a worktree, its own entry says what loads instead'
+dr_cwd=$dr_dir/wt doctor '!neither a project-scope nor a user-scope update moves it' 'in a worktree, its own entry doesn'"'"'t say no update moves it'
 copy_at 0.9.0
 dr_cwd=$dr_dir/wt doctor 'WARN  running copy: minnel 0.9.0' 'in a worktree, its own entry is not an install that loads' "$CP"
 dr_cwd=$dr_dir/wt doctor 'unless a copy synced from your claude.ai account loads instead' 'in a worktree, its own entry names the synced copy as an exception' "$CP"
 entries "project 0.12.0 $dr_dir/proj" "local 0.9.0 $dr_dir/wt"
 dr_cwd=$dr_dir/wt doctor "--scope local in $dr_dir/wt" 'in a worktree, a local-scope entry for the worktree is checked'
+# Which entry a project-scope update moves follows the order the CLI lists them in.
+dr_line() { # [env assignment...] — the project-scope WARN line, as doctor runs it
+  (cd "${dr_cwd:-$dr_dir/proj}" && env DR="$dr_dir" HOME="$dr_dir/home" PATH="$dr_dir/bin:$PATH" \
+    CLAUDE_PROJECT_DIR="$dr_dir/proj" MINNEL_LATEST_VERSION=0.12.0 "$@" sh "$scripts/doctor.sh" 2>&1) |
+    grep '^WARN  minnel@minnel at project scope'
+}
+entries "project 0.9.0 $dr_dir/wt" "project 0.10.0 $dr_dir/proj"
+stuck 'the worktree'"'"'s entry listed first, from the main checkout' "$dr_dir/wt" "$dr_dir/proj" "$(dr_line)"
+stuck 'the worktree'"'"'s entry listed first, from the worktree' "$dr_dir/wt" "$dr_dir/proj" "$(dr_cwd=$dr_dir/wt dr_line)"
+entries "project 0.9.0 $dr_dir/gone" "project 0.9.0 $dr_dir/unrel" "project 0.9.0 $dr_dir/wt" "project 0.10.0 $dr_dir/proj"
+stuck 'the worktree'"'"'s entry before ours but not first in the list' "$dr_dir/wt" "$dr_dir/proj" "$(dr_line)"
+entries "project 0.10.0 $dr_dir/proj" "project 0.9.0 $dr_dir/wt"
+update_advice 'ours listed before the worktree'"'"'s, from the main checkout' "$dr_dir/proj" "$(dr_line)"
+update_advice 'ours listed before the worktree'"'"'s, from the worktree' "$dr_dir/proj" "$(dr_cwd=$dr_dir/wt dr_line)"
+entries "project 0.9.0 $dr_dir/gone" "project 0.10.0 $dr_dir/proj"
+update_advice 'an entry in front whose folder is gone doesn'"'"'t count' "$dr_dir/proj" "$(dr_line)"
+entries "project 0.9.0 $dr_dir/unrel" "project 0.10.0 $dr_dir/proj"
+update_advice 'an unrelated repository'"'"'s entry in front doesn'"'"'t count' "$dr_dir/proj" "$(dr_line)"
+entries "local 0.9.0 $dr_dir/wt" "project 0.10.0 $dr_dir/proj"
+update_advice 'a local-scope entry in front doesn'"'"'t count' "$dr_dir/proj" "$(dr_line)"
+entries "user 0.12.0" "project 0.10.0 $dr_dir/proj"
+update_advice 'a user-scope entry in front doesn'"'"'t count' "$dr_dir/proj" "$(dr_line)"
+printf '[{"id":"minnel@other","scope":"project","version":"0.9.0","projectPath":"%s"},{"id":"minnel@minnel","scope":"project","version":"0.10.0","projectPath":"%s"}]\n' \
+  "$dr_dir/wt" "$dr_dir/proj" > "$dr_dir/list.json"
+update_advice 'another id'"'"'s entry in front doesn'"'"'t count' "$dr_dir/proj" "$(dr_line)"
+printf '[{"id":"minnel@other","scope":"project","version":"0.9.0","projectPath":"%s"},{"id":"minnel@other","scope":"project","version":"0.10.0","projectPath":"%s"}]\n' \
+  "$dr_dir/wt" "$dr_dir/proj" > "$dr_dir/list.json"
+doctor 'run: claude plugin marketplace update other && claude plugin uninstall minnel@other --scope project' 'the reinstall names the entry'"'"'s own marketplace'
+entries "project 0.9.0 $dr_dir/wt" "user 0.10.0"
+doctor '0.10.0, but the latest release is 0.12.0. Run: claude plugin update minnel@minnel --scope user' 'a worktree'"'"'s project-scope entry in front doesn'"'"'t change the user-scope advice'
+entries "project 0.9.0 $dr_dir/wt" "project 0.12.0 $dr_dir/proj"
+doctor 'OK    minnel@minnel at project scope: 0.12.0, the latest release' 'ours up to date behind the worktree'"'"'s entry'
+doctor '!WARN  minnel@minnel' 'ours up to date behind the worktree'"'"'s entry: no warning'
+dr_cwd=$dr_dir/wt doctor '!WARN  minnel@minnel' 'ours up to date behind the worktree'"'"'s entry: no warning in the worktree'
+git -C "$dr_dir" init -q "my proj"
+git -C "$dr_dir/my proj" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m init
+git -C "$dr_dir/my proj" worktree add -q -b spaced "$dr_dir/my wt" 2>/dev/null
+entries "project 0.9.0 $dr_dir/my wt" "project 0.10.0 $dr_dir/my proj"
+stuck 'a main checkout with a space in its path' "$dr_dir/my wt" "$dr_dir/my proj" \
+  "$(dr_cwd="$dr_dir/my proj" dr_line "CLAUDE_PROJECT_DIR=$dr_dir/my proj")"
 entries "user 0.12.0"
 printf '# P\n\n## Definition of Done\n- x\n\n## Working agreement\n- y\n' > "$dr_dir/proj/CLAUDE.md"
 doctor 'OK    Definition of Done: a section in CLAUDE.md' 'a Definition of Done section in CLAUDE.md'
@@ -1087,6 +1163,8 @@ rm -rf "$dr_dir/proj/.git"
 doctor 'SKIP  agent memory: the project is not a git repository' 'a project outside git'
 entries "project 0.10.0 $dr_dir/proj"
 doctor "--scope project in $dr_dir/proj" 'a project outside git: its project-scope entry is checked'
+entries "project 0.9.0 $dr_dir/other" "project 0.10.0 $dr_dir/proj"
+update_advice 'a project outside git: another folder'"'"'s entry in front doesn'"'"'t count' "$dr_dir/proj" "$(dr_line)"
 doctor 'OK    jq: on PATH' 'jq on PATH'
 mkdir "$dr_dir/nojq"; for t in sh awk sed grep git cut head sort tail dirname env cat; do
   ln -s "$(command -v "$t")" "$dr_dir/nojq/$t"; done
