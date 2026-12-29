@@ -1,7 +1,7 @@
-# Plan: 0.27.0   (drafted 2026-12-29)
+# Plan: 0.27.0   (approved 2026-12-29)
 
-**Status:** Stage 1 is next — `test-writer` can write tests kept beside their source, and the doctor
-names the update that works when a worktree's entry is in the way
+**Status:** in progress, Stage 1 of 3 done — `test-writer` can write tests kept beside their
+source. Stage 2, the doctor's advice on project-scope updates, waits for the maintainer's word.
 
 ## Goal
 Ship the backlog's two 0.27.0 items. First, the `test-writer` guard accepts a test file by its name
@@ -52,24 +52,24 @@ the way. `uninstall` also empties `enabledPlugins` in the worktree's `.claude/se
 
 ---
 
-## Stage 1 — the guard   [current]
+## Stage 1 — the guard   [done 2026-12-29]
 Suggested model: Opus 5.6 (a judgement: it widens what a guard allows). Sonnet 5.6 would do if the
 patterns above are taken as they stand.
-- [ ] Cases first, through `minnel:test-writer`: each name and folder pattern; near misses that stay
+- [x] Cases first, through `minnel:test-writer`: each name and folder pattern; near misses that stay
       blocked (`contest.py`, `latest.ts`, `a_test.go.txt`, `src/contests/a.py`); each name outside
       the project, behind `..`, in an unrelated repository and in a worktree. The `Tests/` case
       changes from blocked to allowed — files: `plugin/scripts/tests/guards.sh`
-- [ ] The two rules, and a message that names them — files: `plugin/scripts/tests-dir-guard.sh`
-- [ ] The agent's constraint: "Only create or edit test files", with where they may be — files:
+- [x] The two rules, and a message that names them — files: `plugin/scripts/tests-dir-guard.sh`
+- [x] The agent's constraint: "Only create or edit test files", with where they may be — files:
       `plugin/agents/test-writer.md`, `docs/appendices/subagents.md`
-- [ ] The places `.claude/rules/guard-changes.md` lists for this guard, and the changelog — files:
+- [x] The places `.claude/rules/guard-changes.md` lists for this guard, and the changelog — files:
       `docs/methodology.md` (§4, §6), `docs/plugin.md`, `plugin/README.md`,
       `plugin/hooks/hooks.json`, `CHANGELOG.md`
 - Acceptance: the four files probed on 2026-12-29 (`pkg/a_test.go`, `src/a.test.ts`,
   `Tests/AppTests/a.swift`, `test_slug.py`) are allowed; every other existing case passes unedited;
   each pattern has a mutant that fails a case.
 
-## Stage 2 — the project-scope update   [not started]
+## Stage 2 — the project-scope update   [current]
 Suggested model: Opus 5.6 (a judgement: shell path handling, and advice that edits a user's
 settings).
 - [ ] Two more probes in a separate `CLAUDE_CONFIG_DIR`: a project in a subfolder of its repository,
@@ -104,7 +104,23 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
 ---
 
 ## Deviations
-- (none yet)
+- 2026-12-29, Stage 1 — `minnel:test-writer` wrote the cases before the script changed: 27 failed,
+  each "want 0, got 2". It pointed out that `*` in a shell pattern crosses `/`, so a folder named
+  `test_helpers/` could count as a test's name. The script matches the last part of the path only,
+  and a case pins it.
+- 2026-12-29, Stage 1 — mutants of `tests-dir-guard.sh`, with `mutate.sh`: 37 run, 34 caught.
+  - The `Tests` folder rule, 5, all caught: removed, whole name only, no slash, lower case, upper
+    case.
+  - Go and Python names, 10: each of the four removed, and each loosened. `*test.go` survived.
+  - JavaScript and TypeScript names, 20: each extension class narrowed, for `.test.` and `.spec.`,
+    and each `[jt]s` pattern loosened. `*spec.[jt]s` and `*.spec.*` survived.
+  - The name's source, 2, both caught: taken from the raw input, and the whole path.
+  - `latest.go`, `aspec.ts` and `a.spec.md` now have cases, and the three survivors are caught.
+- 2026-12-29, Stage 1 — `mutate.sh --added`, 7 lines: 6 caught. The block message survived, since
+  the suite's `check` drops standard error; Stage 3's live run reads it.
+- 2026-12-29, Stage 1 — checks on this commit's tree: `all-awks.sh` passes, 740 cases under each of
+  awk, mawk and gawk; `claude plugin validate plugin` and `claude plugin validate .` pass;
+  `uv run zensical build --strict` finds no issues; the consistency hook is clean.
 
 ## Decisions
 - 2026-12-29 — file names decide, not a setting — because a newcomer meets the block before they

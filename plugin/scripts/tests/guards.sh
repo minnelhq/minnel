@@ -204,7 +204,39 @@ check 0 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/pkg/__tests__/
 check 0 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/test/a_test.go)"   'test-writer, test/'
 check 0 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/spec/a_spec.rb)"   'test-writer, spec/'
 check 0 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/specs/a.spec.ts)"  'test-writer, specs/'
-check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/Tests/a.py)"       'test-writer, Tests/ (the match is case-sensitive)'
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/Tests/a.py)"       'test-writer, Tests/'
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/AppTests/a.swift)"    'test-writer, AppTests/'
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/App.Tests/a.cs)"      'test-writer, App.Tests/'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/TESTS/a.py)"          'test-writer, TESTS/ (the match is case-sensitive)'
+# A test runner's default file names count in any folder.
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/pkg/a_test.go)"     'test-writer, *_test.go'
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/test_a.py)"         'test-writer, test_*.py at the root'
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a_test.py)"     'test-writer, *_test.py'
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/conftest.py)"       'test-writer, conftest.py at the root'
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/conftest.py)"   'test-writer, conftest.py in src/'
+for kind in test spec; do
+  for ext in js jsx ts tsx mjs cjs mts cts; do
+    check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "/proj/src/a.$kind.$ext")" "test-writer, *.$kind.$ext"
+  done
+done
+# Near misses of those names.
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/contest.py)"    'test-writer, contest.py'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/latest.ts)"     'test-writer, latest.ts'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/latest.go)" 'test-writer, latest.go'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/aspec.ts)" 'test-writer, aspec.ts'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/pkg/a_test.go.txt)" 'test-writer, a_test.go.txt'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.test.md)"     'test-writer, a.test.md'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.spec.md)" 'test-writer, a.spec.md'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a_test.rb)"     'test-writer, a_test.rb'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/test.py)"       'test-writer, test.py'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/conftest.txt)"  'test-writer, conftest.txt'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/contests/a.py)" 'test-writer, contests/'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/test_helpers/prod.py)" 'test-writer, a test name on a folder, not the file'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/AppTests)"      'test-writer, a file named AppTests'
+# A test file's name never overrides where it is.
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /tmp/a_test.go)"          'test-writer, a test name outside project'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/tests/../a_test.go)" 'test-writer, a test name behind tests/..'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/../a_test.go)"  'test-writer, a test name behind src/..'
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/tests/../src/a.py)"  'test-writer, tests/../src/'
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/tests/..)"            'test-writer, trailing ..'
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /tmp/tests/a.py)"          'test-writer, outside project'
@@ -240,6 +272,13 @@ check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/lib/te
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/vendor/tests/a.py")" 'test-writer, a tests/ symlink to a folder outside the repository' "$in_main"
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/nogit/lib/tests/a.py")" 'test-writer, a tests/ symlink out of a project without git' "CLAUDE_PROJECT_DIR=$wt_dir/nogit"
 check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/nogit/tests/a.py")" 'test-writer, tests/ in a project without git' "CLAUDE_PROJECT_DIR=$wt_dir/nogit"
+# The same places, by a test file's name.
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/outside/src/a_test.go")" 'test-writer, a test name in a worktree outside the main checkout' "$in_main"
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/.claude/worktrees/w/src/a_test.go")" 'test-writer, a test name in .claude/worktrees/' "$in_main"
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/other/a_test.go")" 'test-writer, a test name in another repository' "$in_main"
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/lib/tests/a_test.go")" 'test-writer, a test name through a symlink to another repository' "$in_main"
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/nogit/lib/tests/a_test.go")" 'test-writer, a test name through a symlink out of a project without git' "CLAUDE_PROJECT_DIR=$wt_dir/nogit"
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/nogit/lib/a_test.go")" 'test-writer, a test name in a project without git' "CLAUDE_PROJECT_DIR=$wt_dir/nogit"
 
 # With POSIXLY_CORRECT set, macOS bash's echo expands the payload's \n and \t, the JSON stops
 # parsing and a guard reading it with echo lets the call through. The guards read it with printf.

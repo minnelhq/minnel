@@ -11,9 +11,9 @@ methodology's artefacts so a project can adopt them without copying files by han
   tests.
 - Three guard hooks: `bash-guard` (force push, `DROP TABLE`, skipping
   git hooks with `--no-verify`), `git-guard` (blanket staging, `git commit -a` included; by
-  default it also asks before each push) and a test-directory guard for `test-writer`. They
-  catch slips, not a determined command. A project can set what the bash and git guards do to
-  allow, ask or block.
+  default it also asks before each push) and a test-directory guard, which keeps `test-writer`
+  to test files, by folder or by name. They catch slips, not a determined command. A project can
+  set what the bash and git guards do to allow, ask or block.
 - A plan-recovery hook that names the active plan and its current stage at session start and
   after a compaction, so the work picks up where the plan says. A project with its own layout
   names its paths in `.claude/minnel.json`, which the hook, the skills and the agents follow.

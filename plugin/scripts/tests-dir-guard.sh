@@ -53,9 +53,19 @@ esac
 case "$REL" in
   /*) REL="" ;;
 esac
-# Allowed when any directory in the path is a test directory.
+# Allowed when any directory in the path is a test directory: one of these names, or a name ending
+# in "Tests" (Swift's Tests/, Xcode's AppTests/, .NET's App.Tests/).
 case "/$REL" in
-  */test/*|*/tests/*|*/__tests__/*|*/spec/*|*/specs/*) exit 0 ;;
+  */test/*|*/tests/*|*/__tests__/*|*/spec/*|*/specs/*|*Tests/*) exit 0 ;;
 esac
-echo "Blocked: test-writer edits only files under a test directory (test/, tests/, __tests__/, spec/, specs/). Report the production change needed instead." >&2
+# Allowed when the file's own name is one a Go, Python, JavaScript or TypeScript test runner
+# collects, for tests kept beside the source. Only the last part of the path is matched: "*" in a
+# pattern crosses "/", so a folder named test_helpers/ would count otherwise. It comes from REL,
+# which is empty for a path rejected above.
+case "${REL##*/}" in
+  *_test.go|test_*.py|*_test.py|conftest.py) exit 0 ;;
+  *.test.[jt]s|*.test.[jt]sx|*.test.[cm][jt]s) exit 0 ;;
+  *.spec.[jt]s|*.spec.[jt]sx|*.spec.[cm][jt]s) exit 0 ;;
+esac
+echo "Blocked: test-writer edits only test files: under a test directory (test/, tests/, __tests__/, spec/, specs/, or a name ending in Tests), or named as a test (*_test.go, test_*.py, *_test.py, conftest.py, *.test.* or *.spec.* in JavaScript or TypeScript). Report the production change needed instead." >&2
 exit 2
