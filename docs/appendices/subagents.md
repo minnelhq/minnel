@@ -151,7 +151,9 @@ Then run the tests and report pass or fail, with the command you ran and the min
 output.
 
 Constraints:
-- Only create or edit files under a test directory.
+- Only create or edit test files: under a test directory (`test/`, `tests/`, `__tests__/`, `spec/`,
+  `specs/`, or one whose name ends in `Tests`), or named as a test in Go, Python, JavaScript or
+  TypeScript (`a_test.go`, `test_a.py`, `a_test.py`, `conftest.py`, `a.test.ts`, `a.spec.js`).
 - Do not modify production code. If a test reveals a bug, report it for the main session to fix.
 - Never weaken, skip or delete an assertion to get a pass. A failure the code under test causes
   is a finding: report it.

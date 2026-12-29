@@ -35,6 +35,9 @@ Split from [[feedback-plugin-review]] on 2026-12-02.
   a `guards.sh` case holds such an entry and the filter mutant is caught, but only by the
   `!synced-scope entry` assertion: the entry has no `projectPath`, so the gone-folder branch
   skips it with or without the filter, and the WARN case beside it pins nothing extra.
+  A variable set per entry in its loop needs a case where a later entry would inherit it: on the
+  0.27.0 branch (2026-12-29) dropping the `front=` reset survived, and `--added` can't show it, as
+  it deletes whole lines.
 - **Shells and `echo` (2026-11-24).** `guards.sh` is bash-only and re-execs under bash when run by
   dash or a POSIX-mode bash. Probe it under `sh`, `dash`, `zsh`, `bash --posix`, and
   `POSIXLY_CORRECT=1` (bash re-enters POSIX mode from that variable). On macOS the POSIX-mode bash

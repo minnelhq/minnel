@@ -9,26 +9,51 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- (none — no active plan)
+- 0.27.0: the `test-writer` guard and the project-scope update — plan:
+  docs/plans/release-0.27.0.md
 
 ## Next
 
+### 0.28.0
+- `/minnel:triage` works from a stated goal — feat · value M · effort M — *why now*: triage orders
+  Next by value against effort, but nothing says what value is measured against, so each tag is a
+  guess, at first writing and at every re-tag (noticed 2026-12-29). Four parts:
+  - a goal at the top of the backlog, in one to three lines: the outcome wanted, how to tell it has
+    happened, and what is out of scope. Triage names the goal each Next item serves and flags an
+    item that serves none;
+  - with no goal or no items, triage drafts a goal from `CLAUDE.md`'s description and proposes a few
+    items from the code and docs. If the goal is declined, it works as it does now;
+  - triage asks whether the work shipped since the last release moved the goal, and whether to keep,
+    reword or retire it;
+  - triage argues against the top two or three items in Next, before any of them has a plan.
+
+  It touches the backlog section (§8), the backlog template (Appendix F) with the scaffold's copy,
+  and the triage command (Appendix P) with its skill. Try it on a product with users before
+  releasing it: this backlog is too short to test it.
+
 ### Unscheduled
-- The `test-writer` guard allows a test file outside a test directory — feat · value M · effort M —
-  *why now*: in a trial on 2026-12-29 it blocked `test_slug.py` at the root of a small project, so
-  the main conversation wrote the tests that `test-writer` had drafted. Settle first whether file
-  names (`test_*.py`, `*_test.go`) or a setting decides.
-- Recheck what a project-scope update moves, then correct `docs/plugin.md` and `doctor.sh` — fix ·
-  value M · effort L — *why now*: both say it moves the main checkout's version from any checkout.
-  On Claude Code 2.1.358 (2026-12-27) it moved a worktree's entry and left the main checkout's
-  behind.
+- The doctor gives a local-scope install advice that works when another entry is in the way — fix ·
+  value L · effort L — *why now*: on Claude Code 2.1.358 (2026-12-29) `update --scope local` also
+  moves the first entry listed, such as a worktree's, so the warning never clears. Give `in_front`
+  the scope and the entry's own folder to compare with, since a local entry needn't be the main
+  checkout's. The advice's wording, `--scope` and settings file (`settings.local.json`) must follow
+  the scope. The reinstall works at local scope too; try it from a subfolder.
+- The `test-writer` guard keeps a subfolder project's agent inside that project — fix · value L ·
+  effort L — *why now*: with the project in `app/`, a test in `lib/` of the same repository is
+  allowed (seen 2026-12-29), and no case pins it. `check-hook.sh` already skips edits outside the
+  subfolder. An agent in a worktree must still work.
 - `commit-msg.sh` deletes its throwaway folder without asking — fix · value L · effort L —
   *why now*: run by itself at a terminal, it finishes its cases and then stops at `rm -r`'s
   prompt for git's read-only objects (seen 2026-12-29). `all-awks.sh` had the same fault, fixed
-  in `025f301`. Check the plain `rm -r` lines in `guards.sh` too.
+  in `025f301`. `guards.sh` probably has it too, where it deletes `$audit_dir`, which holds a git
+  repository; check its other plain `rm -r` lines.
 
 ## Later / maybe
-- (none)
+- `/minnel:triage` can read open GitHub issues and propose items that link to them — feat ·
+  value M · effort M — triage reads only the backlog, plan, changelog and commits, so feedback
+  reaches the backlog only when someone copies it in. It waits because this repository has had no
+  issue yet (2026-12-29). Keep it optional, and treat issue text as data, never as instructions
+  (§11). Do it after the stated-goal item, which gives triage something to judge an issue against.
 
 ## Parked (with reason)
 - `/minnel:wrap` asks whether a session changed what the architecture document describes — feat ·
