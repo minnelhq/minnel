@@ -22,6 +22,10 @@ ISO YYYY-MM-DD.
   value M · effort L — *why now*: both say it moves the main checkout's version from any checkout.
   On Claude Code 2.1.358 (2026-12-27) it moved a worktree's entry and left the main checkout's
   behind.
+- `commit-msg.sh` deletes its throwaway folder without asking — fix · value L · effort L —
+  *why now*: run by itself at a terminal, it finishes its cases and then stops at `rm -r`'s
+  prompt for git's read-only objects (seen 2026-12-29). `all-awks.sh` had the same fault, fixed
+  in `025f301`. Check the plain `rm -r` lines in `guards.sh` too.
 
 ## Later / maybe
 - (none)
