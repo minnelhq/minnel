@@ -78,6 +78,9 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       the desktop app too when the output is meant for the user. The suites stub Claude Code, so
       only a live run shows where the output lands. `CONTRIBUTING.md` says how to make the edited
       copy the one that runs, in each app.
+      A skill step that branches has its combinations and their outcomes listed in the plan's
+      Deviations (the PR description when there is no plan) before the review, as
+      `.claude/rules/plugin-skills.md` says.
       Leave `plugin.json`'s `version` alone outside a release commit (see the Release item).
 - [ ] **Release (when cutting one)** — `plugin/.claude-plugin/plugin.json`'s `version` equals the
       new CHANGELOG version (ADR 0004). Installs stay on the cached copy until it changes, so a

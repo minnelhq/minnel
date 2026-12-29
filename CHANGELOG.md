@@ -5,10 +5,14 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-29
+
 ### Changed
-- `/wrap` (Appendix N) offers a plan or backlog line for unfinished work that nothing records, and
-  ends with three fixed lines, `Name`, `Landed` and `Left open`. The last is new: it lists what is
-  unfinished, with where each item is recorded or "not recorded", and any uncommitted changes.
+- `/wrap` (Appendix N) ends with three fixed lines, `Name`, `Landed` and `Left open`, once every
+  write and commit it offered has an answer. `Left open` is new: it lists unfinished work with
+  where it is recorded, or "not recorded", a live plan's remaining stages, a pending review and
+  merge, and any of the session's changes still uncommitted.
+- `/wrap` offers a plan or backlog line for unfinished work that no file or issue records yet.
 - `/wrap` names the session after its work, in a plain phrase such as "Importer retry on timeout",
   instead of after the plan. `Landed` gives the plan's path.
 

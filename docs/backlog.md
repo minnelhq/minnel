@@ -12,7 +12,16 @@ ISO YYYY-MM-DD.
 - (none — no active plan)
 
 ## Next
-- (none)
+
+### Unscheduled
+- The `test-writer` guard allows a test file outside a test directory — feat · value M · effort M —
+  *why now*: in a trial on 2026-12-29 it blocked `test_slug.py` at the root of a small project, so
+  the main conversation wrote the tests that `test-writer` had drafted. Settle first whether file
+  names (`test_*.py`, `*_test.go`) or a setting decides.
+- Recheck what a project-scope update moves, then correct `docs/plugin.md` and `doctor.sh` — fix ·
+  value M · effort L — *why now*: both say it moves the main checkout's version from any checkout.
+  On Claude Code 2.1.358 (2026-12-27) it moved a worktree's entry and left the main checkout's
+  behind.
 
 ## Later / maybe
 - (none)
