@@ -800,7 +800,7 @@ subdoc "--scope local in $r" "$r/app" "$r/app" 'a local-scope install at the top
 installed_at local 0.10.0 "$r/app"
 subdoc "--scope local in $r/app" "$r/src/z" "$r/src/z" 'a local-scope install in another folder of the checkout'
 git -C "$r" worktree add -q "$r/.wt/w" 2>/dev/null; installed_at local 0.10.0 "$r/.wt/w"
-subdoc 'SKIP  install checks: no user-scope entry' "$r/app" "$r/app" 'a local-scope install in a worktree below the checkout is not its own'
+subdoc "--scope local in $r/.wt/w" "$r/app" "$r/app" 'a local-scope install in a worktree below the checkout sets its version'
 mkdir "$sb_dir/plain"; installed_at local 0.10.0 "$sb_dir/plain"
 subdoc "--scope local in $sb_dir/plain" "$sb_dir/plain" "$sb_dir/plain" 'a local-scope install in a project that isn'"'"'t a repository'
 mkdir "$sb_dir/plain2"
@@ -840,6 +840,92 @@ listed_at "$r/src" "$r/app"
 stuck 'subfolder: another folder of the repository listed first' "$r/src" "$r/app" "$(sub_line "$r/app" "$r/app")"
 listed_at "$sb_dir/wt/app" "$r/app"
 stuck 'subfolder: the worktree'"'"'s same folder listed first' "$sb_dir/wt/app" "$r/app" "$(sub_line "$r/app" "$r/app")"
+# At local scope one entry sets the version for the whole repository: the first one listed whose
+# folder is in it, or for a folder that is gone, whose nearest existing parent is.
+local_listed() { # user-version|- (path version)... — list.json: local-scope entries in that order
+  local user=$1; shift
+  jq -n --arg u "$user" '$ARGS.positional as $p | [range(0; $p | length; 2) as $i |
+    {id:"minnel@minnel", scope:"local", version:$p[$i+1], projectPath:$p[$i]}] +
+    if $u == "-" then [] else [{id:"minnel@minnel", scope:"user", version:$u}] end' \
+    --args "$@" > "$sb_dir/list.json"
+}
+report() { # start-folder cwd — the whole report, as subdoc runs the doctor
+  (unset CLAUDE_PROJECT_DIR; cd "$2" && HOME="$sb_dir/home" PATH="$sb_dir/bin:$PATH" MINNEL_LATEST_VERSION=0.12.0 \
+    sh "$scripts/doctor.sh" "$1" 2>&1)
+}
+local_lines() { # label report pattern... — one local-scope line for each pattern, no more, and no reinstall
+  local label=$1 out=$2 got pat l hit good=1; shift 2
+  got=$(grep 'at local scope' <<<"$out")
+  [[ "$(grep -c . <<<"$got")" = "$#" && "$out" != *'claude plugin uninstall'* ]] || good=
+  for pat in "$@"; do
+    hit=; while IFS= read -r l; do [[ "$l" == $pat ]] && hit=1; done <<<"$got"
+    [ -n "$hit" ] || good=
+  done
+  [ -n "$good" ] && echo "ok   doctor.sh  $label" || { echo "FAIL doctor.sh  $label: got '$got'"; fail=1; }
+}
+current='OK    minnel@minnel at local scope: 0.12.0, the latest release'
+stale='WARN  minnel@minnel at local scope: 0.10.0, but the latest release is 0.12.0.'
+update='Run: claude plugin update minnel@minnel --scope local in'
+in_first() { # deciding-path folder-to-run-in — the WARN for an entry that isn't the start folder's
+  printf '%s' "$stale *The entry for $1 is listed first, so it sets the version for the whole repository.*$update $2"
+}
+idle() { # version deciding-path — the start folder's own entry, when another decides
+  printf '%s' "OK    minnel@minnel at local scope for this folder: $1. This entry decides nothing: the one for $2 is listed first."
+}
+gone() { printf '%s' "a local-scope entry for minnel@minnel names $1, which no longer exists."; }
+local_listed - "$sb_dir/wt" 0.10.0 "$r/app" 0.12.0
+out=$(report "$r/app" "$r/app")
+local_lines 'local: a stale worktree entry listed first is warned about, ours decides nothing' "$out" \
+  "$(in_first "$sb_dir/wt" "$sb_dir/wt")" "$(idle 0.12.0 "$sb_dir/wt")"
+line_check 'the installs above are at 0.10.0. In' 'local: the running copy is compared with the deciding entry alone' "$out"
+local_listed - "$sb_dir/wt" 0.12.0 "$r/app" 0.10.0
+out=$(report "$r/app" "$r/app")
+local_lines 'local: a current worktree entry listed first, ours stale: no warning' "$out" \
+  "$current" "$(idle 0.10.0 "$sb_dir/wt")"
+line_check 'the installs above are at 0.12.0. In' 'local: the running copy ignores our entry when it decides nothing' "$out"
+local_listed - "$r/app" 0.12.0 "$sb_dir/wt" 0.10.0
+out=$(report "$r/app" "$r/app")
+local_lines 'local: ours listed first, a stale worktree entry after it: one line' "$out" "$current"
+line_check "!$sb_dir/wt" 'local: an entry that decides nothing is not mentioned' "$out"
+line_check 'the installs above are at 0.12.0. In' 'local: the running copy ignores a later entry' "$out"
+local_listed - "$r/app" 0.10.0 "$sb_dir/wt/app" 0.12.0
+out=$(report "$r/app" "$sb_dir/wt")
+local_lines 'local: from a worktree, the main checkout'"'"'s entry listed first' "$out" \
+  "$(in_first "$r/app" "$r/app")" "$(idle 0.12.0 "$r/app")"
+local_listed - "$r/app/src" 0.10.0 "$r/app" 0.12.0
+out=$(report "$r/app" "$r/app")
+local_lines 'local: a subfolder'"'"'s entry listed first' "$out" \
+  "$(in_first "$r/app/src" "$r/app/src")" "$(idle 0.12.0 "$r/app/src")"
+local_listed - "$r/.wt/gone" 0.10.0 "$r/app" 0.12.0
+out=$(report "$r/app" "$r/app")
+local_lines 'local: a deleted folder in the repository listed first decides, updated from the start folder' "$out" \
+  "$(in_first "$r/.wt/gone" "$r/app")" "$(idle 0.12.0 "$r/.wt/gone")"
+line_check "!$(gone "$r/.wt/gone")" 'local: a deciding entry that is gone is not also said to decide nothing' "$out"
+local_listed - "$sb_dir/gone-wt" 0.9.0 "$r/app" 0.10.0
+out=$(report "$r/app" "$r/app")
+local_lines 'local: a deleted worktree outside the repository listed first, ours decides' "$out" "$stale $update $r/app"
+line_check "$(gone "$sb_dir/gone-wt")" 'local: a gone entry that decides nothing is said to' "$out"
+local_listed - "$sb_dir/unrel" 0.9.0 "$r/app" 0.10.0
+out=$(report "$r/app" "$r/app")
+local_lines 'local: another repository'"'"'s entry listed first, ours decides' "$out" "$stale $update $r/app"
+local_listed 0.12.0 "$sb_dir/wt" 0.10.0
+out=$(report "$r/app" "$r/app")
+local_lines 'local: a leftover worktree entry beside a current user-scope one still decides' "$out" \
+  "$(in_first "$sb_dir/wt" "$sb_dir/wt")"
+line_check 'OK    minnel@minnel at user scope: 0.12.0, the latest release' 'local: the user-scope line is unchanged' "$out"
+local_listed - "$r/app" 0.10.0
+local_lines 'local: the update advice for ours alone is unchanged' "$(report "$r/app" "$r/app")" "$stale $update $r/app"
+local_listed - gone-wt 0.9.0 "$r/app" 0.10.0
+local_lines 'local: a missing folder with no parent in its path is not in the repository' "$(report "$r/app" "$r/app")" "$stale $update $r/app"
+local_listed - '' 0.10.0
+local_lines 'local: an entry that names no folder decides nothing' "$(report "$r/app" "$r/app")"
+local_listed - "$sb_dir/wt" 0.9.0 "$r/app" 0.10.0
+jq '.[0].id = "minnel@other"' "$sb_dir/list.json" > "$sb_dir/l" && mv "$sb_dir/l" "$sb_dir/list.json"
+local_lines 'local: each marketplace has its own deciding entry' "$(report "$r/app" "$r/app")" \
+  "WARN  minnel@other at local scope: 0.9.0, *Run: claude plugin update minnel@other --scope local in $sb_dir/wt" "$stale $update $r/app"
+local_listed - "$sb_dir/wt/app" 0.12.0 "$sb_dir/wt/app" 0.9.0
+jq '.[1].scope = "project"' "$sb_dir/list.json" > "$sb_dir/l" && mv "$sb_dir/l" "$sb_dir/list.json"
+line_check 'OK    minnel@minnel at project scope for this worktree: 0.9.0' 'local: a project-scope entry in the same folder is still judged by its own rule' "$(report "$r/app" "$sb_dir/wt")"
 grep -qF 'doctor.sh "${CLAUDE_PROJECT_DIR}"`' "$scripts/../skills/doctor/SKILL.md" && echo "ok   doctor.sh  the skill passes the start folder" ||
   { echo "FAIL doctor.sh  the skill passes the start folder"; fail=1; }
 fi

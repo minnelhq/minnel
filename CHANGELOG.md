@@ -10,6 +10,11 @@ versions follow SemVer.
   a branch changed and names the checks each one got. Run by hand with no input, the hook now says
   that nothing was checked.
 
+### Fixed
+- `/minnel:doctor` checks the one local-scope entry that sets the version for the repository, and
+  its update command clears its own warning. It used to check this checkout's own entry, which can
+  stay behind after an update when another, such as a worktree's, is listed first.
+
 ## [0.27.0] - 2026-12-29
 
 ### Added

@@ -68,12 +68,6 @@ ISO YYYY-MM-DD.
   It touches the backlog section (§8), the backlog template (Appendix F) with the scaffold's copy,
   and the triage command (Appendix P) with its skill. Try it on a product with users before
   releasing it: Minnel has none yet to test a goal against.
-- The doctor gives a local-scope install advice that works when another entry is in the way — fix ·
-  value L · effort L — *why now*: on Claude Code 2.1.358 (2026-12-29) `update --scope local` also
-  moves the first entry listed, such as a worktree's, so the warning never clears. Give `in_front`
-  the scope and the entry's own folder to compare with, since a local entry needn't be the main
-  checkout's. The advice's wording, `--scope` and settings file (`settings.local.json`) must follow
-  the scope. The reinstall works at local scope too; try it from a subfolder.
 - `mutate.sh --added` loosens patterns and deletes single statements — feat · value M · effort M —
   *why now*: both reviews of the 0.27.0 branch found mutants the sweep can't make, since it only
   deletes whole lines: a `case` pattern loosened at the front or back, and a variable's reset that
