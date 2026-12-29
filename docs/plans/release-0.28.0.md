@@ -1,0 +1,193 @@
+# Plan: 0.28.0, a newcomer's first run   (approved 2026-12-30)
+
+**Status:** in progress — Stage 1 of 5
+
+## Context
+
+Minnel has had no outside adopters or feedback. 0.28.0 fixes what a newcomer meets first: an
+install that reaches every repository on their machine without saying so, no way out documented, a
+14-question scaffold, and nowhere obvious to report back. It starts with a repair to our own
+checking, because the rest edits the README and published docs, where unchecked errors reached
+`main` on 2026-12-29.
+
+## Goal
+
+Someone can try Minnel in one repository, know what it touches, remove it with documented
+commands, set it up by answering a few questions, and say how it went. A minor release: two
+`feat`, two `fix` (the first try, and the doctor's local-scope advice it now depends on) and one
+`chore`.
+
+## Out of scope
+
+- Running `--changed` on pull requests in CI. A spelling-only edit may keep its "Last updated"
+  date, so the check has false positives a person must judge.
+- Telling adopters about project files that fall behind (0.29.0).
+- New behaviour in the guards, or new defaults for them.
+- An uninstall command or skill. Documented commands come first.
+- Cutting the release.
+
+## Branches
+
+Stages 1 to 4 are one branch and pull request. The docs and the form take effect at that merge,
+without a release. Stage 5 is a second branch, since it waits on watching a newcomer set Minnel
+up, which should happen on the merged docs. If that hasn't happened when the maintainer wants to
+cut 0.28.0, Stage 5 goes back to the backlog and the plan closes without it.
+
+---
+
+## Stage 1 — `docs-consistency.sh --changed <base>`   [current]
+
+Suggested model: Sonnet 5.6. The behaviour is settled below and easy to check. Move up to Opus 5.6
+if the hook's existing output changes and the cause isn't plain.
+
+Behaviour:
+- Reads every file that differs from the merge base of `<base>` and `HEAD`: committed, uncommitted
+  and untracked, not ignored. Takes its root from the current directory's checkout. Handles
+  spaces.
+- Prints a line for each file: the checks it got with `ok` or its findings, or that no check
+  covers it. Ends with a count of files read, with findings, covered by no check, and deleted.
+- Exits 0 when clean, 1 with findings, and 2 when it couldn't run (no base, unknown base, no `jq`,
+  no git).
+- "Last updated" is compared with today for a file with uncommitted edits, else with the date of
+  the file's last commit. Otherwise a doc edited yesterday would fail today.
+- Run by hand with empty input and no `--changed`, it says nothing was checked and exits 1, where
+  it now exits 0 in silence.
+
+Steps:
+- [ ] Cases first, through `minnel:test-writer`, in a new
+      `.claude/hooks/tests/docs-consistency.sh` with throwaway repositories: each behaviour above,
+      plus a bad line in a committed, an uncommitted and an untracked file, a file no check
+      covers, and a worktree. The hook has no tests today, so add one case for each of its eight
+      checks through the normal JSON input
+- [ ] The mode. Replace the four copies of the "print findings and exit" block with one function
+      that also records which checks ran, so the report can't disagree with the gates — files:
+      `.claude/hooks/docs-consistency.sh`
+- [ ] Run the new suite in CI beside `guards.sh` — files: `.github/workflows/guards.yml`
+- [ ] Name the command in the Definition of Done's internal consistency item, in place of
+      `add-section`'s one-file recipe (step 4), and in `CONTRIBUTING.md`; changelog — files:
+      `.claude/rules/definition-of-done.md`, `.claude/skills/add-section/SKILL.md`,
+      `CONTRIBUTING.md`, `CHANGELOG.md`
+- Acceptance:
+  - For every tracked file, the hook's output and exit code through JSON input match `main`'s,
+    clean and with a seeded fault.
+  - In a scratch clone at `0da10bc`, the 0.27.0 merge, with base `b696cd2`, it reports the two
+    faults that reached `main`: line 166 of the plan at 101 columns, and `docs/plugin.md` dated
+    2026-12-23 but last committed 2026-12-29.
+  - A branch of 20 files takes under 10 s. One file takes about 0.2 s now.
+
+## Stage 2 — the first try is easy to limit and undo   [not started]
+
+Suggested model: Opus 5.6. It turns on probes and a choice of scope.
+
+- [ ] Probe on the installed Claude Code, in a separate `CLAUDE_CONFIG_DIR` and a scratch
+      repository, with a scratch plugin whose startup hook prints a marker. For local and project
+      scope: which files change, and whether the plugin loads in the main checkout, a subfolder, a
+      `claude --worktree` session and a session after `EnterWorktree`. After `uninstall` and after
+      `marketplace remove`: what is left in settings, `installed_plugins.json`, the cache and the
+      data folder. At user scope: whether hooks run in a folder not yet trusted. Record it here
+- [ ] Choose the scope: **local**, if it loads in a worktree. Claude Code's docs recommend local
+      for trying a plugin in one repository, and it leaves tracked files alone, but don't say
+      whether a worktree loads it. If it doesn't, recommend local with that limit stated, since a
+      first try seldom starts in a worktree
+- [ ] Rewrite the quick start in its three copies: the trial command first, then user scope with
+      what it reaches (guards on every `Bash` call in every repository, a prompt before each `git
+      push`) — files: `README.md`, `docs/index.md`, `plugin/README.md`
+- [ ] Add "Remove Minnel" to the plugin doc, linked from the quick starts: turn it off without
+      removing it, uninstall at each scope, remove the marketplace, and what stays (project files,
+      `MINNEL_*` settings under `env`, a `commit-msg` hook and its `core.hooksPath`), with how to
+      remove each. Say how to go from a trial to user scope — files: `docs/plugin.md`
+- [ ] The doctor's local-scope advice, now that local is recommended: `in_front` takes the scope
+      and the entry's own folder, and the wording, `--scope` and settings file follow it. Cases
+      first, through `minnel:test-writer`, including a subfolder. Take that item out of
+      Unscheduled — files: `plugin/scripts/doctor.sh`, `plugin/scripts/tests/guards.sh`,
+      `docs/plugin.md`
+- [ ] Changelog — files: `CHANGELOG.md`
+- Acceptance:
+  - In a scratch repository, the trial command, the scaffold and then the removal steps, each run
+    word for word, leave exactly what the doc says stays, and `git status` shows nothing else.
+  - With a worktree's local entry first, the doctor's command clears its own warning.
+  - The three quick starts give the same commands.
+
+## Stage 3 — a feedback route   [not started]
+
+Suggested model: Sonnet 5.6. Small and easy to check.
+
+- [ ] An issue form, "I tried Minnel": what kind of project, where you got stuck, what you turned
+      off, whether you kept it, and optional `/minnel:doctor` output. The doctor field says the
+      output holds local paths, your user name among them, and to edit them out. Only the first
+      two are required. It uses no label, and blank issues stay on — files:
+      `.github/ISSUE_TEMPLATE/tried-minnel.yml`
+- [ ] Link the form from the README's Status and the plugin doc's removal section, where someone
+      giving up will be — files: `README.md`, `docs/plugin.md`
+- [ ] Changelog
+- Acceptance: the YAML parses, and every key is one GitHub's issue-form docs list. After the
+  merge, the form opens from the README's link in a signed-in browser. No test issue is submitted.
+
+## Stage 4 — live run, review, merge   [not started]
+
+Suggested model: Opus 5.6 for the live run. The reviewer follows the project's rules.
+
+- [ ] Live run of the hook and the doctor in a CLI session, recorded with the Claude Code version
+- [ ] Mutants for each new behaviour of the doctor and the hook, and `mutate.sh --added` on
+      `doctor.sh`. That runner covers only `plugin/`, so the hook's mutants are made by hand
+- [ ] `all-awks.sh`, the hook's suite, both plugin validations and the strict site build, run at
+      the same time and recorded with their commit; `--changed origin/main` on the branch itself
+- [ ] `/minnel:premerge`, thorough, since the branch changes a hook and a script
+- [ ] Delete the three shipped items and the doctor's from the backlog
+- Acceptance: every Definition of Done item holds, with no Critical finding outstanding. Pushing
+  and merging wait for the maintainer.
+
+## Stage 5 — a shorter scaffold   [not started]
+
+On a second branch, after watching a newcomer's setup.
+
+Suggested model: Opus 5.6. It is a design choice, and a skill step with many branches.
+
+- [ ] Write down what the newcomer hesitated on or skipped, in general terms, and settle the
+      question list from it. Starting guess, to be overturned: ask for the description (1), the
+      language (3), any command it couldn't find (2) and whether a person also reviews (9)
+- [ ] One message: those questions, then the defaults it will use for the rest, so any can be
+      changed before a file is written. "Ask me everything" gives today's 14. Nothing that
+      installs a hook, relaxes a guard or runs a command after each edit is ever a silent default
+- [ ] End the report with the next step, `/minnel:plan`, after the placeholders
+- [ ] List every combination and its outcome under Deviations before the review, as
+      `.claude/rules/plugin-skills.md` asks: each default, a file present, absent or kept
+      elsewhere, a name in `$ARGUMENTS`, a second run after either form
+- [ ] Update the summaries: the skill's description, `docs/plugin.md`'s step 1, `README.md`,
+      `docs/index.md`, `plugin/README.md`, changelog — files: those and
+      `plugin/skills/scaffold/SKILL.md`
+- Acceptance: live runs in an empty repository, one with a manifest and history, and one with its
+  own `CLAUDE.md` each ask at most five questions, and write the same files as today's scaffold
+  does with its defaults accepted. Then its own `/minnel:premerge`.
+
+---
+
+## Challenge
+
+- **Nobody is arriving, so why polish the entrance?** It won't bring anyone. But the first
+  visitors are few, and a surprise prompt on every repository's `git push` could lose one. Stages
+  1 to 3 are small. Stage 5 is the costly one, so it waits for evidence.
+- **Is Stage 1 a newcomer's problem?** No. It is here because Stages 2 and 3 edit the files it
+  checks. If it runs long, cut the per-check report and keep the file list and exit code.
+- **Holes closed in the criteria:** the "Last updated" check would have failed any branch older
+  than a day; a report kept apart from the gates could claim checks that never ran; "easy to undo"
+  is now a word-for-word run; and the form can't be fully tested until it is on `main`, so that
+  check is listed as after the merge.
+- **Left open:** one watched setup is one person's opinion. Stage 5 keeps the full set of
+  questions on request, so a wrong cut costs an answer, not a feature.
+
+## Verification
+
+Stage by stage as above. End to end, before the merge: in a scratch repository with a separate
+`CLAUDE_CONFIG_DIR`, follow the new README from trial to removal, using a copy of the branch's
+`plugin/` through a scratch marketplace, and compare what is left with the doc.
+
+---
+
+## Deviations
+
+## Decisions
+- 2026-12-30 — recommend local scope for a first try, if it loads in a worktree — because Claude
+  Code's docs recommend it for one repository and it leaves tracked files alone.
+
+## Corrections

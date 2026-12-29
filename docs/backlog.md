@@ -9,7 +9,7 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- (none — no active plan)
+- 0.28.0: a newcomer's first run — plan: docs/plans/release-0.28.0.md
 
 ## Next
 
