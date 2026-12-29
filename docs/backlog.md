@@ -35,7 +35,9 @@ ISO YYYY-MM-DD.
 - The doctor gives a local-scope install advice that works when another entry is in the way — fix ·
   value L · effort L — *why now*: on Claude Code 2.1.358 (2026-12-29) `update --scope local` also
   moves the first entry listed, such as a worktree's, so the warning never clears. Give `in_front`
-  the scope; the reinstall works at local scope too. Probe a local install made in a subfolder.
+  the scope and the entry's own folder to compare with, since a local entry needn't be the main
+  checkout's. The advice's wording, `--scope` and settings file (`settings.local.json`) must follow
+  the scope. The reinstall works at local scope too; try it from a subfolder.
 - The `test-writer` guard keeps a subfolder project's agent inside that project — fix · value L ·
   effort L — *why now*: with the project in `app/`, a test in `lib/` of the same repository is
   allowed (seen 2026-12-29), and no case pins it. `check-hook.sh` already skips edits outside the

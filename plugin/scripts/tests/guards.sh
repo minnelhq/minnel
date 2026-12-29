@@ -228,6 +228,14 @@ check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/pkg/a_test.go.
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a_test.py.txt)" 'test-writer, a_test.py.txt'
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.test.helper.ts)" 'test-writer, a.test.helper.ts'
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.spec.helper.ts)" 'test-writer, a.spec.helper.ts'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/contest_a.py)" 'test-writer, contest_a.py'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/myconftest.py)" 'test-writer, myconftest.py'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/test_a.py.txt)" 'test-writer, test_a.py.txt'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/conftest.py.txt)" 'test-writer, conftest.py.txt'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.test.helper.tsx)" 'test-writer, a.test.helper.tsx'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.spec.helper.tsx)" 'test-writer, a.spec.helper.tsx'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.test.helper.mts)" 'test-writer, a.test.helper.mts'
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.spec.helper.mts)" 'test-writer, a.spec.helper.mts'
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.test.md)"     'test-writer, a.test.md'
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a.spec.md)" 'test-writer, a.spec.md'
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer /proj/src/a_test.rb)"     'test-writer, a_test.rb'
@@ -282,6 +290,13 @@ check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/other/a_tes
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/lib/tests/a_test.go")" 'test-writer, a test name through a symlink to another repository' "$in_main"
 check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/nogit/lib/tests/a_test.go")" 'test-writer, a test name through a symlink out of a project without git' "CLAUDE_PROJECT_DIR=$wt_dir/nogit"
 check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/nogit/lib/a_test.go")" 'test-writer, a test name in a project without git' "CLAUDE_PROJECT_DIR=$wt_dir/nogit"
+# A project in a subfolder of its repository, from the main checkout and in a worktree.
+in_app="CLAUDE_PROJECT_DIR=$wt_dir/main/app"; mkdir -p "$wt_dir/main/app/src" "$wt_dir/outside/app/src"
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/app/src/a_test.go")" "test-writer, a test name in a subfolder project" "$in_app"
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/app/tests/a.py")" "test-writer, tests/ in a subfolder project" "$in_app"
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/main/app/src/a.py")" "test-writer, src/ in a subfolder project" "$in_app"
+check 0 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/outside/app/src/a_test.go")" "test-writer, a test name in a subfolder project's worktree" "$in_app"
+check 2 tests-dir-guard.sh "$(write_call minnel:test-writer "$wt_dir/outside/app/src/a.py")" "test-writer, src/ in a subfolder project's worktree" "$in_app"
 
 # With POSIXLY_CORRECT set, macOS bash's echo expands the payload's \n and \t, the JSON stops
 # parsing and a guard reading it with echo lets the call through. The guards read it with printf.

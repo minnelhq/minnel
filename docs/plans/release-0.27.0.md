@@ -1,7 +1,8 @@
 # Plan: 0.27.0   (approved 2026-12-29)
 
-**Status:** in progress, Stage 3 of 3 — both changes are built and checked, and the live run is done.
-The pre-merge review found nothing Critical; its fixes are in, and their re-run is what's left.
+**Status:** done 2026-12-29 — `test-writer` can write tests kept beside their source, and the doctor
+gives a command that works when another entry is in an update's way. Both reviews found nothing
+Critical, and their findings are fixed or in the backlog. Not merged or released yet.
 
 ## Goal
 Ship the backlog's two 0.27.0 items. First, the `test-writer` guard accepts a test file by its name
@@ -100,14 +101,14 @@ settings).
   commands word for word clears its warning; with the main checkout's entry first, its output is
   what `main`'s is, apart from the corrected sentence.
 
-## Stage 3 — live run and review   [current]
+## Stage 3 — live run and review   [done 2026-12-29]
 Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the project's rules.
 - [x] Live CLI run with `--plugin-dir`: `test-writer` writes a colocated test in a throwaway Go or
       Python project, and is still blocked from a production file, with the new message
 - [x] Mutants for each new behaviour, and `mutate.sh --added` on both scripts, listed under
       Deviations with a reason for each survivor
 - [x] `all-awks.sh`, both plugin validations and the strict site build, recorded with their commit
-- [ ] `/minnel:premerge` at thorough depth, since the branch changes a guard
+- [x] `/minnel:premerge` at thorough depth, since the branch changes a guard
 - [x] Delete both items from the backlog's 0.27.0 group, and the heading with them
 - Acceptance: every Definition of Done item holds, with no Critical finding outstanding.
 
@@ -169,6 +170,22 @@ Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the
   the `front` reset, `*.test.*s`, `*.spec.*s` and `*_test.py*`. `mutate.sh --added` on the doctor's
   2 new lines: both caught.
 - 2026-12-29, Stage 3 — checks on the fixes' tree: `all-awks.sh` passes, 789 cases under each of
+  awk, mawk and gawk; `claude plugin validate plugin` and `claude plugin validate .` pass;
+  `uv run zensical build --strict` finds no issues; the consistency hook is clean.
+- 2026-12-29 — review: thorough re-run, 08b0f96..9c666c8, 228 s, 102,161 tokens, about $0.88 on
+  Opus 5.6, 1 Warning, 2 Suggestions; `/code-review high` ran first, in the main conversation
+  - Warning · plugin/scripts/tests-dir-guard.sh · the reworded block message had no live run
+  - Suggestion · plugin/scripts/tests/guards.sh · eight loosened name patterns survive
+  - Suggestion · docs/backlog.md · the local-scope item leaves out the folder comparison
+- 2026-12-29, Stage 3 — all three are fixed. Live run of the new message, Claude Code 2.1.358, CLI,
+  `--plugin-dir`, headless: `minnel:test-writer`'s one `Write` of `helper.py` was refused, the agent
+  got the message whole, and the project was unchanged. The eight mutants have cases and are caught.
+  `mutate.sh --added` on the guard's changed line: it survives, since the suite's `check` drops
+  standard error; the live run reads it.
+- 2026-12-29, Stage 3 — `/minnel:accept` found that the Definition of Done asks for a subfolder case
+  and this guard had none. Five cases now cover a subfolder project, in the main checkout and in a
+  worktree. They leave out a test elsewhere in the repository, which the backlog item covers.
+- 2026-12-29, Stage 3 — checks on this commit's tree: `all-awks.sh` passes, 802 cases under each of
   awk, mawk and gawk; `claude plugin validate plugin` and `claude plugin validate .` pass;
   `uv run zensical build --strict` finds no issues; the consistency hook is clean.
 
