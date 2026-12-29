@@ -1,0 +1,118 @@
+# Plan: 0.27.0   (drafted 2026-12-29)
+
+**Status:** Stage 1 is next — `test-writer` can write tests kept beside their source, and the doctor
+names the update that works when a worktree's entry is in the way
+
+## Goal
+Ship the backlog's two 0.27.0 items. First, the `test-writer` guard accepts a test file by its name
+as well as by its folder, so the agent works in a Go, colocated TypeScript, Swift or flat Python
+project. Second, `docs/plugin.md` and `/minnel:doctor` say what a project-scope update moves on
+current Claude Code, and the doctor gives commands that clear its warning. A minor release: one
+`feat`, one `fix`.
+
+## Out of scope
+- A setting for test paths. Names cover the layouts seen so far; add one when a project needs it.
+- Rust's inline `#[cfg(test)]` modules: they sit in production files, which the agent must not edit.
+- Files written through `Bash`, which the guard has never covered.
+- The `commit-msg.sh` prompt and the stated-goal item. They stay in the backlog.
+- Cutting 0.27.0. The maintainer cuts releases.
+
+## Design
+
+### The guard
+The agent's file is allowed when it is inside the project, by the existing rules, and either:
+
+- a folder in its path is `test/`, `tests/`, `__tests__/`, `spec/` or `specs/`, as now, or has a
+  name ending in `Tests` (Swift's `Tests/`, Xcode's `AppTests/`, .NET's `App.Tests/`); or
+- its name is one a test runner collects by default: `*_test.go`; `test_*.py`, `*_test.py` or
+  `conftest.py`; `*.test.*` or `*.spec.*` ending in `js`, `jsx`, `ts`, `tsx`, `mjs`, `cjs`, `mts` or
+  `cts`.
+
+The name is taken from the path the guard has already checked, never from the raw input, so
+`/tmp/a_test.go` and `tests/../a_test.go` stay blocked.
+
+### The project-scope update
+Seen on Claude Code 2.1.358 (2026-12-29), with scratch plugins in a separate `CLAUDE_CONFIG_DIR`,
+in a repository with one worktree:
+
+| Case | What moved |
+|---|---|
+| `update --scope project`, main checkout's entry listed first | the main checkout's, from either |
+| `update --scope project`, worktree's entry listed first | the worktree's, from either |
+| the same, run again | nothing: "already at the latest version" |
+| the same, with no `--scope` | the worktree's |
+| the same, with the worktree's folder deleted | the main checkout's |
+| `install --scope project` in the main checkout | nothing: "already installed" |
+| `uninstall --scope project` | removes the entry of the folder it is run in |
+| `uninstall --keep-data` in the worktree, then `update` in the main one | the main checkout's |
+
+So an update moves the first entry listed for the repository whose folder exists.
+`claude plugin list --json` keeps that order, so the doctor can tell when a worktree's entry is in
+the way. `uninstall` also empties `enabledPlugins` in the worktree's `.claude/settings.json`.
+
+---
+
+## Stage 1 — the guard   [current]
+Suggested model: Opus 5.6 (a judgement: it widens what a guard allows). Sonnet 5.6 would do if the
+patterns above are taken as they stand.
+- [ ] Cases first, through `minnel:test-writer`: each name and folder pattern; near misses that stay
+      blocked (`contest.py`, `latest.ts`, `a_test.go.txt`, `src/contests/a.py`); each name outside
+      the project, behind `..`, in an unrelated repository and in a worktree. The `Tests/` case
+      changes from blocked to allowed — files: `plugin/scripts/tests/guards.sh`
+- [ ] The two rules, and a message that names them — files: `plugin/scripts/tests-dir-guard.sh`
+- [ ] The agent's constraint: "Only create or edit test files", with where they may be — files:
+      `plugin/agents/test-writer.md`, `docs/appendices/subagents.md`
+- [ ] The places `.claude/rules/guard-changes.md` lists for this guard, and the changelog — files:
+      `docs/methodology.md` (§4, §6), `docs/plugin.md`, `plugin/README.md`,
+      `plugin/hooks/hooks.json`, `CHANGELOG.md`
+- Acceptance: the four files probed on 2026-12-29 (`pkg/a_test.go`, `src/a.test.ts`,
+  `Tests/AppTests/a.swift`, `test_slug.py`) are allowed; every other existing case passes unedited;
+  each pattern has a mutant that fails a case.
+
+## Stage 2 — the project-scope update   [not started]
+Suggested model: Opus 5.6 (a judgement: shell path handling, and advice that edits a user's
+settings).
+- [ ] Two more probes in a separate `CLAUDE_CONFIG_DIR`: a project in a subfolder of its repository,
+      and a worktree whose `.claude/settings.json` is tracked, where `git restore` should bring the
+      file back without the entry returning. Record both here
+- [ ] When the main checkout's entry is behind and another entry of the repository is listed before
+      it, the doctor names that entry's folder and gives the commands in order: uninstall there with
+      `--keep-data`, restore its settings file, update in the main checkout. Otherwise its advice
+      stays as it is — files: `plugin/scripts/doctor.sh`
+- [ ] Correct "neither a project-scope nor a user-scope update moves it", in the script's comment,
+      its output and the doc, with the version and date tested — files: `plugin/scripts/doctor.sh`,
+      `docs/plugin.md`
+- [ ] Cases: worktree's entry first and last, run from each checkout; a first entry whose folder is
+      gone; a first entry from an unrelated repository; a subfolder project; a folder with a
+      space — files: `plugin/scripts/tests/guards.sh`
+- [ ] The changelog — files: `CHANGELOG.md`
+- Acceptance: in a scratch repository with the worktree's entry first, following the doctor's
+  commands word for word clears its warning; with the main checkout's entry first, its output is
+  what `main`'s is, apart from the corrected sentence.
+
+## Stage 3 — live run and review   [not started]
+Suggested model: Opus 5.6 for the live run (a judgement); the reviewer keeps the project's rules.
+- [ ] Live CLI run with `--plugin-dir`: `test-writer` writes a colocated test in a throwaway Go or
+      Python project, and is still blocked from a production file, with the new message
+- [ ] Mutants for each new behaviour, and `mutate.sh --added` on both scripts, listed under
+      Deviations with a reason for each survivor
+- [ ] `all-awks.sh`, both plugin validations and the strict site build, recorded with their commit
+- [ ] `/minnel:premerge` at thorough depth, since the branch changes a guard
+- [ ] Delete both items from the backlog's 0.27.0 group, and the heading with them
+- Acceptance: every Definition of Done item holds, with no Critical finding outstanding.
+
+---
+
+## Deviations
+- (none yet)
+
+## Decisions
+- 2026-12-29 — file names decide, not a setting — because a newcomer meets the block before they
+  would find a setting, and a runner's default names are already a convention.
+- 2026-12-29 — accept that a production file named like a test (`test_utils.py`) gets through —
+  because the guard catches slips, and the agent is still told not to change production code.
+- 2026-12-29 — the doctor advises `uninstall` over editing `installed_plugins.json` by hand —
+  because it is a supported command. Stage 2's settings probe can overturn this.
+
+## Corrections
+- (none yet)

@@ -9,7 +9,8 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- (none — no active plan)
+- 0.27.0: the `test-writer` guard and the project-scope update — plan:
+  docs/plans/release-0.27.0.md
 
 ## Next
 
@@ -18,13 +19,13 @@ ISO YYYY-MM-DD.
   *why now*: it blocks `a_test.go` and `a.test.ts` beside their source, Swift's `Tests/` and a
   root `test_slug.py` (each run through the guard, 2026-12-29), and Go keeps its tests beside the
   source. In a trial that day the main conversation wrote the tests that `test-writer` had
-  drafted. Settle first whether file names (`test_*.py`, `*_test.go`) or a setting decides.
+  drafted.
 - Recheck what a project-scope update moves, then correct `docs/plugin.md` and `doctor.sh` — fix ·
   value M · effort M — *why now*: both say it moves the main checkout's version from any checkout.
   On Claude Code 2.1.358 (2026-12-27), run in the main checkout, it moved a worktree's entry and
   left the main checkout's behind. A second run said it was already at the latest, so the doctor's
-  warning stayed until the worktree's entry was deleted by hand. Find the rule with scratch
-  plugins first.
+  warning stayed until the worktree's entry was deleted by hand. The plan
+  holds the rule.
 
 ### 0.28.0
 - `/minnel:triage` works from a stated goal — feat · value M · effort M — *why now*: triage orders
