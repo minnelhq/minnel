@@ -9,13 +9,8 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- Split `docs/plugin.md` into a page for using Minnel and one for packaging your own plugin — debt ·
-  value M · effort M — no plan yet — *why now*: the page has two audiences and doesn't say so. The
-  install, removal and layout sections are for people using Minnel, about 4,400 of its 6,200 words
-  (counted 2026-12-30), and the README sends newcomers there. They first read why packaging a setup
-  is worth it, and the install section mixes its commands with results of version tests. Keep the
-  old address and its section links working, since the README, the site and released versions of the
-  plugin's README use them.
+- Split the plugin doc into a guide for using Minnel and a page on rolling your own plugin — plan:
+  docs/plans/split-plugin-doc.md
 
 ## Next
 
