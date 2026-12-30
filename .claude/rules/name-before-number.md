@@ -22,3 +22,8 @@ was.
   dated amendment in its status line.
 - Headings, and a table that lists the sections, are exempt.
 - When a section is retitled, its name changes wherever it is cited, as its number would.
+- A range of letters or numbers takes in everything between its ends. Write "Appendices J to N, P
+  and R" when O and Q are something else, not "Appendices J to R".
+- The consistency hook's bare-number check flags a `§N` outside parentheses in the docs, the
+  changelog's Unreleased section, the backlog and a live plan. Write a quoted example as a code
+  span.

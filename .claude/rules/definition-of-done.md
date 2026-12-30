@@ -40,7 +40,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
 - [ ] **Descriptive claims are true** — CHANGELOG lines, README statements, doc-to-doc pointers,
       and prose file paths match the *current* contents they describe, not merely resolve as links.
       Open what a claim describes while writing the claim: review keeps catching claims written
-      from memory of a file.
+      from memory of a file. Take a number in a claim (a count of places, sentences or cases)
+      from a command's output, not from reading.
 - [ ] **CLAUDE.md stays lean** — if it was touched, it has not accreted rules that belong in
       `docs/` or `.claude/`.
 - [ ] **CHANGELOG.md `[Unreleased]` updated** if the change is user-facing. For a methodology

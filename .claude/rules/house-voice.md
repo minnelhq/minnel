@@ -57,6 +57,6 @@ appendix, consistency check or plan stage.
 
 Before committing prose, scan for: an em-dash a comma would replace, a "not X but Y", a default
 triad, an opening hedge, three same-length sentences in a row, and a spliced line far longer or
-shorter than its neighbours (reflow the paragraph). After inserting a sentence, read the one that
-follows it: if it opens with "It", "This" or "They", name the noun. Fix what you find. In the
-hard-wrapped files, the consistency hook's line-length check flags a line over 100 columns.
+shorter than its neighbours (reflow the paragraph). After inserting or rewording a sentence, read
+the one that follows it: if it opens with "It", "This" or "They", name the noun. Fix what you find.
+In the hard-wrapped files, the consistency hook's line-length check flags a line over 100 columns.
