@@ -22,11 +22,11 @@ appendix and its plugin file is a defect class like a dangling §N.
   prose for bare `/scaffold`, `/plan` etc. meant as the *plugin* skill.
 - **Drift-check blind spots.** Appendix H's example version headings and the prose around the
   Appendix D and G skeletons are not compared (hook header limitations), so check those by hand.
-  `disable-model-invocation: true` is compared within each J–N pair and by an every-skill check
-  (which skills it skips, and how to mutation-test it: [[feedback-plugin-review]]). Since
-  2026-12-30 the J to R pairs compare whole files: `drop_skill_keys` is gone, and each appendix
-  copy carries the plugin's `name` and `argument-hint`. A normaliser on those rows would let an
-  appendix copy lose a key again.
+  Since 2026-12-30 the seven ritual pairs (Appendices J to N, P and R) compare whole files,
+  frontmatter included: `drop_skill_keys` is gone, and a normaliser on those rows would let an
+  appendix copy lose a key again. An every-skill check also asks for
+  `disable-model-invocation: true` (which skills it skips, and how to mutation-test it:
+  [[feedback-plugin-review]]).
 - **Scripts with no appendix copy.** The drift check's PAIRS pairs only the three Appendix C
   scripts. `tests-dir-guard.sh`, `config-audit.sh`, `plan-recovery.sh` and `check-hook.sh` (0.14.0
   branch) have no embedded copy; Appendices B, L and C (C for both hooks) say how to wire them

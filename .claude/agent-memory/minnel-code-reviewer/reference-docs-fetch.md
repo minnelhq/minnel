@@ -7,7 +7,7 @@ metadata:
 
 Both doc sites return Markdown when the page path ends in `.md` (worked with plain `curl -sSL`, 2026-11-24):
 
-- Claude Code commands reference: `https://code.claude.com/docs/en/commands.md`. Built-in commands appear in its table without a "**[Skill]**" tag; bundled skills carry one. `/security-review` was untagged (built-in) on 2026-11-24.
+- Claude Code commands reference: `https://code.claude.com/docs/en/commands.md`. Built-in commands appear in its table without a "**[Skill]**" tag; bundled skills carry one. `/plan` and `/security-review` were untagged (built-in) on 2026-12-30, `/security-review` on 2026-11-24 too.
 - Models overview: `https://platform.claude.com/docs/en/about-claude/models/overview.md`. Its "Claude API ID" row holds the current IDs.
 - Claude Code's own CHANGELOG for version gates: `https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md`; find the `## 2.1.N` header above the entry. It outranks `--help` and the validator's hints.
 
@@ -45,8 +45,7 @@ Both doc sites return Markdown when the page path ends in `.md` (worked with pla
   On 2026-12-30 `skills.md` said: a project skill's `name` sets its command and the folder name
   invokes it too, so renaming a copy means changing both; `${CLAUDE_SKILL_DIR}` and
   `${CLAUDE_PROJECT_DIR}` are substituted in the body and in `allowed-tools` Bash rules; a
-  `.claude/commands/` file takes a skill's frontmatter except `name` and `paths`; `/plan` and
-  `/security-review` carry no Skill tag.
+  `.claude/commands/` file takes a skill's frontmatter except `name` and `paths`.
 
 Save fetched pages in the scratchpad and grep them there. Fetch model IDs each time: the
 example IDs in the docs go stale with each model release.

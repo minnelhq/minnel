@@ -7,7 +7,8 @@ metadata:
 
 Split from [[feedback-plugin-review]] on 2026-12-02. Prose carriers of each guard are listed in
 `.claude/rules/guard-changes.md`. When that rule gains a carrier, read the carrier against what
-the rule says it holds.
+the rule says it holds. Stance prose that a guard change leaves behind:
+[[feedback-guard-stance-defects]].
 
 - **`tests-dir-guard.sh` path escapes:** `..` mid-path, trailing `/..`, a path outside the project
   containing `tests/`, a sibling prefix (`/proj2/...` with project `/proj`). Pin them in
