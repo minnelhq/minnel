@@ -17,8 +17,9 @@ versions follow SemVer.
 ### Changed
 - `docs/plugin.md` is now two pages: `docs/plugin-guide.md`, for installing, configuring, updating
   and removing Minnel, and `docs/roll-your-own-plugin.md`, for packaging your own setup. The guide's
-  sections follow a user's tasks, starting with "Install". The site sends the old address to the
-  guide.
+  sections follow a user's tasks, starting with "Install", and a new "Settings" section
+  tabulates what a project can change. How its claims were tested, and the review trials'
+  figures, are in the field notes. The site sends the old address to the guide.
 - The quick start installs Minnel in one repository first, with `--scope local`, and says what a
   user-scope install reaches: every repository on the machine, guards included.
 

@@ -1,6 +1,6 @@
 # Plan: split the plugin doc   (approved 2026-12-30)
 
-**Status:** in progress — Stage 3 of 5
+**Status:** in progress — Stage 4 of 5
 
 ## Context
 
@@ -120,23 +120,23 @@ Suggested model: Opus 5.6. The design is settled, but a paragraph is easy to dro
     that holds what it promises.
   - Strict build and `--changed` are clean.
 
-## Stage 3 — settings table, field notes, trim   [current]
+## Stage 3 — settings table, field notes, trim   [done]
 
 Suggested model: Fable 5.2. It judges what a user needs against what is evidence.
 
-- [ ] Before editing, list each paragraph and bullet of the regrouped guide in the plan's
+- [x] Before editing, list each paragraph and bullet of the regrouped guide in the plan's
       Deviations with where it goes: kept, shortened, moved to the field notes, or cut with a
       reason. Stop for the maintainer if anything is cut
-- [ ] Settings table: `MINNEL_BASH_GUARD`, the three `MINNEL_GIT_GUARD_*`, `MINNEL_CHECK_COMMAND`,
+- [x] Settings table: `MINNEL_BASH_GUARD`, the three `MINNEL_GIT_GUARD_*`, `MINNEL_CHECK_COMMAND`,
       `MINNEL_PLAN_RECOVERY`, `MINNEL_PLAN_POINTER`, `MINNEL_UPDATE_CHECK` and
       `MINNEL_LATEST_VERSION`, each with its values, default and effect, and where to set it. Take
       values and defaults from `plugin/scripts/*.sh`, not from the old prose.
       `MINNEL_EDITED_FILE` is listed apart: the check hook sets it for the command
-- [ ] Move test methods and figures to `docs/field-notes.md`: which install entry sets the
+- [x] Move test methods and figures to `docs/field-notes.md`: which install entry sets the
       version, two copies with one name, a ritual named in a message, and the review-depth trials.
       Leave a "tested on" line and a link
-- [ ] Shorten what is left, the scaffold step first (about 250 words in one paragraph)
-- [ ] Changelog entry updated — files: `docs/plugin-guide.md`, `docs/field-notes.md`,
+- [x] Shorten what is left, the scaffold step first (about 250 words in one paragraph)
+- [x] Changelog entry updated — files: `docs/plugin-guide.md`, `docs/field-notes.md`,
       `CHANGELOG.md`
 - Acceptance:
   - Every backticked term, Claude Code version and date in the baseline's user sections is in the
@@ -146,7 +146,7 @@ Suggested model: Fable 5.2. It judges what a user needs against what is evidence
   - The built pages, seen in the browser pane at desktop width and 375 px: the settings and scope
     tables read without sideways scrolling at desktop width, and I report what 375 px shows.
 
-## Stage 4 — the roll-your-own page points to Anthropic's docs   [not started]
+## Stage 4 — the roll-your-own page points to Anthropic's docs   [current]
 
 Suggested model: Opus 5.6. Each general claim is checked against the current docs.
 
@@ -263,6 +263,61 @@ pages and the field notes in the browser pane, and run the Stage 3 script agains
     headings.
   - `.claude/hooks/docs-consistency.sh --changed origin/main`: 34 files read, no finding. No
     check covers `mkdocs.yml` or the hook itself.
+- 2026-12-30, Stage 3 — ran on Fable 5.2, as suggested.
+- 2026-12-30, Stage 3 — the inventory, written before any edit. Nothing is cut.
+  - Opening: kept. The versioning note's sentence on the one-step install moves beside the
+    install commands it is about, so the first command comes sooner.
+  - Install: every paragraph kept. The last one, seven sentences on unrelated points, becomes a
+    sentence on the guards, a short list and its "tested on" line.
+  - Set up a project: step 1, the scaffold, keeps every fact as a sentence and five labelled
+    items: what it writes, what it asks, the settings and git hook, the architecture document,
+    the working agreement. Steps 2 to 5 are kept.
+  - What runs once installed: the eight bullets become subsections, so each has a heading and
+    an address. The reviewer's two trial sentences move to the field notes. The guards' setting
+    names, values and defaults move to "Settings", with the three notes on how settings behave.
+    The check hook's bullet is split into short paragraphs, with its example as a code block.
+    The doctor's reports become a list. The test-directory guard, the memory sweep, the update
+    notice and the `jq` paragraph keep their words.
+  - Settings: new. The nine settings, taken from the scripts, an example, and the notes moved
+    from the guards.
+  - Update: the one paragraph of ten sentences becomes four short ones, every fact kept.
+  - When the wrong version loads: the rule, the doctor's command and the advice are kept. The
+    desktop app's worktree behaviour and the two-marketplaces case move to the field notes, with
+    how each was tested. Each "tested on" line stays, with a link.
+  - Let Claude start a ritual, A project with its own layout, Remove Minnel, How much use each
+    piece has had: kept as written. Two pointers to the settings link to the new section.
+- 2026-12-30, Stage 3 — the plan named a field note for a ritual named in a message. That
+  paragraph holds no method or figure beyond its "tested on" line, so it stays whole in the
+  guide and gets no note.
+- 2026-12-30, Stage 3 — the settings are two tables, not one. A four-column table of all nine
+  broke every setting's name mid-word at 1024, 1280 and 1440 px. The guards' table (setting,
+  default, what it covers) and the hooks' (setting, default, what it does) keep each name on one
+  line at 1280 px, with the values in the sentence above the first and the detail in a list
+  below the second.
+- 2026-12-30, Stage 3 — the guide is restructured, not shorter. Nothing could be cut without the
+  maintainer, so it went from 4,551 words to 4,753: "What runs once installed" fell from 1,507 to
+  1,392, "Settings" adds 308, and the scaffold step's one paragraph is a sentence and five
+  labelled items of about the same length. The field notes grew from 2,633 words to 3,108.
+- 2026-12-30, Stage 3 — acceptance, on this commit's tree, macOS, Claude Code 2.1.358:
+  - Terms: a script finds all 196 backticked terms, versions and dates of the baseline's user
+    sections in the guide or the field notes. A second pass listed the 38 baseline sentences no
+    longer word for word, and each one's facts were found by reading.
+  - Settings: the scripts name ten `MINNEL_` variables, the nine in the tables and
+    `MINNEL_EDITED_FILE`. Defaults read from `bash-guard.sh` (block), `git-guard.sh` (block,
+    allow, ask; any other value is block), `plan-recovery.sh` and `update-check.sh` (on, `off`),
+    `check-hook.sh` and `doctor.sh` (unset).
+  - "Install" is 364 words, and the first command comes 142 words into the page.
+  - Browser pane, the site served by `zensical serve`. At 1280 px no table on the guide or the
+    field notes scrolls sideways and no code in a table wraps. At 375 px the guide's tables fit
+    the width with every setting name and path broken across two lines; the field notes' trial
+    table, four columns, scrolls sideways, as its five-column neighbour does.
+  - `uv run zensical build --strict` finds no issues, and all 41 links with an anchor into the
+    guide, the field notes or the worked example land on an id in the built pages.
+    `.claude/hooks/docs-consistency.sh --changed origin/main` reads 35 files with no finding;
+    `mkdocs.yml` and the hook itself are covered by no check. Nothing under `plugin/` changed,
+    so `all-awks.sh` and the validations were not run again.
+- 2026-12-30, Stage 3 — `/minnel:accept` walked the Definition of Done: every item passes, with
+  the review pending until the branch is ready to merge.
 
 ## Decisions
 - 2026-12-30 — name each file for what it holds, `docs/plugin-guide.md` and

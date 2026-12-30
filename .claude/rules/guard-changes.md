@@ -15,17 +15,17 @@ For the bash and git guards, and `command-segments.awk`, which both read command
   compares the copy), and the Appendix Q paragraph on `--no-verify`
 - hooks (§6), sessions and git hygiene (§9) and the trust boundary (§11) in
   `docs/methodology.md`, and Appendix O's "Guards wired" item (`docs/appendices/skeletons.md`)
-- `docs/plugin-guide.md`'s guard items under "What runs once installed", `plugin/README.md` and
-  the README's guards entry
+- `docs/plugin-guide.md`'s "The guards" section and the guard table under its "Settings",
+  `plugin/README.md` and the README's guards entry
 - the scaffold's guard question (`plugin/skills/scaffold/SKILL.md`), and the descriptions in
   `plugin/hooks/hooks.json`, `plugin/.claude-plugin/plugin.json` and
   `.claude-plugin/marketplace.json`
 
 For the test-directory guard: Appendix B's `test-writer` definition
 (`docs/appendices/subagents.md`), the `test-writer` row in the subagent roster (§4), the
-subagent-hook paragraph in hooks (§6) and `docs/plugin-guide.md`'s test-directory guard item (both
-list the directories and the file names), `plugin/README.md`'s guards bullet and the description in
-`plugin/hooks/hooks.json`.
+subagent-hook paragraph in hooks (§6) and the test-directory guard paragraph under "The guards"
+in `docs/plugin-guide.md` (both list the directories and the file names), `plugin/README.md`'s
+guards bullet and the description in `plugin/hooks/hooks.json`.
 
 Then grep for the guard's stance as well as its name, since the prose often paraphrases it
 ("destructive commands", "blanket staging", "test directories").
