@@ -215,6 +215,30 @@ bare "A bare-number: a numbered item follows another item's wrapped line" docs/b
   '- first (open' '  and its second line' '2. second §1 bare'
 bare 'A bare-number: a blank line ends the list for a later number' docs/bn.md '' \
   '- An item.' '' 'Prose (open' '3. not an item §1)'
+bare "A bare-number: a bullet item's wrapped line starting with a year is not an item" \
+  docs/bn.md '' '- The retro (from' '  2026. See §2).'
+bare "A bare-number: a numbered item's wrapped line starting with a year is not an item" \
+  docs/bn.md '' '1. The retro (from' '   2026. See §2).'
+bare 'A bare-number: an unindented number after an item starts an item' docs/bn.md '2:§2' \
+  '- The retro (from' '2026. See §2).'
+bare "A bare-number: an indented '1.' starts a nested list" docs/bn.md '2:§1' \
+  '- outer (open' '  1. first §1 bare'
+bare 'A bare-number: a nested numbered item follows one at the same indent' docs/bn.md '3:§1' \
+  '- outer' '  1. first (open' '  2. second §1 bare'
+bare 'A bare-number: a numbered item follows a nested item indented deeper' docs/bn.md '3:§1' \
+  '- outer' '  - inner (open' '2. second §1 bare'
+bare 'A bare-number: a decimal at the start of a line is not a list item' docs/bn.md '' \
+  '- The gain (about' '2.5 times, see §1) holds.'
+bare 'A bare-number: emphasis at the start of a line is not a list item' docs/bn.md '' \
+  'The retro (see' '*the* notes, §1) runs.'
+bare 'A bare-number: a first-level heading is not checked' docs/bn.md '' '# What §1 says'
+bare 'A bare-number: a third-level heading is not checked' docs/bn.md '' '### What §1 says'
+bare "A bare-number: a line of only '#' ends an open parenthesis" docs/bn.md '3:§1' \
+  'Left (open' '#' 'As §1 says.'
+bare "A bare-number: a wrapped line starting '#136' is not a heading" docs/bn.md '' \
+  'The fix (in' '#136 and' 'described in §3) holds.'
+bare "A bare-number: a wrapped line starting '#136' is read" docs/bn.md '2:§3' \
+  'The fix in' '#136 says what §3 says.'
 bare 'A bare-number: an ADR is not checked' docs/design/0001-x.md '' 'As §1 says.'
 put "$n/docs/design/0001-x.md" 'As §1 says of the color.'
 hook "$n" "$n/docs/design/0001-x.md"
