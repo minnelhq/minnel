@@ -1,6 +1,6 @@
 # ADR 0001 — Split appendices into a grouped companion directory
 
-**Status:** accepted   **Date:** 2026-06-20
+**Status:** accepted   **Date:** 2026-06-20   **Amended:** 2026-12-30 (`skills-and-commands.md`, named below, is now `skills.md`)
 
 ## Context
 `docs/methodology.md` had grown to ~690 lines, of which ~63% (Appendices A–N) were drop-in

@@ -40,7 +40,7 @@ plugin's skills; these are the checked facts to hold them against.
     shell `claude plugin install --marketplace` 2.1.292.
   - Unverified gap: a *fresh* install clones `main` at HEAD, so it can get unreleased plugin
     commits under the old version label.
-- **Loosening user-only skills (plugin doc "Install this plugin").** Which skills are
+- **Loosening user-only skills (plugin guide, "Let Claude start a ritual").** Which skills are
   Claude-run: [[feedback-plugin-review]]. Facts to
   check any prose against (skills docs fetched 2026-11-25): `${CLAUDE_PLUGIN_ROOT}` is substituted
   *only in plugin skills*, so a project copy of `retro` (which runs

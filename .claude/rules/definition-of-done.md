@@ -40,7 +40,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
 - [ ] **Descriptive claims are true** — CHANGELOG lines, README statements, doc-to-doc pointers,
       and prose file paths match the *current* contents they describe, not merely resolve as links.
       Open what a claim describes while writing the claim: review keeps catching claims written
-      from memory of a file.
+      from memory of a file. Take a number in a claim (a count of places, sentences or cases)
+      from a command's output, not from reading.
 - [ ] **CLAUDE.md stays lean** — if it was touched, it has not accreted rules that belong in
       `docs/` or `.claude/`.
 - [ ] **CHANGELOG.md `[Unreleased]` updated** if the change is user-facing. For a methodology
@@ -61,8 +62,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       A new hook, guard or other plugin script gets a paragraph in its appendix saying how to
       copy and wire it without the plugin, unless it acts only on the plugin's own install or
       releases, as `doctor.sh` and `update-check.sh` do, or only on Claude Code's own folders
-      across projects, as `memory-folders.sh` does; `docs/plugin.md` then says it ships only
-      with the plugin.
+      across projects, as `memory-folders.sh` does; `docs/appendices/README.md` then says it
+      ships only with the plugin.
       Each behaviour a guard, hook or plugin script (not the tests) gains has a `guards.sh` or
       `commit-msg.sh` case that fails when the behaviour is removed. A behaviour is what a
       comment in the script, a doc or a commit message says it does, including a hook's matcher

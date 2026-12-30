@@ -7,7 +7,7 @@ argument-hint: "[light|standard|thorough] [range]"
 Start the pre-merge review of this branch: the `code-reviewer` subagent, checking the branch
 against the Definition of Done. It changes no file except the record of the run in the
 active plan, and never edits a PR. Fix what the review finds as a separate step. Claude
-Code's built-in `/code-review` is a separate tool, and a run of it is not this review.
+Code's bundled `/code-review` skill is a separate tool, and a run of it is not this review.
 
 1. **The range.** Find the main branch (`git symbolic-ref --short refs/remotes/origin/HEAD`,
    else `main`) and the merge base with `git merge-base`. A first review covers
@@ -34,7 +34,7 @@ Code's built-in `/code-review` is a separate tool, and a run of it is not this r
 5. **Tell the user** the depth and a rough time, taken from earlier runs recorded in the plan,
    the PR description or this session. Say when it is a guess.
 6. **The bug hunt, for a thorough review.** When the review is thorough, first run Claude
-   Code's built-in `/code-review high` on the step 1 range, as a revision range
+   Code's bundled skill `/code-review high` on the step 1 range, as a revision range
    (`/code-review high <base>..HEAD`), so it sees the local commits a PR target would miss.
    Never pass `--fix` or `--comment`. It hunts for bugs in the code, and the reviewer then
    judges its findings beside the Definition of Done. Wait for its findings before step 7:

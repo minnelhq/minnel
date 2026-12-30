@@ -1,7 +1,7 @@
 - [Repo shape and review focus](project-repo-shape.md) — what this repo is and the load-bearing invariants to check every review
 - [Changelog defects](feedback-changelog-defects.md) — over-claims, status lines, category
 - [Claim-consistency defects](feedback-claim-consistency-defects.md) — pointers, paths, counts, reconciliations, Claude Code claims, diagrams, DoD rule placement; why and how to apply
-- [Carrier-drift defects](feedback-carrier-drift-defects.md) — review-cadence, guard-stance and reviewer-model carriers drifting apart
+- [Carrier-drift defects](feedback-carrier-drift-defects.md) — review-cadence and reviewer-model carriers drifting apart
 - [Plan and ritual defects](feedback-plan-ritual-defects.md) — convention scope, plan groupings, acceptance greps, procedures as programs
 - [Backlog defects](feedback-backlog-defects.md) — items that plan against the repo's invariants, reorders and reflows, part-shipped items
 - [Reviewing the scaffold](feedback-scaffold-review.md) — optional-file matrix, symmetric instructions, a new drift pair's two lines, placeholders GitHub drops
@@ -9,7 +9,7 @@
 - [Repo-artefact defects](feedback-repo-artefact-defects.md) — ADRs, local-notes folder, retired copies, reviewer checks, scaffold templates (incl. retiring tailored copies)
 - [Reviewing the bash hooks](feedback-hook-script-review.md) — shebang and shell portability, BSD grep `\b`, testing grep, INT traps
 - [Hook gating and roots](feedback-hook-gating-review.md) — scope-gate order, fail-open cases, the worktree-session root, scope drift in describers
-- [Consistency-hook checks](feedback-consistency-hook-checks.md) — repo-link, date-format, last-updated, line-length and ignored-path check shapes, known gaps, check-count drift
+- [Consistency-hook checks](feedback-consistency-hook-checks.md) — repo-link, date-format, last-updated, line-length, ignored-path and bare-number check shapes, known gaps, check-count drift
 - [Plan archiving convention](project-plan-archiving.md) — completed plans move to docs/plans/archive/; where it's documented and why generic docs/plans/ refs stay correct
 - [Doc-site (Zensical)](project-doc-site.md) — shared quick start, uv build and lock, push-to-main deploy gating, fenced links unparsed, minnelhq/minnel move
 - [Doc-site rendering](project-doc-site-rendering.md) — vendored Mermaid and CDN fallback, chart direction, native redirects, external assets, checking a render offline
@@ -19,6 +19,7 @@
 - [Reviewing a release cut](project-release-cut-review.md) — release commit shape and shortened entries, bump choice, changelog coverage, tags and Release notes
 - [Review from git objects](feedback-review-from-archive.md) — shared checkout gets switched mid-review; use git archive, check merge-tree vs origin/main
 - [Reviewing the plugin and the drift check](feedback-plugin-review.md) — mutation-test the drift check, normalisers, skill lists, CI logs, packaging, validator warnings
+- [Guard stance prose](feedback-guard-stance-defects.md) — a guard changes but the prose stating its stance doesn't; carriers to grep
 - [Reviewing the guards](feedback-guard-review.md) — tests-dir path and symlink escapes, git-guard decisions, hook-skipping rule, segmenter
 - [Reviewing the plugin scripts](feedback-plugin-scripts-review.md) — plan-recovery, doctor, shells and echo, all-awks
 - [Reviewing the paths file](feedback-paths-file-review.md) — .claude/minnel.json: readers that disagree, pointer forms, unpinned keys

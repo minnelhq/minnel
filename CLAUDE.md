@@ -18,8 +18,9 @@ the Markdown; see `docs/design/0002-publish-as-doc-site.md` and ADR 0003.)
 ## Layout
 
 - `docs/methodology.md` — the main reference (narrative §1–§11).
-- `docs/appendices/` — the drop-in artefacts (Appendices A–R), grouped by type; `README.md` indexes them.
-- `docs/plugin.md` — the plugin companion: installing Minnel and packaging your own.
+- `docs/appendices/` — the drop-in artefacts (Appendices A–R), grouped by type; `README.md` indexes
+  them and maps each to what the plugin ships.
+- `docs/plugin.md` — the plugin guide: installing, configuring, updating and removing Minnel.
 - `templates/` — the starter templates: `CLAUDE.template.md` and `architecture.template.md`.
 - `plugin/` — the installable plugin, the appendix artefacts packaged; `.claude-plugin/marketplace.json`
   at the root lists it (ADR 0004).

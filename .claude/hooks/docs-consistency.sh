@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # docs-consistency.sh — PostToolUse hook (matcher: Edit|Write|MultiEdit).
 #
-# Catches, at edit time, eight defect classes the code-reviewer keeps finding by
+# Catches, at edit time, nine defect classes the code-reviewer keeps finding by
 # hand in the product docs, one named check each (released changelog entries call
-# them Checks A to H, in this order):
+# the first eight Checks A to H, in this order):
 #   cross-reference check: dangling cross-references — a §N or "Appendix X" that
 #      points at no real heading (sections validated against methodology.md,
 #      appendices against docs/appendices/*.md);
@@ -25,11 +25,15 @@
 #   line-length check: an over-long line in a hard-wrapped file — over 100 columns
 #      in CHANGELOG.md, CONTRIBUTING.md, README.md, plugin/README.md, docs/index.md,
 #      docs/worked-example.md, docs/backlog.md or a live plan (backtick-fenced code
-#      blocks and table rows skipped); and
+#      blocks and table rows skipped);
 #   ignored-path check: a tracked file naming a gitignored path — a docs/... path
 #      that git ignores, or that sits in a folder git ignores. Private notes stay
 #      unnamed in tracked files, and reading the ignore rules keeps this script from
-#      naming them too.
+#      naming them too; and
+#   bare-number check: a section number used as a noun — a §N outside parentheses,
+#      where .claude/rules/name-before-number.md asks for the section's name first
+#      and its number after it as a pointer (headings, table rows, code spans and
+#      backtick-fenced code blocks skipped).
 #
 # The edited file arrives as .tool_input.file_path in the JSON on stdin (the
 # field is identical for Edit, Write and MultiEdit). PostToolUse runs after the
@@ -54,9 +58,11 @@
 # the Markdown under .claude/ (rules, skills, agents and the reviewer's memory
 # notes, which the reviewer writes and which are committed): quoted config and
 # tool names there trip the spelling list. docs/plans/ gets the ignored-path check
-# on any plan and the line-length check on a live one, since plans and meta-docs
-# legitimately discuss references that don't resolve yet. Out: LICENSE/NOTICE
-# (intentionally American), non-Markdown outside plugin/.
+# on any plan and the line-length and bare-number checks on a live one, since plans
+# and meta-docs legitimately discuss references that don't resolve yet. The
+# bare-number check reads only the Unreleased section of CHANGELOG.md and skips
+# docs/design/: a released entry and an ADR's body stay as written. Out:
+# LICENSE/NOTICE (intentionally American), non-Markdown outside plugin/.
 #
 # Root: CLAUDE_PROJECT_DIR, unless the edited file sits in another worktree of the same
 # repository; then that worktree. A desktop-app worktree session, or one that entered a
@@ -81,6 +87,9 @@
 # absolute); a path that doesn't pass through docs/, such as a link written from inside
 # docs/ as local/notes.md, is not checked. In a clone without the ignored folder, its bare
 # name isn't flagged: a folder-only ignore rule matches a missing path only below it.
+# (8) The bare-number check counts parentheses and backticks through a paragraph or a list
+# item, so one left open hides a bare §N after it until the paragraph or item ends. It reads
+# a §N in quotation marks as bare: write a quoted example as a code span.
 #
 # POSIX sh only (no process substitution, no arrays), so a lost exec bit that
 # routes this through /bin/sh still parses and runs rather than failing closed.
@@ -221,14 +230,12 @@ fi
 # the first line containing the marker. Normalisers remove the intended differences:
 #   drop_hooks       B's frontmatter hooks: block (plugin agents ignore it)
 #   drop_plugin_settings  the guards' plugin settings blocks
-#   drop_skill_keys  the skill-only frontmatter keys (name, argument-hint); applied
-#                    to the plugin side only, so any other frontmatter field on either
-#                    side is still compared, disable-model-invocation included
 #   head_unreleased  Appendix H up to [Unreleased] (the template drops the examples)
-# Blank-line runs are squeezed on both sides. Every pair is compared on each
-# relevant edit, so a change to either side surfaces the drift. Each plugin skill
-# must also keep disable-model-invocation: true, which the docs promise, except the
-# ones Claude may run (accept per §10, doctor and premerge per docs/plugin.md), named in
+# The rituals (Appendices J to N, P and R) have none: each appendix copy is the plugin's
+# SKILL.md, frontmatter included. Blank-line runs are squeezed on both sides. Every pair is
+# compared on each relevant edit, so a change to either side surfaces the drift. Each plugin
+# skill must also keep disable-model-invocation: true, which the docs promise, except the ones
+# Claude may run (accept per §10, doctor and premerge per docs/plugin.md), named in
 # CLAUDE_RUN_SKILLS.
 CLAUDE_RUN_SKILLS=" accept doctor premerge "
 fence_part() { # file marker
@@ -241,10 +248,6 @@ normalise() { # mode, stdin
   case "$1" in
     drop_hooks)      awk '/^hooks:/ { d = 1; next } d && /^[^ ]/ { d = 0 } !d' ;;
     drop_plugin_settings) awk '/^# Plugin settings:/ { d = 1 } !d { print } d && /^# End of plugin settings\./ { d = 0 }' ;;
-    drop_skill_keys) awk 'NR == 1 && /^---$/ { fm = 1; print; next }
-                          fm && /^---$/ { fm = 0 }
-                          fm && /^(name|argument-hint):/ { next }
-                          { print }' ;;
     head_unreleased) awk '{ print } /^## \[Unreleased\]/ { exit }' ;;
     *)               cat ;;
   esac | awk 'NF || !b { print } { b = !NF }'
@@ -274,13 +277,13 @@ docs/appendices/skeletons.md|## Appendix E|-|plugin/skills/scaffold/templates/de
 docs/appendices/skeletons.md|## Appendix F|-|plugin/skills/scaffold/templates/backlog.md|whole|-|Appendix F
 docs/appendices/skeletons.md|## Appendix G|-|plugin/skills/scaffold/templates/design-README.md|Skeleton:|-|Appendix G
 docs/appendices/skeletons.md|## Appendix H|head_unreleased|plugin/skills/scaffold/templates/CHANGELOG.md|whole|-|Appendix H
-docs/appendices/skills-and-commands.md|`.claude/commands/plan.md`|-|plugin/skills/plan/SKILL.md|whole|drop_skill_keys|Appendix J
-docs/appendices/skills-and-commands.md|`.claude/commands/accept.md`|-|plugin/skills/accept/SKILL.md|whole|drop_skill_keys|Appendix K
-docs/appendices/skills-and-commands.md|`.claude/commands/retro.md`|-|plugin/skills/retro/SKILL.md|whole|drop_skill_keys|Appendix L
-docs/appendices/skills-and-commands.md|`.claude/commands/release.md`|-|plugin/skills/release/SKILL.md|whole|drop_skill_keys|Appendix M
-docs/appendices/skills-and-commands.md|`.claude/commands/wrap.md`|-|plugin/skills/wrap/SKILL.md|whole|drop_skill_keys|Appendix N
-docs/appendices/skills-and-commands.md|`.claude/commands/triage.md`|-|plugin/skills/triage/SKILL.md|whole|drop_skill_keys|Appendix P
-docs/appendices/skills-and-commands.md|`.claude/commands/premerge.md`|-|plugin/skills/premerge/SKILL.md|whole|drop_skill_keys|Appendix R
+docs/appendices/skills.md|`.claude/skills/plan/SKILL.md`|-|plugin/skills/plan/SKILL.md|whole|-|Appendix J
+docs/appendices/skills.md|`.claude/skills/accept/SKILL.md`|-|plugin/skills/accept/SKILL.md|whole|-|Appendix K
+docs/appendices/skills.md|`.claude/skills/retro/SKILL.md`|-|plugin/skills/retro/SKILL.md|whole|-|Appendix L
+docs/appendices/skills.md|`.claude/skills/release/SKILL.md`|-|plugin/skills/release/SKILL.md|whole|-|Appendix M
+docs/appendices/skills.md|`.claude/skills/wrap/SKILL.md`|-|plugin/skills/wrap/SKILL.md|whole|-|Appendix N
+docs/appendices/skills.md|`.claude/skills/triage/SKILL.md`|-|plugin/skills/triage/SKILL.md|whole|-|Appendix P
+docs/appendices/skills.md|`.claude/skills/premerge/SKILL.md`|-|plugin/skills/premerge/SKILL.md|whole|-|Appendix R
 templates/CLAUDE.template.md|whole|-|plugin/skills/scaffold/templates/CLAUDE.md|whole|-|CLAUDE template
 templates/architecture.template.md|whole|-|plugin/skills/scaffold/templates/architecture.md|whole|-|architecture template
 PAIRS
@@ -318,6 +321,36 @@ check_line_length() { # prints one finding per line
     f || /^[[:space:]]*\|/ { next }
     { s = $0; gsub(/[\200-\277]/, "", s)
       if (length(s) > max) printf "  %d-column line, over %d — reflow the paragraph (line %d)\n", length(s), max, NR }' "$FILE"
+}
+# --- Bare-number check: a section is named before its number ---
+# .claude/rules/name-before-number.md: "the retro (§8)", never "as §8 says". A §N counts as
+# a pointer when it sits inside parentheses, which may open on an earlier line of the same
+# paragraph or list item; so may a code span. A blank line, a line of only ">", a heading, a
+# table row or a fence ends the paragraph. "-", "*" or "+" starts a list item anywhere, and a number
+# with a full stop only at the start of a block or after another item, since a wrapped
+# sentence can begin "2026. See". Given 1, it reads only from "## [Unreleased]" to the next
+# "## [" heading. awk runs in the C locale, where § is the two bytes \302\247.
+check_bare_number() { # 1 for the changelog, else empty; prints one finding per line
+  LC_ALL=C awk -v unrel="$1" '
+    function ends() { depth = 0; code = 0; item = 0; blank = 1 }   # a block ends here
+    BEGIN { blank = 1 }
+    /^[[:space:]]*```/ { f = !f; ends(); next }
+    f { next }
+    /^[[:space:]>]*$/ { ends(); next }
+    unrel && /^## \[/ { on = ($0 ~ /^## \[Unreleased\]/) }
+    unrel && !on { next }
+    /^#/ || /^[[:space:]]*\|/ { ends(); next }
+    /^[[:space:]]*[-*+][[:space:]]/ || (/^[[:space:]]*[0-9]+\.[[:space:]]/ && (blank || item)) {
+      depth = 0; code = 0; item = 1 }
+    { blank = 0; hit = ""; n = length($0)
+      for (i = 1; i <= n; i++) { c = substr($0, i, 1)   # the whole line, so the counts stay right
+        if (c == "`") code = !code
+        else if (code) continue
+        else if (c == "(") depth++
+        else if (c == ")") { if (depth > 0) depth-- }
+        else if (c == "\302" && !depth && !hit && match(substr($0, i, 8), /^\302\247[0-9]+/))
+          hit = substr($0, i, RLENGTH) }
+      if (hit) printf "  %s used as a noun — name the section first, then its number in parentheses (line %d)\n", hit, NR }' "$FILE"
 }
 # --- Ignored-path check: no tracked file names a gitignored path ---
 # A path counts as ignored when git ignores it or any folder above it: git refuses to
@@ -381,7 +414,13 @@ fi
 case "$REL" in
   docs/plans/*)                  # plans/meta-docs legitimately discuss refs that don't resolve yet
     check_ignored                        # but name no ignored path, and live plans are hard-wrapped
-    finish "$length_findings$ignored_out" ;;
+    bare_findings=""
+    case "$REL" in
+      docs/plans/archive/*) ;;           # an archived plan stays as written
+      *) ran bare-number; bare_out=$(check_bare_number "")
+         [ -z "$bare_out" ] || bare_findings="${bare_out}\n" ;;
+    esac
+    finish "$length_findings$ignored_out$bare_findings" ;;
 esac
 case "$REL" in
   docs/*|README.md|CONTRIBUTING.md|CHANGELOG.md|templates/*) ;;
@@ -422,6 +461,13 @@ if [ -n "$valid_appendices" ]; then
     fi
   done
 fi
+
+case "$REL" in
+  docs/design/*) ;;              # an ADR's body stays as written
+  *) ran bare-number
+     case "$REL" in CHANGELOG.md) bare_out=$(check_bare_number 1) ;; *) bare_out=$(check_bare_number "") ;; esac
+     [ -z "$bare_out" ] || findings="${findings}${bare_out}\n" ;;
+esac
 
 # --- Spelling check: US spellings (curated, unambiguous; exact-word match) ---
 ran spelling
@@ -520,4 +566,4 @@ done <<EOF
 $updated_hits
 EOF
 
-finish "$findings" "Fix these, or proceed if a flag is a false positive. § refs must resolve to methodology.md sections, Appendix refs to docs/appendices/ headings, and [text](path) links to existing files; prose is British English; dates are ISO YYYY-MM-DD, and an edited doc's \"Last updated\" line is today's; appendix copies match the plugin files they ship as; hard-wrapped files stay within ${LINE_MAX} columns; no tracked file names a gitignored path."
+finish "$findings" "Fix these, or proceed if a flag is a false positive. § refs must resolve to methodology.md sections and sit in parentheses after the section's name, Appendix refs to docs/appendices/ headings, and [text](path) links to existing files; prose is British English; dates are ISO YYYY-MM-DD, and an edited doc's \"Last updated\" line is today's; appendix copies match the plugin files they ship as; hard-wrapped files stay within ${LINE_MAX} columns; no tracked file names a gitignored path."

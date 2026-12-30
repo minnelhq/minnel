@@ -1,8 +1,8 @@
 # Field notes
 
-*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-23.*
+*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-30.*
 
-The [methodology](methodology.md) states the practice. These notes hold the detail that changes with Claude Code's version, and the step-by-step procedures the methodology points to. Claude Code moves quickly, so check a note against your installed version (`claude --version`) and the [Claude Code docs](https://code.claude.com/docs/en/overview) before relying on it.
+The [methodology](methodology.md) states the practice. These notes hold the detail that changes with Claude Code's version, and the step-by-step procedures the methodology points to. The Plugins section, and the review-trial note under Models, do the same for the [plugin guide](plugin.md). Claude Code moves quickly, so check a note against your installed version (`claude --version`) and the [Claude Code docs](https://code.claude.com/docs/en/overview) before relying on it.
 
 ## Context and memory
 
@@ -99,6 +99,18 @@ Observed 2026-12-11 and 2026-12-12 on Claude Code 2.1.334, with the reviewer on 
 
 Before the reviewer had depths, its runs here took 50 to 355 s and 46k to 79k tokens. In the desktop app the main session gets a subagent's duration and token count when it finishes, but no cost; a `-p` run with `--output-format json` reports the cost as `total_cost_usd`.
 
+### `/code-review` before the reviewer
+
+Observed 2026-12-15 on Claude Code 2.1.346 and 2.1.347, and 2026-12-22 on 2.1.354. Each trial replayed merged branches twice: with `minnel:code-reviewer` alone, and with Claude Code's `/code-review` run first and its findings given to the reviewer.
+
+| Review | Run first | What the pair did | Cost against the reviewer alone |
+|---|---|---|---|
+| Thorough, two merged branches (2.1.346) | `/code-review high` | Found script bugs the reviewer alone missed | 1.5 to 1.8 times |
+| Standard, two other merged branches, on Sonnet 5.5 (2.1.347) | `/code-review medium` | Found a defect the reviewer alone missed in one of four runs | About twice |
+| The same two, on Sonnet 5.6 (2.1.354) | `/code-review medium` | Took eight of twelve chances at a later-fixed defect, where the reviewer alone took nine | About twice |
+
+So `/minnel:premerge` runs `/code-review high` before a thorough review and nothing before a standard one ([plugin guide](plugin.md#the-reviewer-and-test-writer)).
+
 ### Aliases and IDs
 
 Recorded 2026-06-19, updated 2026-12-21. The model aliases are `opus`, `sonnet`, `haiku` and `fable`. You can also pass a full ID such as `claude-opus-5-6` or `claude-sonnet-5-6`; both need Claude Code 2.1.354 or later. Effort runs `low → medium → high → xhigh → max`. Opus 5.6 and Sonnet 5.6 start at `medium`, and a level you saved for the 5.5 models doesn't carry over. Each model has its own scale, so the same level can mean a different amount of thinking after an upgrade. The permission modes are `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions` and `plan`.
@@ -141,3 +153,38 @@ Each step needs approval, as the trust boundary (§11) describes.
 ### Session recap
 
 Recorded 2026-06-19. The native session recap (`/recap`) is rollout-flagged, depends on the provider, and is skipped in non-interactive modes, which is why `/wrap` (Appendix N) doesn't rely on it. Session naming and resumption (`claude --continue`, `--resume`, `/resume`, `/branch`) are native features you can rely on.
+
+## Plugins
+
+These support the [plugin guide](plugin.md).
+
+### Which install entry sets the version
+
+Observed on v2.1.358 (2026-12-30), in the CLI on macOS, with a scratch plugin and its own `CLAUDE_CONFIG_DIR`. The plugin guide states the rule ([When the wrong version loads](plugin.md#when-the-wrong-version-loads)): of the install entries that apply to a repository, the first one listed sets the version. The cases behind it:
+
+- An old project-scope entry listed first beat a current local-scope one, and the reverse.
+- A user-scope entry listed first beat an older project-scope one.
+- An update at the deciding entry's scope moved it. A reinstalled entry went to the end of the list, so an older one ahead of it still decided.
+- `claude plugin list --json` says `enabled: false` in a folder that doesn't load the plugin.
+
+In the desktop app, a worktree session loaded the user-scope version when there was one and the main checkout's project-scope version otherwise (Claude Code 2.1.332, 2026-12-02; not tested since).
+
+### Two copies of a plugin with one name
+
+Observed on v2.1.334 in the CLI and desktop app 18.19841.1 (2026-12-02). The CLI cases used scratch plugins.
+
+- In the CLI, of two installs from different marketplaces enabled in the same settings file, the one listed first in its `enabledPlugins` loads, though `claude plugin list` shows both as enabled. Swapping the two keys swapped which one ran.
+- In the CLI, a copy passed with `--plugin-dir` ran in place of the installed one.
+- In the desktop app, with Minnel also synced to the account from claude.ai, the app's log read `exists in both remote and local. Using remote.` and the session ran the synced copy.
+
+The plugin guide says what to do about each ([When the wrong version loads](plugin.md#when-the-wrong-version-loads)), and the [worked example](worked-example.md) traces how the doctor came to report the copy that runs.
+
+### A plugin cannot ship rules
+
+Tested on v2.1.181 (2026-06-19), and read against Anthropic's plugin docs on 2026-12-30. `.claude/rules/` is not a plugin component directory: rules load from the project, not from a plugin. With a test plugin enabled, its bundled `rules/` (and `.claude/rules/`) never fired while its commands did. The docs don't say so outright: their [standard layout](https://code.claude.com/docs/en/plugins/manifest-reference#standard-layout) lists no rules folder, and they do say a `CLAUDE.md` at the plugin root isn't loaded. On v2.1.358 (2026-12-30), `claude plugin details` listed skills, agents, hooks and MCP and LSP servers for a plugin that held both folders, and nothing for either.
+
+So a plugin ships project conventions (the Definition of Done especially) as a skill that writes them into the project, as `/minnel:scaffold` does, or as instructions in the agents that need them.
+
+### Plugin agents ignore frontmatter hooks
+
+Read in Anthropic's plugin docs on 2026-12-30. An agent that loads from a plugin ignores `hooks`, `mcpServers`, `permissionMode` and `initialPrompt` in its frontmatter ([Frontmatter fields in plugin agents](https://code.claude.com/docs/en/plugins/components#frontmatter-fields-in-plugin-agents)). So the `test-writer` agent's frontmatter `PreToolUse` guard (Appendix B) doesn't travel inside the plugin, and the plugin moves that guard to `hooks/hooks.json`. A `PreToolUse` hook receives `agent_type` when a subagent makes the call ([common input fields](https://code.claude.com/docs/en/hooks#common-input-fields)), here the plugin's own `minnel:test-writer`, so `tests-dir-guard.sh` acts on that agent's edits and lets every other edit through.

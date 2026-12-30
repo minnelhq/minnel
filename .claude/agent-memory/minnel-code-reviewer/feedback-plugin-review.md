@@ -18,6 +18,11 @@ scripts. Probes for the guards are in [[feedback-guard-review]], for the other p
   `CLAUDE_PROJECT_DIR` set to the copy; expect exit 2. Cases: an extra frontmatter key on the plugin
   side, a body line on either side, a key added after B's `hooks:` block, a blank line inside that
   block (must stay 0), a skill outside `CLAUDE_RUN_SKILLS` losing `disable-model-invocation: true`.
+  To run the hook's own suite on a mutant, use `git clone --no-hardlinks` into the scratchpad and
+  `MINNEL_HOOK=<mutant>`: the suite copies the paired files with `git ls-files`, so an archive
+  extract has none. On 2026-12-30 its drift cases pinned only the Appendix J row: a normaliser
+  put back on the K to R rows, or a deleted R row, passed all 96 cases. The fix for that
+  finding gave each ritual's row a case (108 in all), and both mutants now fail.
 - **Normalisers should be one-sided and deny-list shaped.** One that keeps only allow-listed
   fields, or runs on both sides, hides drift. Ask which side a new one runs on and what it would
   hide. The plugin-side settings normaliser is marker-bounded: code between the markers is
@@ -27,7 +32,7 @@ scripts. Probes for the guards are in [[feedback-guard-review]], for the other p
   every-skill check skips the skills named in `CLAUDE_RUN_SKILLS` (`accept`, `doctor` and
   `premerge` as of 2026-12-22, which Claude may run; doctor isn't in §10, so prose saying "the ones
   §10 lets Claude run" or "except `/accept`" under-counts): check that list against skills and
-  commands (§10), `docs/plugin.md`, the changelog line and the skills' frontmatter, and that a skill
+  rituals (§10), `docs/plugin.md`, the changelog line and the skills' frontmatter, and that a skill
   left off it still fails when it loses the key.
 - **Guards CI (`.github/workflows/guards.yml`).** Read the job logs (`gh run view --job <id> --log`),
   not the tick: the awk check step should print `mawk …` / `GNU Awk …` and the tests 0 `FAIL`.

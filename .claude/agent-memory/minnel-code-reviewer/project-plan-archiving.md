@@ -10,7 +10,7 @@ Completed plans move from `docs/plans/` to `docs/plans/archive/`, staying versio
 Where it is described (keep these consistent on any future edit):
 - plans (§3) in `docs/methodology.md`, its closing paragraph — "when a plan is done, move it to `docs/plans/archive/` and clear the active-plan pointer".
 - Appendix D in `docs/appendices/skeletons.md`, the skeleton's completion note — set `**Status:** done (YYYY-MM-DD)`, clear the pointer, move to archive.
-- Appendix N (`docs/appendices/skills-and-commands.md`) and its plugin copy `plugin/skills/wrap/SKILL.md` — step 2, plan close-out. Also pointed at from plans (§3), "Session close-out" in sessions and git hygiene (§9), the ritual table in skills and commands (§10), Appendix D and the scaffold's `plans-README.md`.
+- Appendix N (`docs/appendices/skills.md`) and its plugin copy `plugin/skills/wrap/SKILL.md` — step 2, plan close-out. Also pointed at from plans (§3), "Session close-out" in sessions and git hygiene (§9), the ritual table in skills and rituals (§10), Appendix D and the scaffold's `plans-README.md`.
 
 **Why:** keeps the active plan set scannable for a cold-start session.
 

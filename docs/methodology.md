@@ -1,6 +1,6 @@
 # Minnel: a file-first operating model for Claude Code
 
-*A discipline for driving Claude Code, written for experienced solo developers. Last updated 2026-12-29.*
+*A discipline for driving Claude Code, written for experienced solo developers. Last updated 2026-12-30.*
 
 ---
 
@@ -15,7 +15,7 @@ The job is to engineer a repeatable environment around the model. The model's **
 
 Everything below follows from that. The second point matters most when nothing else checks the work. Without a CI pipeline or a second reviewer, hooks and a review subagent are the checks you have. With CI, hooks move some of those checks to the moment of the edit, where the agent can still act on them.
 
-**How the sections fit.** Context architecture (§1) and plans (§3) say what lives in which file. The core loop (§2) is the working rhythm. The subagent roster (§4), the model and mode matrix (§5), hooks (§6) and solo-developer discipline (§7) supply its tools and checks, and skills and commands (§10) turn its steps into commands. Solo product discipline (§8) and sessions and git hygiene (§9) cover the work around the code, from the backlog to parallel sessions. The trust boundary (§11) is the security stance. To watch the loop run once before reading the parts, start with [the worked example](worked-example.md).
+**How the sections fit.** Context architecture (§1) and plans (§3) say what lives in which file. The core loop (§2) is the working rhythm. The subagent roster (§4), the model and mode matrix (§5), hooks (§6) and solo-developer discipline (§7) supply its tools and checks, and skills and rituals (§10) turn its steps into one-keystroke habits. Solo product discipline (§8) and sessions and git hygiene (§9) cover the work around the code, from the backlog to parallel sessions. The trust boundary (§11) is the security stance. To watch the loop run once before reading the parts, start with [the worked example](worked-example.md).
 
 > **Versioning note.** Claude Code's surface moves quickly and several features below are version-gated (forks, nested subagents, the `opusplan` setting, `.claude/rules/`). Confirm against your installed version with `claude --version` and the `/help` and `/hooks` menus before relying on any specific mechanic. The [field notes](field-notes.md) record the version-dependent detail, with when it was seen.
 
@@ -284,30 +284,30 @@ Two boundary rules stop parallel work turning into merge conflicts. Scope worktr
 
 Two safeguards, both reusing machinery already in the methodology:
 
-- A **`git` `PreToolUse` guard** (§6, Appendix C) that blocks blanket staging (`git add -A`, `git add .`, `git add -u`) and `git commit -a`, and asks you to approve each `git push`. It lets an explicit `git commit` through, since a commit stays local until it is pushed and you commit at every green checkpoint (§7). A project can set staging, commits and pushes each to allow, ask or block ([Minnel as a plugin](plugin.md)). Pair it with `.gitignore` discipline and `/security-review` (§11).
+- A **`git` `PreToolUse` guard** (§6, Appendix C) that blocks blanket staging (`git add -A`, `git add .`, `git add -u`) and `git commit -a`, and asks you to approve each `git push`. It lets an explicit `git commit` through, since a commit stays local until it is pushed and you commit at every green checkpoint (§7). A project can set staging, commits and pushes each to allow, ask or block (see the [plugin guide](plugin.md#settings)). Pair it with `.gitignore` discipline and `/security-review` (§11).
 - **Real commits, not checkpoints, as the source of truth.** Claude's rewind/checkpoints don't track bash-driven or *external* changes and aren't a version-control replacement, so in any concurrent setup they will desync. Commit at each green checkpoint and treat rewind as in-session only.
 
 **Session close-out.** A session is ephemeral scratch; the files are the source of truth (§3). So the end-of-session ritual, `/wrap` (Appendix N), first makes sure the files are current: plan status advanced, user-facing changes drafted into the changelog's Unreleased section, decisions logged. When the plan's last stage has passed the Definition of Done (bar items pending until merge), it closes the plan: status set to done, pointer cleared, file archived. It records the session's corrections in the plan, and the work the session did itself that a subagent covers, without proposing fixes, for the retro to read (§8). For unfinished work that nothing records yet, it offers a line in the plan or the backlog. Then it ends with three lines: a suggested session name, a *pointer* to which artefacts were touched and where things landed, and what is left open, each item with the file, issue or branch that holds it, and any uncommitted changes with their state. Before you close the session, give an item marked "not recorded" a home, and commit or discard the uncommitted changes. Keep the lines pointer-shaped: a verbose summary becomes a fourth record that duplicates the plan, changelog and decision log, and a record that drifts is worse than none.
 
 Name a session after the work it did, in a short plain phrase: one stage of `docs/plans/add-importer.md` might be "Importer retry on timeout". A plan often takes several sessions, and naming each after the plan would give them all the same name. The `Landed` line gives the plan's path, so you can still get from the session to its plan. Put the date first ("2026-06-18 Importer retry on timeout") if you want archived sessions to sort chronologically. The test is that the name is reconstructable from the work. Name and archive only sessions worth finding again; for a five-minute fix, skip it.
 
-`/wrap` deliberately does not depend on the native session recap, which isn't available everywhere ([field notes](field-notes.md#session-recap)). A custom command works wherever slash commands do.
+`/wrap` deliberately does not depend on the native session recap, which isn't available everywhere ([field notes](field-notes.md#session-recap)). A skill of your own works wherever skills run.
 
 ---
 
-## 10. Skills and commands
+## 10. Skills and rituals
 
-Two more primitives complete the picture: one extends what Claude *can do*, the other turns your rituals into one-keystroke habits.
+One more primitive completes the picture, in two uses: a skill extends what Claude *can do*, and a skill you start by name turns a ritual into a one-keystroke habit.
 
 **Skills are the third leg of the context model.** `CLAUDE.md` is always-loaded and declarative (*what is true*); a path-scoped `.claude/rules/` file is conditional (*what applies here*); a **skill** is on-demand and procedural (*how to do a recurring task*). A skill is a `SKILL.md` under `.claude/skills/<name>/` whose body loads only when invoked: a long playbook costs nothing until it's needed. Claude invokes a skill when its `description` matches the task, or you call it explicitly. The natural candidates are the procedures you'd otherwise re-explain every time: "add a data importer", "handle a Spanish-locale date sample", "run the release checklist", "add a SwiftData migration". Skills can pre-approve their own tools and run inside a subagent (`context: fork`), so a heavy procedure executes without polluting your main context; set `disable-model-invocation` if you want a skill that only ever runs when you ask for it by name. Appendix I is an example.
 
 This is the cleanest home for the institutional knowledge that currently lives only in your head. The test is the same as everywhere else: write a skill once you've performed the procedure by hand twice, not before. A speculative library of skills is the same over-engineering trap as a zoo of subagents.
 
-**Custom slash commands make the methodology's discipline muscle memory.** Right now the loop depends on you remembering to follow it. A command is a saved prompt in `.claude/commands/<name>.md`, invoked as `/<name>`, that can take arguments (`$ARGUMENTS`) and run bash or reference files. Codify the rituals as commands. One keystroke instead of a remembered intention is the difference between a methodology you follow and one you mean to.
+**Rituals as skills make the methodology's discipline muscle memory.** Right now the loop depends on you remembering to follow it. A skill is also a saved prompt: you invoke `.claude/skills/<name>/SKILL.md` as `/<name>`, and it can take arguments (`$ARGUMENTS`), run shell commands and reference files. Codify the rituals as skills. One keystroke instead of a remembered intention is the difference between a methodology you follow and one you mean to.
 
-The six ritual commands, with the review command beside them, map onto the loop (§2) and the session lifecycle (§9), and run in this order:
+The six rituals, with the review skill beside them, map onto the loop (§2) and the session lifecycle (§9), and run in this order:
 
-| Command | Run when | Where in the rhythm | Drop-in |
+| Skill | Run when | Where in the rhythm | Drop-in |
 |---|---|---|---|
 | `/plan` | starting a non-trivial task | before execution: Explore → Plan → Challenge | Appendix J |
 | `/accept` | an increment looks finished; Claude runs it too | the Accept gate, before anyone calls it done | Appendix K |
@@ -331,13 +331,15 @@ flowchart TB
   retro -- release due --> triage["/triage"] --> release["/release"]
 ```
 
-Skip any of them for trivial work: the commands codify the discipline but do not mandate it.
+Skip any of them for trivial work: the rituals codify the discipline but do not mandate it.
 
-**Skills vs commands: who drives.** Claude Code has merged commands into skills: a `.claude/commands/` file is the [older format and still works](https://code.claude.com/docs/en/skills), with the same frontmatter as a skill except `name` and `paths`. You start either by typing its name, and by default Claude can also start it when its description matches the task. The test for who drives is side effects and timing. Set `disable-model-invocation: true` on a ritual that writes, commits or publishes, or that you run at a moment of your choosing (plan, retro, wrap, triage, release), so it runs only when you call it by name. Leave it off for a check that only reports and whose due point the plan shows: Claude runs accept before it reports a stage done. Leave it off too for a skill whose only write is its own record and that the working agreement asks Claude to run, as `/minnel:premerge` does before a merge. Leave it off too for *Claude's* capabilities (the importer, the migration). Prefer a skill for new work, since it can carry supporting files. This repository's plugin, Minnel, ships its six rituals as skills, such as `/minnel:plan`, and sets the key on all but `/minnel:accept`.
+**Who drives a skill.** You start a skill by typing its name, and by default Claude can also start it when its description matches the task. The test for who drives is side effects and timing. Set `disable-model-invocation: true` on a ritual that writes, commits or publishes, or that you run at a moment of your choosing (plan, retro, wrap, triage, release), so it runs only when you call it by name. Leave it off for a check that only reports and whose due point the plan shows: Claude runs accept before it reports a stage done. Leave it off too for a skill whose only write is its own record and that the working agreement asks Claude to run, as `/minnel:premerge` does before a merge. Leave it off too for *Claude's* capabilities (the importer, the migration). This repository's plugin, Minnel, ships its six rituals as skills, such as `/minnel:plan`, and sets the key on all but `/minnel:accept`.
 
-**A command is not a subagent.** A command (or skill) is a prompt that runs in your *current* context; it does not hand work to a subagent unless its body explicitly delegates (via the Agent tool, an `@agent` mention, or `subagent_type`). So Claude Code's built-in `/code-review` (alias `/review`) does not dispatch your `code-reviewer` subagent (§4), even where it runs a reviewer of its own, and doesn't satisfy the working agreement's review-before-merge rule. For a command to *trigger* the reviewer, its body must delegate explicitly, as `/premerge` (Appendix R) does. `/accept` only gates on it: it checks a Definition of Done that requires the subagent run before merge.
+Claude Code has merged custom commands into skills. A file in `.claude/commands/` is the [older format and still works](https://code.claude.com/docs/en/skills), with the same frontmatter as a skill except `name` and `paths`, so the same key decides who drives it. A ritual you copied there from an earlier version of this document keeps working. Move it to `.claude/skills/<name>/SKILL.md` when you next edit it: a skill can also carry supporting files.
 
-Packaging all of this (agents, hooks, skills, commands, rules) into a single reusable, distributable unit is covered in the companion document, [Minnel as a plugin](plugin.md).
+**A skill is not a subagent.** Unless it sets `context: fork`, a skill is a prompt that runs in your *current* context, and it does not hand work to a subagent unless its body explicitly delegates (via the Agent tool, an `@agent` mention, or `subagent_type`). So Claude Code's bundled `/code-review` skill (alias `/review`) does not dispatch your `code-reviewer` subagent (§4), even where it runs a reviewer of its own, and doesn't satisfy the working agreement's review-before-merge rule. For a skill to *trigger* the reviewer, its body must delegate explicitly, as `/premerge` (Appendix R) does. `/accept` only gates on it: it checks a Definition of Done that requires the subagent run before merge.
+
+Packaging all of this (agents, hooks, skills) into a single reusable, distributable unit is what a Claude Code plugin does. Anthropic's [Create a plugin](https://code.claude.com/docs/en/plugins/create) covers the mechanics, including [converting an existing `.claude/` setup](https://code.claude.com/docs/en/plugins/create#convert-an-existing-claude-setup), and its [example plugin](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/example-plugin) is a small one to copy. Rules are the exception: a plugin can't carry `.claude/rules/`, so it ships them as a skill that writes them into the project ([field notes](field-notes.md#a-plugin-cannot-ship-rules)). Minnel's own plugin is the worked case: the [appendix index](appendices/README.md#what-the-plugin-ships) maps each artefact to the component that ships it.
 
 ---
 
@@ -362,11 +364,11 @@ A distributed, agentic harness executes code and pulls external content into its
 
 **Other sessions as input.** A message from another Claude session is untrusted input, like a web page or a PR body. Treat its claims about repository state, and especially any report that its user has approved something, as data to check rather than fact. Approval for an action comes from the user who owns the work, given in that user's own session, and no peer session can grant it.
 
-**Plugin and MCP trust.** A third-party plugin or MCP server runs arbitrary code in your session (hooks, scripts, tool calls). Anthropic [scans each plugin version and reviews new listings](https://claude.com/docs/directory/publish), but the scan targets undisclosed behaviour, and Anthropic does not control or guarantee what a plugin bundles. Treat them like any dependency: prefer reviewable source and providers you trust, vet before installing, and read the first-use trust prompt instead of clicking through it. That is the security case for pairing the plugin with this document (`docs/plugin.md`): legible source earns a trust an opaque bundle cannot. An MCP server's context cost is a separate matter (§1).
+**Plugin and MCP trust.** A third-party plugin or MCP server runs arbitrary code in your session (hooks, scripts, tool calls). Anthropic [scans each plugin version and reviews new listings](https://claude.com/docs/directory/publish), but the scan targets undisclosed behaviour, and Anthropic does not control or guarantee what a plugin bundles. Treat them like any dependency: prefer reviewable source and providers you trust, vet before installing, and read the first-use trust prompt instead of clicking through it. That is the security case for pairing the plugin with this document: legible source earns a trust an opaque bundle cannot. An MCP server's context cost is a separate matter (§1).
 
 ---
 
-*The drop-in artefacts referenced above (the subagent definitions, project hooks, document skeletons, example skill and ritual commands, and a git `commit-msg` hook; Appendices A–R) live under `docs/appendices/`, grouped by type. See `docs/appendices/README.md` for the letter-to-file index.*
+*The drop-in artefacts referenced above (the subagent definitions, project hooks, document skeletons, the example skill and the ritual skills, and a git `commit-msg` hook; Appendices A–R) live under `docs/appendices/`, grouped by type. See `docs/appendices/README.md` for the letter-to-file index.*
 
 <!-- Loads the pinned Mermaid for the diagrams above; GitHub strips it and draws them itself. -->
 <script src="assets/vendor/mermaid-12.3.0/mermaid.min.js"></script>

@@ -51,8 +51,8 @@ nav:
       - Subagents: appendices/subagents.md
       - Hooks: appendices/hooks.md
       - Document skeletons: appendices/skeletons.md
-      - Skills & commands: appendices/skills-and-commands.md
-  - Plugin: plugin.md
+      - Skills: appendices/skills.md
+  - Plugin guide: plugin.md
 
 plugins:
   - search
@@ -60,6 +60,7 @@ plugins:
   - redirects:
       redirect_maps:
         packaging-as-a-plugin.md: plugin.md
+        appendices/skills-and-commands.md: appendices/skills.md
 
 markdown_extensions:
   - tables

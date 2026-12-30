@@ -1,6 +1,9 @@
 # Plan: 0.28.0, a newcomer's first run   (approved 2026-12-30)
 
-**Status:** in progress — Stage 4 of 5
+**Status:** done (2026-12-30) — a first try of Minnel installs in one repository, has documented
+ways out and an issue form to report back on, and the doctor names the install entry that sets the
+version. Stage 5, the shorter scaffold, was cut and is back in the backlog. Merged in #135, not
+released yet.
 
 ## Context
 
@@ -35,7 +38,7 @@ cut 0.28.0, Stage 5 goes back to the backlog and the plan closes without it.
 
 ---
 
-## Stage 1 — `docs-consistency.sh --changed <base>`   [done 2026-12-30]
+## Stage 1 — `docs-consistency.sh --changed <base>`   [done]
 
 Suggested model: Sonnet 5.6. The behaviour is settled below and easy to check. Move up to Opus 5.6
 if the hook's existing output changes and the cause isn't plain.
@@ -74,7 +77,7 @@ Steps:
     2026-12-23 but last committed 2026-12-29.
   - A branch of 20 files takes under 10 s. One file takes about 0.2 s now.
 
-## Stage 2 — the first try is easy to limit and undo   [done 2026-12-30]
+## Stage 2 — the first try is easy to limit and undo   [done]
 
 Suggested model: Opus 5.6. It turns on probes and a choice of scope.
 
@@ -107,7 +110,7 @@ Suggested model: Opus 5.6. It turns on probes and a choice of scope.
   - The three quick starts give the same commands.
   - Met, but for the scaffold's own run, which Stage 4 has (see Deviations).
 
-## Stage 3 — a feedback route   [done 2026-12-30]
+## Stage 3 — a feedback route   [done]
 
 Suggested model: Sonnet 5.6. Small and easy to check.
 
@@ -122,7 +125,7 @@ Suggested model: Sonnet 5.6. Small and easy to check.
 - Acceptance: the YAML parses, and every key is one GitHub's issue-form docs list. After the
   merge, the form opens from the README's link in a signed-in browser. No test issue is submitted.
 
-## Stage 4 — live run, review, merge   [current]
+## Stage 4 — live run, review, merge   [done]
 
 Suggested model: Opus 5.6 for the live run. The reviewer follows the project's rules.
 
@@ -140,7 +143,7 @@ Suggested model: Opus 5.6 for the live run. The reviewer follows the project's r
 - Acceptance: every Definition of Done item holds, with no Critical finding outstanding. Pushing
   and merging wait for the maintainer.
 
-## Stage 5 — a shorter scaffold   [not started]
+## Stage 5 — a shorter scaffold   [cut]
 
 On a second branch, after watching a newcomer's setup.
 
@@ -311,6 +314,13 @@ Stage by stage as above. End to end, before the merge: in a scratch repository w
   - Suggestion · docs/plugin.md · removing `commit-msg` missed two of its folders
 - 2026-12-30, Stage 4 — the first suggestion is stated as a limit in the hook's header, not fixed:
   it needs a file untracked and ignored in one branch, and git no longer lists it.
+- 2026-12-30, Stage 4 — after the merge, GitHub's API says blank issues are still on, so no
+  `config.yml` is needed, and GitHub's preview of the form on `main` shows all five questions, the
+  first two required. That step stays unticked: the form's own page needs a sign-in, and no
+  check of it was recorded when the plan closed.
+- 2026-12-30, Stage 5 — cut, with none of its steps done. No newcomer's setup had been watched,
+  and the maintainer chose to release 0.28.0 without it. The backlog item points here for the
+  starting question list and the acceptance criteria.
 
 ## Decisions
 - 2026-12-30, Stage 2 — recommend local scope — because it loads in worktrees and subfolders and

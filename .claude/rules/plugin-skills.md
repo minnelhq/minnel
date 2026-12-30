@@ -1,7 +1,7 @@
 ---
 paths:
   - "plugin/skills/*/SKILL.md"
-  - "docs/appendices/skills-and-commands.md"
+  - "docs/appendices/skills.md"
 ---
 
 # A skill step that branches says what happens in each case

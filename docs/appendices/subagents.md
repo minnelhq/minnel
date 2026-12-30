@@ -11,7 +11,7 @@ The plugin ships this as `plugin/agents/code-reviewer.md`.
 ```markdown
 ---
 name: code-reviewer
-description: Minnel's pre-merge review, which checks a branch against the project's Definition of Done and working agreement; for a bug hunt alone, use Claude Code's built-in `/code-review`, which is not this review. Start it with the `premerge` skill (`/minnel:premerge`), which works out the range and depth and says when to re-run it. Reports findings and leaves the fixes to the caller. Runs a light review at low effort unless started at `medium` or `high`.
+description: Minnel's pre-merge review, which checks a branch against the project's Definition of Done and working agreement; for a bug hunt alone, use Claude Code's bundled `/code-review` skill, which is not this review. Start it with the `premerge` skill (`/minnel:premerge`), which works out the range and depth and says when to re-run it. Reports findings and leaves the fixes to the caller. Runs a light review at low effort unless started at `medium` or `high`.
 tools: Read, Grep, Glob, Bash
 model: inherit
 effort: low
@@ -58,7 +58,7 @@ Write only your memory notes and whatever output the checks you run produce:
 the caller makes each fix. Put scratch copies in a fresh temporary folder and
 remove it when you are done.
 
-When the caller passes findings from Claude Code's built-in `/code-review`, don't
+When the caller passes findings from Claude Code's bundled `/code-review` skill, don't
 repeat its bug hunt: skip the generic code checks below (naming, duplication,
 error handling, input validation). Say which of its findings you confirm,
 reject or re-rate, with the reason, and add only what they miss.

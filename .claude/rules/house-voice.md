@@ -13,7 +13,7 @@ and `index.md`, `methodology.md`, `field-notes.md`, `worked-example.md` and `plu
 `docs/`. It also covers `CHANGELOG.md` entries and plan and backlog notes. Apply it as you write,
 not in a later pass.
 Reference artefacts under `docs/appendices/` are exempt where their structure or punctuation is
-deliberate (skeletons, tables, command definitions).
+deliberate (skeletons, tables, skill definitions).
 
 British English and the §N/appendix consistency rule already bind (see `CLAUDE.md` and the
 Definition of Done). This guide covers voice, not those.
@@ -57,6 +57,6 @@ appendix, consistency check or plan stage.
 
 Before committing prose, scan for: an em-dash a comma would replace, a "not X but Y", a default
 triad, an opening hedge, three same-length sentences in a row, and a spliced line far longer or
-shorter than its neighbours (reflow the paragraph). After inserting a sentence, read the one that
-follows it: if it opens with "It", "This" or "They", name the noun. Fix what you find. In the
-hard-wrapped files, the consistency hook's line-length check flags a line over 100 columns.
+shorter than its neighbours (reflow the paragraph). After inserting or rewording a sentence, read
+the one that follows it: if it opens with "It", "This" or "They", name the noun. Fix what you find.
+In the hard-wrapped files, the consistency hook's line-length check flags a line over 100 columns.
