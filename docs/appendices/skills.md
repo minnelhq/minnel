@@ -31,15 +31,17 @@ Out of scope: changing the importer interface itself — raise that as a separat
 decision (ADR).
 ```
 
-## Appendix J — `/plan` command
+## Appendix J — `/plan` skill
 
-The plugin ships this as the `plan` skill, `plugin/skills/plan/SKILL.md`.
+The plugin ships the same file as `/minnel:plan` (`plugin/skills/plan/SKILL.md`). Claude Code has a built-in `/plan` of its own, and in a terminal session a project skill named `plan` replaces it ([skills docs](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). To keep both, give the folder and the `name` line another name.
 
-`.claude/commands/plan.md`
+`.claude/skills/plan/SKILL.md`
 
 ```markdown
 ---
+name: plan
 description: Enter plan mode with the house rules — explore read-only, challenge the approach, then present a plan for approval.
+argument-hint: "<task>"
 disable-model-invocation: true
 ---
 
@@ -63,14 +65,15 @@ Work read-only until I approve a plan. Do not edit files.
    and update the active-plan pointer to name it.
 ```
 
-## Appendix K — `/accept` command
+## Appendix K — `/accept` skill
 
-The plugin ships this as the `accept` skill, `plugin/skills/accept/SKILL.md`.
+The plugin ships the same file as `/minnel:accept` (`plugin/skills/accept/SKILL.md`).
 
-`.claude/commands/accept.md`
+`.claude/skills/accept/SKILL.md`
 
 ```markdown
 ---
+name: accept
 description: Check the current diff against the Definition of Done and the active plan stage's acceptance criteria. Run it before reporting a plan stage or a non-trivial change done.
 ---
 
@@ -91,10 +94,11 @@ every item is verified. This check only reports: fix what it finds as a separate
    line still needs drafting into CHANGELOG Unreleased (Appendix H).
 ```
 
-## Appendix L — `/retro` command
+## Appendix L — `/retro` skill
 
-The plugin ships this as the `retro` skill, `plugin/skills/retro/SKILL.md`. Its pruning step runs
-the plugin's `scripts/config-audit.sh`, which lists each configuration and memory file's line count,
+The plugin ships the same file as `/minnel:retro` (`plugin/skills/retro/SKILL.md`). Its pruning
+step runs the plugin's `scripts/config-audit.sh`, which lists each configuration and memory file's
+line count,
 each memory note over 5 KB and every path they name that no longer exists. It writes nothing and
 runs only when the retro asks, so it costs no context in other sessions. Given the folder of Claude
 Code's auto memory ([field notes](../field-notes.md#where-auto-memory-lives)), which the retro
@@ -104,8 +108,8 @@ of it passes the 200 lines or 25,000 characters that load at session start. The 
 the counting rules in the
 [field notes](../field-notes.md#auto-memorys-limit-and-claude-codes-own-checks), which also say
 where it can still differ. Without the plugin, copy `plugin/scripts/config-audit.sh` from this
-repository to `.claude/scripts/config-audit.sh`, keep it executable, and replace
-`${CLAUDE_PLUGIN_ROOT}` with `${CLAUDE_PROJECT_DIR}/.claude` in both places below. Claude Code's
+repository into the skill's folder, `.claude/skills/retro/`, keep it executable, and replace
+`${CLAUDE_PLUGIN_ROOT}/scripts/` with `${CLAUDE_SKILL_DIR}/` in both places below. Claude Code's
 `/doctor prompt-audit` (v2.1.283 or later) audits `CLAUDE.md`, rules, skills, commands and
 subagents without the retro, and from v2.1.354 the saved memories that read as instructions. The
 retro's sweep adds agent memory, the rest of auto memory, entries that repeat one another and what
@@ -116,10 +120,11 @@ to Claude, so the retro can't call it. The
 seeded project. The retro also reads the review findings that `/premerge` (Appendix R) records in
 the plan, one line each under a run's `review:` line.
 
-`.claude/commands/retro.md`
+`.claude/skills/retro/SKILL.md`
 
 ```markdown
 ---
+name: retro
 description: Run a methodology retro — surface recurring friction, propose config changes and prunings.
 allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/scripts/config-audit.sh *)
 disable-model-invocation: true
@@ -208,15 +213,17 @@ from this session's corrections and the `retro:` line, do not apply them; I will
 first.
 ```
 
-## Appendix M — `/release` command
+## Appendix M — `/release` skill
 
-The plugin ships this as the `release` skill, `plugin/skills/release/SKILL.md`.
+The plugin ships the same file as `/minnel:release` (`plugin/skills/release/SKILL.md`).
 
-`.claude/commands/release.md`
+`.claude/skills/release/SKILL.md`
 
 ```markdown
 ---
+name: release
 description: Draft unreleased changelog entries from the completed plan and commits; once a release is merged, tag and publish it.
+argument-hint: "[version]"
 disable-model-invocation: true
 ---
 
@@ -289,14 +296,15 @@ Pushing the tag and publishing the release change shared state, so run both only
 my go-ahead.
 ```
 
-## Appendix N — `/wrap` command
+## Appendix N — `/wrap` skill
 
-The plugin ships this as the `wrap` skill, `plugin/skills/wrap/SKILL.md`.
+The plugin ships the same file as `/minnel:wrap` (`plugin/skills/wrap/SKILL.md`).
 
-`.claude/commands/wrap.md`
+`.claude/skills/wrap/SKILL.md`
 
 ```markdown
 ---
+name: wrap
 description: Close out the session — confirm durable records are current, close a finished plan, then name it and say what landed and what is left open.
 disable-model-invocation: true
 ---
@@ -370,14 +378,15 @@ Produce all of the above yourself from the session and git history. Do not rely 
 native /recap — it may be unavailable in this environment.
 ```
 
-## Appendix P — `/triage` command
+## Appendix P — `/triage` skill
 
-The plugin ships this as the `triage` skill, `plugin/skills/triage/SKILL.md`.
+The plugin ships the same file as `/minnel:triage` (`plugin/skills/triage/SKILL.md`).
 
-`.claude/commands/triage.md`
+`.claude/skills/triage/SKILL.md`
 
 ```markdown
 ---
+name: triage
 description: Triage the backlog — check each item still applies, reorder Next, group it by release and show the roadmap.
 disable-model-invocation: true
 ---
@@ -421,15 +430,17 @@ approve.
    roadmap. I choose what to apply.
 ```
 
-## Appendix R — `/premerge` command
+## Appendix R — `/premerge` skill
 
-The plugin ships this as the `premerge` skill, `plugin/skills/premerge/SKILL.md`. It starts the Appendix A reviewer, so the re-run rules live here rather than in the agent's description. Claude may run it unasked: it changes no file except the record of the run in the active plan, and the working agreement asks for the review before every merge. That record is a dated `review:` line with one line under it for each finding, which the retro (Appendix L) reads. With no plan the lines go in the PR description, which the retro does not read. The name keeps clear of `/review`, which Claude Code uses as an alias of its built-in `/code-review`. The skill version takes an optional depth and range (`/minnel:premerge thorough`), which the plugin declares with `argument-hint`.
+The plugin ships the same file as `/minnel:premerge` (`plugin/skills/premerge/SKILL.md`). It starts the Appendix A reviewer, so the re-run rules live here rather than in the agent's description. Claude may run it unasked: it changes no file except the record of the run in the active plan, and the working agreement asks for the review before every merge. That record is a dated `review:` line with one line under it for each finding, which the retro (Appendix L) reads. With no plan the lines go in the PR description, which the retro does not read. The name keeps clear of `/review`, which Claude Code uses as an alias of its built-in `/code-review`. It takes an optional depth and range (`/premerge thorough`), which its `argument-hint` declares.
 
-`.claude/commands/premerge.md`
+`.claude/skills/premerge/SKILL.md`
 
 ```markdown
 ---
+name: premerge
 description: Start Minnel's pre-merge review of the branch. Works out the range, proposes a depth, passes the recorded check results to the code-reviewer subagent, and reports its findings with duration and tokens. Run it before merging a branch, and to re-run the review after fixes.
+argument-hint: "[light|standard|thorough] [range]"
 ---
 
 Start the pre-merge review of this branch: the `code-reviewer` subagent, checking the branch

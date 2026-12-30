@@ -1,6 +1,6 @@
 # Plan: rituals are skills, not commands   (approved 2026-12-30)
 
-**Status:** in progress — Stage 2 of 4
+**Status:** in progress — Stage 3 of 4
 
 ## Context
 
@@ -105,27 +105,27 @@ Suggested model: Sonnet 5.6. Mechanical, and a grep checks it.
   - `uv run zensical build --strict` is clean; the site has `appendices/skills/` and a redirect
     at `appendices/skills-and-commands/`.
 
-## Stage 2 — drop-ins and the hook   [current]
+## Stage 2 — drop-ins and the hook   [done]
 
 Suggested model: Opus 5.6. The design is settled, with seven copies and a hook to get exactly
 right.
 
-- [ ] Probe, in a scratch project on the installed Claude Code: a project skill whose
+- [x] Probe, in a scratch project on the installed Claude Code: a project skill whose
       `allowed-tools` and body name a script through `${CLAUDE_SKILL_DIR}` runs it under
       `claude -p`, and the same skill without the `allowed-tools` line is refused (the control).
       Record the version and both results in Deviations
-- [ ] Appendices J to R in `docs/appendices/skills.md`: heading "Appendix J — `/plan` skill" and
+- [x] Appendices J to R in `docs/appendices/skills.md`: heading "Appendix J — `/plan` skill" and
       so on; the path line becomes `.claude/skills/<name>/SKILL.md`; each block becomes the
       plugin's file; the line above says the plugin ships the same file as `/minnel:<name>`.
       Read each appendix's prose for wording that assumes a command file
-- [ ] Appendix L's copy instruction and Appendix J's sentence on the built-in `/plan`, as in
+- [x] Appendix L's copy instruction and Appendix J's sentence on the built-in `/plan`, as in
       Design
-- [ ] `.claude/hooks/docs-consistency.sh`: the seven rows take the new marker and `-` for the
+- [x] `.claude/hooks/docs-consistency.sh`: the seven rows take the new marker and `-` for the
       right normaliser; delete `drop_skill_keys` and its comment
-- [ ] Hand to `minnel:test-writer`: one case in `.claude/hooks/tests/docs-consistency.sh` where
+- [x] Hand to `minnel:test-writer`: one case in `.claude/hooks/tests/docs-consistency.sh` where
       an appendix copy lacking a frontmatter key the plugin's file has is a finding
-- [ ] ADR 0004: dated amendment (the appendices no longer show command files)
-- [ ] Changelog entry extended, the hook's change included
+- [x] ADR 0004: dated amendment (the appendices no longer show command files)
+- [x] Changelog entry extended, the hook's change included
 - Acceptance:
   - For each of the seven, the fenced block equals `plugin/skills/<name>/SKILL.md`: the hook's
     drift check passes with no normaliser on those rows.
@@ -135,7 +135,7 @@ right.
     scaffold copy, the retro's audit list in both places, and history.
   - The hook's tests pass; strict build and `--changed` are clean.
 
-## Stage 3 — wording   [not started]
+## Stage 3 — wording   [current]
 
 Suggested model: Fable 5.2. It rewrites published guidance and two prompts without changing what
 they ask.
@@ -225,6 +225,34 @@ the seven appendix blocks against its plugin file.
   `.claude/hooks/docs-consistency.sh --changed origin/main` reads 37 files with no finding, and
   the hook itself and `mkdocs.yml` are covered by no check. Nothing under `plugin/` changed.
   The Definition of Done walk passes, review pending.
+- 2026-12-30, Stage 2 — ran on Fable 5.2, the session's model, not the suggested Opus 5.6.
+- 2026-12-30, Stage 2 — the probe, on Claude Code 2.1.358, macOS: a scratch project with two
+  project skills, each with a script in its own folder and a body that runs it as
+  `${CLAUDE_SKILL_DIR}/hello.sh one`. Each ran under `claude -p` on Haiku, with project settings
+  only and no one to answer a permission prompt. The skill whose `allowed-tools` is
+  `Bash(${CLAUDE_SKILL_DIR}/hello.sh *)` ran the script and returned its output. The control,
+  the same skill without that line, was refused, and the refused call named the script by its
+  full path in the skill's folder. So Claude Code substitutes the variable in the body and in
+  `allowed-tools`, as its skills docs say.
+- 2026-12-30, Stage 2 — the hook's new cases, written by `minnel:test-writer`: four, two for
+  each key the old rule ignored (`name`, `argument-hint`). Mutant: a copy of the hook with
+  `drop_skill_keys` restored on both sides of the seven rows. It passes the 92 earlier cases and
+  fails exactly the four new ones. The real hook passes all 96.
+- 2026-12-30, Stage 2 — `/minnel:accept` found Appendix J's new sentence telling a reader to
+  rename the folder to keep the built-in `/plan`. In a project skill the `name` line sets the
+  command, so the sentence now names both. Corrected before the commit.
+- 2026-12-30, Stage 2 — one acceptance criterion is met only in part. `git grep
+  '\.claude/commands/'` also finds the rituals paragraph of §10, which defines a command file
+  and which Stage 3 rewrites; the criterion should have named it. Its other hits are the ones
+  listed, plus ADR 0004 and a reviewer's note on this repository's own dropped copies.
+- 2026-12-30, Stage 2 — also changed: Appendix R's intro no longer speaks of "the skill
+  version", and a reviewer's note that named `drop_skill_keys` says the rule is gone.
+- 2026-12-30, Stage 2 — checks on this commit's tree, macOS:
+  `.claude/hooks/tests/docs-consistency.sh` passes 96 cases; each of the seven appendix blocks
+  equals its `plugin/skills/<name>/SKILL.md` by `diff`; `uv run zensical build --strict` finds
+  no issues; `.claude/hooks/docs-consistency.sh --changed origin/main` reads 38 files with no
+  finding, and the hook, its tests and `mkdocs.yml` are covered by no check. Nothing under
+  `plugin/` changed since the branch's base. The Definition of Done walk passes, review pending.
 
 ## Decisions
 - 2026-12-30 — §10 is titled "Skills and rituals" and the appendix file is

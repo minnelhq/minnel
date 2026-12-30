@@ -221,11 +221,9 @@ fi
 # the first line containing the marker. Normalisers remove the intended differences:
 #   drop_hooks       B's frontmatter hooks: block (plugin agents ignore it)
 #   drop_plugin_settings  the guards' plugin settings blocks
-#   drop_skill_keys  the skill-only frontmatter keys (name, argument-hint); applied
-#                    to the plugin side only, so any other frontmatter field on either
-#                    side is still compared, disable-model-invocation included
 #   head_unreleased  Appendix H up to [Unreleased] (the template drops the examples)
-# Blank-line runs are squeezed on both sides. Every pair is compared on each
+# The skills of Appendices J to R have none: each appendix copy is the plugin's SKILL.md,
+# frontmatter included. Blank-line runs are squeezed on both sides. Every pair is compared on each
 # relevant edit, so a change to either side surfaces the drift. Each plugin skill
 # must also keep disable-model-invocation: true, which the docs promise, except the
 # ones Claude may run (accept per §10, doctor and premerge per docs/plugin.md), named in
@@ -241,10 +239,6 @@ normalise() { # mode, stdin
   case "$1" in
     drop_hooks)      awk '/^hooks:/ { d = 1; next } d && /^[^ ]/ { d = 0 } !d' ;;
     drop_plugin_settings) awk '/^# Plugin settings:/ { d = 1 } !d { print } d && /^# End of plugin settings\./ { d = 0 }' ;;
-    drop_skill_keys) awk 'NR == 1 && /^---$/ { fm = 1; print; next }
-                          fm && /^---$/ { fm = 0 }
-                          fm && /^(name|argument-hint):/ { next }
-                          { print }' ;;
     head_unreleased) awk '{ print } /^## \[Unreleased\]/ { exit }' ;;
     *)               cat ;;
   esac | awk 'NF || !b { print } { b = !NF }'
@@ -274,13 +268,13 @@ docs/appendices/skeletons.md|## Appendix E|-|plugin/skills/scaffold/templates/de
 docs/appendices/skeletons.md|## Appendix F|-|plugin/skills/scaffold/templates/backlog.md|whole|-|Appendix F
 docs/appendices/skeletons.md|## Appendix G|-|plugin/skills/scaffold/templates/design-README.md|Skeleton:|-|Appendix G
 docs/appendices/skeletons.md|## Appendix H|head_unreleased|plugin/skills/scaffold/templates/CHANGELOG.md|whole|-|Appendix H
-docs/appendices/skills.md|`.claude/commands/plan.md`|-|plugin/skills/plan/SKILL.md|whole|drop_skill_keys|Appendix J
-docs/appendices/skills.md|`.claude/commands/accept.md`|-|plugin/skills/accept/SKILL.md|whole|drop_skill_keys|Appendix K
-docs/appendices/skills.md|`.claude/commands/retro.md`|-|plugin/skills/retro/SKILL.md|whole|drop_skill_keys|Appendix L
-docs/appendices/skills.md|`.claude/commands/release.md`|-|plugin/skills/release/SKILL.md|whole|drop_skill_keys|Appendix M
-docs/appendices/skills.md|`.claude/commands/wrap.md`|-|plugin/skills/wrap/SKILL.md|whole|drop_skill_keys|Appendix N
-docs/appendices/skills.md|`.claude/commands/triage.md`|-|plugin/skills/triage/SKILL.md|whole|drop_skill_keys|Appendix P
-docs/appendices/skills.md|`.claude/commands/premerge.md`|-|plugin/skills/premerge/SKILL.md|whole|drop_skill_keys|Appendix R
+docs/appendices/skills.md|`.claude/skills/plan/SKILL.md`|-|plugin/skills/plan/SKILL.md|whole|-|Appendix J
+docs/appendices/skills.md|`.claude/skills/accept/SKILL.md`|-|plugin/skills/accept/SKILL.md|whole|-|Appendix K
+docs/appendices/skills.md|`.claude/skills/retro/SKILL.md`|-|plugin/skills/retro/SKILL.md|whole|-|Appendix L
+docs/appendices/skills.md|`.claude/skills/release/SKILL.md`|-|plugin/skills/release/SKILL.md|whole|-|Appendix M
+docs/appendices/skills.md|`.claude/skills/wrap/SKILL.md`|-|plugin/skills/wrap/SKILL.md|whole|-|Appendix N
+docs/appendices/skills.md|`.claude/skills/triage/SKILL.md`|-|plugin/skills/triage/SKILL.md|whole|-|Appendix P
+docs/appendices/skills.md|`.claude/skills/premerge/SKILL.md`|-|plugin/skills/premerge/SKILL.md|whole|-|Appendix R
 templates/CLAUDE.template.md|whole|-|plugin/skills/scaffold/templates/CLAUDE.md|whole|-|CLAUDE template
 templates/architecture.template.md|whole|-|plugin/skills/scaffold/templates/architecture.md|whole|-|architecture template
 PAIRS

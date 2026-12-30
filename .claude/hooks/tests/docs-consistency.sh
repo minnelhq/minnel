@@ -108,6 +108,16 @@ d=$tmp/drift; new_repo "$d"
 (cd "$SRC" && git ls-files -z plugin templates docs | tar -cf - --null -T -) | tar -xf - || exit 1
 commit start; git checkout -q -b topic
 hook "$d" "$d/plugin/skills/plan/SKILL.md"; silent 'A drift: the copied pairs match'
+# The appendix copy lacks a frontmatter key the plugin's file has; each key on its own.
+for line in 'name: plan' 'argument-hint: "<task>"'; do
+  key=${line%%:*}
+  grep -vxF -- "$line" "$d/docs/appendices/skills.md" > "$tmp/skills.md" &&
+    mv "$tmp/skills.md" "$d/docs/appendices/skills.md" || exit 1
+  hook "$d" "$d/docs/appendices/skills.md"
+  is "A drift: an appendix copy without $key: is a finding" 2
+  has "A drift: the missing $key: finding names the pair" "$ERR" 'drift: Appendix J'
+  git -C "$d" checkout -q -- docs/appendices/skills.md || exit 1
+done
 echo 'An extra line.' >> "$d/plugin/skills/plan/SKILL.md"
 hook "$d" "$d/plugin/skills/plan/SKILL.md"
 is 'A drift: a changed plugin copy is a finding' 2

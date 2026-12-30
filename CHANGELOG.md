@@ -26,6 +26,13 @@ versions follow SemVer.
 - The methodology's §10 is now titled "Skills and rituals", and the appendix file that holds the
   example skill and the rituals (Appendices I to N, P and R) is `docs/appendices/skills.md`. The
   site redirects the file's old address.
+- Appendices J to N, P and R show each ritual as `.claude/skills/<name>/SKILL.md`, the file the
+  plugin ships, where they showed a `.claude/commands/` file. Claude Code has merged custom
+  commands into skills, and a command file copied from an earlier version keeps working.
+  Appendix L's retro keeps `config-audit.sh` in the skill's own folder, and Appendix J says
+  what a project skill named `plan` does to Claude Code's built-in `/plan`.
+- This repository's consistency hook compares each of those appendix copies with the plugin's
+  whole `SKILL.md`. It no longer ignores the `name` and `argument-hint` keys.
 
 ### Fixed
 - `/minnel:doctor` checks the install entry that sets the version for the repository: the first one
