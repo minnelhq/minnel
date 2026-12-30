@@ -729,7 +729,7 @@ grep -qF 'config-audit.sh --start "${CLAUDE_PROJECT_DIR}"`' ../skills/retro/SKIL
 fi
 
 if want doctor.sh; then
-printf '#!/bin/sh\ncase "$*" in "plugin list --json") cat "%s/list.json" ;; *) echo "[]" ;; esac\n' "$sb_dir" > "$sb_dir/bin/claude"
+printf '#!/bin/sh\ncase "$*" in "plugin list --json") pwd -P > "%s/cwd"; cat "%s/list.json" ;; *) echo "[]" ;; esac\n' "$sb_dir" "$sb_dir" > "$sb_dir/bin/claude"
 chmod +x "$sb_dir/bin/claude"; printf '[]\n' > "$sb_dir/list.json"
 # As the skill runs it: the start folder as an argument, and no CLAUDE_PROJECT_DIR.
 subdoc() { # want|!unwanted start-folder|- cwd label
@@ -742,6 +742,9 @@ subdoc() { # want|!unwanted start-folder|- cwd label
 }
 installed_at() { # scope version path
   jq -n --arg s "$1" --arg v "$2" --arg p "$3" '[{id:"minnel@minnel", scope:$s, version:$v, projectPath:$p}]' > "$sb_dir/list.json"; }
+disabled() { # marks every entry in list.json as the CLI does where the plugin doesn't load
+  jq 'map(.enabled = false)' "$sb_dir/list.json" > "$sb_dir/l" && mv "$sb_dir/l" "$sb_dir/list.json"
+}
 subdoc "OK    project folder: app/, in the repository at $r" "$r/app" "$r/app" 'names the project where the session started'
 subdoc 'OK    project folder: app/,' "$r/app/src/x" "$r/app/src/x" 'names the project above the start folder'
 subdoc 'OK    project folder: app/deep/er/,' "$r/app/deep/er/y" "$r/app/deep/er/y" 'names the nearest of two projects'
@@ -784,17 +787,20 @@ mkdir -p "$r/app/src/.claude/agents"; mv "$r/.claude/agents/cr.md" "$r/app/src/.
 subdoc 'WARN  agent: src/.claude/agents/cr.md is a code-reviewer' "$r/app/src/x" "$r/app/src/x" 'an agent between the start folder and the project'
 rm "$r/app/src/.claude/agents/cr.md"
 # A project-scope install loads only in sessions started in its folder, a local-scope one anywhere
-# in the checkout.
+# in the checkout. Where one doesn't load, the CLI lists it with enabled false.
 installed_at project 0.10.0 "$r/app"
 subdoc "0.10.0, but the latest release is 0.12.0. Run: claude plugin update minnel@minnel --scope project in $r/app" "$r/app" "$r/app" 'a project-scope install in the start folder'
 subdoc "--scope project in $r/app" "$r/app" "$r/app/src" 'a project-scope install in the start folder, after a cd below it'
+disabled
 subdoc 'SKIP  install checks: no user-scope entry' "$r/app/src/x" "$r/app/src/x" 'a project-scope install above the start folder doesn'"'"'t load'
-subdoc "--scope project in $r/app" "$r/app" "$sb_dir/wt" 'in a worktree, the main checkout'"'"'s install in the same folder'
-installed_at project 0.10.0 "$r"
+installed_at project 0.10.0 "$r/app"
+subdoc "The entry for $r/app is listed first, so it sets the version for the whole repository. Run: claude plugin update minnel@minnel --scope project in $r/app" "$r/app" "$sb_dir/wt" 'in a worktree, the main checkout'"'"'s install in the same folder'
+installed_at project 0.10.0 "$r"; disabled
 subdoc 'SKIP  install checks: no user-scope entry' "$r/app" "$r/app" 'a project-scope install at the top doesn'"'"'t load'
+installed_at project 0.10.0 "$r"
 subdoc "--scope project in $r" "$r" "$r/src" 'a project-scope install at the top, after a cd below it'
 installed_at project 0.9.0 "$sb_dir/wt/app"
-subdoc 'OK    minnel@minnel at project scope for this worktree: 0.9.0' "$r/app" "$sb_dir/wt" 'a worktree'"'"'s own entry decides nothing'
+subdoc "0.9.0, but the latest release is 0.12.0. Run: claude plugin update minnel@minnel --scope project in $sb_dir/wt/app" "$r/app" "$sb_dir/wt" 'a worktree'"'"'s own entry, alone in the list, decides'
 installed_at local 0.10.0 "$r"
 subdoc "--scope local in $r" "$r/app" "$r/app" 'a local-scope install at the top'
 installed_at local 0.10.0 "$r/app"
@@ -805,57 +811,47 @@ mkdir "$sb_dir/plain"; installed_at local 0.10.0 "$sb_dir/plain"
 subdoc "--scope local in $sb_dir/plain" "$sb_dir/plain" "$sb_dir/plain" 'a local-scope install in a project that isn'"'"'t a repository'
 mkdir "$sb_dir/plain2"
 subdoc 'SKIP  install checks: no user-scope entry' "$sb_dir/plain2" "$sb_dir/plain2" 'another folder'"'"'s local-scope install, both outside git'
-# An update at project scope moves the repository's first project-scope entry listed whose folder
-# exists, so with another one listed before ours the advice is to reinstall. These helpers judge the
-# project-scope WARN line alone.
+# One entry sets the version for the whole repository, whatever its scope: the first one listed
+# that is user-scope or whose folder is in it (for a folder that is gone, its nearest existing
+# parent). These helpers judge WARN and OK lines whole.
 line_check() { # want|!unwanted label line — a missing line fails both
   case "$1" in
     !*) [[ -n "$3" && "$3" != *"${1#!}"* ]] ;;
     *)  [[ "$3" == *"$1"* ]] ;;
   esac && echo "ok   doctor.sh  $2" || { echo "FAIL doctor.sh  $2: got '$3'"; fail=1; }
 }
-behind='WARN  minnel@minnel at project scope: 0.10.0, but the latest release is 0.12.0.'
-reinstall='claude plugin marketplace update minnel && claude plugin uninstall minnel@minnel --scope project --keep-data && claude plugin install minnel@minnel --scope project'
-stuck() { # label front-folder our-folder line
-  line_check "$behind" "$1: the versions" "$4"
-  line_check "$2" "$1: names the folder in front" "$4"
-  line_check "In $3, run: $reinstall" "$1: advises a reinstall" "$4"
-  line_check 'may reorder the keys in .claude/settings.json' "$1: says what the reinstall rewrites" "$4"
-  line_check '!claude plugin update minnel@minnel --scope project' "$1: no update advice" "$4"
+current() { printf '%s' "OK    minnel@minnel at $1 scope: 0.12.0, the latest release"; } # scope
+stale() { # scope [version]
+  printf '%s' "WARN  minnel@minnel at $1 scope: ${2:-0.10.0}, but the latest release is 0.12.0."; }
+update() { printf '%s' "Run: claude plugin update minnel@minnel --scope $1 in $2"; } # scope folder
+plain() { printf '%s' "$(stale "$1") $(update "$1" "$2")"; } # scope folder — ours decides
+in_first() { # scope deciding-path folder-to-run-in [version] — not the start folder's entry
+  printf '%s' "$(stale "$1" "${4:-}") *The entry for $2 is listed first, so it sets the version for the whole repository.*$(update "$1" "$3")"
 }
+idle() { # scope version deciding-path [deciding-scope, if another] — the start folder's own entry, when another decides
+  printf '%s' "OK    minnel@minnel at $1 scope for this folder: $2. This entry decides nothing: the ${4:-$1}-scope one for $3 is listed first."
+}
+under_user() { # scope version — the start folder's own entry, when the user-scope one decides
+  printf '%s' "OK    minnel@minnel at $1 scope for this folder: $2. This entry decides nothing: the user-scope one is listed first."
+}
+gone() { printf '%s' "a $1-scope entry for minnel@minnel names $2, which no longer exists."; } # scope path
+behind=$(stale project)
 update_advice() { # label our-folder line — the whole line, unchanged
-  if [ "$3" = "$behind Run: claude plugin update minnel@minnel --scope project in $2" ]; then echo "ok   doctor.sh  $1"
+  if [ "$3" = "$behind $(update project "$2")" ]; then echo "ok   doctor.sh  $1"
   else echo "FAIL doctor.sh  $1: got '$3'"; fail=1; fi
 }
-sub_line() { # start-folder cwd — the project-scope WARN line, as subdoc runs the doctor
-  (unset CLAUDE_PROJECT_DIR; cd "$2" && HOME="$sb_dir/home" PATH="$sb_dir/bin:$PATH" MINNEL_LATEST_VERSION=0.12.0 \
-    sh "$scripts/doctor.sh" "$1" 2>&1) | grep '^WARN  minnel@minnel at project scope'
-}
-listed_at() { # path... — writes list.json: project-scope entries in that order, the last one ours
-  jq -n '$ARGS.positional as $p | [$p | to_entries[] | {id:"minnel@minnel", scope:"project",
-    version:(if .key == ($p | length) - 1 then "0.10.0" else "0.9.0" end), projectPath:.value}]' \
-    --args "$@" > "$sb_dir/list.json"
-}
-listed_at "$r/src" "$r/app"
-stuck 'subfolder: another folder of the repository listed first' "$r/src" "$r/app" "$(sub_line "$r/app" "$r/app")"
-listed_at "$sb_dir/wt/app" "$r/app"
-stuck 'subfolder: the worktree'"'"'s same folder listed first' "$sb_dir/wt/app" "$r/app" "$(sub_line "$r/app" "$r/app")"
-# At local scope one entry sets the version for the whole repository: the first one listed whose
-# folder is in it, or for a folder that is gone, whose nearest existing parent is.
-local_listed() { # user-version|- (path version)... — list.json: local-scope entries in that order
-  local user=$1; shift
-  jq -n --arg u "$user" '$ARGS.positional as $p | [range(0; $p | length; 2) as $i |
-    {id:"minnel@minnel", scope:"local", version:$p[$i+1], projectPath:$p[$i]}] +
-    if $u == "-" then [] else [{id:"minnel@minnel", scope:"user", version:$u}] end' \
-    --args "$@" > "$sb_dir/list.json"
+listed() { # (scope version path)... — list.json: entries in that order; a user-scope path is ''
+  jq -n '$ARGS.positional as $p | [range(0; $p | length; 3) as $i |
+    {id:"minnel@minnel", scope:$p[$i], version:$p[$i+1]} +
+    if $p[$i] == "user" then {} else {projectPath:$p[$i+2]} end]' --args "$@" > "$sb_dir/list.json"
 }
 report() { # start-folder cwd — the whole report, as subdoc runs the doctor
   (unset CLAUDE_PROJECT_DIR; cd "$2" && HOME="$sb_dir/home" PATH="$sb_dir/bin:$PATH" MINNEL_LATEST_VERSION=0.12.0 \
     sh "$scripts/doctor.sh" "$1" 2>&1)
 }
-local_lines() { # label report pattern... — one local-scope line for each pattern, no more, and no reinstall
+install_lines() { # label report pattern... — one install line for each pattern, no more, and no reinstall
   local label=$1 out=$2 got pat l hit good=1; shift 2
-  got=$(grep 'at local scope' <<<"$out")
+  got=$(grep ' at [a-z]* scope' <<<"$out")
   [[ "$(grep -c . <<<"$got")" = "$#" && "$out" != *'claude plugin uninstall'* ]] || good=
   for pat in "$@"; do
     hit=; while IFS= read -r l; do [[ "$l" == $pat ]] && hit=1; done <<<"$got"
@@ -863,69 +859,114 @@ local_lines() { # label report pattern... — one local-scope line for each patt
   done
   [ -n "$good" ] && echo "ok   doctor.sh  $label" || { echo "FAIL doctor.sh  $label: got '$got'"; fail=1; }
 }
-current='OK    minnel@minnel at local scope: 0.12.0, the latest release'
-stale='WARN  minnel@minnel at local scope: 0.10.0, but the latest release is 0.12.0.'
-update='Run: claude plugin update minnel@minnel --scope local in'
-in_first() { # deciding-path folder-to-run-in — the WARN for an entry that isn't the start folder's
-  printf '%s' "$stale *The entry for $1 is listed first, so it sets the version for the whole repository.*$update $2"
-}
-idle() { # version deciding-path — the start folder's own entry, when another decides
-  printf '%s' "OK    minnel@minnel at local scope for this folder: $1. This entry decides nothing: the one for $2 is listed first."
-}
-gone() { printf '%s' "a local-scope entry for minnel@minnel names $1, which no longer exists."; }
-local_listed - "$sb_dir/wt" 0.10.0 "$r/app" 0.12.0
+listed project 0.9.0 "$r/src" project 0.10.0 "$r/app"
+install_lines 'subfolder: another folder of the repository listed first' "$(report "$r/app" "$r/app")" \
+  "$(in_first project "$r/src" "$r/src" 0.9.0)" "$(idle project 0.10.0 "$r/src")"
+listed project 0.9.0 "$sb_dir/wt/app" project 0.10.0 "$r/app"
+install_lines 'subfolder: the worktree'"'"'s same folder listed first' "$(report "$r/app" "$r/app")" \
+  "$(in_first project "$sb_dir/wt/app" "$sb_dir/wt/app" 0.9.0)" "$(idle project 0.10.0 "$sb_dir/wt/app")"
+listed local 0.10.0 "$sb_dir/wt" local 0.12.0 "$r/app"
 out=$(report "$r/app" "$r/app")
-local_lines 'local: a stale worktree entry listed first is warned about, ours decides nothing' "$out" \
-  "$(in_first "$sb_dir/wt" "$sb_dir/wt")" "$(idle 0.12.0 "$sb_dir/wt")"
+install_lines 'local: a stale worktree entry listed first is warned about, ours decides nothing' "$out" \
+  "$(in_first local "$sb_dir/wt" "$sb_dir/wt")" "$(idle local 0.12.0 "$sb_dir/wt")"
 line_check 'the installs above are at 0.10.0. In' 'local: the running copy is compared with the deciding entry alone' "$out"
-local_listed - "$sb_dir/wt" 0.12.0 "$r/app" 0.10.0
+listed local 0.12.0 "$sb_dir/wt" local 0.10.0 "$r/app"
 out=$(report "$r/app" "$r/app")
-local_lines 'local: a current worktree entry listed first, ours stale: no warning' "$out" \
-  "$current" "$(idle 0.10.0 "$sb_dir/wt")"
+install_lines 'local: a current worktree entry listed first, ours stale: no warning' "$out" \
+  "$(current local)" "$(idle local 0.10.0 "$sb_dir/wt")"
 line_check 'the installs above are at 0.12.0. In' 'local: the running copy ignores our entry when it decides nothing' "$out"
-local_listed - "$r/app" 0.12.0 "$sb_dir/wt" 0.10.0
+listed local 0.12.0 "$r/app" local 0.10.0 "$sb_dir/wt"
 out=$(report "$r/app" "$r/app")
-local_lines 'local: ours listed first, a stale worktree entry after it: one line' "$out" "$current"
+install_lines 'local: ours listed first, a stale worktree entry after it: one line' "$out" "$(current local)"
 line_check "!$sb_dir/wt" 'local: an entry that decides nothing is not mentioned' "$out"
 line_check 'the installs above are at 0.12.0. In' 'local: the running copy ignores a later entry' "$out"
-local_listed - "$r/app" 0.10.0 "$sb_dir/wt/app" 0.12.0
-out=$(report "$r/app" "$sb_dir/wt")
-local_lines 'local: from a worktree, the main checkout'"'"'s entry listed first' "$out" \
-  "$(in_first "$r/app" "$r/app")" "$(idle 0.12.0 "$r/app")"
-local_listed - "$r/app/src" 0.10.0 "$r/app" 0.12.0
+listed local 0.10.0 "$r/app" local 0.12.0 "$sb_dir/wt/app"
+install_lines 'local: from a worktree, the main checkout'"'"'s entry listed first' "$(report "$r/app" "$sb_dir/wt")" \
+  "$(in_first local "$r/app" "$r/app")" "$(idle local 0.12.0 "$r/app")"
+listed local 0.10.0 "$r/app/src" local 0.12.0 "$r/app"
+install_lines 'local: a subfolder'"'"'s entry listed first' "$(report "$r/app" "$r/app")" \
+  "$(in_first local "$r/app/src" "$r/app/src")" "$(idle local 0.12.0 "$r/app/src")"
+listed local 0.10.0 "$r/.wt/gone" local 0.12.0 "$r/app"
 out=$(report "$r/app" "$r/app")
-local_lines 'local: a subfolder'"'"'s entry listed first' "$out" \
-  "$(in_first "$r/app/src" "$r/app/src")" "$(idle 0.12.0 "$r/app/src")"
-local_listed - "$r/.wt/gone" 0.10.0 "$r/app" 0.12.0
+install_lines 'local: a deleted folder in the repository listed first decides, updated from the start folder' "$out" \
+  "$(in_first local "$r/.wt/gone" "$r/app")" "$(idle local 0.12.0 "$r/.wt/gone")"
+line_check "!$(gone local "$r/.wt/gone")" 'local: a deciding entry that is gone is not also said to decide nothing' "$out"
+listed local 0.9.0 "$sb_dir/gone-wt" local 0.10.0 "$r/app"
 out=$(report "$r/app" "$r/app")
-local_lines 'local: a deleted folder in the repository listed first decides, updated from the start folder' "$out" \
-  "$(in_first "$r/.wt/gone" "$r/app")" "$(idle 0.12.0 "$r/.wt/gone")"
-line_check "!$(gone "$r/.wt/gone")" 'local: a deciding entry that is gone is not also said to decide nothing' "$out"
-local_listed - "$sb_dir/gone-wt" 0.9.0 "$r/app" 0.10.0
-out=$(report "$r/app" "$r/app")
-local_lines 'local: a deleted worktree outside the repository listed first, ours decides' "$out" "$stale $update $r/app"
-line_check "$(gone "$sb_dir/gone-wt")" 'local: a gone entry that decides nothing is said to' "$out"
-local_listed - "$sb_dir/unrel" 0.9.0 "$r/app" 0.10.0
-out=$(report "$r/app" "$r/app")
-local_lines 'local: another repository'"'"'s entry listed first, ours decides' "$out" "$stale $update $r/app"
-local_listed 0.12.0 "$sb_dir/wt" 0.10.0
-out=$(report "$r/app" "$r/app")
-local_lines 'local: a leftover worktree entry beside a current user-scope one still decides' "$out" \
-  "$(in_first "$sb_dir/wt" "$sb_dir/wt")"
-line_check 'OK    minnel@minnel at user scope: 0.12.0, the latest release' 'local: the user-scope line is unchanged' "$out"
-local_listed - "$r/app" 0.10.0
-local_lines 'local: the update advice for ours alone is unchanged' "$(report "$r/app" "$r/app")" "$stale $update $r/app"
-local_listed - gone-wt 0.9.0 "$r/app" 0.10.0
-local_lines 'local: a missing folder with no parent in its path is not in the repository' "$(report "$r/app" "$r/app")" "$stale $update $r/app"
-local_listed - '' 0.10.0
-local_lines 'local: an entry that names no folder decides nothing' "$(report "$r/app" "$r/app")"
-local_listed - "$sb_dir/wt" 0.9.0 "$r/app" 0.10.0
+install_lines 'local: a deleted worktree outside the repository listed first, ours decides' "$out" "$(plain local "$r/app")"
+line_check "$(gone local "$sb_dir/gone-wt")" 'local: a gone entry that decides nothing is said to' "$out"
+listed local 0.9.0 "$sb_dir/unrel" local 0.10.0 "$r/app"
+install_lines 'local: another repository'"'"'s entry listed first, ours decides' "$(report "$r/app" "$r/app")" "$(plain local "$r/app")"
+listed local 0.10.0 "$sb_dir/wt" user 0.12.0 ''
+install_lines 'local: a leftover worktree entry beside a current user-scope one still decides' "$(report "$r/app" "$r/app")" \
+  "$(in_first local "$sb_dir/wt" "$sb_dir/wt")" "$(current user)"
+listed local 0.10.0 "$r/app"
+install_lines 'local: the update advice for ours alone is unchanged' "$(report "$r/app" "$r/app")" "$(plain local "$r/app")"
+listed local 0.9.0 gone-wt local 0.10.0 "$r/app"
+install_lines 'local: a missing folder with no parent in its path is not in the repository' "$(report "$r/app" "$r/app")" "$(plain local "$r/app")"
+listed local 0.10.0 ''
+install_lines 'local: an entry that names no folder decides nothing' "$(report "$r/app" "$r/app")"
+listed local 0.9.0 "$sb_dir/wt" local 0.10.0 "$r/app"
 jq '.[0].id = "minnel@other"' "$sb_dir/list.json" > "$sb_dir/l" && mv "$sb_dir/l" "$sb_dir/list.json"
-local_lines 'local: each marketplace has its own deciding entry' "$(report "$r/app" "$r/app")" \
-  "WARN  minnel@other at local scope: 0.9.0, *Run: claude plugin update minnel@other --scope local in $sb_dir/wt" "$stale $update $r/app"
-local_listed - "$sb_dir/wt/app" 0.12.0 "$sb_dir/wt/app" 0.9.0
-jq '.[1].scope = "project"' "$sb_dir/list.json" > "$sb_dir/l" && mv "$sb_dir/l" "$sb_dir/list.json"
-line_check 'OK    minnel@minnel at project scope for this worktree: 0.9.0' 'local: a project-scope entry in the same folder is still judged by its own rule' "$(report "$r/app" "$sb_dir/wt")"
+install_lines 'local: each marketplace has its own deciding entry' "$(report "$r/app" "$r/app")" \
+  "WARN  minnel@other at local scope: 0.9.0, *Run: claude plugin update minnel@other --scope local in $sb_dir/wt" "$(plain local "$r/app")"
+listed local 0.12.0 "$sb_dir/wt/app" project 0.9.0 "$sb_dir/wt/app"
+install_lines 'a folder'"'"'s second entry, at another scope, decides nothing' "$(report "$r/app" "$sb_dir/wt")" \
+  "$(current local)" "$(idle project 0.9.0 "$sb_dir/wt/app" local)"
+# Project scope follows the same rule.
+listed project 0.10.0 "$sb_dir/wt" project 0.12.0 "$r/app"
+out=$(report "$r/app" "$r/app")
+install_lines 'project: a stale worktree entry listed first decides' "$out" \
+  "$(in_first project "$sb_dir/wt" "$sb_dir/wt")" "$(idle project 0.12.0 "$sb_dir/wt")"
+line_check 'the installs above are at 0.10.0. In' 'project: the running copy is compared with the deciding entry alone' "$out"
+listed project 0.10.0 "$r/app/src" project 0.12.0 "$r/app"
+install_lines 'project: a subfolder'"'"'s entry listed first decides' "$(report "$r/app" "$r/app")" \
+  "$(in_first project "$r/app/src" "$r/app/src")" "$(idle project 0.12.0 "$r/app/src")"
+listed project 0.10.0 "$r/.wt/gone" project 0.12.0 "$r/app"
+out=$(report "$r/app" "$r/app")
+install_lines 'project: a deleted folder in the repository listed first decides' "$out" \
+  "$(in_first project "$r/.wt/gone" "$r/app")" "$(idle project 0.12.0 "$r/.wt/gone")"
+line_check "!$(gone project "$r/.wt/gone")" 'project: a deciding entry that is gone is not also said to decide nothing' "$out"
+listed project 0.9.0 "$sb_dir/gone-wt" project 0.10.0 "$r/app"
+out=$(report "$r/app" "$r/app")
+install_lines 'project: a deleted worktree outside the repository listed first, ours decides' "$out" "$(plain project "$r/app")"
+line_check "$(gone project "$sb_dir/gone-wt")" 'project: a gone entry that decides nothing is said to' "$out"
+line_check "back up ~/.claude/plugins/installed_plugins.json and delete the entry by hand, since the CLI can't." 'a gone entry that decides nothing: how to tidy it away' "$out"
+listed user 0.12.0 '' local 0.10.0 "$sb_dir/plain"
+install_lines 'outside git, a user-scope entry listed first decides' "$(report "$sb_dir/plain" "$sb_dir/plain")" \
+  "$(current user)" "$(under_user local 0.10.0)"
+listed project 0.10.0 "$sb_dir/wt" local 0.12.0 "$r/app"
+install_lines 'a project-scope entry listed before a current local one decides' "$(report "$r/app" "$r/app")" \
+  "$(in_first project "$sb_dir/wt" "$sb_dir/wt")" "$(idle local 0.12.0 "$sb_dir/wt" project)"
+listed local 0.10.0 "$sb_dir/wt" project 0.12.0 "$r/app"
+install_lines 'a local-scope entry listed before a current project one decides' "$(report "$r/app" "$r/app")" \
+  "$(in_first local "$sb_dir/wt" "$sb_dir/wt")" "$(idle project 0.12.0 "$sb_dir/wt" local)"
+for scope in project local; do
+  listed user 0.12.0 '' "$scope" 0.10.0 "$r/app"
+  out=$(report "$r/app" "$r/app")
+  install_lines "$scope: a current user-scope entry listed first decides, ours stale: no warning" "$out" \
+    "$(current user)" "$(under_user "$scope" 0.10.0)"
+  line_check 'the installs above are at 0.12.0. In' "$scope: the running copy ignores our entry under a user-scope one" "$out"
+done
+listed project 0.10.0 "$sb_dir/wt" user 0.12.0 ''
+install_lines 'project: a stale entry listed before a current user-scope one decides' "$(report "$r/app" "$r/app")" \
+  "$(in_first project "$sb_dir/wt" "$sb_dir/wt")" "$(current user)"
+# Where the plugin doesn't load, only the user-scope line and the gone entries that decide nothing
+# are left.
+listed project 0.10.0 "$r/.wt/gone" project 0.10.0 "$r/src" local 0.10.0 "$r/app" project 0.9.0 "$sb_dir/gone-wt" user 0.12.0 ''
+disabled
+out=$(report "$r/app" "$r/app")
+install_lines 'enabled false: only the user-scope line' "$out" "$(current user)"
+line_check "!$(gone project "$r/.wt/gone")" 'enabled false: a gone entry that would decide is not reported' "$out"
+line_check "$(gone project "$sb_dir/gone-wt")" 'enabled false: a gone entry that decides nothing is still reported' "$out"
+# The CLI's enabled answer is for the folder it runs in.
+asked_from() { # label start-folder cwd folder-expected
+  local got want; rm -f "$sb_dir/cwd"; report "$2" "$3" >/dev/null
+  got=$(cat "$sb_dir/cwd" 2>/dev/null); want=$(cd -P -- "$4" && pwd -P)
+  [ "$got" = "$want" ] && echo "ok   doctor.sh  $1" || { echo "FAIL doctor.sh  $1: want '$want', got '$got'"; fail=1; }
+}
+asked_from 'the install list is read from the start folder, not an unrelated cwd' "$r/app" "$sb_dir/unrel" "$r/app"
+asked_from 'the install list is read from the start folder of a worktree' "$r/app" "$sb_dir/wt" "$sb_dir/wt/app"
 grep -qF 'doctor.sh "${CLAUDE_PROJECT_DIR}"`' "$scripts/../skills/doctor/SKILL.md" && echo "ok   doctor.sh  the skill passes the start folder" ||
   { echo "FAIL doctor.sh  the skill passes the start folder"; fail=1; }
 fi
@@ -1133,8 +1174,8 @@ doctor 'OK    running copy: minnel 0.12.0, an installed version' 'a running copy
 entries "user 0.12.0" "project 0.12.0 $dr_dir/proj"
 copy_at 0.11.0
 doctor "WARN  running copy: minnel 0.11.0, from $dr_dir/copy, but the installs above are at 0.12.0. In the desktop app a copy synced from your claude.ai account runs in place of local installs" 'a running copy behind the installs, each version named once' "$CP"
-entries "user 0.12.0" "project 0.10.0 $dr_dir/proj"
-doctor 'but the installs above are at 0.12.0, 0.10.0. In' 'a running copy behind two installs at different versions' "$CP"
+entries "project 0.10.0 $dr_dir/proj" "user 0.12.0"
+doctor 'but the installs above are at 0.10.0, 0.12.0. In' 'a running copy behind two installs at different versions' "$CP"
 copy_at 0.10.0
 doctor 'OK    running copy: minnel 0.10.0, an installed version' 'a running copy at one of two installed versions' "$CP"
 entries "user 0.12.0" "project 0.10.0 $dr_dir/other"
@@ -1166,62 +1207,58 @@ printf '# DoD\n' > "$dr_dir/wt/.claude/rules/definition-of-done.md"
 printf '# DoD\n' > "$dr_dir/unrel/.claude/rules/definition-of-done.md"
 dr_cwd=$dr_dir/wt doctor 'OK    Definition of Done: .claude/rules/definition-of-done.md' 'in a worktree, reads the worktree it runs in'
 dr_cwd=$dr_dir/unrel doctor 'WARN  Definition of Done: not found' 'cwd in an unrelated repository keeps the project as root'
-# Project scope belongs to the main checkout: in a worktree the doctor checks the main checkout's
-# entry, whose update moves what loads, and reports the worktree's own entry as deciding nothing.
+# In a worktree the main checkout's entry decides when it is listed first, and the worktree's own
+# entry is reported as deciding nothing.
 entries "project 0.10.0 $dr_dir/proj"
-dr_cwd=$dr_dir/wt doctor "0.10.0, but the latest release is 0.12.0. Run: claude plugin update minnel@minnel --scope project in $dr_dir/proj" 'in a worktree, checks the main checkout'"'"'s project-scope entry'
+dr_cwd=$dr_dir/wt doctor "0.10.0, but the latest release is 0.12.0. The entry for $dr_dir/proj is listed first, so it sets the version for the whole repository. Run: claude plugin update minnel@minnel --scope project in $dr_dir/proj" 'in a worktree, checks the main checkout'"'"'s project-scope entry'
 entries "project 0.12.0 $dr_dir/proj" "project 0.9.0 $dr_dir/wt"
-dr_cwd=$dr_dir/wt doctor 'OK    minnel@minnel at project scope for this worktree: 0.9.0. This entry decides nothing' 'in a worktree, its own entry is reported as deciding nothing'
+dr_cwd=$dr_dir/wt doctor "$(idle project 0.9.0 "$dr_dir/proj")" 'in a worktree, its own entry is reported as deciding nothing'
 dr_cwd=$dr_dir/wt doctor '!WARN  minnel@minnel' 'in a worktree, its own older entry is not a warning'
-dr_cwd=$dr_dir/wt doctor "This entry decides nothing: sessions here load the main checkout's version, or the user-scope one" 'in a worktree, its own entry says what loads instead'
-dr_cwd=$dr_dir/wt doctor '!neither a project-scope nor a user-scope update moves it' 'in a worktree, its own entry doesn'"'"'t say no update moves it'
 copy_at 0.9.0
 dr_cwd=$dr_dir/wt doctor 'WARN  running copy: minnel 0.9.0' 'in a worktree, its own entry is not an install that loads' "$CP"
-dr_cwd=$dr_dir/wt doctor 'unless a copy synced from your claude.ai account loads instead' 'in a worktree, its own entry names the synced copy as an exception' "$CP"
 entries "project 0.12.0 $dr_dir/proj" "local 0.9.0 $dr_dir/wt"
-dr_cwd=$dr_dir/wt doctor "--scope local in $dr_dir/wt" 'in a worktree, a local-scope entry for the worktree is checked'
-# Which entry a project-scope update moves follows the order the CLI lists them in.
-dr_line() { # [env assignment...] — the project-scope WARN line, as doctor runs it
+dr_cwd=$dr_dir/wt doctor "$(idle local 0.9.0 "$dr_dir/proj" project)" 'in a worktree, a later local-scope entry for the worktree decides nothing'
+# The first entry listed is the one to update, whichever folder the session is in.
+dr_report() { # [env assignment...] — the whole report, as doctor runs it
   (cd "${dr_cwd:-$dr_dir/proj}" && env DR="$dr_dir" HOME="$dr_dir/home" PATH="$dr_dir/bin:$PATH" \
-    CLAUDE_PROJECT_DIR="$dr_dir/proj" MINNEL_LATEST_VERSION=0.12.0 "$@" sh "$scripts/doctor.sh" 2>&1) |
-    grep '^WARN  minnel@minnel at project scope'
+    CLAUDE_PROJECT_DIR="$dr_dir/proj" MINNEL_LATEST_VERSION=0.12.0 "$@" sh "$scripts/doctor.sh" 2>&1)
 }
+dr_line() { dr_report "$@" | grep '^WARN  minnel@minnel at project scope'; } # [env assignment...]
 entries "project 0.9.0 $dr_dir/wt" "project 0.10.0 $dr_dir/proj"
-stuck 'the worktree'"'"'s entry listed first, from the main checkout' "$dr_dir/wt" "$dr_dir/proj" "$(dr_line)"
-stuck 'the worktree'"'"'s entry listed first, from the worktree' "$dr_dir/wt" "$dr_dir/proj" "$(dr_cwd=$dr_dir/wt dr_line)"
+install_lines 'the worktree'"'"'s entry listed first, from the main checkout' "$(dr_report)" \
+  "$(in_first project "$dr_dir/wt" "$dr_dir/wt" 0.9.0)" "$(idle project 0.10.0 "$dr_dir/wt")"
+install_lines 'the worktree'"'"'s entry listed first, from the worktree: the main checkout'"'"'s is not mentioned' \
+  "$(dr_cwd=$dr_dir/wt dr_report)" "$(stale project 0.9.0) $(update project "$dr_dir/wt")"
 entries "project 0.9.0 $dr_dir/gone" "project 0.9.0 $dr_dir/unrel" "project 0.9.0 $dr_dir/wt" "project 0.10.0 $dr_dir/proj"
-stuck 'the worktree'"'"'s entry before ours but not first in the list' "$dr_dir/wt" "$dr_dir/proj" "$(dr_line)"
+install_lines 'the worktree'"'"'s entry before ours but not first in the list' "$(dr_report)" \
+  "$(in_first project "$dr_dir/wt" "$dr_dir/wt" 0.9.0)" "$(idle project 0.10.0 "$dr_dir/wt")"
 entries "project 0.10.0 $dr_dir/proj" "project 0.9.0 $dr_dir/wt"
 update_advice 'ours listed before the worktree'"'"'s, from the main checkout' "$dr_dir/proj" "$(dr_line)"
-update_advice 'ours listed before the worktree'"'"'s, from the worktree' "$dr_dir/proj" "$(dr_cwd=$dr_dir/wt dr_line)"
+dr_cwd=$dr_dir/wt doctor "The entry for $dr_dir/proj is listed first, so it sets the version for the whole repository. Run: claude plugin update minnel@minnel --scope project in $dr_dir/proj" 'ours listed before the worktree'"'"'s, from the worktree'
 entries "project 0.9.0 $dr_dir/gone" "project 0.10.0 $dr_dir/proj"
 update_advice 'an entry in front whose folder is gone doesn'"'"'t count' "$dr_dir/proj" "$(dr_line)"
 entries "project 0.9.0 $dr_dir/unrel" "project 0.10.0 $dr_dir/proj"
 update_advice 'an unrelated repository'"'"'s entry in front doesn'"'"'t count' "$dr_dir/proj" "$(dr_line)"
-entries "local 0.9.0 $dr_dir/wt" "project 0.10.0 $dr_dir/proj"
-update_advice 'a local-scope entry in front doesn'"'"'t count' "$dr_dir/proj" "$(dr_line)"
-entries "user 0.12.0" "project 0.10.0 $dr_dir/proj"
-update_advice 'a user-scope entry in front doesn'"'"'t count' "$dr_dir/proj" "$(dr_line)"
 printf '[{"id":"minnel@other","scope":"project","version":"0.9.0","projectPath":"%s"},{"id":"minnel@minnel","scope":"project","version":"0.10.0","projectPath":"%s"}]\n' \
   "$dr_dir/wt" "$dr_dir/proj" > "$dr_dir/list.json"
 update_advice 'another id'"'"'s entry in front doesn'"'"'t count' "$dr_dir/proj" "$(dr_line)"
 printf '[{"id":"minnel@other","scope":"project","version":"0.9.0","projectPath":"%s"},{"id":"minnel@other","scope":"project","version":"0.10.0","projectPath":"%s"}]\n' \
   "$dr_dir/wt" "$dr_dir/proj" > "$dr_dir/list.json"
-doctor 'run: claude plugin marketplace update other && claude plugin uninstall minnel@other --scope project' 'the reinstall names the entry'"'"'s own marketplace'
+doctor "Run: claude plugin update minnel@other --scope project in $dr_dir/wt" 'the update names the entry'"'"'s own marketplace'
 entries "project 0.9.0 $dr_dir/wt" "user 0.10.0"
 doctor '0.10.0, but the latest release is 0.12.0. Run: claude plugin update minnel@minnel --scope user' 'a worktree'"'"'s project-scope entry in front doesn'"'"'t change the user-scope advice'
 entries "project 0.9.0 $dr_dir/wt" "project 0.10.0 $dr_dir/proj" "user 0.10.0"
-doctor 'Run: claude plugin update minnel@minnel --scope user' 'a blocked project entry doesn'"'"'t change the user-scope advice after it'
+doctor 'Run: claude plugin update minnel@minnel --scope user' 'the user-scope advice stays when a project-scope entry decides'
 entries "project 0.9.0 $dr_dir/wt" "project 0.12.0 $dr_dir/proj"
-doctor 'OK    minnel@minnel at project scope: 0.12.0, the latest release' 'ours up to date behind the worktree'"'"'s entry'
-doctor '!WARN  minnel@minnel' 'ours up to date behind the worktree'"'"'s entry: no warning'
-dr_cwd=$dr_dir/wt doctor '!WARN  minnel@minnel' 'ours up to date behind the worktree'"'"'s entry: no warning in the worktree'
+install_lines 'ours up to date behind a stale worktree entry: warns about the worktree'"'"'s' "$(dr_report)" \
+  "$(in_first project "$dr_dir/wt" "$dr_dir/wt" 0.9.0)" "$(idle project 0.12.0 "$dr_dir/wt")"
 git -C "$dr_dir" init -q "my proj"
 git -C "$dr_dir/my proj" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m init
 git -C "$dr_dir/my proj" worktree add -q -b spaced "$dr_dir/my wt" 2>/dev/null
 entries "project 0.9.0 $dr_dir/my wt" "project 0.10.0 $dr_dir/my proj"
-stuck 'a main checkout with a space in its path' "$dr_dir/my wt" "$dr_dir/my proj" \
-  "$(dr_cwd="$dr_dir/my proj" dr_line "CLAUDE_PROJECT_DIR=$dr_dir/my proj")"
+install_lines 'a main checkout with a space in its path' \
+  "$(dr_cwd="$dr_dir/my proj" dr_report "CLAUDE_PROJECT_DIR=$dr_dir/my proj")" \
+  "$(in_first project "$dr_dir/my wt" "$dr_dir/my wt" 0.9.0)" "$(idle project 0.10.0 "$dr_dir/my wt")"
 entries "user 0.12.0"
 printf '# P\n\n## Definition of Done\n- x\n\n## Working agreement\n- y\n' > "$dr_dir/proj/CLAUDE.md"
 doctor 'OK    Definition of Done: a section in CLAUDE.md' 'a Definition of Done section in CLAUDE.md'

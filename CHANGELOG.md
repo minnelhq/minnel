@@ -17,9 +17,11 @@ versions follow SemVer.
   user-scope install reaches: every repository on the machine, guards included.
 
 ### Fixed
-- `/minnel:doctor` checks the one local-scope entry that sets the version for the repository, and
-  its update command clears its own warning. It used to check this checkout's own entry, which can
-  stay behind after an update when another, such as a worktree's, is listed first.
+- `/minnel:doctor` checks the install entry that sets the version for the repository: the first one
+  listed, at any scope. Its update command clears its own warning.
+- `/minnel:doctor` and the plugin doc no longer advise a reinstall when another project-scope entry
+  is listed first. The reinstall left the older version loading. If you ran it, run the doctor
+  again.
 
 ## [0.27.0] - 2026-12-29
 

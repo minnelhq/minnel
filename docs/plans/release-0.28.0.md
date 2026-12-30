@@ -222,9 +222,8 @@ Stage by stage as above. End to end, before the merge: in a scratch repository w
   done harm. The first local entry listed for the repository sets the version everywhere in it,
   and a reinstall puts the current one last. The update command does move the first one, so the
   doctor now checks that entry and keeps the update advice.
-- 2026-12-30, Stage 2 — found and not changed: the same holds at project scope. With a worktree's
-  entry at 1.0.0 listed first, reinstalling in the main checkout left its entry at 2.0.0 and 1.0.0
-  loading in both. The doctor and the plugin doc still advise that reinstall, from 0.27.0.
+- 2026-12-30, Stage 2 — found at first for project scope too, and fixed here once the maintainer
+  asked: the reinstall that 0.27.0 advises left 1.0.0 loading behind a stale worktree entry.
 - 2026-12-30, Stage 2 — acceptance: the trial command, the scaffold's files and the removal
   commands, read out of the docs and run with GitHub's address redirected to a copy of this
   branch, left what the removal section lists. The scaffold itself needs a signed-in session, so
@@ -244,6 +243,27 @@ Stage by stage as above. End to end, before the merge: in a scratch repository w
 - 2026-12-30, Stage 2 — on this commit's tree: `all-awks.sh` passes 823 cases under awk 20200816,
   mawk 1.3.4 20260302 and gawk 5.4.2 on macOS; `claude plugin validate plugin` and `claude plugin
   validate .` pass; `uv run zensical build --strict` finds no issues.
+- 2026-12-30, Stage 2, second round — one rule covers every scope, probed on 2.1.358 in the CLI.
+  Of the user-scope entry and the project- and local-scope ones whose folder is in the repository,
+  the first listed sets the version everywhere in it. An old project entry beat a current local
+  one and the reverse; a user-scope one listed first beat an older project one. An update at that
+  entry's scope moves it. `claude plugin list --json` says `enabled: false` in a folder that
+  doesn't load the plugin. The local-scope rule above holds only when no entry of another
+  scope is listed first, so one doctor rule replaces the two.
+- 2026-12-30, Stage 2, second round — acceptance: the doctor's command cleared its own warning
+  against the real CLI with a worktree's, a subfolder's and a deleted worktree's project entry
+  first, and with a project entry ahead of a local one and the reverse.
+- 2026-12-30, Stage 2, second round — `minnel:test-writer` changed the cases first: 31 failed,
+  each for the old rule. It removed the cases for the reinstall advice and for the main checkout's
+  entry deciding, which the probes show to be wrong.
+- 2026-12-30, Stage 2, second round — mutants of the new `doctor.sh`: 13 by hand, all caught.
+  `mutate.sh --added` from the merge base: 37 added lines. One timed out and counts as caught (the
+  emptied loop again), two that survived have a case now, and one survivor replaces a no-op with a
+  no-op. These replace the results above for that script.
+- 2026-12-30, Stage 2, second round — on this commit's tree: `all-awks.sh` passes 812 cases under
+  the same three awks; both plugin validations pass; the strict site build finds no issues.
+- 2026-12-30, Stage 2, second round — not retested: the desktop app, whose worktree sessions
+  loaded the user-scope version on 2.1.332. The plugin doc gives that with its date.
 
 ## Decisions
 - 2026-12-30, Stage 2 — recommend local scope — because it loads in worktrees and subfolders and
