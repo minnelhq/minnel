@@ -9,20 +9,24 @@ versions follow SemVer.
 - `docs-consistency.sh --changed <base>`, in this repository's consistency hook, checks every file
   a branch changed and names the checks each one got. Run by hand with no input, the hook now says
   that nothing was checked.
-- The plugin doc has a "Remove Minnel" section: how to turn Minnel off in one repository, move from
-  a trial to user scope, or take it out, and what stays behind.
-- An "I tried Minnel" issue form, linked from the README and the plugin doc, asks how a trial went.
+- The plugin guide has a "Remove Minnel" section: how to turn Minnel off in one repository, move
+  from a trial to user scope, or take it out, and what stays behind.
+- An "I tried Minnel" issue form, linked from the README and the plugin guide, asks how a trial
+  went.
 
 ### Changed
+- `docs/plugin.md` is now two pages: `docs/plugin-guide.md`, for installing, configuring, updating
+  and removing Minnel, and `docs/roll-your-own-plugin.md`, for packaging your own setup. The site
+  sends the old address to the guide.
 - The quick start installs Minnel in one repository first, with `--scope local`, and says what a
   user-scope install reaches: every repository on the machine, guards included.
 
 ### Fixed
 - `/minnel:doctor` checks the install entry that sets the version for the repository: the first one
   listed, at any scope. Its update command clears its own warning.
-- `/minnel:doctor` and the plugin doc no longer advise a reinstall when another project-scope entry
-  is listed first. The reinstall left the older version loading. If you ran it, run the doctor
-  again.
+- `/minnel:doctor` and the plugin guide no longer advise a reinstall when another project-scope
+  entry is listed first. The reinstall left the older version loading. If you ran it, run the
+  doctor again.
 
 ## [0.27.0] - 2026-12-29
 

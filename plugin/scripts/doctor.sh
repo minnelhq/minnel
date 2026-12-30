@@ -1,6 +1,6 @@
 #!/bin/sh
-# /minnel:doctor's checks (docs/plugin.md): reports how the plugin is installed and wired for the
-# current project, one line per check, as OK, WARN or SKIP, with the fix for each WARN.
+# /minnel:doctor's checks (docs/plugin-guide.md): reports how the plugin is installed and wired for
+# the current project, one line per check, as OK, WARN or SKIP, with the fix for each WARN.
 #
 # Checks: the plugin's version at user scope, and in the project- or local-scope entry that sets the
 # version for the repository when one does, against the latest release tag on the marketplace's

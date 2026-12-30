@@ -28,8 +28,8 @@ phone.
   and 375 px. The site renders offline when `site/` is served over localhost; opened as a file it
   doesn't. Skills and commands' (§10) cadence chart (0.13.0 branch): subgraph titles were crossed by
   the arrows on the built site, so it names cadences on edges instead.
-- **Redirects (2026-11-25, `docs/plugin.md` rename).** `mkdocs.yml` has a `redirects` plugin with
-  `packaging-as-a-plugin.md: plugin.md`. Zensical 0.1.3 implements it natively (`zensical/config.py`
+- **Redirects (the plugin guide's renames, 2026-11-25 and 2026-12-30).** `mkdocs.yml` has a
+  `redirects` plugin that sends `packaging-as-a-plugin.md` and `plugin.md` to `plugin-guide.md`. Zensical 0.1.3 implements it natively (`zensical/config.py`
   normalises `redirect_maps`); no new dependency, and the page keeps the `#anchor`. Its first
   reason (v0.6.0 installs' `plugin/README.md` links it) lapsed with the 2026-11-25 move: those
   links name the old Pages host, which 404s. Keeping or dropping it is the user's call. No

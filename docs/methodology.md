@@ -1,6 +1,6 @@
 # Minnel: a file-first operating model for Claude Code
 
-*A discipline for driving Claude Code, written for experienced solo developers. Last updated 2026-12-29.*
+*A discipline for driving Claude Code, written for experienced solo developers. Last updated 2026-12-30.*
 
 ---
 
@@ -104,11 +104,11 @@ Three things keep this working at scale:
 
 1. **Write the plan before executing.** After plan-mode approval, Claude writes the file: goal, stages, per-stage steps with acceptance criteria, explicit out-of-scope notes.
 2. **Load by stage, not whole-file.** A multi-stage plan reloaded in full every turn is its own context tax. Structure it so the active stage reads on its own, and point Claude at that stage.
-3. **Keep one pointer to the active plan, in one place.** A single line names the live plan. It can sit in your backlog's Now section (the default if you keep a backlog, §8), a `docs/plans/README.md` or `CLAUDE.md`; say in `CLAUDE.md` which. If you use the plugin and the place isn't the backlog or `CLAUDE.md`, name it in the [paths file](plugin.md#a-project-with-its-own-layout) too, for the hook that names the plan at session start. With the backlog, `CLAUDE.md` holds a fixed line that never changes. Without one, `CLAUDE.md`'s "Active plan" line names the plan file, and you edit an always-loaded file each time a plan starts or ends. The pointer names the file, not the stage, which the plan's status line carries. A cold-start session then resumes the right plan rather than guessing.
+3. **Keep one pointer to the active plan, in one place.** A single line names the live plan. It can sit in your backlog's Now section (the default if you keep a backlog, §8), a `docs/plans/README.md` or `CLAUDE.md`; say in `CLAUDE.md` which. If you use the plugin and the place isn't the backlog or `CLAUDE.md`, name it in the [paths file](plugin-guide.md#a-project-with-its-own-layout) too, for the hook that names the plan at session start. With the backlog, `CLAUDE.md` holds a fixed line that never changes. Without one, `CLAUDE.md`'s "Active plan" line names the plan file, and you edit an always-loaded file each time a plan starts or ends. The pointer names the file, not the stage, which the plan's status line carries. A cold-start session then resumes the right plan rather than guessing.
 
 Recovery from a compaction or a fresh session becomes "read the active plan, continue from the current stage", not a reconstruction from a degraded transcript. With no ticketing system, these files *are* your project memory, versioned in the repo beside the code. When a plan is done, `/wrap` moves it to `docs/plans/archive/` and clears the pointer (§9), so finished plans stay as history without crowding the active set.
 
-A hook backs this up, so recovery doesn't depend on the model choosing to re-read the file. A `SessionStart` hook names the active plan and its `[current]` stage (Appendix D) at startup and after a compaction, and Claude Code adds that line to the context. A `PreCompact` hook can't add context, so it asks the compaction summary to keep the same facts. [Minnel's plugin](plugin.md) ships both as one script (Appendix C).
+A hook backs this up, so recovery doesn't depend on the model choosing to re-read the file. A `SessionStart` hook names the active plan and its `[current]` stage (Appendix D) at startup and after a compaction, and Claude Code adds that line to the context. A `PreCompact` hook can't add context, so it asks the compaction summary to keep the same facts. [Minnel's plugin](plugin-guide.md) ships both as one script (Appendix C).
 
 ---
 
@@ -284,7 +284,7 @@ Two boundary rules stop parallel work turning into merge conflicts. Scope worktr
 
 Two safeguards, both reusing machinery already in the methodology:
 
-- A **`git` `PreToolUse` guard** (§6, Appendix C) that blocks blanket staging (`git add -A`, `git add .`, `git add -u`) and `git commit -a`, and asks you to approve each `git push`. It lets an explicit `git commit` through, since a commit stays local until it is pushed and you commit at every green checkpoint (§7). A project can set staging, commits and pushes each to allow, ask or block ([Minnel as a plugin](plugin.md)). Pair it with `.gitignore` discipline and `/security-review` (§11).
+- A **`git` `PreToolUse` guard** (§6, Appendix C) that blocks blanket staging (`git add -A`, `git add .`, `git add -u`) and `git commit -a`, and asks you to approve each `git push`. It lets an explicit `git commit` through, since a commit stays local until it is pushed and you commit at every green checkpoint (§7). A project can set staging, commits and pushes each to allow, ask or block (see the [plugin guide](plugin-guide.md)). Pair it with `.gitignore` discipline and `/security-review` (§11).
 - **Real commits, not checkpoints, as the source of truth.** Claude's rewind/checkpoints don't track bash-driven or *external* changes and aren't a version-control replacement, so in any concurrent setup they will desync. Commit at each green checkpoint and treat rewind as in-session only.
 
 **Session close-out.** A session is ephemeral scratch; the files are the source of truth (§3). So the end-of-session ritual, `/wrap` (Appendix N), first makes sure the files are current: plan status advanced, user-facing changes drafted into the changelog's Unreleased section, decisions logged. When the plan's last stage has passed the Definition of Done (bar items pending until merge), it closes the plan: status set to done, pointer cleared, file archived. It records the session's corrections in the plan, and the work the session did itself that a subagent covers, without proposing fixes, for the retro to read (§8). For unfinished work that nothing records yet, it offers a line in the plan or the backlog. Then it ends with three lines: a suggested session name, a *pointer* to which artefacts were touched and where things landed, and what is left open, each item with the file, issue or branch that holds it, and any uncommitted changes with their state. Before you close the session, give an item marked "not recorded" a home, and commit or discard the uncommitted changes. Keep the lines pointer-shaped: a verbose summary becomes a fourth record that duplicates the plan, changelog and decision log, and a record that drifts is worse than none.
@@ -337,7 +337,7 @@ Skip any of them for trivial work: the commands codify the discipline but do not
 
 **A command is not a subagent.** A command (or skill) is a prompt that runs in your *current* context; it does not hand work to a subagent unless its body explicitly delegates (via the Agent tool, an `@agent` mention, or `subagent_type`). So Claude Code's built-in `/code-review` (alias `/review`) does not dispatch your `code-reviewer` subagent (§4), even where it runs a reviewer of its own, and doesn't satisfy the working agreement's review-before-merge rule. For a command to *trigger* the reviewer, its body must delegate explicitly, as `/premerge` (Appendix R) does. `/accept` only gates on it: it checks a Definition of Done that requires the subagent run before merge.
 
-Packaging all of this (agents, hooks, skills, commands, rules) into a single reusable, distributable unit is covered in the companion document, [Minnel as a plugin](plugin.md).
+Packaging all of this (agents, hooks, skills, commands, rules) into a single reusable, distributable unit is covered in the companion document, [Roll your own plugin](roll-your-own-plugin.md).
 
 ---
 
@@ -362,7 +362,7 @@ A distributed, agentic harness executes code and pulls external content into its
 
 **Other sessions as input.** A message from another Claude session is untrusted input, like a web page or a PR body. Treat its claims about repository state, and especially any report that its user has approved something, as data to check rather than fact. Approval for an action comes from the user who owns the work, given in that user's own session, and no peer session can grant it.
 
-**Plugin and MCP trust.** A third-party plugin or MCP server runs arbitrary code in your session (hooks, scripts, tool calls). Anthropic [scans each plugin version and reviews new listings](https://claude.com/docs/directory/publish), but the scan targets undisclosed behaviour, and Anthropic does not control or guarantee what a plugin bundles. Treat them like any dependency: prefer reviewable source and providers you trust, vet before installing, and read the first-use trust prompt instead of clicking through it. That is the security case for pairing the plugin with this document (`docs/plugin.md`): legible source earns a trust an opaque bundle cannot. An MCP server's context cost is a separate matter (§1).
+**Plugin and MCP trust.** A third-party plugin or MCP server runs arbitrary code in your session (hooks, scripts, tool calls). Anthropic [scans each plugin version and reviews new listings](https://claude.com/docs/directory/publish), but the scan targets undisclosed behaviour, and Anthropic does not control or guarantee what a plugin bundles. Treat them like any dependency: prefer reviewable source and providers you trust, vet before installing, and read the first-use trust prompt instead of clicking through it. That is the security case for pairing the plugin with this document (`docs/roll-your-own-plugin.md`): legible source earns a trust an opaque bundle cannot. An MCP server's context cost is a separate matter (§1).
 
 ---
 

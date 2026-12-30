@@ -15,24 +15,24 @@ For the bash and git guards, and `command-segments.awk`, which both read command
   compares the copy), and the Appendix Q paragraph on `--no-verify`
 - hooks (§6), sessions and git hygiene (§9) and the trust boundary (§11) in
   `docs/methodology.md`, and Appendix O's "Guards wired" item (`docs/appendices/skeletons.md`)
-- `docs/plugin.md`'s guard items under "Install this plugin", `plugin/README.md` and the
-  README's guards entry
+- `docs/plugin-guide.md`'s guard items under "Install this plugin", `plugin/README.md` and
+  the README's guards entry
 - the scaffold's guard question (`plugin/skills/scaffold/SKILL.md`), and the descriptions in
   `plugin/hooks/hooks.json`, `plugin/.claude-plugin/plugin.json` and
   `.claude-plugin/marketplace.json`
 
 For the test-directory guard: Appendix B's `test-writer` definition
 (`docs/appendices/subagents.md`), the `test-writer` row in the subagent roster (§4), the
-subagent-hook paragraph in hooks (§6) and `docs/plugin.md`'s test-directory guard item (both list
-the directories and the file names), `plugin/README.md`'s guards bullet and the description in
+subagent-hook paragraph in hooks (§6) and `docs/plugin-guide.md`'s test-directory guard item (both
+list the directories and the file names), `plugin/README.md`'s guards bullet and the description in
 `plugin/hooks/hooks.json`.
 
 Then grep for the guard's stance as well as its name, since the prose often paraphrases it
 ("destructive commands", "blanket staging", "test directories").
 
 When a guard is added, renamed or removed, also update the paragraph under "Install this
-plugin" in `docs/plugin.md` that says what has run on this repository: it names each guard and
-how long it has run here. A change to what a guard blocks leaves that paragraph alone.
+plugin" in `docs/plugin-guide.md` that says what has run on this repository: it names each guard
+and how long it has run here. A change to what a guard blocks leaves that paragraph alone.
 
 Before widening a git match, try real git in a scratch repo:
 `git <sub> <opt> --definitely-bogus` reports the bogus flag only when git accepted `<opt>`.

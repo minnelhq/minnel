@@ -1,6 +1,6 @@
 # Plan: split the plugin doc   (approved 2026-12-30)
 
-**Status:** in progress — Stage 1 of 5
+**Status:** in progress — Stage 2 of 5
 
 ## Context
 
@@ -68,30 +68,30 @@ starts.
 
 ---
 
-## Stage 1 — split and rename   [current]
+## Stage 1 — split and rename   [done]
 
 Suggested model: Sonnet 5.6. Text moves as written, and a script checks it.
 
-- [ ] Save `git show origin/main:docs/plugin.md` in the scratchpad as the baseline for every later
+- [x] Save `git show origin/main:docs/plugin.md` in the scratchpad as the baseline for every later
       check
-- [ ] `git mv docs/plugin.md docs/plugin-guide.md`, then move the five packaging sections and the
+- [x] `git mv docs/plugin.md docs/plugin-guide.md`, then move the five packaging sections and the
       opening essay to a new `docs/roll-your-own-plugin.md`. Each page gets its title, subtitle
       and a short opening that says what it covers and links to the other
-- [ ] Navigation and the two redirects — files: `mkdocs.yml`
-- [ ] Every reference to the old name, about 40 lines in 20 files. Links and link text:
+- [x] Navigation and the two redirects — files: `mkdocs.yml`
+- [x] Every reference to the old name, about 40 lines in 20 files. Links and link text:
       `README.md`, `docs/index.md`, `CONTRIBUTING.md`, `docs/methodology.md` (its packaging
       pointer goes to the new page), `docs/worked-example.md`, `docs/appendices/README.md`,
       `docs/appendices/hooks.md`, and the site addresses in `plugin/README.md`. Descriptions:
       the Layout line in `CLAUDE.md`
-- [ ] Rules and tooling that name the page: `.claude/rules/definition-of-done.md` ("ships only
+- [x] Rules and tooling that name the page: `.claude/rules/definition-of-done.md` ("ships only
       with the plugin" now means the roll-your-own page), `.claude/rules/guard-changes.md`,
       `.claude/rules/house-voice.md` (scope line gains the new page),
       `.claude/skills/add-section/SKILL.md`, a comment in `.claude/hooks/docs-consistency.sh`,
       and the nine reviewer notes under `.claude/agent-memory/minnel-code-reviewer/` that give
       the path
-- [ ] Comments in `plugin/scripts/doctor.sh` and `plugin/scripts/plan-recovery.sh` that name the
+- [x] Comments in `plugin/scripts/doctor.sh` and `plugin/scripts/plan-recovery.sh` that name the
       file. ADR 0004 names it twice: add a dated amendment to its status line, and leave its body
-- [ ] Changelog, under Changed
+- [x] Changelog, under Changed
 - Acceptance:
   - Every line of the baseline is in exactly one of the two pages, apart from a listed few: the
     titles, subtitles, openings and the links between the pages.
@@ -104,7 +104,7 @@ Suggested model: Sonnet 5.6. Text moves as written, and a script checks it.
     comments and `plugin/README.md` changed. `mutate.sh --added` on both scripts shows only
     comment lines.
 
-## Stage 2 — regroup the guide by task   [not started]
+## Stage 2 — regroup the guide by task   [current]
 
 Suggested model: Opus 5.6. The design is settled, but a paragraph is easy to drop.
 
@@ -202,6 +202,33 @@ pages and the field notes in the browser pane, and run the Stage 3 script agains
 ---
 
 ## Deviations
+- 2026-12-30, Stage 1 — ran on Fable 5.2, the session's model, not the suggested Sonnet 5.6.
+- 2026-12-30, Stage 1 — the line check: each of the baseline's 209 lines of text is in the two
+  pages as often as before, apart from three. Its title and subtitle are replaced. Its versioning
+  note is now two: the roll-your-own page keeps the note without the sentence on the one-step
+  install, and the guide has a note of its own that holds that sentence. The pages have eight new
+  lines: a title, a subtitle and an opening each, and the two notes.
+- 2026-12-30, Stage 1 — the old name is left in more places than the acceptance line lists, each
+  on purpose: the Unreleased changelog entry that says the page was split, ADR 0004's amendment,
+  the reviewer's note on the redirects, and this plan.
+- 2026-12-30, Stage 1 — the references came to 44 in 26 files. The methodology's two pointers to
+  packaging go to the roll-your-own page, and its other three go to the guide. The reviewer's
+  notes that say "the plugin doc" without a path stay as written.
+- 2026-12-30, Stage 1 — the Unreleased changelog entries that said "the plugin doc" now say "the
+  plugin guide". `docs/methodology.md` and `docs/worked-example.md` take today's date for a
+  changed link.
+- 2026-12-30, Stage 1 — checks, each run on this commit's tree, on macOS with Claude Code 2.1.358:
+  - `plugin/scripts/tests/all-awks.sh`: 814 cases ok under each of awk 20200816, mawk 1.3.4
+    20260302 and gawk 5.4.2.
+  - `claude plugin validate plugin` and `claude plugin validate .`: both passed.
+  - `.claude/hooks/tests/docs-consistency.sh`: 92 cases ok, for the hook's changed comment.
+  - `uv run zensical build --strict`: no issues. The built site has `plugin-guide/` and
+    `roll-your-own-plugin/`, and `plugin/` and `packaging-as-a-plugin/` each redirect to the
+    guide. The guide's three linked anchors are in its page.
+  - `.claude/hooks/docs-consistency.sh --changed origin/main`: 33 files read, no finding. No
+    check covers `mkdocs.yml` or the hook itself.
+  - `mutate.sh --added origin/main` on `scripts/doctor.sh` and `scripts/plan-recovery.sh`: no
+    line to delete in either, since only comments changed.
 
 ## Decisions
 - 2026-12-30 — name each file for what it holds, `docs/plugin-guide.md` and

@@ -51,8 +51,8 @@ claude plugin install minnel --marketplace minnelhq/minnel --scope user
 
 Its guards then check every `Bash` command Claude runs, in every repository, and each `git push`
 waits for your approval until a project changes that.
-[Remove Minnel](https://minnelhq.github.io/minnel/plugin/#remove-minnel) says how to move from a
-trial to user scope, turn Minnel off or take it out.
+[Remove Minnel](https://minnelhq.github.io/minnel/plugin-guide/#remove-minnel) says how to move
+from a trial to user scope, turn Minnel off or take it out.
 
 Inside a session, `/plugin install minnel --marketplace minnelhq/minnel` works from 2.1.275. From
 the shell before 2.1.292, add the marketplace first, and pass the same `--scope`:
@@ -63,7 +63,7 @@ claude plugin install minnel@minnel --scope local
 ```
 
 To move to a later release, update the plugin and start a new session; with installs at more
-than one scope, pass `--scope` (the plugin doc says which one a bare update picks). The update
+than one scope, pass `--scope` (the plugin guide says which one a bare update picks). The update
 refreshes the marketplace first.
 
 ```bash
@@ -72,12 +72,13 @@ claude plugin update minnel@minnel
 
 When Minnel is synced to your claude.ai account, the desktop app runs that copy in place of the
 install. Refresh it in claude.ai's plugin settings instead, then start a new session
-([the plugin doc](https://minnelhq.github.io/minnel/plugin/#install-this-plugin) says more).
+([the plugin guide](https://minnelhq.github.io/minnel/plugin-guide/#install-this-plugin) says
+more).
 
 ## More
 
 - [The methodology](https://minnelhq.github.io/minnel/methodology/) explains
   what each piece is for.
-- [Install this plugin](https://minnelhq.github.io/minnel/plugin/#install-this-plugin)
+- [Install this plugin](https://minnelhq.github.io/minnel/plugin-guide/#install-this-plugin)
   covers install scopes, updates, the scaffold's steps, the guards' settings and which pieces have
   had less use.
