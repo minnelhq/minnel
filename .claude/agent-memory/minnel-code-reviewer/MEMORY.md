@@ -15,7 +15,7 @@
 - [Doc-site rendering](project-doc-site-rendering.md) — vendored Mermaid and CDN fallback, chart direction, native redirects, external assets, checking a render offline
 - [House voice guide](project-house-voice.md) — .claude/rules/house-voice.md: its scope; `*.md` path matching, voice-pass slips and the GitHub-vs-site heading-anchor trap
 - [Minnel plugin and the drift check](project-plugin-minnel.md) — drift-check blind spots, scripts without appendix copies, release lag, who I am, plugin-cannot-ship-rules
-- [Plugin install and update](project-plugin-install.md) — version vs SHA, update scopes, install minimums, loosening user-only skills
+- [Plugin install and update](project-plugin-install.md) — version vs SHA, which entry decides, probing with a git marketplace, install minimums, loosening user-only skills
 - [Reviewing a release cut](project-release-cut-review.md) — release commit shape and shortened entries, bump choice, changelog coverage, tags and Release notes
 - [Review from git objects](feedback-review-from-archive.md) — shared checkout gets switched mid-review; use git archive, check merge-tree vs origin/main
 - [Reviewing the plugin and the drift check](feedback-plugin-review.md) — mutation-test the drift check, normalisers, skill lists, CI logs, packaging, validator warnings
@@ -25,7 +25,7 @@
 - [Reviewing config-audit.sh](feedback-config-audit-review.md) — path-check and 5 KB mutants, the auto-memory folder argument
 - [Reviewing the index measure](feedback-index-measure-review.md) — loads: probing Claude Code headless, the marked model, shapes that differ, mutants, Ubuntu 24.04's mawk
 - [Reviewing the subfolder root](feedback-subfolder-root-review.md) — find_sub; skill scripts run with CLAUDE_PROJECT_DIR unset; argument mutants
-- [Reviewing the check hook](feedback-check-hook-review.md) — check-hook.sh probes, doctor main-checkout matching
+- [Reviewing the check hook](feedback-check-hook-review.md) — check-hook.sh probes, doctor install matching
 - [Reviewing mutants and mutate.sh](feedback-mutate-runner-review.md) — DoD mutant-list rule, mutants authors leave out, probing the mutate.py runner, its filter and the `--added` sweep
 - [Reviewing the update notice](feedback-update-check-review.md) — update-check.sh mutations, test races, notice vs doctor source, docs facts
 - [Reviewing the commit-msg hook](feedback-commit-msg-review.md) — real commits, Husky's sh -e, merge titles, signing, config isolation

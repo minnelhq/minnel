@@ -43,8 +43,9 @@
 # file with the checks that ran on it, or that none covers it, then the counts. Exit 0
 # with no findings, 1 with some, 2 when it couldn't run. A deleted file the drift check
 # watches gets that check; any other is counted, not read, and a link to a deleted file
-# from one the branch didn't change goes unseen here. Run with no input and no option, it
-# says so and exits 1, so an empty run can't pass for a clean one.
+# from one the branch didn't change goes unseen here. So does a file the branch untracked
+# and ignored but left on disk: it is neither read nor counted. Run with no input and no
+# option, it says so and exits 1, so an empty run can't pass for a clean one.
 #
 # Scope: docs/**/*.md (except gitignored files and docs/plans/), README.md,
 # CONTRIBUTING.md, CHANGELOG.md, templates/*.md. The drift check also runs on

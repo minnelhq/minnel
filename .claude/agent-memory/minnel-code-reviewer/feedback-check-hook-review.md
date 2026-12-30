@@ -1,6 +1,6 @@
 ---
 name: feedback-check-hook-review
-description: Probes for the PostToolUse check hook (check-hook.sh, MINNEL_CHECK_COMMAND) and doctor.sh's main-checkout matching, plus the subfolder-project root class shared by every plugin script
+description: Probes for the PostToolUse check hook (check-hook.sh, MINNEL_CHECK_COMMAND) and doctor.sh's install matching, plus the subfolder-project root class shared by every plugin script
 metadata:
   type: feedback
 ---
@@ -26,10 +26,10 @@ Split from [[feedback-plugin-scripts-review]] on 2026-12-02 (feat/release-0.14.0
   project instead of `cwd` (the case sets `cwd` = project), and dropping `2>&1` (the test command
   writes only stdout). Hook defaults: `timeout` 600 s for command hooks; async results arrive next
   turn, but `asyncRewake` wakes Claude on exit 2 (hooks.md, 2026-12-02).
-- **`doctor.sh` main-checkout matching** (same branch). Project-scope entries match the first
-  `git worktree list` entry (`MAIN_P`, falling back to `ROOT_P` outside git); a worktree's own
-  project entry and a gone folder are OK lines. On review, deleting the `MAIN_P` fallback and
-  matching local scope against `MAIN_P` both survived; each now fails a case (ff8a873).
+- **`doctor.sh` install matching** (since bf02202, 2026-12-30): `deciding ID` finds the first
+  listed entry that applies, at any scope, once for each id; `MAIN_P` and `in_front` are gone. The
+  facts it rests on are in [[project-plugin-install]]. Dropping the `whose=` reset, the
+  `where=$START` line, the `enabled` test or the empty-`near` test each fails a case.
 - **Open:** Claude Code's docs say a timed-out hook is cancelled and its output discarded, not
   whether the `sh -c` child dies, so "stops a command after two minutes" is unverified.
 - **Subfolder-project class.** Since f7da678 (2026-12-22) `doctor.sh`, `config-audit.sh` and

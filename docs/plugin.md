@@ -119,7 +119,7 @@ To relax one guard and keep the rest, change its setting instead ([above](#insta
 claude plugin marketplace remove minnel && claude plugin install minnel --marketplace minnelhq/minnel --scope user
 ```
 
-Use this rather than `claude plugin uninstall`. A session in a worktree or a subfolder writes a local-scope entry of its own, and `uninstall` leaves that entry behind. The leftover is listed ahead of the new user-scope install, so it sets the version this repository loads, and Minnel can stay on an old release here after you update the user-scope one.
+Use this rather than `claude plugin uninstall`. A session in a worktree or a subfolder writes a local-scope entry of its own, and `uninstall` leaves that entry behind. The leftover is listed ahead of the new user-scope install, so it sets the version this repository loads, and Minnel can stay on an old release here after you update the user-scope one. If you had turned the trial off, run `claude plugin enable minnel@minnel --scope local` afterwards, or Minnel stays off in this repository.
 
 **Take it out.** Uninstall it at the scope you installed it at (`local`, `project` or `user`), then remove the marketplace:
 
@@ -138,7 +138,7 @@ What stays, all of it yours to keep or delete:
 - The files the scaffold wrote: `CLAUDE.md`, `.claude/rules/definition-of-done.md`, `docs/plans/`, `docs/backlog.md`, `docs/design/`, `CHANGELOG.md`, and `docs/architecture.md` if you asked for it. They are plain Markdown and work without the plugin, though `CLAUDE.md` names `/minnel:` commands that no longer exist.
 - `.claude/minnel.json`, if you wrote one, and the reviewer's notes in `.claude/agent-memory/minnel-code-reviewer/`. Nothing reads either without the plugin.
 - `MINNEL_*` settings under `env` in `.claude/settings.json`. They do nothing without the plugin.
-- The `commit-msg` hook, if you asked for it. Git runs it, not the plugin, so it goes on checking commits. If you set `core.hooksPath` for it, and `.githooks/` holds no other hook, run `git config --local --unset core.hooksPath` and delete `.githooks/`. If you moved hooks from `.git/hooks` into `.githooks/`, move them back first. If the scaffold gave you a command that writes a stub instead, delete `commit-msg` from `hooks/` in the git directory as well.
+- The `commit-msg` hook, if you asked for it. Git runs it, not the plugin, so it goes on checking commits. Delete the `commit-msg` file from the folder the scaffold put it in: `.githooks/`, `.husky/` or the hooks folder you already had. If you set `core.hooksPath` for it, and `.githooks/` now holds no other hook, run `git config --local --unset core.hooksPath` as well. If you moved hooks from `.git/hooks` into `.githooks/`, move them back first. If the scaffold gave you a command that writes a stub instead, delete `commit-msg` from `hooks/` in the git directory as well.
 - A cached copy under `~/.claude/plugins/cache/`, which nothing loads.
 
 What the commands remove and leave was tested on Claude Code 2.1.358 (2026-12-30) in the CLI, with a scratch plugin.

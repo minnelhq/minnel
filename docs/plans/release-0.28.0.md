@@ -133,7 +133,7 @@ Suggested model: Opus 5.6 for the live run. The reviewer follows the project's r
       `doctor.sh`. That runner covers only `plugin/`, so the hook's mutants are made by hand
 - [x] `all-awks.sh`, the hook's suite, both plugin validations and the strict site build, run at
       the same time and recorded with their commit; `--changed origin/main` on the branch itself
-- [ ] `/minnel:premerge`, thorough, since the branch changes a hook and a script
+- [x] `/minnel:premerge`, thorough, since the branch changes a hook and a script
 - [x] Delete the three shipped items and the doctor's from the backlog
 - [ ] After the merge, in a signed-in browser: the form opens from the README's link, and the
       template chooser still offers a blank issue. Submit nothing
@@ -304,6 +304,13 @@ Stage by stage as above. End to end, before the merge: in a scratch repository w
   validations pass; the strict site build finds no issues. Against the real CLI, the doctor's
   command again cleared its warning with a worktree's project entry ahead of a project and of a
   local one.
+- 2026-12-30 — review: thorough, 4d55d14..483ad71, 493 s, 164,422 tokens, 4 Suggestions
+  - Suggestion · .claude/hooks/docs-consistency.sh · a file untracked but kept goes unreported
+  - Suggestion · docs/plugin.md · a trial turned off stays off after the move
+  - Suggestion · .claude/rules/definition-of-done.md · the root rule has no `--changed` exception
+  - Suggestion · docs/plugin.md · removing `commit-msg` missed two of its folders
+- 2026-12-30, Stage 4 — the first suggestion is stated as a limit in the hook's header, not fixed:
+  it needs a file untracked and ignored in one branch, and git no longer lists it.
 
 ## Decisions
 - 2026-12-30, Stage 2 — recommend local scope — because it loads in worktrees and subfolders and

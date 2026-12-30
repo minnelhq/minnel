@@ -103,6 +103,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       the session started in (`$CLAUDE_PROJECT_DIR` in a hook, an argument in a skill's script), and
       `guards.sh` has cases for a worktree, an unrelated repository, a project that isn't one and
       a project in a subfolder.
+      A read-only mode a person runs by hand, such as `docs-consistency.sh --changed`, may use the
+      current directory's checkout without that comparison.
       A change to the consistency hook passes `.claude/hooks/tests/docs-consistency.sh`.
       Tool input, and text read from a file, is printed with `printf '%s\n'`, never `echo`.
 - [ ] **CI workflows (when touched)** — `.github/workflows/*.yml` grant least-privilege
