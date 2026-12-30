@@ -13,16 +13,28 @@ subagent is a separate AI assistant with its own context and instructions.
 
 ## Quick start
 
-The guards need `jq`. On Claude Code 2.1.292 or later, install the plugin:
+The guards need `jq`. On Claude Code 2.1.292 or later, try Minnel in one repository first. Run this
+in it:
 
 ```bash
-claude plugin install minnel --marketplace minnelhq/minnel
+claude plugin install minnel --marketplace minnelhq/minnel --scope local
 ```
 
-Then, in a project, run `/minnel:scaffold`. It asks for the project's conventions, fills in the
-project files with them, and reports what's left to fill, starting with the invariants.
-[Install this plugin](docs/plugin.md#install-this-plugin) covers
-older versions, install scopes and updates.
+Then start a session there and run `/minnel:scaffold`. It asks for the project's conventions, fills
+in the project files with them, and reports what's left to fill, starting with the invariants.
+
+This install loads in that repository alone, its worktrees included, and edits no tracked file. To
+use Minnel in every repository, install it at user scope instead:
+
+```bash
+claude plugin install minnel --marketplace minnelhq/minnel --scope user
+```
+
+Its guards then check every `Bash` command Claude runs, in every repository, and each `git push`
+waits for your approval until a project changes that.
+[Remove Minnel](docs/plugin.md#remove-minnel) says how to move from a trial to user scope, turn
+Minnel off or take it out. [Install this plugin](docs/plugin.md#install-this-plugin) covers older
+versions, install scopes and updates.
 
 ## What you get
 
@@ -78,8 +90,10 @@ The same docs are on [the site](https://minnelhq.github.io/minnel/), with search
 
 Minnel is maintained. It is pre-1.0 (see the [changelog](CHANGELOG.md)), so a minor release can
 change how things work. I started it in June 2026 and run it on my own projects. It has had no
-outside adopters or feedback yet, and it may be too rigid to suit everyone.
-[Issues](https://github.com/minnelhq/minnel/issues) and feedback are welcome.
+outside adopters or feedback yet, and it may be too rigid to suit everyone. If you try it,
+[say how it went](https://github.com/minnelhq/minnel/issues/new?template=tried-minnel.yml),
+whether you kept it or not. Other [issues](https://github.com/minnelhq/minnel/issues) are welcome
+too.
 
 ## This repository
 

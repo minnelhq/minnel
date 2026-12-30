@@ -43,12 +43,11 @@ stale count ("sixteen") or range ("A–R"), so those are on you.
    both plugin manifests' descriptions, `plugin/README.md`, and `docs/plugin.md`'s intro, install
    steps, tree and table.
 3. **Add a `CHANGELOG.md` `[Unreleased]` line** if the change is user-facing (most are).
-4. **Run the consistency hook** on every edited *in-scope* Markdown file (`docs/` except
-   gitignored files and `docs/plans/`, plus `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`,
-   `templates/`; its doc checks skip `.claude/`) — confirms no dangling reference:
+4. **Run the consistency hook** on every file the branch changed — confirms no dangling
+   reference. It lists the checks each file got; its doc checks skip `.claude/` and
+   `docs/plans/`:
    ```bash
-   printf '{"tool_input":{"file_path":"%s"}}' "$PWD/<file>" \
-     | CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/docs-consistency.sh; echo "exit=$?"
+   .claude/hooks/docs-consistency.sh --changed origin/main
    ```
 5. **Run the `minnel:code-reviewer` subagent** on the branch diff before merge, as the working
    agreement (`.claude/rules/working-agreement.md`) says, and fix any Critical or Warning. Re-run

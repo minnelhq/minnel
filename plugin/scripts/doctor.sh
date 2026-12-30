@@ -2,10 +2,10 @@
 # /minnel:doctor's checks (docs/plugin.md): reports how the plugin is installed and wired for the
 # current project, one line per check, as OK, WARN or SKIP, with the fix for each WARN.
 #
-# Checks: the plugin's version at user scope, at the main checkout's project scope and at this
-# checkout's local scope, against the latest release tag on the marketplace's GitHub repository;
-# a worktree's own project-scope entry and entries whose folder no longer exists, both reported
-# as deciding nothing; a code-reviewer agent in .claude/agents/ or
+# Checks: the plugin's version at user scope, and in the project- or local-scope entry that sets the
+# version for the repository when one does, against the latest release tag on the marketplace's
+# GitHub repository; this folder's own entry when another decides, and entries whose folder no
+# longer exists, both reported as deciding nothing; a code-reviewer agent in .claude/agents/ or
 # ~/.claude/agents/ beside the plugin's; whether the Definition of Done and the working agreement
 # are found, and the agreement's rules file has no paths: line; whether .claude/minnel.json, the
 # paths file, is one JSON object of known keys and usable paths that exist; whether git ignores
@@ -98,10 +98,12 @@ elif ! command -v claude >/dev/null 2>&1; then
   skip "install checks: the claude command is not on PATH"
 else
   TAB=$(printf '\t')
-  ENTRIES=$(claude plugin list --json 2>/dev/null | jq -r --arg n "$NAME" '
+  # Run in START, since the CLI answers "enabled" for its current directory.
+  ENTRIES=$(cd "$START" 2>/dev/null; claude plugin list --json 2>/dev/null | jq -r --arg n "$NAME" '
     .[]? | select((.id // "") | startswith($n + "@"))
     | select(.scope == "user" or .scope == "project" or .scope == "local")
-    | [.id, .scope, (.version // "?"), (.projectPath // "")] | @tsv' 2>/dev/null)
+    | [.id, .scope, (.version // "?"), (if .enabled == false then "off" else "on" end),
+       (.projectPath // "")] | @tsv' 2>/dev/null)
   LATEST=${MINNEL_LATEST_VERSION:-}
   MKT=$(printf '%s\n' "$ENTRIES" | head -n 1 | cut -f 1 | sed -n 's/^[^@]*@//p')
   if [ -z "$LATEST" ] && [ -n "$MKT" ]; then
@@ -112,57 +114,58 @@ else
       sed -n 's|.*refs/tags/v\([0-9][0-9.]*\)$|\1|p' | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)
   fi
   START_P=$(cd -P -- "$START" 2>/dev/null && pwd -P)   # an entry may name it through a symlink
-  TOP_P=$(cd -P -- "${CHECKOUT:-$START}" 2>/dev/null && pwd -P)
-  # Project scope belongs to the main checkout: worktree sessions load its version (the desktop
-  # app's load the user-scope version when there is one). A worktree's own entry decides nothing,
-  # though it can stop an update reaching the main checkout's (see in_front). In the desktop app
-  # a copy synced from the claude.ai account loads in place of all of these; the running-copy
-  # check below catches that. An install made in a subfolder records that folder. A project-scope
-  # one loads only in sessions started there, since .claude/settings.json isn't inherited from a
-  # parent; a local-scope one loads anywhere in the checkout, since settings.local.json is kept at
-  # its top.
-  MAIN=$(git -C "$ROOT" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
-  MAIN_P=$([ -n "$MAIN" ] && cd -P -- "$MAIN/$PREFIX" 2>/dev/null && pwd -P)
-  MAIN_P=${MAIN_P:-$START_P}
-  # in_front ID: prints the folder of the project-scope entry an update moves instead of the main
-  # checkout's, if there is one. An update moves the repository's first listed entry whose folder
-  # exists, wherever it runs, while uninstall and install act on the folder they run in (Claude
-  # Code 2.1.358). That entry may be another project's in the repository, so it is left alone. A
-  # folder that is gone has no repository, so its entry never matches.
-  in_front() {
-    [ -n "$root_common" ] || return
-    while IFS=$TAB read -r e_id e_scope _ e_path; do
-      [ "$e_id" = "$1" ] && [ "$e_scope" = project ] || continue
-      [ "$(common "$e_path")" = "$root_common" ] || continue
-      [ "$(cd -P -- "$e_path" 2>/dev/null && pwd -P)" = "$MAIN_P" ] || printf '%s' "$e_path"
+  # deciding ID: prints the scope and folder of the entry that sets the version here: the first
+  # listed of the user-scope one and those whose folder is in this repository, at either scope. It
+  # decides in every checkout and subfolder where the plugin is enabled, and an update at its scope
+  # moves it, while a reinstall would put it last and leave an older one deciding (Claude Code
+  # 2.1.358, CLI). A folder that is gone counts by its nearest parent that exists, so a deleted
+  # worktree's entry inside the repository still decides. Outside git, only START's own counts. In
+  # the desktop app a copy synced from the claude.ai account loads in place of all of these; the
+  # running-copy check below catches that.
+  deciding() {
+    while IFS=$TAB read -r e_id e_scope _ _ e_path; do
+      [ "$e_id" = "$1" ] || continue
+      if [ "$e_scope" = user ]; then
+        :
+      elif [ -n "$root_common" ]; then
+        near=$e_path
+        while [ -n "$near" ] && [ ! -d "$near" ]; do
+          case "$near" in */*) near=${near%/*} ;; *) near="" ;; esac
+        done
+        [ -n "$near" ] && [ "$(common "$near")" = "$root_common" ] || continue
+      else
+        [ "$(cd -P -- "$e_path" 2>/dev/null && pwd -P)" = "$START_P" ] || continue
+      fi
+      printf '%s %s' "$e_scope" "$e_path"
       return
     done <<EOF
 $ENTRIES
 EOF
   }
-  here=0
-  while IFS=$TAB read -r id scope version path; do
+  here=0; asked=
+  while IFS=$TAB read -r id scope version enabled path; do
     [ -n "$id" ] || continue
+    # Once for each id, not each entry: it asks git about every entry ahead of the deciding one.
+    [ "$id" = "$asked" ] || { first=$(deciding "$id"); asked=$id; }
+    whose=; where=$path   # the entry may be another folder's, or name one that is gone
     if [ "$scope" != user ]; then
-      if [ ! -d "$path" ]; then
-        ok "a $scope-scope entry for $id names $path, which no longer exists. It decides nothing;" \
-          "to tidy it away, back up ~/.claude/plugins/installed_plugins.json and delete the entry by" \
-          "hand, since the CLI can't."
-        continue
-      fi
       path_p=$(cd -P -- "$path" 2>/dev/null && pwd -P)
-      if [ "$scope" = project ] && [ "$path_p" = "$START_P" ] && [ "$START_P" != "$MAIN_P" ]; then
-        ok "$id at project scope for this worktree: $version. This entry decides nothing:" \
-          "sessions here load the main checkout's version, or the user-scope one in a desktop-app" \
-          "worktree session when there is one, unless a copy synced from your claude.ai account" \
-          "loads instead (see the running copy below)."
+      if [ "$scope $path" != "$first" ]; then
+        if [ ! -d "$path" ]; then
+          ok "a $scope-scope entry for $id names $path, which no longer exists. It decides nothing;" \
+            "to tidy it away, back up ~/.claude/plugins/installed_plugins.json and delete the entry by" \
+            "hand, since the CLI can't."
+        elif [ "$path_p" = "$START_P" ] && [ "$enabled" = on ]; then
+          case "$first" in "user "*) by="the user-scope one" ;; *) by="the ${first%% *}-scope one for ${first#* }" ;; esac
+          ok "$id at $scope scope for this folder: $version. This entry decides nothing: $by is" \
+            "listed first."
+        fi
         continue
       fi
-      if [ "$scope" = project ]; then
-        [ "$path_p" = "$MAIN_P" ] || continue
-      elif [ "$path_p" != "$START_P" ]; then
-        [ "$(git -C "$path_p" rev-parse --show-toplevel 2>/dev/null)" = "$TOP_P" ] || continue
-      fi
+      [ "$enabled" = on ] || continue
+      [ "$path_p" = "$START_P" ] ||
+        whose=" The entry for $path is listed first, so it sets the version for the whole repository."
+      [ -d "$path" ] || where=$START
     fi
     here=1
     case " $installed " in *" $version "*) ;; *) installed="$installed $version" ;; esac
@@ -170,18 +173,8 @@ EOF
     if [ -z "$LATEST" ]; then
       ok "$at: $version (latest release not checked: offline, or not a GitHub marketplace)"
     elif newer "$LATEST" "$version"; then
-      front=; [ "$scope" = project ] && front=$(in_front "$id")
-      if [ -n "$front" ]; then
-        warn "$at: $version, but the latest release is $LATEST. A project-scope update moves the" \
-          "entry for $front instead, which is listed first. Reinstalling moves this one; it may" \
-          "reorder the keys in .claude/settings.json, with the same content. In $path, run:" \
-          "claude plugin marketplace update ${id#*@} &&" \
-          "claude plugin uninstall $id --scope project --keep-data &&" \
-          "claude plugin install $id --scope project"
-        continue
-      fi
-      warn "$at: $version, but the latest release is $LATEST. Run: claude plugin update $id --scope $scope" \
-        "$([ "$scope" = user ] || printf 'in %s' "$path")"
+      warn "$at: $version, but the latest release is $LATEST.$whose Run: claude plugin update $id --scope $scope" \
+        "$([ "$scope" = user ] || printf 'in %s' "$where")"
     else
       ok "$at: $version, the latest release"
     fi

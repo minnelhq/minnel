@@ -20,8 +20,8 @@
 #      no row (helper scripts the appendices only name, plugin-only scripts and
 #      skills, the tests) aren't compared;
 #   last-updated check: a stale "Last updated" line — an edited doc whose "Last
-#      updated YYYY-MM-DD" is older than today's date (backtick-fenced code blocks
-#      skipped);
+#      updated YYYY-MM-DD" is older than today's date, or under --changed, with no
+#      uncommitted edit, than its last commit's (backtick-fenced code blocks skipped);
 #   line-length check: an over-long line in a hard-wrapped file — over 100 columns
 #      in CHANGELOG.md, CONTRIBUTING.md, README.md, plugin/README.md, docs/index.md,
 #      docs/worked-example.md, docs/backlog.md or a live plan (backtick-fenced code
@@ -35,6 +35,17 @@
 # field is identical for Edit, Write and MultiEdit). PostToolUse runs after the
 # edit, so it cannot block; exit 2 surfaces findings to Claude as actionable
 # feedback. Exit 0 when the file is clean or out of scope.
+#
+# By hand, before a review or a merge: docs-consistency.sh --changed <base>
+# reads every file that differs from the merge base of <base> and HEAD, in the checkout
+# of the current directory: committed, uncommitted and untracked (not ignored). An edit
+# made through Bash never reaches the hook, so this is what covers it. It prints each
+# file with the checks that ran on it, or that none covers it, then the counts. Exit 0
+# with no findings, 1 with some, 2 when it couldn't run. A deleted file the drift check
+# watches gets that check; any other is counted, not read, and a link to a deleted file
+# from one the branch didn't change goes unseen here. So does a file the branch untracked
+# and ignored but left on disk: it is neither read nor counted. Run with no input and no
+# option, it says so and exits 1, so an empty run can't pass for a clean one.
 #
 # Scope: docs/**/*.md (except gitignored files and docs/plans/), README.md,
 # CONTRIBUTING.md, CHANGELOG.md, templates/*.md. The drift check also runs on
@@ -76,12 +87,106 @@
 
 set -u
 
+USAGE="usage: docs-consistency.sh --changed <base>   (as a hook, the edit's JSON on stdin)"
+cannot() { printf 'docs-consistency: %s\n' "$1" >&2; exit 2; }
+
+drift_watched() { # rel path: true when the drift check covers it
+  case "$1" in
+    docs/appendices/*|plugin/*|templates/CLAUDE.template.md|templates/architecture.template.md) return 0 ;;
+  esac
+  return 1
+}
+
+# --- By hand: every file a branch changed ---
+# Runs this script once for each file, as --one, so the report comes from the same gates.
+changed() { # base
+  [ -n "$1" ] || cannot "--changed needs a base. $USAGE"
+  TOP=$(git rev-parse --show-toplevel 2>/dev/null) || cannot "not in a git repository"
+  base=$(git rev-parse -q --verify "$1^{commit}" 2>/dev/null) ||
+    cannot "$1 is not a commit"
+  base=$(git merge-base "$base" HEAD 2>/dev/null) || cannot "$1 and HEAD share no commit"
+  # The working tree against the base, so committed and uncommitted edits both count.
+  names() { # diff filter
+    git -C "$TOP" -c core.quotePath=false diff --no-renames --name-only \
+      "--diff-filter=$1" "$base" --
+  }
+  files=$(names d && git -C "$TOP" -c core.quotePath=false ls-files --others --exclude-standard) ||
+    cannot "git could not list the changed files"
+  files=$(printf '%s\n' "$files" | sort)
+  gone=$(names D) || cannot "git could not list the deleted files"
+  read=0; clean=0; found=0; uncovered=0; deleted=0
+  report_one() { # path, date due: prints its report and counts it
+    read=$((read + 1))
+    one=$(sh "$0" --one "$TOP" "$1" "$2")
+    case "$one" in
+      "ok "*)   clean=$((clean + 1)) ;;
+      "FAIL "*) found=$((found + 1)) ;;
+      "none "*) uncovered=$((uncovered + 1)) ;;
+      *)        cannot "the check of $1 did not finish" ;;
+    esac
+    printf '%s\n' "$one"
+  }
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    # With no uncommitted edit, "Last updated" is due on the day of the last commit, not today:
+    # a branch checked the day after its last edit would fail otherwise.
+    day=""
+    [ -n "$(git -C "$TOP" status --porcelain -- ":(literal)$f")" ] ||
+      day=$(git -C "$TOP" log -1 --format=%as -- ":(literal)$f")
+    report_one "$f" "$day"
+  done <<EOF
+$files
+EOF
+  while IFS= read -r f; do
+    [ -n "$f" ] && [ ! -e "$TOP/$f" ] || continue
+    # Deleting one half of an appendix and plugin pair is drift, with no file left to read.
+    if drift_watched "$f"; then report_one "$f" ""; else deleted=$((deleted + 1)); fi
+  done <<EOF
+$gone
+EOF
+  printf 'docs-consistency: read %s files: %s ok, %s with findings, %s covered by no check; %s deleted, not read\n' \
+    "$read" "$clean" "$found" "$uncovered" "$deleted"
+  [ "$found" = 0 ] || exit 1
+  exit 0
+}
+
+REPORT=""; TODAY=""
+case "${1:-}" in
+  "") ;;
+  --changed) changed "${2:-}" ;;
+  --one) REPORT=1 ;;             # internal, run by --changed: root, path in it, date due
+  *) cannot "unknown option $1. $USAGE" ;;
+esac
+
+ran=""                           # the checks run on this file, for --changed to name
+ran() { ran="$ran${ran:+, }$1"; }
+finish() { # findings, advice: prints them as the hook or the report does, and exits
+  if [ -n "$REPORT" ]; then
+    if [ -z "$ran" ]; then printf 'none  %s: no check covers it\n' "$REL"
+    elif [ -n "$1" ]; then printf 'FAIL  %s: %s\n' "$REL" "$ran"; printf '%b' "$1"
+    else printf 'ok    %s: %s\n' "$REL" "$ran"; fi
+    exit 0
+  fi
+  [ -n "$1" ] || exit 0
+  { printf 'docs-consistency: issues in %s:\n' "$REL"; printf '%b' "$1"
+    [ -z "${2:-}" ] || printf '%s\n' "$2"; } >&2
+  exit 2
+}
+out_of_scope() { ran=""; finish ""; }
+
+if [ -n "$REPORT" ]; then
+  ROOT=$2; REL=$3; TODAY=$4; FILE=$ROOT/$REL
+  # Not a file: deleted, a submodule, a nested repository or a dangling symlink.
+  [ -f "$FILE" ] || drift_watched "$REL" || out_of_scope
+else
 ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+
+INPUT=""
+[ -t 0 ] || INPUT=$(cat)
+[ -n "$INPUT" ] || { echo "docs-consistency: no input, so nothing was checked. $USAGE" >&2; exit 1; }
 
 # jq parses the hook payload; without it the hook is a no-op rather than a block.
 command -v jq >/dev/null 2>&1 || exit 0
-
-INPUT=$(cat)
 FILE=$(printf '%s' "$INPUT" | jq -r '.tool_input.file_path // empty')
 [ -n "$FILE" ] || exit 0
 [ -f "$FILE" ] || exit 0
@@ -108,6 +213,7 @@ case "$FILE" in
   /*)        exit 0 ;;            # absolute path outside the repo — ignore
   *)         REL="$FILE" ;;
 esac
+fi
 
 # --- Drift check: appendix–plugin drift (runs before the Markdown-only gate) ---
 # Each PAIRS row: left file | left part | left normaliser | right file | right part |
@@ -187,6 +293,11 @@ PAIRS
       drift_out="${drift_out}  drift: ${sk#"$ROOT"/} lacks disable-model-invocation: true in its frontmatter\n"
   done
 }
+if [ ! -f "$FILE" ]; then        # only under --changed: a deleted file has nothing else to check
+  if [ -d "$ROOT/plugin" ]; then ran drift; check_drift; finish "$drift_out"; fi
+  out_of_scope
+fi
+
 # --- Line-length check: no line over 100 columns in the hard-wrapped files ---
 # These files wrap at 100 columns; swapping a sentence in without reflowing leaves a
 # spliced line far longer than its neighbours. The narrative docs keep one paragraph
@@ -222,6 +333,7 @@ ignored() { # repo-relative path
 check_ignored() {
   ignored_out=""
   command -v git >/dev/null 2>&1 || return 0
+  ran ignored-path
   ignored_paths=$(grep -IoE '(^|[^A-Za-z0-9_-])docs/[A-Za-z0-9_./-]*[A-Za-z0-9_-]' "$FILE" 2>/dev/null |
     sed 's|^[^d]*||' | sort -u)
   while IFS= read -r ignored_p; do
@@ -235,59 +347,45 @@ EOF
 
 length_findings=""
 if hard_wrapped "$REL"; then
+  ran line-length
   length_out=$(check_line_length)
   [ -z "$length_out" ] || length_findings="${length_out}\n"
 fi
 
 case "$REL" in
   CLAUDE.md|.claude/*.md)        # only the ignored-path check runs on Claude's instructions, rules and memory
-    command -v git >/dev/null 2>&1 && ignored "$REL" && exit 0
+    command -v git >/dev/null 2>&1 && ignored "$REL" && out_of_scope
     check_ignored
-    if [ -n "$ignored_out" ]; then
-      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$ignored_out"; } >&2
-      exit 2
-    fi
-    exit 0 ;;
+    finish "$ignored_out" ;;
 esac
 
 drift_findings=""
-case "$REL" in
-  docs/appendices/*|plugin/*|templates/CLAUDE.template.md|templates/architecture.template.md)
-    if [ -d "$ROOT/plugin" ]; then check_drift; drift_findings=$drift_out; fi ;;
-esac
+if drift_watched "$REL" && [ -d "$ROOT/plugin" ]; then ran drift; check_drift; drift_findings=$drift_out; fi
 case "$REL" in
   plugin/*)                      # only the drift, line-length and ignored-path checks apply to plugin files
     check_ignored
-    if [ -n "$drift_findings$length_findings$ignored_out" ]; then
-      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$drift_findings$length_findings$ignored_out"; } >&2
-      exit 2
-    fi
-    exit 0 ;;
+    finish "$drift_findings$length_findings$ignored_out" ;;
 esac
 
 # --- Scope gate (case globs match across '/', so docs/* spans subdirectories) ---
 case "$REL" in
   *.md) ;;                       # Markdown only
-  *)    exit 0 ;;
+  *)    out_of_scope ;;
 esac
 # Skip anything git ignores (local-only working notes live outside version
 # control), keyed off git-ignore status rather than a hardcoded path. Fail open
 # to the normal scope gate if git is absent or cannot answer — never block.
 if command -v git >/dev/null 2>&1; then
-  ignored "$REL" && exit 0
+  ignored "$REL" && out_of_scope
 fi
 case "$REL" in
   docs/plans/*)                  # plans/meta-docs legitimately discuss refs that don't resolve yet
     check_ignored                        # but name no ignored path, and live plans are hard-wrapped
-    if [ -n "$length_findings$ignored_out" ]; then
-      { echo "docs-consistency: issues in ${REL}:"; printf '%b' "$length_findings$ignored_out"; } >&2
-      exit 2
-    fi
-    exit 0 ;;
+    finish "$length_findings$ignored_out" ;;
 esac
 case "$REL" in
   docs/*|README.md|CONTRIBUTING.md|CHANGELOG.md|templates/*) ;;
-  *) exit 0 ;;
+  *) out_of_scope ;;
 esac
 
 check_ignored
@@ -306,6 +404,7 @@ valid_sections=""
 valid_appendices=""
 [ -d "$APPENDIX_DIR" ] && valid_appendices=$(grep -hoE '^## Appendix [A-Z]' "$APPENDIX_DIR"/*.md 2>/dev/null | grep -oE '[A-Z]$' | sort -u)
 
+[ -z "$valid_sections$valid_appendices" ] || ran cross-reference
 if [ -n "$valid_sections" ]; then
   for n in $(grep -oE '§[0-9]+' "$FILE" | grep -oE '[0-9]+' | sort -un); do
     if ! printf '%s\n' $valid_sections | grep -qx "$n"; then
@@ -325,6 +424,7 @@ if [ -n "$valid_appendices" ]; then
 fi
 
 # --- Spelling check: US spellings (curated, unambiguous; exact-word match) ---
+ran spelling
 US='color|colors|behavior|behaviors|behavioral|center|centers|centered|organize|organizes|organized|organizing|organization|organizations|recognize|recognizes|recognized|recognizing|prioritize|prioritizes|prioritized|prioritization|summarize|summarizes|summarized|optimize|optimizes|optimized|optimization|standardize|standardized|specialize|specialized|normalize|normalized|analyze|analyzes|analyzed|customize|customized|customization|catalog|catalogs|favor|favors|honor|honors|labor|neighbor|neighbors|fulfill|fulfills|fulfillment|gray|artifact|artifacts|modeling|traveled|traveling|canceled|defense|offense'
 us_hits=$(grep -noiE "\b(${US})\b" "$FILE" 2>/dev/null || true)
 while IFS= read -r hit; do
@@ -341,6 +441,7 @@ EOF
 # file or directory that exists, resolved against the edited file's directory. Fenced
 # code blocks are blanked first (line numbers preserved) so example links inside them
 # aren't flagged — this is what lets the docs narrate dangling-link samples safely.
+ran repo-link
 DIR=$(dirname "$FILE")
 stripped=$(awk '/^[[:space:]]*```/ { f = !f; print ""; next } { if (f) print ""; else print }' "$FILE")
 link_hits=$(printf '%s\n' "$stripped" | grep -noE '\]\([^)]*\)' 2>/dev/null || true)
@@ -379,6 +480,7 @@ EOF
 # and of two dates on one line only the first is reported. $stripped (from
 # the repo-link check) blanks fenced code blocks, and the patterns are digits and month names
 # only, so the "DD/MM/YYYY" format token never matches.
+ran date-format
 date_months='January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec'
 date_re="(^|[^0-9A-Za-z.:/-])[0-9]{1,2}(/[0-9]{1,2}/([0-9]{4}|[0-9]{2})|-[0-9]{1,2}-[0-9]{4})(\$|[^0-9A-Za-z/-])"
 date_re="${date_re}|(^|[^0-9A-Za-z.:/-])[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}(\$|[^0-9/])"
@@ -402,7 +504,9 @@ EOF
 # strings, so the older of two sorts first. $stripped skips backtick-fenced blocks
 # (not ~~~ fences or inline code). A date ahead of the local clock passes, since a doc
 # dated in a later timezone can be. The finding says a spelling-only edit may keep it.
-today=$(date +%Y-%m-%d)
+# TODAY is empty except under --changed, for a file with no uncommitted edit.
+ran last-updated
+today=${TODAY:-$(date +%Y-%m-%d)}
 updated_hits=$(printf '%s\n' "$stripped" | grep -noE 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2}' 2>/dev/null || true)
 while IFS= read -r hit; do
   [ -n "$hit" ] || continue
@@ -416,12 +520,4 @@ done <<EOF
 $updated_hits
 EOF
 
-if [ -n "$findings" ]; then
-  {
-    echo "docs-consistency: issues in ${REL}:"
-    printf '%b' "$findings"
-    echo "Fix these, or proceed if a flag is a false positive. § refs must resolve to methodology.md sections, Appendix refs to docs/appendices/ headings, and [text](path) links to existing files; prose is British English; dates are ISO YYYY-MM-DD, and an edited doc's \"Last updated\" line is today's; appendix copies match the plugin files they ship as; hard-wrapped files stay within ${LINE_MAX} columns; no tracked file names a gitignored path."
-  } >&2
-  exit 2
-fi
-exit 0
+finish "$findings" "Fix these, or proceed if a flag is a false positive. § refs must resolve to methodology.md sections, Appendix refs to docs/appendices/ headings, and [text](path) links to existing files; prose is British English; dates are ISO YYYY-MM-DD, and an edited doc's \"Last updated\" line is today's; appendix copies match the plugin files they ship as; hard-wrapped files stay within ${LINE_MAX} columns; no tracked file names a gitignored path."

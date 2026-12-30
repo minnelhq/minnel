@@ -6,6 +6,7 @@ name: guards
 # any POSIX awk, so the tests run once with each awk most Linux users have: mawk (Debian and
 # Ubuntu's default) and gawk. They run once more on Ubuntu 24.04, whose mawk (1.3.4 20240123)
 # matched a run of optional spaces wrongly, where the newer mawk of ubuntu-latest passed.
+# This repository's own consistency hook uses awk too, so its tests run here as well.
 on:
   push:
     branches: [main]
@@ -62,3 +63,4 @@ jobs:
           esac
       - run: plugin/scripts/tests/guards.sh
       - run: plugin/scripts/tests/commit-msg.sh
+      - run: .claude/hooks/tests/docs-consistency.sh
