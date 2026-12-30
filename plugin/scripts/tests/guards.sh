@@ -959,6 +959,18 @@ out=$(report "$r/app" "$r/app")
 install_lines 'enabled false: only the user-scope line' "$out" "$(current user)"
 line_check "!$(gone project "$r/.wt/gone")" 'enabled false: a gone entry that would decide is not reported' "$out"
 line_check "$(gone project "$sb_dir/gone-wt")" 'enabled false: a gone entry that decides nothing is still reported' "$out"
+# git is asked about the entries once for each plugin id, not once for each entry of it: 12 other
+# repositories' entries ahead of ours take about 30 calls, and took over 160.
+real_git=$(command -v git); mkdir "$sb_dir/gitbin"
+printf '#!/bin/sh\necho x >> "%s/git-calls"\nexec "%s" "$@"\n' "$sb_dir" "$real_git" > "$sb_dir/gitbin/git"; chmod +x "$sb_dir/gitbin/git"
+others=(); for i in 1 2 3 4 5 6 7 8 9 10 11 12; do others+=(project 0.12.0 "$sb_dir/unrel"); done
+listed "${others[@]}" project 0.10.0 "$r/app"
+out=$(PATH="$sb_dir/gitbin:$PATH"; (unset CLAUDE_PROJECT_DIR; cd "$r/app" && HOME="$sb_dir/home" PATH="$sb_dir/bin:$PATH" \
+  MINNEL_LATEST_VERSION=0.12.0 sh "$scripts/doctor.sh" "$r/app" 2>&1))
+install_lines 'ours listed after many other repositories'"'"' decides' "$out" "$(plain project "$r/app")"
+calls=$(grep -c x "$sb_dir/git-calls")
+[ "$calls" -gt 12 ] && [ "$calls" -lt 60 ] && echo "ok   doctor.sh  many entries: git is asked once for each" ||
+  { echo "FAIL doctor.sh  many entries: git is asked once for each: $calls calls"; fail=1; }
 # The CLI's enabled answer is for the folder it runs in.
 asked_from() { # label start-folder cwd folder-expected
   local got want; rm -f "$sb_dir/cwd"; report "$2" "$3" >/dev/null

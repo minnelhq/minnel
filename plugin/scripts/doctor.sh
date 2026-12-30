@@ -142,10 +142,11 @@ else
 $ENTRIES
 EOF
   }
-  here=0
+  here=0; asked=
   while IFS=$TAB read -r id scope version enabled path; do
     [ -n "$id" ] || continue
-    first=$(deciding "$id")
+    # Once for each id, not each entry: it asks git about every entry ahead of the deciding one.
+    [ "$id" = "$asked" ] || { first=$(deciding "$id"); asked=$id; }
     whose=; where=$path   # the entry may be another folder's, or name one that is gone
     if [ "$scope" != user ]; then
       path_p=$(cd -P -- "$path" 2>/dev/null && pwd -P)
