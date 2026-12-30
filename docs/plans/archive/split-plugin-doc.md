@@ -1,6 +1,9 @@
 # Plan: split the plugin doc   (approved 2026-12-30)
 
-**Status:** stages done (2026-12-30) — pushing and the pull request wait for the maintainer
+**Status:** done (2026-12-30) — `docs/plugin.md` is a guide for using Minnel, with a settings
+section and its test detail in the field notes. Its packaging advice is retired: the table of
+what the plugin ships is in the appendix index, and the methodology links Anthropic's plugin
+docs. The plan set out to make two pages and ended with one (see Decisions). Not merged yet.
 
 ## Context
 
