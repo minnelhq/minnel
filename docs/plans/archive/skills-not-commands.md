@@ -1,7 +1,10 @@
 # Plan: rituals are skills, not commands   (approved 2026-12-30)
 
-**Status:** all four stages done (2026-12-30). Not merged: pushing and the pull request wait
-for the maintainer
+**Status:** done (2026-12-30) — the methodology teaches rituals as skills. Its skills section
+(§10) is titled "Skills and rituals", Appendices J to N, P and R show each ritual as the
+plugin's `SKILL.md` in `docs/appendices/skills.md`, the consistency hook compares those copies
+whole, and `/code-review` is called a bundled skill. The four reworded plugin sentences have
+had no live run. Not merged yet.
 
 ## Context
 

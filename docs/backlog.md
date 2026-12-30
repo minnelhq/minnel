@@ -9,8 +9,7 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- Rituals are skills, not commands: reword §10, convert the drop-ins and rename — plan:
-  docs/plans/skills-not-commands.md
+- (none — no active plan)
 
 ## Next
 
