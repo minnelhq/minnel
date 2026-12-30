@@ -219,6 +219,14 @@ bare "A bare-number: a bullet item's wrapped line starting with a year is not an
   docs/bn.md '' '- The retro (from' '  2026. See §2).'
 bare "A bare-number: a numbered item's wrapped line starting with a year is not an item" \
   docs/bn.md '' '1. The retro (from' '   2026. See §2).'
+bare "A bare-number: an item's wrapped line starting with a year ending in 1 is not an item" \
+  docs/bn.md '' '- The retro (from' '  2021. See §2).'
+bare "A bare-number: an item's wrapped line indented with a tab is not an item" \
+  docs/bn.md '' '- The retro (from' "$(printf '\t')2026. See §2)."
+bare 'A bare-number: a number one column deeper than the marker is not an item' docs/bn.md '' \
+  '1. first (open' ' 2. second §1)'
+bare "A bare-number: '1.' inside a paragraph is not a list item" docs/bn.md '' \
+  'Prose (open' '1. not an item §1)'
 bare 'A bare-number: an unindented number after an item starts an item' docs/bn.md '2:§2' \
   '- The retro (from' '2026. See §2).'
 bare "A bare-number: an indented '1.' starts a nested list" docs/bn.md '2:§1' \
@@ -235,6 +243,10 @@ bare 'A bare-number: a first-level heading is not checked' docs/bn.md '' '# What
 bare 'A bare-number: a third-level heading is not checked' docs/bn.md '' '### What §1 says'
 bare "A bare-number: a line of only '#' ends an open parenthesis" docs/bn.md '3:§1' \
   'Left (open' '#' 'As §1 says.'
+bare "A bare-number: a line of only '##' ends an open parenthesis" docs/bn.md '3:§1' \
+  'Left (open' '##' 'As §1 says.'
+bare 'A bare-number: a heading with a tab after its marks is not checked' docs/bn.md '' \
+  "#$(printf '\t')What §1 says"
 bare "A bare-number: a wrapped line starting '#136' is not a heading" docs/bn.md '' \
   'The fix (in' '#136 and' 'described in §3) holds.'
 bare "A bare-number: a wrapped line starting '#136' is read" docs/bn.md '2:§3' \

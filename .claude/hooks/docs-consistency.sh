@@ -329,9 +329,11 @@ check_line_length() { # prints one finding per line
 # ("#" marks, then a space or the line's end), a table row or a fence ends the paragraph.
 # "-", "*" or "+" starts a list item anywhere. A number with a full stop starts one at the
 # start of a block, or after another item when it is indented no deeper than that item's
-# marker or is "1.", since a wrapped sentence can begin "2026. See". Given 1, it reads only
-# from "## [Unreleased]" to the next "## [" heading. awk runs in the C locale, where § is
-# the two bytes \302\247.
+# marker or is "1.", since a wrapped sentence can begin "2026. See". GitHub also starts one
+# at a number indented less than the item's text, and at "1." inside a paragraph: both read
+# as prose here, which hides a bare §N only while a parenthesis or code span is open. Given
+# 1, it reads only from "## [Unreleased]" to the next "## [" heading. awk runs in the C
+# locale, where § is the two bytes \302\247.
 check_bare_number() { # 1 for the changelog, else empty; prints one finding per line
   LC_ALL=C awk -v unrel="$1" '
     function ends() { depth = 0; code = 0; item = 0; blank = 1 }   # a block ends here
