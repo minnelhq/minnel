@@ -9,17 +9,9 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- 0.28.0: a newcomer's first run — plan: docs/plans/release-0.28.0.md
+- (none — no active plan)
 
 ## Next
-
-### 0.28.0
-- `/minnel:scaffold` asks less on a first run — feat · value H · effort M — *why now*: it asks up to
-  14 questions in one message, guard modes and the reviewer's model among them, before a newcomer
-  has seen a ritual run. Ask the few it can't infer, list the defaults it took, and offer the full
-  set on request. End the report with the next step, `/minnel:plan`; it stops at the placeholders
-  now. Choose which questions to keep after watching a newcomer's setup, and release 0.28.0 without
-  this item if that hasn't happened.
 
 ### 0.29.0
 - Adopters hear when their project files fall behind — feat · value M · effort M — *why now*: an
@@ -30,6 +22,12 @@ ISO YYYY-MM-DD.
   the doctor can follow if that isn't enough.
 
 ### Unscheduled
+- `/minnel:scaffold` asks less on a first run — feat · value H · effort M — *why now*: it asks up to
+  14 questions in one message, guard modes and the reviewer's model among them, before a newcomer
+  has seen a ritual run. Ask the few it can't infer, list the defaults it took, and offer the full
+  set on request. End the report with the next step, `/minnel:plan`; it stops at the placeholders
+  now. Start once a newcomer's setup has been watched, and choose the questions from that. The last
+  stage of `docs/plans/archive/release-0.28.0.md` has a starting list and acceptance criteria.
 - A worked example from an ordinary app — feat · value M · effort M — *why now*: the only one traces
   a fix to Minnel's own doctor, so a newcomer has to learn the plugin to follow the example. Trace
   one small feature in a project whose code can be shown, from `/minnel:plan` to the merge. Decide
