@@ -325,23 +325,29 @@ check_line_length() { # prints one finding per line
 # --- Bare-number check: a section is named before its number ---
 # .claude/rules/name-before-number.md: "the retro (§8)", never "as §8 says". A §N counts as
 # a pointer when it sits inside parentheses, which may open on an earlier line of the same
-# paragraph or list item; so may a code span. A blank line, a line of only ">", a heading, a
-# table row or a fence ends the paragraph. "-", "*" or "+" starts a list item anywhere, and a number
-# with a full stop only at the start of a block or after another item, since a wrapped
-# sentence can begin "2026. See". Given 1, it reads only from "## [Unreleased]" to the next
-# "## [" heading. awk runs in the C locale, where § is the two bytes \302\247.
+# paragraph or list item; so may a code span. A blank line, a line of only ">", a heading
+# ("#" marks, then a space or the line's end), a table row or a fence ends the paragraph.
+# "-", "*" or "+" starts a list item anywhere. A number with a full stop starts one at the
+# start of a block, or after another item when it is indented no deeper than that item's
+# marker or is "1.", since a wrapped sentence can begin "2026. See". GitHub also starts one
+# at a number indented less than the item's text, and at "1." inside a paragraph: both read
+# as prose here, which hides a bare §N only while a parenthesis or code span is open. Given
+# 1, it reads only from "## [Unreleased]" to the next "## [" heading. awk runs in the C
+# locale, where § is the two bytes \302\247.
 check_bare_number() { # 1 for the changelog, else empty; prints one finding per line
   LC_ALL=C awk -v unrel="$1" '
     function ends() { depth = 0; code = 0; item = 0; blank = 1 }   # a block ends here
+    function indent() { match($0, /[^[:space:]]/); return RSTART - 1 }
     BEGIN { blank = 1 }
     /^[[:space:]]*```/ { f = !f; ends(); next }
     f { next }
     /^[[:space:]>]*$/ { ends(); next }
     unrel && /^## \[/ { on = ($0 ~ /^## \[Unreleased\]/) }
     unrel && !on { next }
-    /^#/ || /^[[:space:]]*\|/ { ends(); next }
-    /^[[:space:]]*[-*+][[:space:]]/ || (/^[[:space:]]*[0-9]+\.[[:space:]]/ && (blank || item)) {
-      depth = 0; code = 0; item = 1 }
+    /^#+[[:space:]]/ || /^#+$/ || /^[[:space:]]*\|/ { ends(); next }
+    /^[[:space:]]*[-*+][[:space:]]/ || (/^[[:space:]]*[0-9]+\.[[:space:]]/ &&
+        (blank || (item && (indent() <= at || /^[[:space:]]*1\.[[:space:]]/)))) {
+      depth = 0; code = 0; item = 1; at = indent() }
     { blank = 0; hit = ""; n = length($0)
       for (i = 1; i <= n; i++) { c = substr($0, i, 1)   # the whole line, so the counts stay right
         if (c == "`") code = !code

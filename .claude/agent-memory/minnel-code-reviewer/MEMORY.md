@@ -9,7 +9,8 @@
 - [Repo-artefact defects](feedback-repo-artefact-defects.md) — ADRs, local-notes folder, retired copies, reviewer checks, scaffold templates (incl. retiring tailored copies)
 - [Reviewing the bash hooks](feedback-hook-script-review.md) — shebang and shell portability, BSD grep `\b`, testing grep, INT traps
 - [Hook gating and roots](feedback-hook-gating-review.md) — scope-gate order, fail-open cases, the worktree-session root, scope drift in describers
-- [Consistency-hook checks](feedback-consistency-hook-checks.md) — repo-link, date-format, last-updated, line-length, ignored-path and bare-number check shapes, known gaps, check-count drift
+- [Consistency-hook checks](feedback-consistency-hook-checks.md) — repo-link, date-format, last-updated, line-length and ignored-path check shapes, `--changed`, known gaps, check-count drift
+- [Bare-number check](feedback-bare-number-check.md) — the hook's §N-outside-parentheses check: how GitHub and the site read its list shapes, misses, mutants checked, how to probe
 - [Plan archiving convention](project-plan-archiving.md) — completed plans move to docs/plans/archive/; where it's documented and why generic docs/plans/ refs stay correct
 - [Doc-site (Zensical)](project-doc-site.md) — shared quick start, uv build and lock, push-to-main deploy gating, fenced links unparsed, minnelhq/minnel move
 - [Doc-site rendering](project-doc-site-rendering.md) — vendored Mermaid and CDN fallback, chart direction, native redirects, external assets, checking a render offline
