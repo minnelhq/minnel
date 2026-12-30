@@ -46,7 +46,7 @@ ISO YYYY-MM-DD.
   - triage argues against the top two or three items in Next, before any of them has a plan.
 
   It touches the backlog section (§8), the backlog template (Appendix F) with the scaffold's copy,
-  and the triage command (Appendix P) with its skill. Try it on a product with users before
+  and the triage skill (Appendix P) with the plugin's copy. Try it on a product with users before
   releasing it: Minnel has none yet to test a goal against.
 - `mutate.sh --added` loosens patterns and deletes single statements — feat · value M · effort M —
   *why now*: both reviews of the 0.27.0 branch found mutants the sweep can't make, since it only

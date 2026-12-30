@@ -59,7 +59,7 @@ In each project that adopts Minnel:
     - **The architecture document:** if you decline it, the scaffold leaves the pointers to it out of the `CLAUDE.md` it writes. If the project already keeps one elsewhere, it points them there.
     - **The working agreement:** if the project keeps it in `.claude/rules/working-agreement.md`, the scaffold leaves the Working agreement section out of `CLAUDE.md` and skips the review-gate question, the reviewer's model included. Add the model line to that file yourself if you want one.
 2. Fill in the placeholders it reports. The invariants in `CLAUDE.md` come first: the scaffold can't know them.
-3. Use the rituals as the methodology's skills and rituals section (§10) describes: `/minnel:plan`, `/minnel:accept`, `/minnel:retro`, `/minnel:release`, `/minnel:wrap` and `/minnel:triage`.
+3. Use the rituals as the methodology describes under skills and rituals (§10): `/minnel:plan`, `/minnel:accept`, `/minnel:retro`, `/minnel:release`, `/minnel:wrap` and `/minnel:triage`.
 4. Before merging a branch, run `/minnel:premerge`, or let Claude run it: it starts `minnel:code-reviewer` on the branch ([The reviewer and test-writer](#the-reviewer-and-test-writer)).
 5. After installing or updating, run `/minnel:doctor` to check the install ([The doctor](#the-doctor)).
 
@@ -75,7 +75,7 @@ The `code-reviewer` and `test-writer` subagents are listed as `minnel:code-revie
 
 `minnel:code-reviewer` is the pre-merge review the working agreement asks for, and `/minnel:premerge` starts it on the branch at a depth sized to the change: it checks the branch against the Definition of Done and the project's invariants, and keeps what it learns in its memory. For a thorough review, the kind a hook, guard or script gets, `/minnel:premerge` runs `/code-review high` on the review's range first, then has the reviewer confirm, reject or re-rate its findings beside the Definition of Done. A standard review runs the reviewer alone. A light review runs on Sonnet unless your working agreement names a model for the reviewer. Trials on merged branches set which depth runs `/code-review` first; the [field notes](field-notes.md#code-review-before-the-reviewer) have their figures.
 
-Claude Code's built-in `/code-review` (alias `/review`) is another tool. It hunts for bugs in the current diff, a branch, a pull request or a revision range, at a level you pick, and can apply its fixes. Run it for a second look at the code whenever you like, but a `/code-review` run is not the pre-merge review. Other plugins add review commands of their own, such as `/engineering:code-review` from Anthropic's [engineering plugin](https://github.com/anthropics/knowledge-work-plugins/tree/main/engineering), which checks a diff for security, performance and correctness.
+Claude Code's bundled `/code-review` skill (alias `/review`) is another tool. It hunts for bugs in the current diff, a branch, a pull request or a revision range, at a level you pick, and can apply its fixes. Run it for a second look at the code whenever you like, but a `/code-review` run is not the pre-merge review. Other plugins add review skills of their own, such as `/engineering:code-review` from Anthropic's [engineering plugin](https://github.com/anthropics/knowledge-work-plugins/tree/main/engineering), which checks a diff for security, performance and correctness.
 
 ### The guards
 
@@ -319,7 +319,7 @@ If Minnel didn't suit you, [say where you got stuck](https://github.com/minnelhq
 What stays, all of it yours to keep or delete:
 
 - `.claude/settings.local.json`, or `.claude/settings.json` at project scope, with an empty `enabledPlugins`. If you had turned Minnel off with `disable`, its `false` can stay there, and it keeps a later install off in this repository. Delete the key, or the file if nothing else is in it.
-- The files the scaffold wrote: `CLAUDE.md`, `.claude/rules/definition-of-done.md`, `docs/plans/`, `docs/backlog.md`, `docs/design/`, `CHANGELOG.md`, and `docs/architecture.md` if you asked for it. They are plain Markdown and work without the plugin, though `CLAUDE.md` names `/minnel:` commands that no longer exist.
+- The files the scaffold wrote: `CLAUDE.md`, `.claude/rules/definition-of-done.md`, `docs/plans/`, `docs/backlog.md`, `docs/design/`, `CHANGELOG.md`, and `docs/architecture.md` if you asked for it. They are plain Markdown and work without the plugin, though `CLAUDE.md` names `/minnel:` skills that no longer exist.
 - `.claude/minnel.json`, if you wrote one, and the reviewer's notes in `.claude/agent-memory/minnel-code-reviewer/`. Nothing reads either without the plugin.
 - `MINNEL_*` settings under `env` in `.claude/settings.json`. They do nothing without the plugin.
 - The `commit-msg` hook, if you asked for it. Git runs it, not the plugin, so it goes on checking commits. Delete the `commit-msg` file from the folder the scaffold put it in: `.githooks/`, `.husky/` or the hooks folder you already had. If you set `core.hooksPath` for it, and `.githooks/` now holds no other hook, run `git config --local --unset core.hooksPath` as well. If you moved hooks from `.git/hooks` into `.githooks/`, move them back first. If the scaffold gave you a command that writes a stub instead, delete `commit-msg` from `hooks/` in the git directory as well.

@@ -1,6 +1,6 @@
 # Methodology appendices — skills
 
-Drop-in skill and command definitions for the methodology — the example skill, the six ritual commands and the review command. Companion to `../methodology.md`; the full index is in this directory's `README.md`.
+Drop-in skill definitions for the methodology — the example skill, the six rituals and the review skill. Companion to `../methodology.md`; the full index is in this directory's `README.md`.
 
 ## Appendix I — example skill
 
@@ -432,7 +432,7 @@ approve.
 
 ## Appendix R — `/premerge` skill
 
-The plugin ships the same file as `/minnel:premerge` (`plugin/skills/premerge/SKILL.md`). It starts the Appendix A reviewer, so the re-run rules live here rather than in the agent's description. Claude may run it unasked: it changes no file except the record of the run in the active plan, and the working agreement asks for the review before every merge. That record is a dated `review:` line with one line under it for each finding, which the retro (Appendix L) reads. With no plan the lines go in the PR description, which the retro does not read. The name keeps clear of `/review`, which Claude Code uses as an alias of its built-in `/code-review`. It takes an optional depth and range (`/premerge thorough`), which its `argument-hint` declares.
+The plugin ships the same file as `/minnel:premerge` (`plugin/skills/premerge/SKILL.md`). It starts the Appendix A reviewer, so the re-run rules live here rather than in the agent's description. Claude may run it unasked: it changes no file except the record of the run in the active plan, and the working agreement asks for the review before every merge. That record is a dated `review:` line with one line under it for each finding, which the retro (Appendix L) reads. With no plan the lines go in the PR description, which the retro does not read. The name keeps clear of `/review`, which Claude Code uses as an alias of its bundled `/code-review` skill. It takes an optional depth and range (`/premerge thorough`), which its `argument-hint` declares.
 
 `.claude/skills/premerge/SKILL.md`
 
@@ -446,7 +446,7 @@ argument-hint: "[light|standard|thorough] [range]"
 Start the pre-merge review of this branch: the `code-reviewer` subagent, checking the branch
 against the Definition of Done. It changes no file except the record of the run in the
 active plan, and never edits a PR. Fix what the review finds as a separate step. Claude
-Code's built-in `/code-review` is a separate tool, and a run of it is not this review.
+Code's bundled `/code-review` skill is a separate tool, and a run of it is not this review.
 
 1. **The range.** Find the main branch (`git symbolic-ref --short refs/remotes/origin/HEAD`,
    else `main`) and the merge base with `git merge-base`. A first review covers
@@ -473,7 +473,7 @@ Code's built-in `/code-review` is a separate tool, and a run of it is not this r
 5. **Tell the user** the depth and a rough time, taken from earlier runs recorded in the plan,
    the PR description or this session. Say when it is a guess.
 6. **The bug hunt, for a thorough review.** When the review is thorough, first run Claude
-   Code's built-in `/code-review high` on the step 1 range, as a revision range
+   Code's bundled skill `/code-review high` on the step 1 range, as a revision range
    (`/code-review high <base>..HEAD`), so it sees the local commits a PR target would miss.
    Never pass `--fix` or `--comment`. It hunts for bugs in the code, and the reviewer then
    judges its findings beside the Definition of Done. Wait for its findings before step 7:

@@ -1,6 +1,6 @@
 # Plan: rituals are skills, not commands   (approved 2026-12-30)
 
-**Status:** in progress — Stage 3 of 4
+**Status:** in progress — Stage 4 of 4
 
 ## Context
 
@@ -135,29 +135,29 @@ right.
     scaffold copy, the retro's audit list in both places, and history.
   - The hook's tests pass; strict build and `--changed` are clean.
 
-## Stage 3 — wording   [current]
+## Stage 3 — wording   [done]
 
 Suggested model: Fable 5.2. It rewrites published guidance and two prompts without changing what
 they ask.
 
-- [ ] `docs/methodology.md` §10: the lead-in, the rituals paragraph, "the six rituals, with the
+- [x] `docs/methodology.md` §10: the lead-in, the rituals paragraph, "the six rituals, with the
       review skill beside them", the table's first header, "Who drives a skill", "A skill is not
       a subagent", the packaging sentence, and the adopters' sentence from Design. Also the three
       sentences outside §10 (the sections overview, the `/wrap` note in §9, the appendices
       pointer)
-- [ ] `docs/appendices/skills.md` intro, `docs/backlog.md` ("the triage command"),
+- [x] `docs/appendices/skills.md` intro, `docs/backlog.md` ("the triage command"),
       `.claude/rules/house-voice.md` ("command definitions")
-- [ ] "Built-in" to "bundled skill" for `/code-review`, in the eleven sentences Design lists:
+- [x] "Built-in" to "bundled skill" for `/code-review`, in the eleven sentences Design lists:
       `docs/methodology.md`, `docs/plugin.md`, `docs/appendices/skills.md` with
       `plugin/skills/premerge/SKILL.md`, and `docs/appendices/subagents.md` with
       `plugin/agents/code-reviewer.md`. Then read each summary of the two changed files against
       the new text, as `.claude/rules/plugin-skills.md` asks: the agent's and the skill's
       `description`, the guide's paragraph and the changelog entry
-- [ ] Check every other "built-in" in the repository against the commands reference, and list
+- [x] Check every other "built-in" in the repository against the commands reference, and list
       each in Deviations with what the reference calls it
-- [ ] List every remaining "command" in the published docs in Deviations, each as shell,
+- [x] List every remaining "command" in the published docs in Deviations, each as shell,
       Claude Code's own term, older format, or dated record
-- [ ] Changelog entry finished
+- [x] Changelog entry finished
 - Acceptance:
   - §10 asks the same of each ritual as before: who starts it, when, and which set
     `disable-model-invocation`. Checked sentence by sentence against the Stage 1 text.
@@ -169,7 +169,7 @@ they ask.
   - `plugin/scripts/tests/all-awks.sh` and both plugin validations pass.
   - Strict build and `--changed` are clean.
 
-## Stage 4 — checks and review   [not started]
+## Stage 4 — checks and review   [current]
 
 The reviewer keeps the model the project's rules give it.
 
@@ -253,6 +253,43 @@ the seven appendix blocks against its plugin file.
   no issues; `.claude/hooks/docs-consistency.sh --changed origin/main` reads 38 files with no
   finding, and the hook, its tests and `mkdocs.yml` are covered by no check. Nothing under
   `plugin/` changed since the branch's base. The Definition of Done walk passes, review pending.
+- 2026-12-30, Stage 3 — ran on Fable 5.2, as suggested.
+- 2026-12-30, Stage 3 — §10 against its Stage 1 text, sentence by sentence: 17 sentences are
+  replaced by 20 and the other 35 are unchanged, the table's seven rows and the chart among
+  them. The who-drives rules keep their words; only the paragraph's opening changed. New: the
+  short paragraph on command files, with the two sentences for adopters. "A skill is not a
+  subagent" gains "Unless it sets `context: fork`", so it agrees with the skills paragraph
+  above it, which says a skill can run in a subagent.
+- 2026-12-30, Stage 3 — also reworded in the guide: "review commands" of other plugins and
+  "`/minnel:` commands" are skills (Anthropic's engineering plugin ships a `skills/` folder and
+  no `commands/`, read through gh's 24-hour cache), and the set-up step names §10 as "skills
+  and rituals (§10)" without the word "section" twice.
+- 2026-12-30, Stage 3 — every "built-in" left, against Claude Code's docs read today. `/plan`
+  (the guide, Appendix J, one reviewer note): the commands reference lists it with no Skill
+  mark. The Explore and Plan subagents (the methodology, the field notes): the sub-agents docs
+  head them "Built-in subagents". `builtin` in `command-segments.awk` and its appendix copy is
+  the shell word. Two released changelog entries keep "built-in `/code-review`", and the
+  Unreleased entry quotes the old word. `/security-review` has no Skill mark either; nothing
+  here calls it built-in.
+- 2026-12-30, Stage 3 — every "command" left in the published docs (the two READMEs,
+  `docs/index.md`, the methodology, the field notes, the guide and the appendices), 137 uses.
+  Older format, correct as written: the methodology's paragraph on command files (two), the
+  retro's list of what it prunes (the methodology once, Appendix L four times). Dated records in
+  the field notes: six, among them "a slash command" and a test plugin's commands on 2.1.181. A
+  docs address: `ship-command`. The rest are shell commands, such as the check command and an
+  update command, or the `command` key of a hook's configuration.
+- 2026-12-30, Stage 3 — the two changed plugin files' summaries, read against the new text: the
+  agent's `description` is one of the four sentences; the skill's `description` names no
+  `/code-review`; the guide's paragraph and the changelog entry say "bundled skill". No skill
+  step that branches changed.
+- 2026-12-30, Stage 3 — checks on this commit's tree, macOS, Claude Code 2.1.358:
+  `all-awks.sh` passes 814 cases under awk 20200816, mawk 1.3.4 20260302 and gawk 5.4.2;
+  `claude plugin validate plugin` and `claude plugin validate .` pass with no warning;
+  `.claude/hooks/tests/docs-consistency.sh` passes 96 cases; `uv run zensical build --strict`
+  finds no issues; `.claude/hooks/docs-consistency.sh --changed origin/main` reads 42 files
+  with no finding, and the hook, its tests and `mkdocs.yml` are covered by no check. Under
+  `plugin/` the branch changes four lines in two files. The Definition of Done walk passes,
+  review pending.
 
 ## Decisions
 - 2026-12-30 — §10 is titled "Skills and rituals" and the appendix file is

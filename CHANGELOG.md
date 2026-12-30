@@ -23,14 +23,18 @@ versions follow SemVer.
   plugin ships is in the appendix index, `docs/appendices/README.md`.
 - The quick start installs Minnel in one repository first, with `--scope local`, and says what a
   user-scope install reaches: every repository on the machine, guards included.
-- The methodology's §10 is now titled "Skills and rituals", and the appendix file that holds the
-  example skill and the rituals (Appendices I to N, P and R) is `docs/appendices/skills.md`. The
-  site redirects the file's old address.
+- The methodology treats rituals as skills, since Claude Code has merged custom commands into
+  skills. §10 is now titled "Skills and rituals" and no longer teaches command files as a
+  second primitive. A ritual copied into `.claude/commands/` from an earlier version keeps
+  working, and §10 says when to move it. The appendix file that holds the example skill and the
+  rituals (Appendices I to N, P and R) is `docs/appendices/skills.md`, and the site redirects
+  its old address.
 - Appendices J to N, P and R show each ritual as `.claude/skills/<name>/SKILL.md`, the file the
-  plugin ships, where they showed a `.claude/commands/` file. Claude Code has merged custom
-  commands into skills, and a command file copied from an earlier version keeps working.
-  Appendix L's retro keeps `config-audit.sh` in the skill's own folder, and Appendix J says
-  what a project skill named `plan` does to Claude Code's built-in `/plan`.
+  plugin ships, where they showed a `.claude/commands/` file. Appendix L's retro keeps
+  `config-audit.sh` in the skill's own folder, and Appendix J says what a project skill named
+  `plan` does to Claude Code's built-in `/plan`.
+- The docs, the `code-reviewer` agent and the `premerge` skill call Claude Code's
+  `/code-review` a bundled skill, as its commands reference does. They said "built-in".
 - This repository's consistency hook compares each of those appendix copies with the plugin's
   whole `SKILL.md`. It no longer ignores the `name` and `argument-hint` keys.
 

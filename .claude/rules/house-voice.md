@@ -13,7 +13,7 @@ and `index.md`, `methodology.md`, `field-notes.md`, `worked-example.md` and `plu
 `docs/`. It also covers `CHANGELOG.md` entries and plan and backlog notes. Apply it as you write,
 not in a later pass.
 Reference artefacts under `docs/appendices/` are exempt where their structure or punctuation is
-deliberate (skeletons, tables, command definitions).
+deliberate (skeletons, tables, skill definitions).
 
 British English and the §N/appendix consistency rule already bind (see `CLAUDE.md` and the
 Definition of Done). This guide covers voice, not those.
