@@ -40,7 +40,9 @@ flags US spellings, full dates not in ISO `YYYY-MM-DD`, broken intra-repo links,
 cross-references and appendix letters (A–R). It also flags a stale "Last updated" line, an
 appendix that has drifted from the plugin file it ships as, a line over 100 columns in a
 hard-wrapped file such as this one or `CHANGELOG.md`, and a `docs/` path that git ignores, so
-private notes stay unnamed. Review covers the rest.
+private notes stay unnamed. It flags a section number used as a noun too (`§10 says`), where the
+house rule names the section first and gives its number after it in parentheses. Review covers
+the rest.
 
 The hook sees only edits Claude Code makes with its edit tools. To check every file a branch
 changed, however it was edited, run it yourself:

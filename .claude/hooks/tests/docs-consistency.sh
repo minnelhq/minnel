@@ -1,5 +1,5 @@
 #!/bin/sh
-# Checks .claude/hooks/docs-consistency.sh: the eight checks through the hook's JSON input, the
+# Checks .claude/hooks/docs-consistency.sh: the nine checks through the hook's JSON input, the
 # --changed <base> report, and a run by hand with nothing to check. Every case works on
 # throwaway repositories; the real one is only copied from, for the drift check's paired files.
 # Run from anywhere: .claude/hooks/tests/docs-consistency.sh
@@ -48,7 +48,7 @@ new_repo() { # folder; cd into it, on branch main
 commit() { git add -A && git commit -q -m "${1:-change}" || exit 1; }
 skeleton() { # the headings references resolve against, and the ignore rules
   put .gitignore 'docs/scratch/' '.claude/worktrees/'
-  put docs/methodology.md '# Method' '' '## 1. Start' '' 'See §1 and Appendix A.'
+  put docs/methodology.md '# Method' '' '## 1. Start' '' 'See the start (§1) and Appendix A.'
   put docs/appendices/a.md '# Appendices' '' '## Appendix A' '' 'Text.'
 }
 
@@ -84,7 +84,7 @@ finds 'A line-length: a 101-column line in README.md' README.md '101-column line
 finds 'A ignored-path: an ignored path named in CLAUDE.md' CLAUDE.md \
   'gitignored path named: docs/scratch/note.md' 'See docs/scratch/note.md.'
 
-put "$a/docs/clean.md" '# Clean' '' "Last updated $TODAY" '' 'See §1, Appendix A and [m](methodology.md).'
+put "$a/docs/clean.md" '# Clean' '' "Last updated $TODAY" '' 'See the start (§1), Appendix A and [m](methodology.md).'
 hook "$a" "$a/docs/clean.md"; silent 'A a clean file says nothing'
 put "$a/docs/scratch/private.md" 'The color.'
 hook "$a" "$a/docs/scratch/private.md"; silent 'A a gitignored file is skipped'
@@ -102,6 +102,127 @@ put "$a/.claude/worktrees/wt/docs/inwt.md" 'The color.'
 hook "$a" "$a/.claude/worktrees/wt/docs/inwt.md"
 is 'A worktree: a file in it is checked against it' 2
 has 'A worktree: the path is relative to the worktree' "$ERR" 'issues in docs/inwt.md:'
+
+# The bare-number check, in a repository whose methodology has every section the cases cite, so
+# the cross-reference check stays quiet.
+n=$tmp/n; new_repo "$n"; skeleton
+printf '%s\n' '' '## 2. Two' '' '## 3. Three' '' '## 10. Ten' >> docs/methodology.md
+commit start
+bare() { # label, path under $n, the findings wanted as "line:§N" words ('' for none), the lines
+  label=$1 rel=$2 want=$3; shift 3
+  put "$n/$rel" "$@"
+  hook "$n" "$n/$rel"
+  if [ -z "$want" ]; then silent "$label"; return; fi
+  found=$(sed -n 's/^  \(§[0-9]*\) used as a noun .*(line \([0-9]*\))$/\2:\1/p' "$ERR" | tr '\n' ' ')
+  if [ "$got" = 2 ] && [ "${found% }" = "$want" ] && [ ! -s "$OUT" ]; then pass "$label"
+  else flunk "$label" "want exit 2 and '$want', got $got and '${found% }': $(head -n 3 "$ERR")"; fi
+}
+put "$n/docs/noun.md" '# Title' '' 'As §10 says.'
+hook "$n" "$n/docs/noun.md"
+is 'A bare-number: a bare number is a finding' 2
+has 'A bare-number: the finding names the whole number and its line' "$ERR" \
+  '  §10 used as a noun — name the section first, then its number in parentheses (line 3)'
+has 'A bare-number: the advice asks for parentheses after the name' "$ERR" \
+  '§ refs must resolve to methodology.md sections and sit in parentheses after the section'"'"'s name'
+(LC_ALL=en_US.UTF-8; export LC_ALL; hook "$n" "$n/docs/noun.md"; exit "$got"); got=$?
+is 'A bare-number: found under a UTF-8 locale' 2
+bare 'A bare-number: a number in parentheses passes' docs/bn.md '' \
+  'The retro (§1) and the gates (see §2, §3).'
+bare 'A bare-number: a parenthesis opened on an earlier line holds' docs/bn.md '' \
+  'The retro (see' 'the section on it,' '§1) runs.'
+bare "A bare-number: a parenthesis holds over a list item's own lines" docs/bn.md '' \
+  '- The retro (see' '  §1) runs.'
+bare 'A bare-number: a closed parenthesis no longer covers' docs/bn.md '1:§1' \
+  'The retro (weekly) is what §1 says.'
+bare 'A bare-number: a nested parenthesis leaves the outer one open' docs/bn.md '' \
+  'The retro (weekly (or so), §1) runs.'
+bare 'A bare-number: a stray closing parenthesis does not offset the next' docs/bn.md '' \
+  'a) The retro (§1) runs.'
+bare 'A bare-number: a blank line ends an open parenthesis' docs/bn.md '3:§1' \
+  'Left (open' '' 'As §1 says.'
+for marker in '-' '*' '+' '12.' '  -'; do
+  bare "A bare-number: a list item starting '$marker' ends an open parenthesis" docs/bn.md '2:§1' \
+    '- Left (open' "$marker As §1 says."
+done
+bare 'A bare-number: a finding early on a line does not stop the count' docs/bn.md '1:§1' \
+  'As §1 says (see' '§3) too.'
+bare 'A bare-number: one finding a line, naming its first bare number' docs/bn.md '1:§2 2:§3' \
+  'The (§1) rule: §2 and §3 differ.' 'So does §3.'
+bare 'A bare-number: a heading is skipped' docs/bn.md '' '## What §1 says'
+bare 'A bare-number: a table row is skipped' docs/bn.md '' \
+  '| §1 | Start |' '  | §2 | Two |'
+bare 'A bare-number: a code span is skipped' docs/bn.md '' 'Write `as §1 says` to see it.'
+bare 'A bare-number: a parenthesis in a code span does not count' docs/bn.md '1:§1' \
+  'After `f(` comes §1.'
+bare 'A bare-number: a backtick-fenced block is skipped' docs/bn.md '' \
+  '```text' 'As §1 says.' '```' '' '  ```' '  As §2 says.' '  ```'
+bare 'A bare-number: the text after a fenced block is read' docs/bn.md '4:§2' \
+  '```' 'As §1 says (' '```' 'As §2 says.'
+bare 'A bare-number: a blank line inside a fenced block does not end it' docs/bn.md '' \
+  '```' 'x' '' 'As §1 says.' '```'
+bare 'A bare-number: an indented fence holds over a blank line too' docs/bn.md '' \
+  '  ```' '' '  As §1 says.' '  ```'
+bare 'A bare-number: a backtick inside a fenced block does not hide what follows' docs/bn.md '4:§2' \
+  '```' 'A stray ` here.' '```' 'As §2 says.'
+bare "A bare-number: only the changelog's Unreleased section is read" CHANGELOG.md '7:§2' \
+  '# Changelog' 'As §1 says.' '' '## [Unreleased]' '' '### Changed' '- As §2 says.' '' \
+  '## [1.0.0] - 2020-01-01' '' '### Added' '- As §3 says.'
+bare 'A bare-number: a released changelog entry stays as written' CHANGELOG.md '' \
+  '# Changelog' '' '## [Unreleased]' '' '## [1.0.0] - 2020-01-01' '- As §3 says.'
+bare 'A bare-number: a code span wrapped over two lines is skipped' docs/bn.md '' \
+  'See `the' '§1` form.'
+bare 'A bare-number: a wrapped code span closes, and the text after it is read' docs/bn.md '2:§2' \
+  'See `the' '§1` form of §2.'
+bare 'A bare-number: a blank line ends an open code span' docs/bn.md '3:§1' \
+  'A stray ` here.' '' 'As §1 says.'
+bare 'A bare-number: a list item ends an open code span' docs/bn.md '2:§1' \
+  '- A stray ` here.' '- As §1 says.'
+bare "A bare-number: a line of only '>' ends an open parenthesis" docs/bn.md '3:§1' \
+  '> Left (open' '>' '> As §1 says.'
+bare "A bare-number: a line of only '>' and spaces ends an open code span" docs/bn.md '3:§1' \
+  '> A stray ` here.' '  >  ' '> As §1 says.'
+bare 'A bare-number: a heading ends an open parenthesis' docs/bn.md '3:§1' \
+  'Left (open' '## Next' 'As §1 says.'
+bare 'A bare-number: a table row ends an open parenthesis' docs/bn.md '3:§1' \
+  'Left (open' '| a | b |' 'As §1 says.'
+bare 'A bare-number: a heading ends an open code span' docs/bn.md '3:§1' \
+  'A stray ` here.' '## Next' 'As §1 says.'
+bare 'A bare-number: a heading ends a list for a later number' docs/bn.md '' \
+  '- An item.' '## Next' 'Prose (open' '3. not an item §1)'
+bare 'A bare-number: a table row ends a list for a later number' docs/bn.md '' \
+  '- An item.' '| a | b |' 'Prose (open' '3. not an item §1)'
+bare 'A bare-number: a fenced block ends an open parenthesis' docs/bn.md '5:§1' \
+  'Left (open' '```' 'code' '```' 'As §1 says.'
+bare 'A bare-number: a numbered item starts after a fenced block' docs/bn.md '6:§1' \
+  'Text.' '```' 'code' '```' '1. first (open' '2. second §1 bare'
+for marker in '-' '*' '+'; do
+  bare "A bare-number: '$marker' starts a list item in the middle of a block" docs/bn.md '2:§1' \
+    'Left (open' "$marker As §1 says."
+done
+bare 'A bare-number: a wrapped line starting with a year is not a list item' docs/bn.md '' \
+  'The retro (from' '2026. See §2).'
+bare 'A bare-number: a number inside a block of prose is not a list item' docs/bn.md '' \
+  'Prose (open' '3. not an item §1)'
+bare 'A bare-number: a numbered item starts at the start of the file' docs/bn.md '2:§1' \
+  '1. first (open' '2. second §1 bare'
+bare 'A bare-number: a numbered item starts after a blank line' docs/bn.md '4:§1' \
+  'Prose.' '' '1. first (open' '2. second §1 bare'
+bare 'A bare-number: a numbered item starts after a heading' docs/bn.md '3:§1' \
+  'Left (open' '## Next' '1. As §1 says.'
+bare 'A bare-number: a numbered item starts after a table row' docs/bn.md '3:§1' \
+  'Left (open' '| a |' '1. As §1 says.'
+bare "A bare-number: a numbered item follows another item's wrapped line" docs/bn.md '3:§1' \
+  '- first (open' '  and its second line' '2. second §1 bare'
+bare 'A bare-number: a blank line ends the list for a later number' docs/bn.md '' \
+  '- An item.' '' 'Prose (open' '3. not an item §1)'
+bare 'A bare-number: an ADR is not checked' docs/design/0001-x.md '' 'As §1 says.'
+put "$n/docs/design/0001-x.md" 'As §1 says of the color.'
+hook "$n" "$n/docs/design/0001-x.md"
+is "A bare-number: an ADR's other checks still run" 2
+has "A bare-number: an ADR still gets the spelling finding" "$ERR" "US spelling 'color'"
+lacks "A bare-number: an ADR gets no bare-number finding beside it" "$ERR" 'used as a noun'
+bare 'A bare-number: a live plan is checked' docs/plans/live.md '1:§1' 'As §1 says.'
+bare 'A bare-number: an archived plan is not checked' docs/plans/archive/old.md '' 'As §1 says.'
 
 # Drift needs every paired file, so copy the tracked ones (and nothing private) from the repo.
 d=$tmp/drift; new_repo "$d"
@@ -156,7 +277,7 @@ last() { # label, report, expected last line
   if [ "$l" = "$3" ]; then pass "$1"; else flunk "$1" "last line '$l'"; fi
 }
 
-DOC='cross-reference, spelling, repo-link, date-format, last-updated, ignored-path'
+DOC='cross-reference, spelling, repo-link, date-format, last-updated, ignored-path, bare-number'
 b=$tmp/b; new_repo "$b"; skeleton
 put README.md '# Readme'
 put LICENSE 'Licence.'
@@ -194,7 +315,7 @@ is 'B findings exit 1' 1
 verdict 'B a clean doc names its checks, not line-length' "$R" ok docs/methodology.md "$DOC"
 verdict 'B the backlog lists line-length, not drift' "$R" ok docs/backlog.md "$DOC, line-length"
 verdict 'B a live plan: line-length and ignored-path' "$R" FAIL docs/plans/live.md \
-  'line-length, ignored-path'
+  'line-length, ignored-path, bare-number'
 verdict 'B an archived plan: ignored-path only' "$R" ok docs/plans/archive/old.md ignored-path
 verdict 'B a file under .claude/: ignored-path only' "$R" ok .claude/rules/rule.md ignored-path
 verdict 'B a non-ASCII path is read' "$R" ok 'docs/café.md' "$DOC"
@@ -297,6 +418,16 @@ is 'B a clean change: exit 0' 0
 verdict 'B a clean change: reported ok' "$OUT" ok docs/new.md "$DOC"
 last 'B a clean change: the counts' "$OUT" \
   'docs-consistency: read 1 files: 1 ok, 0 with findings, 0 covered by no check; 0 deleted, not read'
+
+# The report names bare-number for a doc and leaves it off an ADR.
+r=$tmp/r; new_repo "$r"; skeleton; commit start; git checkout -q -b topic
+put docs/noun.md 'As §1 says.'
+put docs/design/0001-x.md 'As §1 says.'
+changed "$r" main
+verdict 'B bare-number: a doc lists it among its checks' "$OUT" FAIL docs/noun.md "$DOC"
+finding 'B bare-number: the finding follows its line' "$OUT" docs/noun.md '§1 used as a noun'
+verdict 'B bare-number: an ADR does not list it' "$OUT" ok docs/design/0001-x.md \
+  'cross-reference, spelling, repo-link, date-format, last-updated, ignored-path'
 
 # "Last updated": today for uncommitted edits, else the last commit's author date.
 u=$tmp/u; new_repo "$u"; skeleton; commit start; git checkout -q -b topic

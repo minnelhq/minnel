@@ -9,6 +9,9 @@ versions follow SemVer.
 - `docs-consistency.sh --changed <base>`, in this repository's consistency hook, checks every file
   a branch changed and names the checks each one got. Run by hand with no input, the hook now says
   that nothing was checked.
+- This repository's consistency hook has a bare-number check: it flags a section number outside
+  parentheses, such as `§10 says`, in the docs, the changelog's Unreleased section, the backlog
+  and a live plan. ADRs, released entries and archived plans are left alone.
 - The plugin guide has a "Remove Minnel" section: how to turn Minnel off in one repository, move
   from a trial to user scope, or take it out, and what stays behind.
 - An "I tried Minnel" issue form, linked from the README and the plugin guide, asks how a trial
