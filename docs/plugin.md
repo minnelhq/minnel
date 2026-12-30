@@ -130,6 +130,8 @@ claude plugin marketplace remove minnel
 
 The first command stops Minnel loading where that scope reached: this repository, or every one for a user-scope install. The second removes every install of Minnel on this machine, at any scope and in any repository, along with the entries worktrees left and the plugin's data folder. Leave it out if you use Minnel elsewhere. Another repository's settings keep their `minnel@minnel` line, which can bring Minnel back there if you add the marketplace again, so uninstall it in each one first. A copy synced from your claude.ai account is separate: remove it in claude.ai's plugin settings.
 
+If Minnel didn't suit you, [say where you got stuck](https://github.com/minnelhq/minnel/issues/new?template=tried-minnel.yml). Only two of the form's questions need an answer.
+
 What stays, all of it yours to keep or delete:
 
 - `.claude/settings.local.json`, or `.claude/settings.json` at project scope, with an empty `enabledPlugins`. If you had turned Minnel off with `disable`, its `false` can stay there, and it keeps a later install off in this repository. Delete the key, or the file if nothing else is in it.

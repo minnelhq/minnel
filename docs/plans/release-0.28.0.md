@@ -1,6 +1,6 @@
 # Plan: 0.28.0, a newcomer's first run   (approved 2026-12-30)
 
-**Status:** in progress — Stage 3 of 5
+**Status:** in progress — Stage 4 of 5
 
 ## Context
 
@@ -107,22 +107,22 @@ Suggested model: Opus 5.6. It turns on probes and a choice of scope.
   - The three quick starts give the same commands.
   - Met, but for the scaffold's own run, which Stage 4 has (see Deviations).
 
-## Stage 3 — a feedback route   [current]
+## Stage 3 — a feedback route   [done 2026-12-30]
 
 Suggested model: Sonnet 5.6. Small and easy to check.
 
-- [ ] An issue form, "I tried Minnel": what kind of project, where you got stuck, what you turned
+- [x] An issue form, "I tried Minnel": what kind of project, where you got stuck, what you turned
       off, whether you kept it, and optional `/minnel:doctor` output. The doctor field says the
       output holds local paths, your user name among them, and to edit them out. Only the first
       two are required. It uses no label, and blank issues stay on — files:
       `.github/ISSUE_TEMPLATE/tried-minnel.yml`
-- [ ] Link the form from the README's Status and the plugin doc's removal section, where someone
+- [x] Link the form from the README's Status and the plugin doc's removal section, where someone
       giving up will be — files: `README.md`, `docs/plugin.md`
-- [ ] Changelog
+- [x] Changelog
 - Acceptance: the YAML parses, and every key is one GitHub's issue-form docs list. After the
   merge, the form opens from the README's link in a signed-in browser. No test issue is submitted.
 
-## Stage 4 — live run, review, merge   [not started]
+## Stage 4 — live run, review, merge   [current]
 
 Suggested model: Opus 5.6 for the live run. The reviewer follows the project's rules.
 
@@ -135,6 +135,8 @@ Suggested model: Opus 5.6 for the live run. The reviewer follows the project's r
       the same time and recorded with their commit; `--changed origin/main` on the branch itself
 - [ ] `/minnel:premerge`, thorough, since the branch changes a hook and a script
 - [ ] Delete the three shipped items and the doctor's from the backlog
+- [ ] After the merge, in a signed-in browser: the form opens from the README's link, and the
+      template chooser still offers a blank issue. Submit nothing
 - Acceptance: every Definition of Done item holds, with no Critical finding outstanding. Pushing
   and merging wait for the maintainer.
 
@@ -264,6 +266,12 @@ Stage by stage as above. End to end, before the merge: in a scratch repository w
   the same three awks; both plugin validations pass; the strict site build finds no issues.
 - 2026-12-30, Stage 2, second round — not retested: the desktop app, whose worktree sessions
   loaded the user-scope version on 2.1.332. The plugin doc gives that with its date.
+- 2026-12-30, Stage 3 — the form parses, and a script holding the keys and rules of GitHub's form
+  docs (read that day) finds no errors in it. The script caught five broken copies: an unknown
+  attribute, a repeated id, a bad type, a missing name and an option YAML reads as false.
+- 2026-12-30, Stage 3 — GitHub's docs don't say what happens to blank issues with no `config.yml`,
+  so that joins the check after the merge. If the chooser drops them, add the file.
+- 2026-12-30, Stage 3 — on this commit's tree: the strict site build finds no issues.
 
 ## Decisions
 - 2026-12-30, Stage 2 — recommend local scope — because it loads in worktrees and subfolders and

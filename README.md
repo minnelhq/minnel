@@ -90,8 +90,10 @@ The same docs are on [the site](https://minnelhq.github.io/minnel/), with search
 
 Minnel is maintained. It is pre-1.0 (see the [changelog](CHANGELOG.md)), so a minor release can
 change how things work. I started it in June 2026 and run it on my own projects. It has had no
-outside adopters or feedback yet, and it may be too rigid to suit everyone.
-[Issues](https://github.com/minnelhq/minnel/issues) and feedback are welcome.
+outside adopters or feedback yet, and it may be too rigid to suit everyone. If you try it,
+[say how it went](https://github.com/minnelhq/minnel/issues/new?template=tried-minnel.yml),
+whether you kept it or not. Other [issues](https://github.com/minnelhq/minnel/issues) are welcome
+too.
 
 ## This repository
 

@@ -1,0 +1,42 @@
+name: I tried Minnel
+description: Say how it went, whether you kept it or not. Two questions need an answer.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Minnel. Short answers are fine, and so is "it wasn't for me". This issue will be public, so leave out anything private about your project.
+  - type: input
+    id: project
+    attributes:
+      label: What kind of project did you try it on?
+      description: The language, roughly how big it is, and whether you work on it alone.
+      placeholder: A Python web app, about 20,000 lines, just me
+    validations:
+      required: true
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you get stuck?
+      description: Anything confusing, annoying or broken, from the install onwards. If nothing was, say so.
+    validations:
+      required: true
+  - type: textarea
+    id: turned-off
+    attributes:
+      label: What did you turn off or change?
+      description: A guard, a hook, a file the scaffold wrote, a step you skip.
+  - type: dropdown
+    id: kept
+    attributes:
+      label: Did you keep it?
+      options:
+        - I still use it
+        - I kept some of it
+        - I took it out
+        - Too early to say
+  - type: textarea
+    id: doctor
+    attributes:
+      label: What does the doctor report?
+      description: Run `/minnel:doctor` and paste its output, if Minnel is still installed. It holds paths from your machine, which can include your user name and project names. Edit those out first.
+      render: text

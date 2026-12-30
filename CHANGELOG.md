@@ -11,6 +11,7 @@ versions follow SemVer.
   that nothing was checked.
 - The plugin doc has a "Remove Minnel" section: how to turn Minnel off in one repository, move from
   a trial to user scope, or take it out, and what stays behind.
+- An "I tried Minnel" issue form, linked from the README and the plugin doc, asks how a trial went.
 
 ### Changed
 - The quick start installs Minnel in one repository first, with `--scope local`, and says what a
