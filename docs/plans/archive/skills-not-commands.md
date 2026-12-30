@@ -335,3 +335,27 @@ the seven appendix blocks against its plugin file.
   choice — one fewer intended difference for the consistency hook to ignore.
 - 2026-12-30 — the "built-in" wording for `/code-review` is in scope, on the maintainer's word
   at the plan's review — so two files under `plugin/` change, by four sentences.
+
+## Corrections
+- 2026-12-30 — the first plan left the "built-in" wording for `/code-review` out of scope. The
+  maintainer brought it in before approving.
+- 2026-12-30 — three figures written from memory were wrong before their commits: the
+  changelog's "Appendices I to R" for a file that holds I to N, P and R, "eleven places" for
+  twelve, and "18 sentences replaced by 21" for 17 and 20. The acceptance check or a recount
+  caught each.
+- 2026-12-30 — a letter range took in appendices held elsewhere three times: that changelog
+  line, the hook's comment ("Appendices J to R") and a reviewer's note. The review found the
+  comment.
+- 2026-12-30 — two facts about Claude Code were written before they were read: a docs anchor
+  that didn't exist, and that renaming a copied skill's folder renames its command. Both were
+  corrected before the commit, the second by the acceptance check.
+- 2026-12-30 — the changelog used the skills section's number as a noun twice ("§10 is now
+  titled", "§10 says"). The review found one.
+- 2026-12-30 — Appendix R's "It takes an optional depth" came to follow a sentence ending in
+  `/code-review`, once that sentence was reworded. The review found it.
+- 2026-12-30 — the thorough review was estimated at $2 to $3, from a standard run, and cost
+  about $4.19.
+- 2026-12-30 — a plan line ran past 100 columns twice. Each was written through a script, where
+  the edit hook doesn't run, and `--changed` caught it before the commit.
+- 2026-12-30 — retro: 0 escaped of 0 fixes since d8a50c4; the branch had not merged, and its one
+  fix, f4de2b5, repairs its own review's findings
