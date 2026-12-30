@@ -4,7 +4,7 @@ Drop-in project hooks for the methodology. Companion to `../methodology.md`; the
 
 ## Appendix C — project hooks
 
-The plugin ships the two guards as `plugin/scripts/bash-guard.sh` and `plugin/scripts/git-guard.sh`, wired in `plugin/hooks/hooks.json`. The copies below hard-code their defaults at the top of each script; the plugin's copies add per-project settings for each, which the [plugin guide](../plugin-guide.md#settings) lists.
+The plugin ships the two guards as `plugin/scripts/bash-guard.sh` and `plugin/scripts/git-guard.sh`, wired in `plugin/hooks/hooks.json`. The copies below hard-code their defaults at the top of each script; the plugin's copies add per-project settings for each, which the [plugin guide](../plugin.md#settings) lists.
 
 Both guards read the command through `command-segments.awk`, which splits a command line into the commands it runs. So they match `git push` or `git commit` where a command starts, not where a quoted string, a `grep` pattern, a comment or a heredoc mentions it. Keep the three files in one directory: without `command-segments.awk` beside them, the guards block every `Bash` call and say why.
 
@@ -37,9 +37,9 @@ The guards are tripwires. They catch the slips an agent makes in passing: a blan
 
 Quote `$CLAUDE_PROJECT_DIR` as above, so a project path with a space still runs.
 
-The `PostToolUse` entry is the plugin's check hook, `plugin/scripts/check-hook.sh`, which this appendix doesn't reproduce; the [plugin guide](../plugin-guide.md#the-check-hook) says what it does. It runs the command the project sets in `MINNEL_CHECK_COMMAND`, under `env` in `.claude/settings.json`, and does nothing when none is set. With the `timeout`, Claude Code stops waiting for a hung command after two minutes rather than ten, and drops its output, so Claude sees no failure. Without the plugin, copy it from this repository to `.claude/hooks/check-hook.sh`, keep it executable, wire it as above, and set the command in `env` or on the script's `CMD=` line.
+The `PostToolUse` entry is the plugin's check hook, `plugin/scripts/check-hook.sh`, which this appendix doesn't reproduce; the [plugin guide](../plugin.md#the-check-hook) says what it does. It runs the command the project sets in `MINNEL_CHECK_COMMAND`, under `env` in `.claude/settings.json`, and does nothing when none is set. With the `timeout`, Claude Code stops waiting for a hung command after two minutes rather than ten, and drops its output, so Claude sees no failure. Without the plugin, copy it from this repository to `.claude/hooks/check-hook.sh`, keep it executable, wire it as above, and set the command in `env` or on the script's `CMD=` line.
 
-The plugin's plan-recovery hook (§3) is `plugin/scripts/plan-recovery.sh`, which this appendix doesn't reproduce. Without the plugin, copy it from this repository to `.claude/hooks/plan-recovery.sh`, keep it executable, and wire it on two events beside the guards. It reads the project's [paths file](../plugin-guide.md#a-project-with-its-own-layout), `.claude/minnel.json`, from the same place either way:
+The plugin's plan-recovery hook (§3) is `plugin/scripts/plan-recovery.sh`, which this appendix doesn't reproduce. Without the plugin, copy it from this repository to `.claude/hooks/plan-recovery.sh`, keep it executable, and wire it on two events beside the guards. It reads the project's [paths file](../plugin.md#a-project-with-its-own-layout), `.claude/minnel.json`, from the same place either way:
 
 `.claude/settings.json` (excerpt)
 

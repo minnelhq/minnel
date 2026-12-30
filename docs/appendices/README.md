@@ -16,7 +16,7 @@ lives in the skeletons file, with its kind.
 
 The plugin in `plugin/` ships Appendices A and B, the Appendix C guards, J–N, P and R, and its
 `/minnel:scaffold` skill writes D–H into a project (see
-the [plugin guide](../plugin-guide.md)). It ships the Appendix Q hook beside the scaffold's
+the [plugin guide](../plugin.md)). It ships the Appendix Q hook beside the scaffold's
 templates. I and O stay as documentation. Piece by piece:
 
 | Methodology piece | Plugin component | Notes |

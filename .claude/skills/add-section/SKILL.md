@@ -40,7 +40,7 @@ stale count ("sixteen") or range ("A–R"), so those are on you.
    appendices pointer at the end of `docs/methodology.md`, `.claude/rules/definition-of-done.md`,
    and the reviewer's `.claude/agent-memory/minnel-code-reviewer/project-repo-shape.md`. A new
    ritual also lands in lists that name the rituals without counting them, which the grep misses:
-   both plugin manifests' descriptions, `plugin/README.md`, `docs/plugin-guide.md`'s set-up
+   both plugin manifests' descriptions, `plugin/README.md`, `docs/plugin.md`'s set-up
    steps, and the table in `docs/appendices/README.md`.
 3. **Add a `CHANGELOG.md` `[Unreleased]` line** if the change is user-facing (most are).
 4. **Run the consistency hook** on every file the branch changed — confirms no dangling

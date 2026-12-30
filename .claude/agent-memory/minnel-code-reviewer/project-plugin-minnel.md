@@ -28,7 +28,7 @@ appendix and its plugin file is a defect class like a dangling §N.
 - **Scripts with no appendix copy.** The drift check's PAIRS pairs only the three Appendix C
   scripts. `tests-dir-guard.sh`, `config-audit.sh`, `plan-recovery.sh` and `check-hook.sh` (0.14.0
   branch) have no embedded copy; Appendices B, L and C (C for both hooks) say how to wire them
-  without it. `doctor.sh` is plugin-only, in `docs/plugin-guide.md` with no letter, as `/minnel:scaffold`
+  without it. `doctor.sh` is plugin-only, in `docs/plugin.md` with no letter, as `/minnel:scaffold`
   is; so is `update-check.sh`, and the DoD's Plugin item exempts both. A new plugin script: ask
   where a non-plugin adopter gets it, and whether the DoD's wiring rule is met. Recount on any new
   script: `docs/appendices/README.md` ("Four helper scripts…") and the docs-consistency.sh header state counts

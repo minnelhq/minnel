@@ -2,7 +2,7 @@
 
 *Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-30.*
 
-The [methodology](methodology.md) states the practice. These notes hold the detail that changes with Claude Code's version, and the step-by-step procedures the methodology points to. The last section does the same for the [plugin guide](plugin-guide.md). Claude Code moves quickly, so check a note against your installed version (`claude --version`) and the [Claude Code docs](https://code.claude.com/docs/en/overview) before relying on it.
+The [methodology](methodology.md) states the practice. These notes hold the detail that changes with Claude Code's version, and the step-by-step procedures the methodology points to. The last section does the same for the [plugin guide](plugin.md). Claude Code moves quickly, so check a note against your installed version (`claude --version`) and the [Claude Code docs](https://code.claude.com/docs/en/overview) before relying on it.
 
 ## Context and memory
 
@@ -109,7 +109,7 @@ Observed 2026-12-15 on Claude Code 2.1.346 and 2.1.347, and 2026-12-22 on 2.1.35
 | Standard, two other merged branches, on Sonnet 5.5 (2.1.347) | `/code-review medium` | Found a defect the reviewer alone missed in one of four runs | About twice |
 | The same two, on Sonnet 5.6 (2.1.354) | `/code-review medium` | Took eight of twelve chances at a later-fixed defect, where the reviewer alone took nine | About twice |
 
-So `/minnel:premerge` runs `/code-review high` before a thorough review and nothing before a standard one ([plugin guide](plugin-guide.md#the-reviewer-and-test-writer)).
+So `/minnel:premerge` runs `/code-review high` before a thorough review and nothing before a standard one ([plugin guide](plugin.md#the-reviewer-and-test-writer)).
 
 ### Aliases and IDs
 
@@ -156,11 +156,11 @@ Recorded 2026-06-19. The native session recap (`/recap`) is rollout-flagged, dep
 
 ## Plugins
 
-These support the [plugin guide](plugin-guide.md).
+These support the [plugin guide](plugin.md).
 
 ### Which install entry sets the version
 
-Observed on v2.1.358 (2026-12-30), in the CLI on macOS, with a scratch plugin and its own `CLAUDE_CONFIG_DIR`. The plugin guide states the rule ([When the wrong version loads](plugin-guide.md#when-the-wrong-version-loads)): of the install entries that apply to a repository, the first one listed sets the version. The cases behind it:
+Observed on v2.1.358 (2026-12-30), in the CLI on macOS, with a scratch plugin and its own `CLAUDE_CONFIG_DIR`. The plugin guide states the rule ([When the wrong version loads](plugin.md#when-the-wrong-version-loads)): of the install entries that apply to a repository, the first one listed sets the version. The cases behind it:
 
 - An old project-scope entry listed first beat a current local-scope one, and the reverse.
 - A user-scope entry listed first beat an older project-scope one.
@@ -177,7 +177,7 @@ Observed on v2.1.334 in the CLI and desktop app 18.19841.1 (2026-12-02). The CLI
 - In the CLI, a copy passed with `--plugin-dir` ran in place of the installed one.
 - In the desktop app, with Minnel also synced to the account from claude.ai, the app's log read `exists in both remote and local. Using remote.` and the session ran the synced copy.
 
-The plugin guide says what to do about each ([When the wrong version loads](plugin-guide.md#when-the-wrong-version-loads)), and the [worked example](worked-example.md) traces how the doctor came to report the copy that runs.
+The plugin guide says what to do about each ([When the wrong version loads](plugin.md#when-the-wrong-version-loads)), and the [worked example](worked-example.md) traces how the doctor came to report the copy that runs.
 
 ### A plugin cannot ship rules
 

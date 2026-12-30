@@ -9,7 +9,7 @@
 # same facts.
 # Prints nothing when no plan is active, apart from the paths line below.
 #
-# Paths: a project with its own layout names it in .claude/minnel.json (docs/plugin-guide.md), as
+# Paths: a project with its own layout names it in .claude/minnel.json (docs/plugin.md), as
 # definitionOfDone, backlog, plans, planPointer and changelog, each relative to the project. At
 # SessionStart the hook prints one line naming those it finds, for the skills to use in place of
 # their defaults. An absolute path, a .. component, a space at either end, a character outside

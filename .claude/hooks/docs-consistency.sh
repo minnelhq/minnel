@@ -228,8 +228,7 @@ fi
 # Blank-line runs are squeezed on both sides. Every pair is compared on each
 # relevant edit, so a change to either side surfaces the drift. Each plugin skill
 # must also keep disable-model-invocation: true, which the docs promise, except the
-# ones Claude may run (accept per §10, doctor and premerge per docs/plugin-guide.md),
-# named in
+# ones Claude may run (accept per §10, doctor and premerge per docs/plugin.md), named in
 # CLAUDE_RUN_SKILLS.
 CLAUDE_RUN_SKILLS=" accept doctor premerge "
 fence_part() { # file marker

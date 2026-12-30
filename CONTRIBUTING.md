@@ -25,7 +25,7 @@ hooks and skills alike.
 
 When Minnel is synced to your claude.ai account, the desktop app loads that copy in place of any
 local install of the same name. The
-[plugin guide](docs/plugin-guide.md#when-the-wrong-version-loads) says how each app chooses. For a
+[plugin guide](docs/plugin.md#when-the-wrong-version-loads) says how each app chooses. For a
 live run there, copy `plugin/` to a scratch folder and change the `name` in its
 `.claude-plugin/plugin.json` (to `minnel-dev`, say). Install it from a scratch marketplace: a
 folder whose `.claude-plugin/marketplace.json` lists the copy under a marketplace name other than

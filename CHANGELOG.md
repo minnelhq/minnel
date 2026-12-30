@@ -15,13 +15,12 @@ versions follow SemVer.
   went.
 
 ### Changed
-- `docs/plugin.md` is now `docs/plugin-guide.md`, for installing, configuring, updating and
-  removing Minnel. Its sections follow a user's tasks, starting with "Install", and a new
-  "Settings" section tabulates what a project can change. How its claims were tested, and the
-  review trials' figures, are in the field notes. Its advice on packaging your own setup is gone:
-  the methodology links Anthropic's plugin docs and example plugin instead. The table of what
-  the plugin ships is in the appendix index, `docs/appendices/README.md`. The site sends the old
-  address to the guide.
+- `docs/plugin.md` is now the plugin guide, for installing, configuring, updating and removing
+  Minnel. Its sections follow a user's tasks, starting with "Install", and a new "Settings"
+  section tabulates what a project can change. How its claims were tested, and the review
+  trials' figures, are in the field notes. Its advice on packaging your own setup is gone: the
+  methodology links Anthropic's plugin docs and example plugin instead. The table of what the
+  plugin ships is in the appendix index, `docs/appendices/README.md`.
 - The quick start installs Minnel in one repository first, with `--scope local`, and says what a
   user-scope install reaches: every repository on the machine, guards included.
 

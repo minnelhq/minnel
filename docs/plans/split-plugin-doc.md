@@ -196,10 +196,10 @@ Suggested model: the reviewer keeps the project's rules.
 
 - [ ] `plugin/scripts/tests/all-awks.sh`, both plugin validations, the strict site build and
       `--changed origin/main`, run on the final tree. Record each with its commit
-- [ ] `/minnel:premerge`. It proposes the depth; two scripts change in comments only, so I expect
-      a standard review
+- [ ] `/minnel:premerge`. It proposes the depth; under `plugin/` only `plugin/README.md` changes,
+      so I expect a standard review
 - [ ] From the built site, follow every link into the guide from `README.md`, `docs/index.md`,
-      `plugin/README.md` and the methodology, and both old addresses
+      `plugin/README.md` and the methodology, and the old address
 - Acceptance: every Definition of Done item holds, with no Critical finding outstanding. Pushing
   and the pull request wait for the maintainer.
 
@@ -412,6 +412,22 @@ pages and the field notes in the browser pane, and run the Stage 3 script agains
   under `plugin/` changed.
 - 2026-12-30, Stage 5 — `/minnel:accept` walked the Definition of Done: every item passes, with
   the review pending until the branch is ready to merge.
+- 2026-12-30, before Stage 6 — the guide's file is `docs/plugin.md` again (see Decisions). The
+  earlier records above name it as it was then. 38 references in 21 files point at the old
+  name once more, and the site links in `plugin/README.md` are `…/minnel/plugin/…`, the
+  published address. `mkdocs.yml` keeps main's one redirect, `packaging-as-a-plugin.md` to
+  `plugin.md`; the address this branch had used was never published, so it gets none. Four
+  files are back to main's text: `plugin/scripts/doctor.sh`, `plugin/scripts/plan-recovery.sh`,
+  the consistency hook, where only a comment naming the file had changed, and one reviewer
+  note on the redirects. Under `plugin/`, the branch now changes `plugin/README.md` alone.
+- 2026-12-30, before Stage 6 — checks on this commit's tree, macOS, Claude Code 2.1.358:
+  `all-awks.sh` passes 814 cases under awk 20200816, mawk 1.3.4 20260302 and gawk 5.4.2;
+  `claude plugin validate plugin` and `claude plugin validate .` pass; `uv run zensical build
+  --strict` finds no issues, with the guide at `plugin/` and the old address redirecting to
+  it; all 47 links to the guide, the field notes, the worked example, the appendix index and
+  the methodology that name an anchor or the file land where they point;
+  `.claude/hooks/docs-consistency.sh --changed origin/main` reads 27 files with no finding,
+  and `mkdocs.yml` is covered by no check. The Definition of Done walk passes, review pending.
 
 ## Decisions
 - 2026-12-30 — name each file for what it holds, `docs/plugin-guide.md` and
@@ -421,3 +437,6 @@ pages and the field notes in the browser pane, and run the Stage 3 script agains
   read as an internal document with one reader. Anthropic's docs now cover the general
   mechanics, which Stage 4 had already cut down to links. What adopters and this repository's
   rules rely on moves to the appendix index and the field notes.
+- 2026-12-30 — the guide's file goes back to `docs/plugin.md`, on the maintainer's word — with
+  the roll-your-own page retired there is one plugin page again, so the name no longer has to
+  tell two pages apart. Its title stays "Plugin guide".

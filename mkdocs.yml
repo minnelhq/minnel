@@ -52,15 +52,14 @@ nav:
       - Hooks: appendices/hooks.md
       - Document skeletons: appendices/skeletons.md
       - Skills & commands: appendices/skills-and-commands.md
-  - Plugin guide: plugin-guide.md
+  - Plugin guide: plugin.md
 
 plugins:
   - search
-  # Keeps links to the plugin guide's old addresses working after its renames.
+  # Keeps links to the page's old address working after its rename.
   - redirects:
       redirect_maps:
-        packaging-as-a-plugin.md: plugin-guide.md
-        plugin.md: plugin-guide.md
+        packaging-as-a-plugin.md: plugin.md
 
 markdown_extensions:
   - tables

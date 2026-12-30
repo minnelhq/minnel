@@ -26,7 +26,7 @@ icons); licence MIT, `Requires-Python >=3.11`.
 - **README and `docs/index.md`.** `index.md` keeps only the README's opening, quick start and a
   Read-more list (ADR 0002: "kept lean so the two do not drift"). The shared paragraphs have no
   check pairing them: compare them on any edit to either, and sweep the install line's
-  version (2.1.292) across README, index, `plugin/README.md` and `docs/plugin-guide.md`. A summary of
+  version (2.1.292) across README, index, `plugin/README.md` and `docs/plugin.md`. A summary of
   that pin must stay conditional ("On 2.1.292 or later, install…"), since older versions install
   in two steps.
 - Published means `docs/` minus `exclude_docs` in `mkdocs.yml` (a fixed list, not keyed off
