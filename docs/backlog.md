@@ -14,31 +14,12 @@ ISO YYYY-MM-DD.
 ## Next
 
 ### 0.28.0
-- `docs-consistency.sh --changed <base>` checks every file a branch changed — feat · value M ·
-  effort L — *why now*: a run by hand with no input checks nothing and exits 0, and an edit made
-  through `Bash` never triggers the hook. On 2026-12-29 a stale date and an over-long line reached
-  main that way, recorded as clean. A file outside a check's list passes as quietly. Print how many
-  files it read and which checks each one got, and name the command in the Definition of Done's
-  internal consistency item. Do it first: the other 0.28.0 items edit the README and published docs.
-- The first try of Minnel is easy to limit and to undo — fix · value H · effort L — *why now*: the
-  quick start installs at user scope, the CLI's default, so the guards run in every repository on
-  the machine and ask before each `git push`. The README doesn't say so, and no doc says how to
-  remove Minnel (checked 2026-12-29). Say what a user-scope install reaches, give a narrower scope
-  for a first try, and document the uninstall and what it leaves behind: the project files, the
-  `env` settings and any `commit-msg` hook. Choose the scope by testing: project scope edits the
-  tracked `.claude/settings.json`, which local scope leaves alone, but check that a local install
-  loads in a worktree. If local wins, the doctor's local-scope fix joins this release. The quick
-  start is in `README.md` and `docs/index.md`.
 - `/minnel:scaffold` asks less on a first run — feat · value H · effort M — *why now*: it asks up to
   14 questions in one message, guard modes and the reviewer's model among them, before a newcomer
   has seen a ritual run. Ask the few it can't infer, list the defaults it took, and offer the full
   set on request. End the report with the next step, `/minnel:plan`; it stops at the placeholders
   now. Choose which questions to keep after watching a newcomer's setup, and release 0.28.0 without
   this item if that hasn't happened.
-- A feedback route for people trying Minnel — chore · value M · effort L — *why now*: the README
-  asks for issues and feedback, but the repository has no issue template and has had no issue
-  (2026-12-29). Add a short "I tried Minnel" form: what they set it up on, where they got stuck,
-  what they turned off. Ask for `/minnel:doctor`'s output, with a warning that it holds local paths.
 
 ### 0.29.0
 - Adopters hear when their project files fall behind — feat · value M · effort M — *why now*: an

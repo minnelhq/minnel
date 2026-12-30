@@ -126,15 +126,15 @@ Suggested model: Sonnet 5.6. Small and easy to check.
 
 Suggested model: Opus 5.6 for the live run. The reviewer follows the project's rules.
 
-- [ ] Live run of the hook, the doctor and the scaffold in a signed-in CLI session, recorded with
+- [x] Live run of the hook, the doctor and the scaffold in a signed-in CLI session, recorded with
       the Claude Code version. The scaffold's run finishes Stage 2's first acceptance line: after
       it, the removal steps leave what the doc lists
-- [ ] Mutants for each new behaviour of the doctor and the hook, and `mutate.sh --added` on
+- [x] Mutants for each new behaviour of the doctor and the hook, and `mutate.sh --added` on
       `doctor.sh`. That runner covers only `plugin/`, so the hook's mutants are made by hand
-- [ ] `all-awks.sh`, the hook's suite, both plugin validations and the strict site build, run at
+- [x] `all-awks.sh`, the hook's suite, both plugin validations and the strict site build, run at
       the same time and recorded with their commit; `--changed origin/main` on the branch itself
 - [ ] `/minnel:premerge`, thorough, since the branch changes a hook and a script
-- [ ] Delete the three shipped items and the doctor's from the backlog
+- [x] Delete the three shipped items and the doctor's from the backlog
 - [ ] After the merge, in a signed-in browser: the form opens from the README's link, and the
       template chooser still offers a blank issue. Submit nothing
 - Acceptance: every Definition of Done item holds, with no Critical finding outstanding. Pushing
@@ -272,6 +272,24 @@ Stage by stage as above. End to end, before the merge: in a scratch repository w
 - 2026-12-30, Stage 3 — GitHub's docs don't say what happens to blank issues with no `config.yml`,
   so that joins the check after the merge. If the chooser drops them, add the file.
 - 2026-12-30, Stage 3 — on this commit's tree: the strict site build finds no issues.
+- 2026-12-30, Stage 4 — live runs in a signed-in CLI, Claude Code 2.1.358, on a clone of
+  `ac4ec3b`. The consistency hook reported a US spelling seeded with `Edit`, and Claude passed it
+  on. The doctor printed its new lines: this folder's project entry decides nothing, the
+  user-scope one is listed first.
+- 2026-12-30, Stage 4 — the scaffold, in a small Python project with a trial install: it asked its
+  14 questions, took "all", and wrote `CLAUDE.md`, `CHANGELOG.md`, the backlog, the two folder
+  READMEs and the Definition of Done. The doc's two removal commands then left those files
+  unchanged, and `.claude/settings.local.json` with an empty `enabledPlugins`, as the doc lists.
+  The scaffold ran with `--plugin-dir`, and the install and removal in a separate config folder,
+  since a separate one can't use the sign-in.
+- 2026-12-30, Stage 4 — without a person to ask, the scaffold couldn't write under `.claude/` in
+  `acceptEdits` mode, and said so. The same session finished in auto mode.
+- 2026-12-30, Stage 4 — on `ac4ec3b`: `all-awks.sh` passes 812 cases under awk 20200816, mawk
+  1.3.4 20260302 and gawk 5.4.2, on macOS; the hook's suite passes its 80; both plugin validations
+  pass; the strict site build finds no issues. `--changed origin/main` reads 16 files: 12 ok, none
+  with findings, and 4 no check covers (the hook, its suite, the workflow and the issue form).
+- 2026-12-30, Stage 4 — mutants: the results recorded for Stage 1's hook and Stage 2's second
+  round stand, since neither script has changed since.
 
 ## Decisions
 - 2026-12-30, Stage 2 — recommend local scope — because it loads in worktrees and subfolders and
