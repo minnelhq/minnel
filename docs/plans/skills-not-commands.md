@@ -1,6 +1,7 @@
 # Plan: rituals are skills, not commands   (approved 2026-12-30)
 
-**Status:** in progress — Stage 4 of 4
+**Status:** all four stages done (2026-12-30). Not merged: pushing and the pull request wait
+for the maintainer
 
 ## Context
 
@@ -169,17 +170,17 @@ they ask.
   - `plugin/scripts/tests/all-awks.sh` and both plugin validations pass.
   - Strict build and `--changed` are clean.
 
-## Stage 4 — checks and review   [current]
+## Stage 4 — checks and review   [done]
 
 The reviewer keeps the model the project's rules give it.
 
-- [ ] The hook's tests, `all-awks.sh`, both plugin validations, the strict build and
+- [x] The hook's tests, `all-awks.sh`, both plugin validations, the strict build and
       `--changed origin/main` on the final tree, each recorded with its commit
-- [ ] `/minnel:premerge`. The change touches a hook, so I expect a thorough review, with
+- [x] `/minnel:premerge`. The change touches a hook, so I expect a thorough review, with
       `/code-review high` first: about 10 minutes and $2 to $3, from this session's runs. That
       run is the live use of the reworded `premerge` step, but only if the edited copy is the
       one loaded: I'll say which copy ran, and `CONTRIBUTING.md` says how to load the edited one
-- [ ] From the built site: the old appendix address redirects, and each link into §10 and the
+- [x] From the built site: the old appendix address redirects, and each link into §10 and the
       appendix from the guide, the README and the appendix index lands where it says
 - Acceptance: every Definition of Done item holds, with no Critical finding outstanding. Pushing
   and the pull request wait for the maintainer.
@@ -290,6 +291,38 @@ the seven appendix blocks against its plugin file.
   with no finding, and the hook, its tests and `mkdocs.yml` are covered by no check. Under
   `plugin/` the branch changes four lines in two files. The Definition of Done walk passes,
   review pending.
+- 2026-12-30, Stage 4 — `/code-review high` on `d7f9753..7fff752` reported no important
+  issues. It ran in the main conversation, so it has no duration or token count of its own.
+- 2026-12-30 — review: thorough, d7f9753..7fff752, 611 s, 171,523 tokens, 7 Suggestions
+  - Suggestion · .claude/hooks/tests/docs-consistency.sh · the new cases pin only the Appendix J row
+  - Suggestion · docs/appendices/skills.md · "It" after `/code-review` can bind to the wrong skill
+  - Suggestion · CHANGELOG.md · "each of those appendix copies" points back across another entry
+  - Suggestion · CHANGELOG.md · "§10 says" uses the section number as a noun
+  - Suggestion · docs/plugin.md · renaming a copy of `plan` must change its `name` line too
+  - Suggestion · .claude/hooks/docs-consistency.sh · comment's "Appendices J to R" takes in O and Q
+  - Suggestion · docs/appendices/skills.md · unquoted `${CLAUDE_SKILL_DIR}` path may not match
+- 2026-12-30, Stage 4 — which copies ran: the installed plugin's `premerge` skill and
+  `code-reviewer` agent, whose text still says "built-in". So the review was not a live run of
+  the four reworded sentences. The branch's copies load with `claude --plugin-dir ./plugin`.
+- 2026-12-30, Stage 4 — fixed after the review, each checked against its finding. The hook's
+  tests pin each of the seven rows by its `name` line, and Appendix J's `argument-hint` too:
+  108 cases. Two mutants passed the 96 earlier cases, and each now fails: the hook without its
+  Appendix R row fails two, and the hook with `drop_skill_keys` back on the K to R rows fails
+  twelve. Appendix R's intro names `/premerge`, both changelog entries are reworded, the
+  hook's comment names the seven appendices, and Appendix L's intro is reflowed with no word
+  changed. Left: the guide's sentence on a copy of `plan`, which the earlier branch wrote and
+  this one doesn't touch, and the unquoted path, which is in the ritual's text.
+- 2026-12-30, Stage 4 — the site, built from `7fff752` and opened in a browser:
+  `appendices/skills-and-commands/#appendix-l-retro-skill` lands on Appendix L's heading in
+  `appendices/skills/`; the appendix index's `skills.md` link opens that page, whose eight
+  headings and path lines show skills; `methodology/#10-skills-and-rituals` lands on the
+  heading. The guide, the README and the appendix index link to the methodology and the
+  appendix index only, and each resolves. No page links to an appendix heading.
+- 2026-12-30, Stage 4 — checks on this commit's tree, macOS:
+  `.claude/hooks/tests/docs-consistency.sh` passes 108 cases; `uv run zensical build --strict`
+  finds no issues; `.claude/hooks/docs-consistency.sh --changed origin/main` reads 43 files
+  with no finding, and the hook, its tests and `mkdocs.yml` are covered by no check. Nothing
+  under `plugin/` changed since `7fff752`, so its `all-awks.sh` and validation records stand.
 
 ## Decisions
 - 2026-12-30 — §10 is titled "Skills and rituals" and the appendix file is

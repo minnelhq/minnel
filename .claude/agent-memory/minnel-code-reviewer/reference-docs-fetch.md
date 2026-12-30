@@ -42,6 +42,11 @@ Both doc sites return Markdown when the page path ends in `.md` (worked with pla
   `max` it hides nits and pre-existing bugs. A plugin skill also gets its bare `/name` unless another command holds it,
   and a project skill or command takes a bundled skill's name. So a skill or command named
   `review` collides with the `/code-review` alias: check any new skill name against commands.md.
+  On 2026-12-30 `skills.md` said: a project skill's `name` sets its command and the folder name
+  invokes it too, so renaming a copy means changing both; `${CLAUDE_SKILL_DIR}` and
+  `${CLAUDE_PROJECT_DIR}` are substituted in the body and in `allowed-tools` Bash rules; a
+  `.claude/commands/` file takes a skill's frontmatter except `name` and `paths`; `/plan` and
+  `/security-review` carry no Skill tag.
 
 Save fetched pages in the scratchpad and grep them there. Fetch model IDs each time: the
 example IDs in the docs go stale with each model release.
