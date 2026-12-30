@@ -59,7 +59,7 @@ In each project that adopts Minnel:
     - **The architecture document:** if you decline it, the scaffold leaves the pointers to it out of the `CLAUDE.md` it writes. If the project already keeps one elsewhere, it points them there.
     - **The working agreement:** if the project keeps it in `.claude/rules/working-agreement.md`, the scaffold leaves the Working agreement section out of `CLAUDE.md` and skips the review-gate question, the reviewer's model included. Add the model line to that file yourself if you want one.
 2. Fill in the placeholders it reports. The invariants in `CLAUDE.md` come first: the scaffold can't know them.
-3. Use the rituals as the methodology's skills and commands section (§10) describes: `/minnel:plan`, `/minnel:accept`, `/minnel:retro`, `/minnel:release`, `/minnel:wrap` and `/minnel:triage`.
+3. Use the rituals as the methodology's skills and rituals section (§10) describes: `/minnel:plan`, `/minnel:accept`, `/minnel:retro`, `/minnel:release`, `/minnel:wrap` and `/minnel:triage`.
 4. Before merging a branch, run `/minnel:premerge`, or let Claude run it: it starts `minnel:code-reviewer` on the branch ([The reviewer and test-writer](#the-reviewer-and-test-writer)).
 5. After installing or updating, run `/minnel:doctor` to check the install ([The doctor](#the-doctor)).
 
@@ -229,7 +229,7 @@ The `skillOverrides` setting, which changes whether Claude sees a skill, doesn't
 - Copy the skill's folder into `.claude/skills/` and delete the `disable-model-invocation` line from its `SKILL.md`. The copy loads beside the plugin's, as `/triage` next to `/minnel:triage`. Give a copy of `plan` another name, because a project skill named `plan` replaces the built-in `/plan` in a terminal session. A copy of `retro` also needs the plugin's `scripts/config-audit.sh`: put the script in the copied folder, and change `${CLAUDE_PLUGIN_ROOT}/scripts/` to `${CLAUDE_SKILL_DIR}/` in both places the `SKILL.md` names it. A copy of `vacuum` needs `scripts/memory-folders.sh` the same way. The copy doesn't change when the plugin updates, so compare it with each release.
 - Fork the plugin, remove the key from the skills you want, and install the fork in place of Minnel. You then merge each upstream release yourself.
 
-The plugin keeps the key on seven of its ten skills: the methodology's skills and commands section (§10) asks it of every ritual except `/minnel:accept`, the scaffold writes project files, and `/minnel:vacuum` moves notes between projects' memory folders. `/minnel:doctor`, like `/minnel:accept`, only reports, and `/minnel:premerge` changes no file except the record of the run in the active plan, and the working agreement asks Claude to run it before a merge. A project copy can loosen a skill but can't tighten one, because the plugin's version still loads beside it.
+The plugin keeps the key on seven of its ten skills: the methodology's skills and rituals section (§10) asks it of every ritual except `/minnel:accept`, the scaffold writes project files, and `/minnel:vacuum` moves notes between projects' memory folders. `/minnel:doctor`, like `/minnel:accept`, only reports, and `/minnel:premerge` changes no file except the record of the run in the active plan, and the working agreement asks Claude to run it before a merge. A project copy can loosen a skill but can't tighten one, because the plugin's version still loads beside it.
 
 ---
 

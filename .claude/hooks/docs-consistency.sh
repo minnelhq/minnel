@@ -274,13 +274,13 @@ docs/appendices/skeletons.md|## Appendix E|-|plugin/skills/scaffold/templates/de
 docs/appendices/skeletons.md|## Appendix F|-|plugin/skills/scaffold/templates/backlog.md|whole|-|Appendix F
 docs/appendices/skeletons.md|## Appendix G|-|plugin/skills/scaffold/templates/design-README.md|Skeleton:|-|Appendix G
 docs/appendices/skeletons.md|## Appendix H|head_unreleased|plugin/skills/scaffold/templates/CHANGELOG.md|whole|-|Appendix H
-docs/appendices/skills-and-commands.md|`.claude/commands/plan.md`|-|plugin/skills/plan/SKILL.md|whole|drop_skill_keys|Appendix J
-docs/appendices/skills-and-commands.md|`.claude/commands/accept.md`|-|plugin/skills/accept/SKILL.md|whole|drop_skill_keys|Appendix K
-docs/appendices/skills-and-commands.md|`.claude/commands/retro.md`|-|plugin/skills/retro/SKILL.md|whole|drop_skill_keys|Appendix L
-docs/appendices/skills-and-commands.md|`.claude/commands/release.md`|-|plugin/skills/release/SKILL.md|whole|drop_skill_keys|Appendix M
-docs/appendices/skills-and-commands.md|`.claude/commands/wrap.md`|-|plugin/skills/wrap/SKILL.md|whole|drop_skill_keys|Appendix N
-docs/appendices/skills-and-commands.md|`.claude/commands/triage.md`|-|plugin/skills/triage/SKILL.md|whole|drop_skill_keys|Appendix P
-docs/appendices/skills-and-commands.md|`.claude/commands/premerge.md`|-|plugin/skills/premerge/SKILL.md|whole|drop_skill_keys|Appendix R
+docs/appendices/skills.md|`.claude/commands/plan.md`|-|plugin/skills/plan/SKILL.md|whole|drop_skill_keys|Appendix J
+docs/appendices/skills.md|`.claude/commands/accept.md`|-|plugin/skills/accept/SKILL.md|whole|drop_skill_keys|Appendix K
+docs/appendices/skills.md|`.claude/commands/retro.md`|-|plugin/skills/retro/SKILL.md|whole|drop_skill_keys|Appendix L
+docs/appendices/skills.md|`.claude/commands/release.md`|-|plugin/skills/release/SKILL.md|whole|drop_skill_keys|Appendix M
+docs/appendices/skills.md|`.claude/commands/wrap.md`|-|plugin/skills/wrap/SKILL.md|whole|drop_skill_keys|Appendix N
+docs/appendices/skills.md|`.claude/commands/triage.md`|-|plugin/skills/triage/SKILL.md|whole|drop_skill_keys|Appendix P
+docs/appendices/skills.md|`.claude/commands/premerge.md`|-|plugin/skills/premerge/SKILL.md|whole|drop_skill_keys|Appendix R
 templates/CLAUDE.template.md|whole|-|plugin/skills/scaffold/templates/CLAUDE.md|whole|-|CLAUDE template
 templates/architecture.template.md|whole|-|plugin/skills/scaffold/templates/architecture.md|whole|-|architecture template
 PAIRS

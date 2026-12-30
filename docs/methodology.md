@@ -15,7 +15,7 @@ The job is to engineer a repeatable environment around the model. The model's **
 
 Everything below follows from that. The second point matters most when nothing else checks the work. Without a CI pipeline or a second reviewer, hooks and a review subagent are the checks you have. With CI, hooks move some of those checks to the moment of the edit, where the agent can still act on them.
 
-**How the sections fit.** Context architecture (§1) and plans (§3) say what lives in which file. The core loop (§2) is the working rhythm. The subagent roster (§4), the model and mode matrix (§5), hooks (§6) and solo-developer discipline (§7) supply its tools and checks, and skills and commands (§10) turn its steps into commands. Solo product discipline (§8) and sessions and git hygiene (§9) cover the work around the code, from the backlog to parallel sessions. The trust boundary (§11) is the security stance. To watch the loop run once before reading the parts, start with [the worked example](worked-example.md).
+**How the sections fit.** Context architecture (§1) and plans (§3) say what lives in which file. The core loop (§2) is the working rhythm. The subagent roster (§4), the model and mode matrix (§5), hooks (§6) and solo-developer discipline (§7) supply its tools and checks, and skills and rituals (§10) turn its steps into commands. Solo product discipline (§8) and sessions and git hygiene (§9) cover the work around the code, from the backlog to parallel sessions. The trust boundary (§11) is the security stance. To watch the loop run once before reading the parts, start with [the worked example](worked-example.md).
 
 > **Versioning note.** Claude Code's surface moves quickly and several features below are version-gated (forks, nested subagents, the `opusplan` setting, `.claude/rules/`). Confirm against your installed version with `claude --version` and the `/help` and `/hooks` menus before relying on any specific mechanic. The [field notes](field-notes.md) record the version-dependent detail, with when it was seen.
 
@@ -295,7 +295,7 @@ Name a session after the work it did, in a short plain phrase: one stage of `doc
 
 ---
 
-## 10. Skills and commands
+## 10. Skills and rituals
 
 Two more primitives complete the picture: one extends what Claude *can do*, the other turns your rituals into one-keystroke habits.
 

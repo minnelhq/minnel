@@ -23,6 +23,9 @@ versions follow SemVer.
   plugin ships is in the appendix index, `docs/appendices/README.md`.
 - The quick start installs Minnel in one repository first, with `--scope local`, and says what a
   user-scope install reaches: every repository on the machine, guards included.
+- The methodology's §10 is now titled "Skills and rituals", and the appendix file that holds the
+  example skill and the rituals (Appendices I to N, P and R) is `docs/appendices/skills.md`. The
+  site redirects the file's old address.
 
 ### Fixed
 - `/minnel:doctor` checks the install entry that sets the version for the repository: the first one

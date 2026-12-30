@@ -1,6 +1,6 @@
 # Plan: rituals are skills, not commands   (approved 2026-12-30)
 
-**Status:** in progress — Stage 1 of 4
+**Status:** in progress — Stage 2 of 4
 
 ## Context
 
@@ -83,20 +83,20 @@ starts.
 
 ---
 
-## Stage 1 — names   [current]
+## Stage 1 — names   [done]
 
 Suggested model: Sonnet 5.6. Mechanical, and a grep checks it.
 
-- [ ] Retitle §10 "Skills and rituals", following `.claude/skills/add-section/SKILL.md`: `git
+- [x] Retitle §10 "Skills and rituals", following `.claude/skills/add-section/SKILL.md`: `git
       grep` `§10` and update the name beside each hit — `docs/methodology.md` (line 18),
       `docs/plugin.md` (two), and the reviewer's notes that name the section
-- [ ] `git mv docs/appendices/skills-and-commands.md docs/appendices/skills.md`; its title
+- [x] `git mv docs/appendices/skills-and-commands.md docs/appendices/skills.md`; its title
       becomes "Methodology appendices — skills"
-- [ ] Follow the file's name: `mkdocs.yml` (navigation "Skills", one redirect),
+- [x] Follow the file's name: `mkdocs.yml` (navigation "Skills", one redirect),
       `docs/appendices/README.md`, `.claude/rules/plugin-skills.md` (its `paths`), the left-file
       column of seven rows in `.claude/hooks/docs-consistency.sh`, and two reviewer notes
-- [ ] ADR 0001: dated amendment in the status line
-- [ ] Changelog, under Changed
+- [x] ADR 0001: dated amendment in the status line
+- [x] Changelog, under Changed
 - Acceptance:
   - `git grep -i` for `skills-and-commands`, "skills and commands" and "Skills & commands" finds
     only released changelog entries, archived plans, ADR bodies, the redirect line and this plan.
@@ -105,7 +105,7 @@ Suggested model: Sonnet 5.6. Mechanical, and a grep checks it.
   - `uv run zensical build --strict` is clean; the site has `appendices/skills/` and a redirect
     at `appendices/skills-and-commands/`.
 
-## Stage 2 — drop-ins and the hook   [not started]
+## Stage 2 — drop-ins and the hook   [current]
 
 Suggested model: Opus 5.6. The design is settled, with seven copies and a hook to get exactly
 right.
@@ -209,6 +209,22 @@ Stage by stage as above. End to end before the review: run
 the seven appendix blocks against its plugin file.
 
 ## Deviations
+- 2026-12-30, Stage 1 — ran on Fable 5.2, the session's model, not the suggested Sonnet 5.6.
+- 2026-12-30, Stage 1 — the name beside §10 changed in twelve places: the heading and the
+  sections overview in `docs/methodology.md`, two sentences in `docs/plugin.md`, and eight
+  mentions in six of the reviewer's notes, one of which also names the appendix file. The seven
+  rows of the hook's drift table changed their file column only; their markers and the
+  `drop_skill_keys` rule wait for Stage 2.
+- 2026-12-30, Stage 1 — `/minnel:accept` found the changelog line saying Appendices I to R are
+  in the renamed file. It holds I to N, P and R; O and Q are in other files. Corrected before
+  the commit.
+- 2026-12-30, Stage 1 — checks on this commit's tree, macOS:
+  `.claude/hooks/tests/docs-consistency.sh` passes 92 cases; `uv run zensical build --strict`
+  finds no issues, with the page at
+  `appendices/skills/` and `appendices/skills-and-commands/` redirecting to it;
+  `.claude/hooks/docs-consistency.sh --changed origin/main` reads 37 files with no finding, and
+  the hook itself and `mkdocs.yml` are covered by no check. Nothing under `plugin/` changed.
+  The Definition of Done walk passes, review pending.
 
 ## Decisions
 - 2026-12-30 — §10 is titled "Skills and rituals" and the appendix file is

@@ -26,7 +26,7 @@ phone.
   didn't see it). So a `TB` chart here isn't a finding; the user's global rendered-docs rule now
   asks for top-to-bottom past four nodes too (read 2026-11-25). Ask for a render check at desktop
   and 375 px. The site renders offline when `site/` is served over localhost; opened as a file it
-  doesn't. Skills and commands' (§10) cadence chart (0.13.0 branch): subgraph titles were crossed by
+  doesn't. Skills and rituals' (§10) cadence chart (0.13.0 branch): subgraph titles were crossed by
   the arrows on the built site, so it names cadences on edges instead.
 - **Redirects (2026-11-25, `docs/plugin.md` rename).** `mkdocs.yml` has a `redirects` plugin with
   `packaging-as-a-plugin.md: plugin.md`. Zensical 0.1.3 implements it natively (`zensical/config.py`

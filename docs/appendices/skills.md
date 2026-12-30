@@ -1,4 +1,4 @@
-# Methodology appendices — skills and commands
+# Methodology appendices — skills
 
 Drop-in skill and command definitions for the methodology — the example skill, the six ritual commands and the review command. Companion to `../methodology.md`; the full index is in this directory's `README.md`.
 

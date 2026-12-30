@@ -9,7 +9,7 @@ lives in the skeletons file, with its kind.
 - **[hooks.md](hooks.md)** — C project hooks, Q git `commit-msg` hook
 - **[skeletons.md](skeletons.md)** — D plan file, E Definition of Done, F backlog, G ADR,
   H changelog, O security checklist
-- **[skills-and-commands.md](skills-and-commands.md)** — I example skill, J /plan, K /accept,
+- **[skills.md](skills.md)** — I example skill, J /plan, K /accept,
   L /retro, M /release, N /wrap, P /triage, R /premerge
 
 ## What the plugin ships
