@@ -44,7 +44,7 @@ startup hook that printed a marker, and in the desktop app from its log:
   copy won, the reverse of what the docs led one to expect.
 
 Each result went into the plan with the Claude Code and app versions it was seen on. The results
-now sit in [the plugin guide](plugin-guide.md#install-this-plugin).
+now sit in [the plugin guide](plugin-guide.md#when-the-wrong-version-loads).
 
 ## Plan: the question that shaped it
 

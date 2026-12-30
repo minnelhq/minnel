@@ -35,10 +35,10 @@ appendix and its plugin file is a defect class like a dangling §N.
   that have lagged.
 - **Counts of pairs.** Prefer prose with no PAIRS count; when prose states one, count the heredoc
   rows yourself (ADR 0004's first draft miscounted).
-- **"Has run here" claims** (plugin doc "Install this plugin", ADR 0004, and the repo-setup text in
-  `CONTRIBUTING.md` since 2026-11-25) must match what `.claude/settings.json` wires (`minnel@minnel`
-  from GitHub since 2026-11-23), not what the plugin ships. The less-use list lives in the plugin
-  doc and ADR 0004; a change to one strands the other.
+- **"Has run here" claims** (plugin guide's "How much use each piece has had", ADR 0004, and the
+  repo-setup text in `CONTRIBUTING.md` since 2026-11-25) must match what `.claude/settings.json`
+  wires (`minnel@minnel` from GitHub since 2026-11-23), not what the plugin ships. The less-use
+  list lives in the plugin doc and ADR 0004; a change to one strands the other.
 - **Release lag.** The repo runs the published, version-pinned plugin, not the worktree's
   `plugin/`, so "ran it here" is no evidence for a plugin edit on the same branch. Before accepting
   that a guard version has had live use, check the cache's script or `installed_plugins.json`'s

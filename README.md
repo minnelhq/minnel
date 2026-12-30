@@ -33,8 +33,8 @@ claude plugin install minnel --marketplace minnelhq/minnel --scope user
 Its guards then check every `Bash` command Claude runs, in every repository, and each `git push`
 waits for your approval until a project changes that.
 [Remove Minnel](docs/plugin-guide.md#remove-minnel) says how to move from a trial to user scope,
-turn Minnel off or take it out. [Install this plugin](docs/plugin-guide.md#install-this-plugin)
-covers older versions, install scopes and updates.
+turn Minnel off or take it out. The rest of the [plugin guide](docs/plugin-guide.md) covers older
+versions, install scopes and updates.
 
 ## What you get
 

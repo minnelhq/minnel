@@ -24,11 +24,12 @@ install is updated. To try an edit before then, start Claude Code with
 hooks and skills alike.
 
 When Minnel is synced to your claude.ai account, the desktop app loads that copy in place of any
-local install of the same name ([the plugin guide](docs/plugin-guide.md#install-this-plugin) says
-how each app chooses). For a live run there, copy `plugin/` to a scratch folder and change the
-`name` in its `.claude-plugin/plugin.json` (to `minnel-dev`, say). Install it from a scratch
-marketplace: a folder whose `.claude-plugin/marketplace.json` lists the copy under a marketplace
-name other than `minnel`, added with `claude plugin marketplace add <folder>`, then
+local install of the same name. The
+[plugin guide](docs/plugin-guide.md#when-the-wrong-version-loads) says how each app chooses. For a
+live run there, copy `plugin/` to a scratch folder and change the `name` in its
+`.claude-plugin/plugin.json` (to `minnel-dev`, say). Install it from a scratch marketplace: a
+folder whose `.claude-plugin/marketplace.json` lists the copy under a marketplace name other than
+`minnel`, added with `claude plugin marketplace add <folder>`, then
 `claude plugin install minnel-dev@<marketplace name>`. It loads beside the synced copy, with its
 skills under the new name, and both copies' hooks run: each `Bash` call meets both sets of
 guards. Remove the install, marketplace and folder afterwards.

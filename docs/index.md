@@ -34,8 +34,7 @@ Its guards then check every `Bash` command Claude runs, in every repository, and
 waits for your approval until a project changes that.
 [Remove Minnel](plugin-guide.md#remove-minnel) says how to move from a trial to user scope, turn
 Minnel off or take it out.
-[Install this plugin](plugin-guide.md#install-this-plugin) covers older versions, install scopes
-and updates.
+The rest of the [plugin guide](plugin-guide.md) covers older versions, install scopes and updates.
 
 ## Read more
 

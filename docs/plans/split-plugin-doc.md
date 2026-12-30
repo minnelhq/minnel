@@ -1,6 +1,6 @@
 # Plan: split the plugin doc   (approved 2026-12-30)
 
-**Status:** in progress — Stage 2 of 5
+**Status:** in progress — Stage 3 of 5
 
 ## Context
 
@@ -104,13 +104,13 @@ Suggested model: Sonnet 5.6. Text moves as written, and a script checks it.
     comments and `plugin/README.md` changed. `mutate.sh --added` on both scripts shows only
     comment lines.
 
-## Stage 2 — regroup the guide by task   [current]
+## Stage 2 — regroup the guide by task   [done]
 
 Suggested model: Opus 5.6. The design is settled, but a paragraph is easy to drop.
 
-- [ ] Move whole paragraphs and bullets under the headings in Design. Reword only joins and the
+- [x] Move whole paragraphs and bullets under the headings in Design. Reword only joins and the
       six "above" and "below" pointers, which become links to their sections
-- [ ] Update what names the old places: "under Install this plugin" in
+- [x] Update what names the old places: "under Install this plugin" in
       `.claude/rules/guard-changes.md` (three mentions), "intro, install steps" in the
       `add-section` skill, the "More" bullet in `plugin/README.md`, and each link that carried an
       old anchor
@@ -120,7 +120,7 @@ Suggested model: Opus 5.6. The design is settled, but a paragraph is easy to dro
     that holds what it promises.
   - Strict build and `--changed` are clean.
 
-## Stage 3 — settings table, field notes, trim   [not started]
+## Stage 3 — settings table, field notes, trim   [current]
 
 Suggested model: Fable 5.2. It judges what a user needs against what is evidence.
 
@@ -229,6 +229,40 @@ pages and the field notes in the browser pane, and run the Stage 3 script agains
     check covers `mkdocs.yml` or the hook itself.
   - `mutate.sh --added origin/main` on `scripts/doctor.sh` and `scripts/plan-recovery.sh`: no
     line to delete in either, since only comments changed.
+- 2026-12-30, Stage 2 — ran on Fable 5.2, the session's model, not the suggested Opus 5.6.
+- 2026-12-30, Stage 2 — the guide has nine sections, not the ten in Design. "Settings" waits for
+  Stage 3, which writes its table: the settings sit inside the bullets under "What runs once
+  installed", and this stage moves bullets whole.
+- 2026-12-30, Stage 2 — the line check passes with seven lines reworded:
+  - the heading "Install this plugin" is "Install";
+  - two joins: "Then, in each project that adopts it:" is "In each project that adopts Minnel:",
+    and "What else is active once installed:" is "Once Minnel is installed, these are active:";
+  - the update paragraph, whose three "(below)" pointers link to "What runs once installed" (the
+    update notice) and twice to "When the wrong version loads" (which install loads, and the
+    synced copy);
+  - set-up steps 4 and 5, whose "(below)" link to "What runs once installed" (the reviewer and
+    the doctor);
+  - in "Remove Minnel", "above" links to "What runs once installed", where the guards' settings
+    are. Stage 3 points it at the settings table.
+- 2026-12-30, Stage 2 — links with an anchor into the guide, each checked against the section it
+  lands on: `#remove-minnel` from `README.md`, `docs/index.md` and `plugin/README.md`;
+  `#a-project-with-its-own-layout` from the methodology and Appendix C;
+  `#when-the-wrong-version-loads` from `CONTRIBUTING.md`, the worked example and
+  `plugin/README.md`, each on which copy runs. The README's and the site home page's "Install
+  this plugin" links, which promised older versions, scopes and updates, now link the guide as a
+  whole, as does the "More" bullet in `plugin/README.md`.
+- 2026-12-30, Stage 2 — `.claude/rules/guard-changes.md` named the heading twice, not three
+  times. Two of the reviewer's notes named it too and now name the new sections.
+- 2026-12-30, Stage 2 — "Install" is 336 words after the regroup, so Stage 3's limit of 500 is
+  already met.
+- 2026-12-30, Stage 2 — checks, each run on this commit's tree, on macOS with Claude Code 2.1.358:
+  - `plugin/scripts/tests/all-awks.sh`: 814 cases ok under each of awk 20200816, mawk 1.3.4
+    20260302 and gawk 5.4.2.
+  - `claude plugin validate plugin` and `claude plugin validate .`: both passed.
+  - `uv run zensical build --strict`: no issues. The guide's page has an id for each of its nine
+    headings.
+  - `.claude/hooks/docs-consistency.sh --changed origin/main`: 34 files read, no finding. No
+    check covers `mkdocs.yml` or the hook itself.
 
 ## Decisions
 - 2026-12-30 — name each file for what it holds, `docs/plugin-guide.md` and
