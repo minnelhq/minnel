@@ -9,7 +9,7 @@ the plan's file, with no stage count, or reads "(none — no active plan)". Brit
 ISO YYYY-MM-DD.
 
 ## Now (this plan)
-- Split the plugin doc into a guide for using Minnel and a page on rolling your own plugin — plan:
+- Make the plugin doc a guide for using Minnel, and retire its packaging advice — plan:
   docs/plans/split-plugin-doc.md
 
 ## Next

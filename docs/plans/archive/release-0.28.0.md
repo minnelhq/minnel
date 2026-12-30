@@ -143,7 +143,7 @@ Suggested model: Opus 5.6 for the live run. The reviewer follows the project's r
 - Acceptance: every Definition of Done item holds, with no Critical finding outstanding. Pushing
   and merging wait for the maintainer.
 
-## Stage 5 — a shorter scaffold   [done]
+## Stage 5 — a shorter scaffold   [cut]
 
 On a second branch, after watching a newcomer's setup.
 

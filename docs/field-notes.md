@@ -2,7 +2,7 @@
 
 *Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-30.*
 
-The [methodology](methodology.md) states the practice. These notes hold the detail that changes with Claude Code's version, and the step-by-step procedures the methodology points to. The last section does the same for the [plugin guide](plugin.md). Claude Code moves quickly, so check a note against your installed version (`claude --version`) and the [Claude Code docs](https://code.claude.com/docs/en/overview) before relying on it.
+The [methodology](methodology.md) states the practice. These notes hold the detail that changes with Claude Code's version, and the step-by-step procedures the methodology points to. The Plugins section, and the review-trial note under Models, do the same for the [plugin guide](plugin.md). Claude Code moves quickly, so check a note against your installed version (`claude --version`) and the [Claude Code docs](https://code.claude.com/docs/en/overview) before relying on it.
 
 ## Context and memory
 
@@ -181,7 +181,7 @@ The plugin guide says what to do about each ([When the wrong version loads](plug
 
 ### A plugin cannot ship rules
 
-Tested on v2.1.181 (2026-06-19), and read against Anthropic's plugin docs on 2026-12-30. `.claude/rules/` is not a plugin component directory: rules load from the project, not from a plugin. With a test plugin enabled, its bundled `rules/` (and `.claude/rules/`) never fired while its commands did. The docs don't say so outright: their [standard layout](https://code.claude.com/docs/en/plugins/manifest-reference#standard-layout) lists no rules folder, and they do say a `CLAUDE.md` at the plugin root isn't loaded. On v2.1.358 (2026-12-30), `claude plugin details` listed no rules for a plugin that held both folders.
+Tested on v2.1.181 (2026-06-19), and read against Anthropic's plugin docs on 2026-12-30. `.claude/rules/` is not a plugin component directory: rules load from the project, not from a plugin. With a test plugin enabled, its bundled `rules/` (and `.claude/rules/`) never fired while its commands did. The docs don't say so outright: their [standard layout](https://code.claude.com/docs/en/plugins/manifest-reference#standard-layout) lists no rules folder, and they do say a `CLAUDE.md` at the plugin root isn't loaded. On v2.1.358 (2026-12-30), `claude plugin details` listed skills, agents, hooks and MCP and LSP servers for a plugin that held both folders, and nothing for either.
 
 So a plugin ships project conventions (the Definition of Done especially) as a skill that writes them into the project, as `/minnel:scaffold` does, or as instructions in the agents that need them.
 

@@ -1,6 +1,6 @@
 # Plan: split the plugin doc   (approved 2026-12-30)
 
-**Status:** in progress — Stage 6 of 6
+**Status:** stages done (2026-12-30) — pushing and the pull request wait for the maintainer
 
 ## Context
 
@@ -190,15 +190,15 @@ facts get homes, and the page is deleted.
   - Every link the page gave to Anthropic's docs that survives returns 200 with its anchor.
   - Strict build and `--changed origin/main` are clean.
 
-## Stage 6 — checks and review   [current]
+## Stage 6 — checks and review   [done]
 
 Suggested model: the reviewer keeps the project's rules.
 
-- [ ] `plugin/scripts/tests/all-awks.sh`, both plugin validations, the strict site build and
+- [x] `plugin/scripts/tests/all-awks.sh`, both plugin validations, the strict site build and
       `--changed origin/main`, run on the final tree. Record each with its commit
-- [ ] `/minnel:premerge`. It proposes the depth; under `plugin/` only `plugin/README.md` changes,
+- [x] `/minnel:premerge`. It proposes the depth; under `plugin/` only `plugin/README.md` changes,
       so I expect a standard review
-- [ ] From the built site, follow every link into the guide from `README.md`, `docs/index.md`,
+- [x] From the built site, follow every link into the guide from `README.md`, `docs/index.md`,
       `plugin/README.md` and the methodology, and the old address
 - Acceptance: every Definition of Done item holds, with no Critical finding outstanding. Pushing
   and the pull request wait for the maintainer.
@@ -428,6 +428,34 @@ pages and the field notes in the browser pane, and run the Stage 3 script agains
   the methodology that name an anchor or the file land where they point;
   `.claude/hooks/docs-consistency.sh --changed origin/main` reads 27 files with no finding,
   and `mkdocs.yml` is covered by no check. The Definition of Done walk passes, review pending.
+- 2026-12-30 — review: standard, 27d9221..db13fcc, 238 s, 120,404 tokens, about $2.28 on
+  Fable 5.2, 2 Warnings, 5 Suggestions
+  - Warning · docs/backlog.md · the Now line described the two-page design the branch dropped
+  - Warning · docs/design/0004-ship-the-plugin-from-this-repo.md · a consequence cites advice
+    the amendment didn't cover
+  - Suggestion · docs/field-notes.md · the 2.1.358 sentence read as a repeat of the rules test
+  - Suggestion · docs/field-notes.md · the opening named one section where two serve the guide
+  - Suggestion · docs/plans/archive/release-0.28.0.md · a cut stage was marked done
+  - Suggestion · docs/plans/split-plugin-doc.md · Stage 6's steps unticked
+  - Suggestion · plugin/README.md · installed copies link an anchor the guide no longer has
+- 2026-12-30, Stage 6 — fixes, each checked against its finding. The backlog's Now line takes
+  the wording the review gave. ADR 0004's amendment covers the sequencing advice and sits last,
+  in date order. The field note says what `plugin details` listed, and the notes' opening names
+  the Plugins section and the review-trial note; the line under the Plugins heading stays, as
+  each sibling section has one. The archived plan's cut stage is marked `[cut]`. The last
+  Suggestion stands: an installed copy up to 0.27.0 opens the guide at its top, which the plan
+  chose. No re-run is due: neither Warning's fix touches code or a published doc.
+- 2026-12-30, Stage 6 — the link walk, in the browser pane on the built site. Each of the 12
+  links into the guide from `README.md`, `docs/index.md`, `plugin/README.md` and the
+  methodology opens the guide, and the six with an anchor land on the heading they name. The
+  methodology's two new links land on "A plugin cannot ship rules" and "What the plugin ships".
+  The old address, `packaging-as-a-plugin/`, redirects to the guide and keeps its anchor.
+- 2026-12-30, Stage 6 — the appendix index's table, seen at 1280 px: three columns, no sideways
+  scrolling, with eleven code spans broken across two lines, as the table had on its old page.
+  At 375 px it fits the width without scrolling.
+- 2026-12-30, Stage 6 — checks on this commit's tree: `uv run zensical build --strict` finds
+  no issues, and `--changed origin/main` reads 27 files with no finding. Nothing under
+  `plugin/` changed after db13fcc, so its `all-awks.sh` and validation records stand.
 
 ## Decisions
 - 2026-12-30 — name each file for what it holds, `docs/plugin-guide.md` and

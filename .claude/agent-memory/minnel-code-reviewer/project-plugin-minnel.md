@@ -51,11 +51,13 @@ appendix and its plugin file is a defect class like a dangling §N.
   (observed, not documented). The repo-only checks (hook safety, CI least privilege, Zensical and
   plugin commands) are DoD items, so read the DoD every review. The re-run rules live in the
   premerge skill, not my description: [[feedback-carrier-drift-defects]] item 16.
-- **A plugin can't ship `.claude/rules/`.** The plugin doc's claim was confirmed on v2.1.181
+- **A plugin can't ship `.claude/rules/`.** The claim (since 2026-12-30 the field notes' "A plugin
+  cannot ship rules"; the packaging sections of `docs/plugin.md` were retired) was confirmed on v2.1.181
   (2026-06-19) with two controls: a plugin command fired (load control) and a project rule fired
   (mechanism control), while bundled `rules/` and `.claude/rules/` did not. The plugins reference
   omits `rules/`; the 2026-11-23 docs check adds that a plugin's own `CLAUDE.md` isn't loaded. If
-  the bullet is reworded, it must still name both controls, a version and an ISO date. Plan:
+  the note is reworded, it must still name a version and an ISO date; its 2.1.358 line rests on
+  what `plugin details` lists, not a re-test (the headless repeat's control failed). Plan:
   `docs/plans/archive/verify-plugin-rules-bundling.md`.
 - **Claims beyond the recorded mechanics** (how an unversioned plugin updates, say) need their own
   dated source.
