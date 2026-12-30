@@ -45,8 +45,6 @@ The rest of the [plugin guide](plugin-guide.md) covers older versions, install s
   plugin.
 - [Plugin guide](plugin-guide.md): what the plugin installs, and how to configure, update and
   remove it.
-- [Roll your own plugin](roll-your-own-plugin.md): packaging your own setup, with Minnel's plugin
-  as the example.
 
 This site follows `main`, so it can show changes no release includes yet. The source is on
 [GitHub](https://github.com/minnelhq/minnel), with the

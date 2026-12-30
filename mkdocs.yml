@@ -53,7 +53,6 @@ nav:
       - Document skeletons: appendices/skeletons.md
       - Skills & commands: appendices/skills-and-commands.md
   - Plugin guide: plugin-guide.md
-  - Roll your own: roll-your-own-plugin.md
 
 plugins:
   - search

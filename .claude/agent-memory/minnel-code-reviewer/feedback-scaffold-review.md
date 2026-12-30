@@ -32,7 +32,7 @@ skill's current text.
 - **A new drift pair needs two lines in the consistency hook**: its PAIRS row and its path in
   the `case` that gates the drift check. Mutants: drop the gate entry (the template side then
   exits 0 on drift, the plugin side still 2); drop the row (both exit 0). Then check the
-  carriers: `CLAUDE.md` Layout, `docs/roll-your-own-plugin.md`'s table and its intro sentence, ADR 0004's
+  carriers: `CLAUDE.md` Layout, the table in `docs/appendices/README.md` and the sentence above it, ADR 0004's
   source-of-truth bullet (it names the pairs), the changelog line.
 - **A changelog line for a scaffold feature can miss the template edit that came with it.**
   `CLAUDE.md`'s Conventions count template changes as user-facing: `git diff --stat` the

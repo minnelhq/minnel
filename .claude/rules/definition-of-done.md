@@ -61,7 +61,7 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       A new hook, guard or other plugin script gets a paragraph in its appendix saying how to
       copy and wire it without the plugin, unless it acts only on the plugin's own install or
       releases, as `doctor.sh` and `update-check.sh` do, or only on Claude Code's own folders
-      across projects, as `memory-folders.sh` does; `docs/roll-your-own-plugin.md` then says it
+      across projects, as `memory-folders.sh` does; `docs/appendices/README.md` then says it
       ships only with the plugin.
       Each behaviour a guard, hook or plugin script (not the tests) gains has a `guards.sh` or
       `commit-msg.sh` case that fails when the behaviour is removed. A behaviour is what a

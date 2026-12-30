@@ -2,7 +2,7 @@
 
 *How to install, set up, configure, update and remove Minnel's Claude Code plugin. Last updated 2026-12-30.*
 
-Minnel ships as a Claude Code plugin. This guide is for someone using it: installing it, setting up a project, changing what it does, updating it and taking it out. The [methodology](methodology.md) says what each piece is for. To package a setup of your own, see [Roll your own plugin](roll-your-own-plugin.md).
+Minnel ships as a Claude Code plugin. This guide is for someone using it: installing it, setting up a project, changing what it does, updating it and taking it out. The [methodology](methodology.md) says what each piece is for. To package a setup of your own, see Anthropic's [Create a plugin](https://code.claude.com/docs/en/plugins/create).
 
 > **Versioning note.** Plugin mechanics move quickly. A claim below that depends on Claude Code's version gives the version and date it was checked. Update Claude Code if `claude plugin` is not recognised.
 

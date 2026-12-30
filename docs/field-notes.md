@@ -178,3 +178,13 @@ Observed on v2.1.334 in the CLI and desktop app 18.19841.1 (2026-12-02). The CLI
 - In the desktop app, with Minnel also synced to the account from claude.ai, the app's log read `exists in both remote and local. Using remote.` and the session ran the synced copy.
 
 The plugin guide says what to do about each ([When the wrong version loads](plugin-guide.md#when-the-wrong-version-loads)), and the [worked example](worked-example.md) traces how the doctor came to report the copy that runs.
+
+### A plugin cannot ship rules
+
+Tested on v2.1.181 (2026-06-19), and read against Anthropic's plugin docs on 2026-12-30. `.claude/rules/` is not a plugin component directory: rules load from the project, not from a plugin. With a test plugin enabled, its bundled `rules/` (and `.claude/rules/`) never fired while its commands did. The docs don't say so outright: their [standard layout](https://code.claude.com/docs/en/plugins/manifest-reference#standard-layout) lists no rules folder, and they do say a `CLAUDE.md` at the plugin root isn't loaded. On v2.1.358 (2026-12-30), `claude plugin details` listed no rules for a plugin that held both folders.
+
+So a plugin ships project conventions (the Definition of Done especially) as a skill that writes them into the project, as `/minnel:scaffold` does, or as instructions in the agents that need them.
+
+### Plugin agents ignore frontmatter hooks
+
+Read in Anthropic's plugin docs on 2026-12-30. An agent that loads from a plugin ignores `hooks`, `mcpServers`, `permissionMode` and `initialPrompt` in its frontmatter ([Frontmatter fields in plugin agents](https://code.claude.com/docs/en/plugins/components#frontmatter-fields-in-plugin-agents)). So the `test-writer` agent's frontmatter `PreToolUse` guard (Appendix B) doesn't travel inside the plugin, and the plugin moves that guard to `hooks/hooks.json`. A `PreToolUse` hook receives `agent_type` when a subagent makes the call ([common input fields](https://code.claude.com/docs/en/hooks#common-input-fields)), here the plugin's own `minnel:test-writer`, so `tests-dir-guard.sh` acts on that agent's edits and lets every other edit through.

@@ -9,8 +9,7 @@ This repo *is* the methodology it documents: prose, plus the Minnel plugin in `p
 
 The layout is in `CLAUDE.md`'s Layout section; read it there. Three things it doesn't say:
 gitignored local-only working notes may be present (not a defect), and `.claude/` holds no copies
-of the plugin's rituals, guards or agents. The plugin guide (`docs/plugin-guide.md`) and `docs/roll-your-own-plugin.md` do not
-discuss licensing.
+of the plugin's rituals, guards or agents. The plugin guide (`docs/plugin-guide.md`) does not discuss licensing.
 
 Since `omitClaudeMd: true` (0.21.0) the reviewer starts
 without any `CLAUDE.md` or unconditional rule, so read `CLAUDE.md` (Invariants, Conventions: commit

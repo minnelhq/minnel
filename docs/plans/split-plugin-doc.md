@@ -1,6 +1,6 @@
 # Plan: split the plugin doc   (approved 2026-12-30)
 
-**Status:** in progress — Stage 5 of 5
+**Status:** in progress — Stage 6 of 6
 
 ## Context
 
@@ -165,7 +165,32 @@ Suggested model: Opus 5.6. Each general claim is checked against the current doc
     version and date, or "in the docs" with the address.
   - Strict build and `--changed` are clean.
 
-## Stage 5 — checks and review   [current]
+## Stage 5 — retire the roll-your-own page   [done]
+
+Suggested model: Opus 5.6, a judgement. The homes are agreed, but about fifteen files name the
+page.
+
+Added on 2026-12-30 (see Decisions). The page's own advice leaves the tracked docs, its public
+facts get homes, and the page is deleted.
+
+- [x] The mapping table and the "ships only with the plugin" paragraph go to
+      `docs/appendices/README.md`, in place of its one paragraph on what the plugin ships
+- [x] The two tested findings go to the field notes' Plugins section: a plugin can't ship
+      rules, and a plugin's agents ignore frontmatter hooks
+- [x] The methodology's packaging pointer names Anthropic's Create a plugin page and example
+      plugin, and its trust paragraph stops naming the page. The guide's opening does the same
+- [x] Delete `docs/roll-your-own-plugin.md` and its nav line. Fix what names it: `README.md`,
+      `docs/index.md`, `CLAUDE.md`, the Definition of Done, the house-voice rule, the
+      `add-section` skill, ADR 0004's amendment and four reviewer notes
+- [x] Changelog entry updated
+- Acceptance:
+  - `git grep roll-your-own` finds only this plan, and the built site has no such page.
+  - Every row of the page's table is in the appendix index, and each finding's version and
+    date is in the field notes.
+  - Every link the page gave to Anthropic's docs that survives returns 200 with its anchor.
+  - Strict build and `--changed origin/main` are clean.
+
+## Stage 6 — checks and review   [current]
 
 Suggested model: the reviewer keeps the project's rules.
 
@@ -173,7 +198,7 @@ Suggested model: the reviewer keeps the project's rules.
       `--changed origin/main`, run on the final tree. Record each with its commit
 - [ ] `/minnel:premerge`. It proposes the depth; two scripts change in comments only, so I expect
       a standard review
-- [ ] From the built site, follow every link into either page from `README.md`, `docs/index.md`,
+- [ ] From the built site, follow every link into the guide from `README.md`, `docs/index.md`,
       `plugin/README.md` and the methodology, and both old addresses
 - Acceptance: every Definition of Done item holds, with no Critical finding outstanding. Pushing
   and the pull request wait for the maintainer.
@@ -367,8 +392,32 @@ pages and the field notes in the browser pane, and run the Stage 3 script agains
   with no finding. Nothing under `plugin/` changed.
 - 2026-12-30, Stage 4 — `/minnel:accept` walked the Definition of Done: every item passes, with
   the review pending until the branch is ready to merge.
+- 2026-12-30, Stage 5 — ran on Fable 5.2, the session's model, not the suggested Opus 5.6.
+- 2026-12-30, Stage 5 — where each part of the page went. The table's 14 rows and the "ships
+  only with the plugin" paragraph are in `docs/appendices/README.md` under "What the plugin
+  ships", with two notes now linking the field notes. The two findings are field notes, "A
+  plugin cannot ship rules" and "Plugin agents ignore frontmatter hooks". The methodology's
+  packaging pointer links Anthropic's Create a plugin page, its conversion walk-through and
+  the example plugin. The plugin's tree is dropped: `plugin/` shows it, and it was one more
+  list to keep in step. The page's own advice (the essay, what to leave out, the migration
+  notes, the sequencing) is out of the tracked docs. Stage 4's links to `plugin-dev` and to
+  five other docs anchors went with the page.
+- 2026-12-30, Stage 5 — acceptance, on this commit's tree. `git grep` finds the page's name
+  only in this plan, and the built site has no such page. A script finds all 14 rows in the
+  appendix index, and the findings' versions and dates in the field notes. The eight links to
+  Anthropic's docs and example plugin left in the methodology, the guide and the field notes
+  return 200, and the four with an anchor find its id. `uv run zensical build --strict` finds
+  no issues, with an id for each of the three new headings. `--changed origin/main` reads 34
+  files with no finding; `mkdocs.yml` and the hook itself are covered by no check. Nothing
+  under `plugin/` changed.
+- 2026-12-30, Stage 5 — `/minnel:accept` walked the Definition of Done: every item passes, with
+  the review pending until the branch is ready to merge.
 
 ## Decisions
 - 2026-12-30 — name each file for what it holds, `docs/plugin-guide.md` and
   `docs/roll-your-own-plugin.md` — because the maintainer is the only user so far, and a link
   from an older version of the docs matters less than a name that says what the page is.
+- 2026-12-30 — retire `docs/roll-your-own-plugin.md` — because the maintainer judged that it
+  read as an internal document with one reader. Anthropic's docs now cover the general
+  mechanics, which Stage 4 had already cut down to links. What adopters and this repository's
+  rules rely on moves to the appendix index and the field notes.

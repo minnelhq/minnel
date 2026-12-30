@@ -15,13 +15,13 @@ versions follow SemVer.
   went.
 
 ### Changed
-- `docs/plugin.md` is now two pages: `docs/plugin-guide.md`, for installing, configuring, updating
-  and removing Minnel, and `docs/roll-your-own-plugin.md`, for packaging your own setup. The guide's
-  sections follow a user's tasks, starting with "Install", and a new "Settings" section
-  tabulates what a project can change. How its claims were tested, and the review trials'
-  figures, are in the field notes. The roll-your-own page links Anthropic's plugin docs and
-  example plugin for the general mechanics, in place of its own manifest and folder lists. The
-  site sends the old address to the guide.
+- `docs/plugin.md` is now `docs/plugin-guide.md`, for installing, configuring, updating and
+  removing Minnel. Its sections follow a user's tasks, starting with "Install", and a new
+  "Settings" section tabulates what a project can change. How its claims were tested, and the
+  review trials' figures, are in the field notes. Its advice on packaging your own setup is gone:
+  the methodology links Anthropic's plugin docs and example plugin instead. The table of what
+  the plugin ships is in the appendix index, `docs/appendices/README.md`. The site sends the old
+  address to the guide.
 - The quick start installs Minnel in one repository first, with `--scope local`, and says what a
   user-scope install reaches: every repository on the machine, guards included.
 

@@ -31,7 +31,7 @@ appendix and its plugin file is a defect class like a dangling §N.
   without it. `doctor.sh` is plugin-only, in `docs/plugin-guide.md` with no letter, as `/minnel:scaffold`
   is; so is `update-check.sh`, and the DoD's Plugin item exempts both. A new plugin script: ask
   where a non-plugin adopter gets it, and whether the DoD's wiring rule is met. Recount on any new
-  script: `docs/roll-your-own-plugin.md` ("Four helper scripts…") and the docs-consistency.sh header state counts
+  script: `docs/appendices/README.md` ("Four helper scripts…") and the docs-consistency.sh header state counts
   that have lagged.
 - **Counts of pairs.** Prefer prose with no PAIRS count; when prose states one, count the heredoc
   rows yourself (ADR 0004's first draft miscounted).

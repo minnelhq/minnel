@@ -1,6 +1,6 @@
 # ADR 0004 — Ship the methodology as a plugin from this repository
 
-**Status:** accepted   **Date:** 2026-11-23   **Amended:** 2026-12-30 (`docs/plugin.md`, named below, is now `docs/plugin-guide.md` for the install instructions and `docs/roll-your-own-plugin.md` for packaging); 2026-11-23 (the git guard's settings; the `rm` match; this repo runs the plugin; raise the version only in the release commit); 2026-11-25 (settings for staging and the bash guard; the scaffold asks for conventions; the commit-msg tests); 2026-12-02 (`/minnel:accept` drops the key, since §10's test is now side effects and timing); 2026-12-15 (the bash guard drops its rm rule; the consistency hook's Check E is now its drift check)
+**Status:** accepted   **Date:** 2026-11-23   **Amended:** 2026-12-30 (`docs/plugin.md`, named below, is now `docs/plugin-guide.md` for the install instructions, and the table of what the plugin ships is in `docs/appendices/README.md`); 2026-11-23 (the git guard's settings; the `rm` match; this repo runs the plugin; raise the version only in the release commit); 2026-11-25 (settings for staging and the bash guard; the scaffold asks for conventions; the commit-msg tests); 2026-12-02 (`/minnel:accept` drops the key, since §10's test is now side effects and timing); 2026-12-15 (the bash guard drops its rm rule; the consistency hook's Check E is now its drift check)
 
 ## Context
 Adopting the methodology meant copying its drop-in artefacts (Appendices A–O) into a project.

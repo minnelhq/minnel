@@ -82,8 +82,6 @@ at a time as they earn their place.
 - [Field notes](docs/field-notes.md): Claude Code detail that changes with its version, dated.
 - [Worked example](docs/worked-example.md): one real task traced end to end.
 - [Plugin guide](docs/plugin-guide.md): installing, configuring, updating and removing the plugin.
-- [Roll your own plugin](docs/roll-your-own-plugin.md): packaging your own setup, with Minnel's
-  plugin as the example.
 
 The same docs are on [the site](https://minnelhq.github.io/minnel/), with search. It follows
 `main`, so it can show changes no release includes yet.
