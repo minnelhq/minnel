@@ -248,6 +248,32 @@ verdict 'B drift: a plugin file lists drift and ignored-path' "$OUT" FAIL \
 finding 'B drift: the finding follows its line' "$OUT" plugin/skills/plan/SKILL.md 'drift: Appendix J'
 has 'B a file out of scope names no check that ran on the way' "$OUT" 'none  docs/appendices/note.txt: '
 
+# A deleted file leaves nothing to read, but losing half of a pair is drift.
+cd "$d" || exit 1
+git checkout -q -- plugin; rm docs/appendices/note.txt; git checkout -q -b deleted
+git rm -q plugin/skills/wrap/SKILL.md; git rm -q docs/index.md; commit deleted
+changed "$d" main
+is 'B a deleted half of a pair: exit 1' 1
+verdict 'B a deleted half of a pair gets the drift check' "$OUT" FAIL plugin/skills/wrap/SKILL.md drift
+finding 'B a deleted half of a pair: the finding' "$OUT" plugin/skills/wrap/SKILL.md \
+  'drift: Appendix N — missing'
+last 'B a deleted half of a pair is counted as read, another file is not' "$OUT" \
+  'docs-consistency: read 1 files: 0 ok, 1 with findings, 0 covered by no check; 1 deleted, not read'
+git checkout -q -b unpaired main; git rm -q plugin/README.md; commit deleted
+changed "$d" main
+is 'B a deleted plugin file outside the pairs: exit 0' 0
+verdict 'B a deleted plugin file outside the pairs is ok' "$OUT" ok plugin/README.md drift
+git checkout -q -b sources main; git rm -q docs/appendices/hooks.md templates/*.md; commit deleted
+changed "$d" main
+for f in docs/appendices/hooks.md templates/CLAUDE.template.md templates/architecture.template.md; do
+  verdict "B a deleted source of a pair gets the drift check: $f" "$OUT" FAIL "$f" drift
+done
+git checkout -q -b noplugin main; git rm -q -r plugin; put docs/appendices/new.md 'Fine.'; commit deleted
+changed "$d" main
+is 'B the whole plugin deleted: nothing to compare' 0
+has 'B the whole plugin deleted: no check covers it' "$OUT" 'none  plugin/README.md: '
+verdict 'B no plugin folder: an appendix gets no drift check' "$OUT" ok docs/appendices/new.md "$DOC"
+
 # A clean branch, then no changes at all.
 c=$tmp/c; new_repo "$c"; skeleton; commit start
 changed "$c" main

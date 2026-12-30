@@ -41,9 +41,10 @@
 # of the current directory: committed, uncommitted and untracked (not ignored). An edit
 # made through Bash never reaches the hook, so this is what covers it. It prints each
 # file with the checks that ran on it, or that none covers it, then the counts. Exit 0
-# with no findings, 1 with some, 2 when it couldn't run. A deleted file is counted, not
-# read: a link to it from a file the branch didn't change goes unseen here. Run with no
-# input and no option, it says so and exits 1, so an empty run can't pass for a clean one.
+# with no findings, 1 with some, 2 when it couldn't run. A deleted file the drift check
+# watches gets that check; any other is counted, not read, and a link to a deleted file
+# from one the branch didn't change goes unseen here. Run with no input and no option, it
+# says so and exits 1, so an empty run can't pass for a clean one.
 #
 # Scope: docs/**/*.md (except gitignored files and docs/plans/), README.md,
 # CONTRIBUTING.md, CHANGELOG.md, templates/*.md. The drift check also runs on
@@ -88,6 +89,13 @@ set -u
 USAGE="usage: docs-consistency.sh --changed <base>   (as a hook, the edit's JSON on stdin)"
 cannot() { printf 'docs-consistency: %s\n' "$1" >&2; exit 2; }
 
+drift_watched() { # rel path: true when the drift check covers it
+  case "$1" in
+    docs/appendices/*|plugin/*|templates/CLAUDE.template.md|templates/architecture.template.md) return 0 ;;
+  esac
+  return 1
+}
+
 # --- By hand: every file a branch changed ---
 # Runs this script once for each file, as --one, so the report comes from the same gates.
 changed() { # base
@@ -106,27 +114,32 @@ changed() { # base
   files=$(printf '%s\n' "$files" | sort)
   gone=$(names D) || cannot "git could not list the deleted files"
   read=0; clean=0; found=0; uncovered=0; deleted=0
+  report_one() { # path, date due: prints its report and counts it
+    read=$((read + 1))
+    one=$(sh "$0" --one "$TOP" "$1" "$2")
+    case "$one" in
+      "ok "*)   clean=$((clean + 1)) ;;
+      "FAIL "*) found=$((found + 1)) ;;
+      "none "*) uncovered=$((uncovered + 1)) ;;
+      *)        cannot "the check of $1 did not finish" ;;
+    esac
+    printf '%s\n' "$one"
+  }
   while IFS= read -r f; do
     [ -n "$f" ] || continue
-    read=$((read + 1))
     # With no uncommitted edit, "Last updated" is due on the day of the last commit, not today:
     # a branch checked the day after its last edit would fail otherwise.
     day=""
     [ -n "$(git -C "$TOP" status --porcelain -- ":(literal)$f")" ] ||
       day=$(git -C "$TOP" log -1 --format=%as -- ":(literal)$f")
-    one=$(sh "$0" --one "$TOP" "$f" "$day")
-    case "$one" in
-      "ok "*)   clean=$((clean + 1)) ;;
-      "FAIL "*) found=$((found + 1)) ;;
-      "none "*) uncovered=$((uncovered + 1)) ;;
-      *)        cannot "the check of $f did not finish" ;;
-    esac
-    printf '%s\n' "$one"
+    report_one "$f" "$day"
   done <<EOF
 $files
 EOF
   while IFS= read -r f; do
-    [ -z "$f" ] || [ -e "$TOP/$f" ] || deleted=$((deleted + 1))
+    [ -n "$f" ] && [ ! -e "$TOP/$f" ] || continue
+    # Deleting one half of an appendix and plugin pair is drift, with no file left to read.
+    if drift_watched "$f"; then report_one "$f" ""; else deleted=$((deleted + 1)); fi
   done <<EOF
 $gone
 EOF
@@ -162,7 +175,8 @@ out_of_scope() { ran=""; finish ""; }
 
 if [ -n "$REPORT" ]; then
   ROOT=$2; REL=$3; TODAY=$4; FILE=$ROOT/$REL
-  [ -f "$FILE" ] || out_of_scope  # a submodule, a nested repository or a dangling symlink
+  # Not a file: deleted, a submodule, a nested repository or a dangling symlink.
+  [ -f "$FILE" ] || drift_watched "$REL" || out_of_scope
 else
 ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 
@@ -278,6 +292,11 @@ PAIRS
       drift_out="${drift_out}  drift: ${sk#"$ROOT"/} lacks disable-model-invocation: true in its frontmatter\n"
   done
 }
+if [ ! -f "$FILE" ]; then        # only under --changed: a deleted file has nothing else to check
+  if [ -d "$ROOT/plugin" ]; then ran drift; check_drift; finish "$drift_out"; fi
+  out_of_scope
+fi
+
 # --- Line-length check: no line over 100 columns in the hard-wrapped files ---
 # These files wrap at 100 columns; swapping a sentence in without reflowing leaves a
 # spliced line far longer than its neighbours. The narrative docs keep one paragraph
@@ -340,10 +359,7 @@ case "$REL" in
 esac
 
 drift_findings=""
-case "$REL" in
-  docs/appendices/*|plugin/*|templates/CLAUDE.template.md|templates/architecture.template.md)
-    if [ -d "$ROOT/plugin" ]; then ran drift; check_drift; drift_findings=$drift_out; fi ;;
-esac
+if drift_watched "$REL" && [ -d "$ROOT/plugin" ]; then ran drift; check_drift; drift_findings=$drift_out; fi
 case "$REL" in
   plugin/*)                      # only the drift, line-length and ignored-path checks apply to plugin files
     check_ignored

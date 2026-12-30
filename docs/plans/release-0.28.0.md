@@ -288,8 +288,22 @@ Stage by stage as above. End to end, before the merge: in a scratch repository w
   1.3.4 20260302 and gawk 5.4.2, on macOS; the hook's suite passes its 80; both plugin validations
   pass; the strict site build finds no issues. `--changed origin/main` reads 16 files: 12 ok, none
   with findings, and 4 no check covers (the hook, its suite, the workflow and the issue form).
-- 2026-12-30, Stage 4 — mutants: the results recorded for Stage 1's hook and Stage 2's second
-  round stand, since neither script has changed since.
+- 2026-12-30, Stage 4 — `/code-review high` on `4d55d14..0e01105`, two findings fixed before the
+  reviewer ran. The doctor worked out the deciding entry again for every entry: with 30 other
+  repositories' installs it took 10.2 s and now takes 0.5 s, with a stub CLI. `--changed` passed a
+  branch that deleted one half of an appendix and plugin pair; a deleted file the drift check
+  watches now gets that check.
+- 2026-12-30, Stage 4 — mutants of those two fixes: 3 of the doctor, all caught, and 11 of the
+  hook, of which 3 survived at first and have cases now. `mutate.sh --added` on `doctor.sh` from
+  the merge base: 38 added lines, 35 caught. One timed out and counts as caught (the emptied loop
+  again); one survivor replaces a no-op with a no-op, and the other drops the reset of `here` and
+  `asked`, which only a variable exported under those names would show. The hook's mutants from
+  Stage 1 stand: the lines they change are the same, though some moved into a function.
+- 2026-12-30, Stage 4 — with those fixes, on this commit's tree: `all-awks.sh` passes 814 cases
+  under the same three awks; the hook's suite passes its 92 under `sh` and `dash`; both plugin
+  validations pass; the strict site build finds no issues. Against the real CLI, the doctor's
+  command again cleared its warning with a worktree's project entry ahead of a project and of a
+  local one.
 
 ## Decisions
 - 2026-12-30, Stage 2 — recommend local scope — because it loads in worktrees and subfolders and
