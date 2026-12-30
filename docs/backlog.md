@@ -62,6 +62,13 @@ ISO YYYY-MM-DD.
   in `025f301`. `guards.sh` has it too, where it deletes `$audit_dir`: a `git add` there writes
   read-only objects. Its other three plain `rm -r` lines delete folders with none (read in the
   script on 2026-12-30, not run at a terminal).
+- A check for a wrapped line the site renders as a list item or a heading — feat · value L ·
+  effort S — *why now*: Python-Markdown 3.11.4, which Zensical depends on, turns a list item's
+  wrapped line that starts `2026. See` into a second item, and a wrapped line that starts `#136`
+  into a first-level heading (probed 2026-12-30, not seen in a built site). GitHub reads both as
+  prose, and the consistency hook's bare-number check follows GitHub. No tracked file has either
+  shape today. A line-start check in the hard-wrapped published docs would catch one; a sentence
+  in the house voice's self-test is the cheaper start.
 
 ## Later / maybe
 - `/minnel:triage` can read open GitHub issues and propose items that link to them — feat ·
