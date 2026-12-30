@@ -1,6 +1,6 @@
 # Plan: split the plugin doc   (approved 2026-12-30)
 
-**Status:** in progress — Stage 4 of 5
+**Status:** in progress — Stage 5 of 5
 
 ## Context
 
@@ -146,26 +146,26 @@ Suggested model: Fable 5.2. It judges what a user needs against what is evidence
   - The built pages, seen in the browser pane at desktop width and 375 px: the settings and scope
     tables read without sideways scrolling at desktop width, and I report what 375 px shows.
 
-## Stage 4 — the roll-your-own page points to Anthropic's docs   [current]
+## Stage 4 — the roll-your-own page points to Anthropic's docs   [done]
 
 Suggested model: Opus 5.6. Each general claim is checked against the current docs.
 
-- [ ] Read the current plugin docs, the plugin reference and the example plugin's files. Record
+- [x] Read the current plugin docs, the plugin reference and the example plugin's files. Record
       the addresses and the date in the plan
-- [ ] Open "The shape of a plugin" with those three links. Cut what they already give: the
+- [x] Open "The shape of a plugin" with those three links. Cut what they already give: the
       minimal manifest and the list of other component folders. Keep Minnel's tree, the mapping
       table, the agent caveat and "Curate, do not dump"
-- [ ] Check each of the four "silent failure" rules and each migration step against the docs.
+- [x] Check each of the four "silent failure" rules and each migration step against the docs.
       Keep a rule the docs don't state or that we tested ourselves, with its test line; link a
       rule the docs do state; correct or drop one the docs now contradict, and list it
-- [ ] Changelog entry updated — files: `docs/roll-your-own-plugin.md`, `CHANGELOG.md`
+- [x] Changelog entry updated — files: `docs/roll-your-own-plugin.md`, `CHANGELOG.md`
 - Acceptance:
   - Each link opens the page it names, checked on the day.
   - Every general claim left on the page is listed in Deviations as "ours, tested" with its
     version and date, or "in the docs" with the address.
   - Strict build and `--changed` are clean.
 
-## Stage 5 — checks and review   [not started]
+## Stage 5 — checks and review   [current]
 
 Suggested model: the reviewer keeps the project's rules.
 
@@ -317,6 +317,55 @@ pages and the field notes in the browser pane, and run the Stage 3 script agains
     `mkdocs.yml` and the hook itself are covered by no check. Nothing under `plugin/` changed,
     so `all-awks.sh` and the validations were not run again.
 - 2026-12-30, Stage 3 — `/minnel:accept` walked the Definition of Done: every item passes, with
+  the review pending until the branch is ready to merge.
+- 2026-12-30, Stage 4 — ran on Fable 5.2, the session's model, not the suggested Opus 5.6.
+- 2026-12-30, Stage 4 — what was read, all under `https://code.claude.com/docs/en/`:
+  `plugins/overview`, `plugins/create`, `plugins/components`, `plugins/manifest-reference`,
+  `plugins/publish`, `plugins/create-marketplace`, `plugins/install`, `plugins/loading`,
+  `plugins/cli-reference`, `plugins/security`, `plugins/troubleshooting`, `skills`, `sub-agents`
+  and `hooks`. The docs were reorganised since the page's last check: the old `plugins` and
+  `plugins-reference` addresses redirect to `plugins/overview` and `plugins/manifest-reference`.
+  The example plugin's file list and README, and `plugin-dev`'s README, came from
+  `anthropics/claude-plugins-official` through gh's 24-hour cache.
+- 2026-12-30, Stage 4 — the docs contradict nothing on the page. Cut, as the docs give it: the
+  list of other component folders, the minimal manifest (the docs now call the manifest
+  optional, with `name` its only required key), the list of agent fields a plugin supports,
+  the note that a converted command needs a `name` (the folder names the skill), and migration
+  steps 1 to 3, which the docs' own walk-through covers.
+- 2026-12-30, Stage 4 — each general claim left on the page.
+  - In the docs: a plugin is one directory of components installed as a unit
+    (`plugins/overview`); components are found by their default folder
+    (`plugins/manifest-reference#standard-layout`); only `plugin.json` goes inside
+    `.claude-plugin/` (`plugins/create#plugin-layout`); `${CLAUDE_PLUGIN_ROOT}` and its quoting
+    (`plugins/manifest-reference#environment-variables`); `commands/` is the older format
+    (`plugins/components#commands`); `disable-model-invocation`
+    (`skills#control-who-invokes-a-skill`); skills and agents take the plugin's name as a prefix
+    (`plugins/components#skills`, `#agents`); a `CLAUDE.md` at the plugin root isn't loaded
+    (`plugins/components#skills`); `hooks/hooks.json` has the shape of a settings file's hooks
+    (`plugins/components#hooks`); the four agent fields a plugin ignores
+    (`plugins/components#frontmatter-fields-in-plugin-agents`); `agent_type` in a hook's input,
+    with the plugin's prefix (`hooks#common-input-fields`, `hooks#subagentstart`); the
+    conversion steps, and a hook left in both places running twice
+    (`plugins/create#convert-an-existing-claude-setup`); positional arguments counted from zero
+    (`skills`); `claude plugin validate` and `plugin details` with `--plugin-dir`
+    (`plugins/cli-reference#plugin-details`); the marketplace file and the install command
+    (`plugins/publish#publish-through-your-own-marketplace`).
+  - Ours, tested: rules don't load from a plugin (Claude Code 2.1.181, 2026-06-19). The docs'
+    standard layout lists no rules folder, which agrees without saying so. On 2.1.358, for a
+    scratch plugin holding `rules/` and `.claude/rules/`, `claude plugin validate` passed with
+    no word on either and `plugin details` listed skills, agents, hooks, MCP servers and LSP
+    servers. A headless run meant to repeat the 2.1.181 test showed nothing: the control, a
+    rule in the scratch project itself, didn't reach the session either. The page cites only
+    what `plugin details` listed.
+  - Ours, in use here: a marketplace entry whose source is a subdirectory, `./plugin`, and
+    `tests-dir-guard.sh` acting on `minnel:test-writer`, which `guards.sh` has cases for.
+  - Ours, advice: the opening essay, turning commands into skills, "Curate, do not dump" and
+    the sequencing.
+- 2026-12-30, Stage 4 — checks on this commit's tree: all 14 external links on the page return
+  200 with the title of the page they name, and each of the ten with an anchor finds its id.
+  `uv run zensical build --strict` finds no issues, and `--changed origin/main` reads 35 files
+  with no finding. Nothing under `plugin/` changed.
+- 2026-12-30, Stage 4 — `/minnel:accept` walked the Definition of Done: every item passes, with
   the review pending until the branch is ready to merge.
 
 ## Decisions

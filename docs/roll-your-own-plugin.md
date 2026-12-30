@@ -14,13 +14,19 @@ A **plugin** is the smallest unit of distribution for a Claude Code setup: one d
 
 The strategic payoff matters more, and it is the reason to treat this as the natural conclusion of the whole exercise. A methodology aimed at experienced engineers travels further as an *installable, opinionated harness* ("here is my Claude Code operating model, `plugin install` it") than as a document of principles. For a methodology meant for others, the plugin is what people adopt and the document explains why.
 
-> **Versioning note.** Plugin mechanics move quickly. What follows was checked on 2026-11-23 against the official plugin docs (which cite Claude Code up to v2.1.330) and run on v2.1.273. Confirm the manifest schema and directory conventions against the plugins reference before relying on them, and update Claude Code if `claude plugin` is not recognised.
+> **Versioning note.** Plugin mechanics move quickly, and Anthropic's plugin docs keep up with them. The general rules below were checked against those docs on 2026-12-30, on Claude Code 2.1.358. A rule we tested ourselves gives its own version and date. Update Claude Code if `claude plugin` is not recognised.
 
 ---
 
 ## The shape of a plugin
 
-Claude Code prefers **convention over configuration**: get the directory shape right and components are discovered automatically. This repository's plugin:
+Anthropic documents the mechanics, and this page doesn't repeat them:
+
+- [Create a plugin](https://code.claude.com/docs/en/plugins/create) walks from an empty directory to a working plugin, and [Add components to a plugin](https://code.claude.com/docs/en/plugins/components) covers each kind of component.
+- The [plugin manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference) has every `plugin.json` field and the [standard layout](https://code.claude.com/docs/en/plugins/manifest-reference#standard-layout): the folder each kind of component is found in.
+- The [example plugin](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/example-plugin) in Anthropic's official marketplace is a small one to copy from: two skills, a command in the older format and an MCP server. It has no agents or hooks. Beside it, [`plugin-dev`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev) is a plugin whose skills guide you through writing one.
+
+Claude Code prefers **convention over configuration**: get the directory shape right and components are discovered automatically. This repository's plugin is a larger example, with agents, hooks and the scripts they call:
 
 ```
 plugin/
@@ -63,24 +69,12 @@ plugin/
         └── mutate.py        # the runner mutate.sh starts
 ```
 
-A plugin can also bundle `commands/`, `.mcp.json` (MCP servers), `.lsp.json`, `monitors/`, `output-styles/` and `bin/` (executables added to `PATH`); consult the plugin component reference for the full auto-discovered set.
+Four rules prevent the usual silent failures. Anthropic's docs state the first three:
 
-The manifest needs only a `name`; `claude plugin validate` warns when `version`, `description` or `author` is missing. A minimal one:
-
-```json
-{
-  "name": "my-methodology",
-  "description": "An opinionated, file-first Claude Code operating model for solo developers.",
-  "version": "0.1.0"
-}
-```
-
-Four rules that prevent the usual silent failures:
-
-- **Component folders live at the plugin root, never inside `.claude-plugin/`.** Nesting them there makes the plugin load while its components silently vanish. It is the most common structural mistake.
-- **Use `${CLAUDE_PLUGIN_ROOT}` for every intra-plugin path.** A hook that references `./scripts/git-guard.sh` by an absolute or home-relative path works on your machine and breaks on anyone else's. `${CLAUDE_PLUGIN_ROOT}/scripts/git-guard.sh` is portable. Quote it in a hook command, as in `"${CLAUDE_PLUGIN_ROOT}"/scripts/git-guard.sh`, so an install path with a space still runs.
-- **`.claude/rules/` is not a plugin component directory.** Rules load from the *project*, not from a plugin. Verified on Claude Code v2.1.181 (2026-06-19): with a test plugin enabled, its bundled `rules/` (and `.claude/rules/`) never fired while its commands did, and the plugin component reference omits `rules/` from the auto-discovered set. The 2026-11-23 docs check agrees, and adds that a plugin's own `CLAUDE.md` is not loaded either. So ship project conventions (the Definition of Done especially) as a skill that writes them into the project, as this plugin's scaffold does, or as instructions in the agents that need them.
-- **Prefer `skills/` to `commands/`.** The plugin docs call `commands/` the older format; it still loads. A skill with `disable-model-invocation: true` runs only when you invoke it by name, which is the property the methodology's skills and commands section (§10) wants from a ritual that writes or runs at a moment you choose.
+- **Component folders live at the plugin root, never inside `.claude-plugin/`.** Only `plugin.json` goes there, and components saved beside it don't load ([Plugin layout](https://code.claude.com/docs/en/plugins/create#plugin-layout)).
+- **Use `${CLAUDE_PLUGIN_ROOT}` for every path inside the plugin.** Quote it in a hook command, as in `"${CLAUDE_PLUGIN_ROOT}"/scripts/git-guard.sh`, so an install path with a space still runs ([Environment variables](https://code.claude.com/docs/en/plugins/manifest-reference#environment-variables)).
+- **Prefer `skills/` to `commands/`.** The docs call `commands/` the older format ([Commands](https://code.claude.com/docs/en/plugins/components#commands)); it still loads. A skill with `disable-model-invocation: true` runs only when you invoke it by name ([Control who invokes a skill](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill)), which is the property the methodology's skills and commands section (§10) wants from a ritual that writes or runs at a moment you choose.
+- **`.claude/rules/` is not a plugin component directory.** Rules load from the *project*, not from a plugin. The docs don't say so outright: their standard layout lists no rules folder, and they do say a `CLAUDE.md` at the plugin root isn't loaded. Tested on Claude Code v2.1.181 (2026-06-19): with a test plugin enabled, its bundled `rules/` (and `.claude/rules/`) never fired while its commands did. On 2.1.358 (2026-12-30), `claude plugin details` listed no rules for a plugin that held both folders. So ship project conventions (the Definition of Done especially) as a skill that writes them into the project, as this plugin's scaffold does, or as instructions in the agents that need them.
 
 After install, a plugin's skills are **namespaced** under the plugin name, e.g. `/my-methodology:retro`, and its agents become `my-methodology:<agent>`. That avoids collisions with a project's own.
 
@@ -109,7 +103,7 @@ How this plugin maps the methodology's appendices and its templates:
 
 Each shipped artefact also appears in its appendix or in `templates/`, so the document stays readable without the plugin. This repository's consistency hook compares every pair and flags drift. Four helper scripts are the exception: Appendices B, C and L name `tests-dir-guard.sh`, `plan-recovery.sh`, `check-hook.sh` and `config-audit.sh` and say where they sit in the plugin, rather than reproducing them. The doctor and the update notice have no appendix at all: `/minnel:doctor`, `doctor.sh` and `update-check.sh` concern the plugin's own install, so they ship only with it. Nor does the sweep: `/minnel:vacuum` and `memory-folders.sh` work on Claude Code's own folders across projects, not on one project's files, so they too ship only with the plugin.
 
-**One important agent caveat.** Plugin-shipped subagents support `name`, `description`, `model`, `effort`, `maxTurns`, `tools`, `disallowedTools`, `skills`, `memory`, `background`, `isolation` (only `worktree`) and a few others. For security reasons they do **not** support `hooks`, `mcpServers`, `permissionMode` or `initialPrompt` in frontmatter; those are silently ignored when an agent loads from a plugin. So the `test-writer` agent's frontmatter `PreToolUse` guard (Appendix B) will not travel inside the plugin. This plugin moves that guard to `hooks/hooks.json`. A `PreToolUse` hook receives `agent_type` (here `minnel:test-writer`) when a subagent makes the call, so `tests-dir-guard.sh` acts on that agent's edits and lets every other edit through.
+**One important agent caveat.** An agent that loads from a plugin ignores `hooks`, `mcpServers`, `permissionMode` and `initialPrompt` in its frontmatter; the docs list the fields it does support ([Frontmatter fields in plugin agents](https://code.claude.com/docs/en/plugins/components#frontmatter-fields-in-plugin-agents)). So the `test-writer` agent's frontmatter `PreToolUse` guard (Appendix B) will not travel inside the plugin. This plugin moves that guard to `hooks/hooks.json`. A `PreToolUse` hook receives `agent_type` when a subagent makes the call ([common input fields](https://code.claude.com/docs/en/hooks#common-input-fields)), here the plugin's own `minnel:test-writer`, so `tests-dir-guard.sh` acts on that agent's edits and lets every other edit through.
 
 **Curate, do not dump.** The fastest way to build a bad plugin is to copy your whole `.claude/` directory into it. That carries your machine-specific paths, personal endpoints, and experiment-grade half-skills into something other people install. A plugin is a product, not a backup of your setup. Decide deliberately what is general (ships) versus what is project-specific or personal (stays local). This repository's own `.claude/`, tuned for a documentation project, stays out of the plugin for that reason.
 
@@ -117,13 +111,12 @@ Each shipped artefact also appears in its appendix or in `templates/`, so the do
 
 ## Migration path (you already have most of it)
 
-If the methodology is already running in a project, conversion is mechanical:
+If the methodology is already running in a project, conversion is mechanical. Anthropic's walk-through, [Convert an existing `.claude/` setup](https://code.claude.com/docs/en/plugins/create#convert-an-existing-claude-setup), has the commands: make the plugin directory and its manifest, copy `agents/`, `skills/` and `commands/` to the plugin root, move the `hooks` object from your settings file into `hooks/hooks.json`, then load the plugin with `--plugin-dir` and try each component. It also says what to delete from `.claude/` afterwards, so no hook runs twice. Four things to add to it:
 
-1. `mkdir -p my-methodology/.claude-plugin` and write `plugin.json`.
-2. `cp -r .claude/agents my-methodology/`, same for `skills/`. Turn each `.claude/commands/<name>.md` into `skills/<name>/SKILL.md` with a `name` in its frontmatter, keeping `disable-model-invocation: true` where the command has it. Positional arguments count from zero (`$0` is the first, `$1` the second), so prefer `$ARGUMENTS` where one argument is expected.
-3. Move your `settings.json` hooks into `hooks/hooks.json` (the format is the same, under a top-level `"hooks"` key) and rewrite script paths to `${CLAUDE_PLUGIN_ROOT}/...`. Move any agent frontmatter hooks there too.
-4. Check it: `claude plugin validate ./my-methodology`, then `claude --plugin-dir ./my-methodology plugin details my-methodology` to list what loaded. Run each component once in a scratch project before you trust it.
-5. When you want others to install it, publish through a **marketplace**: a `.claude-plugin/marketplace.json` that lists the plugin and points at its source (a GitHub repo is the common host; a subdirectory such as `./plugin` works). Installers then run `claude plugin install my-methodology@your-marketplace`.
+1. **Turn commands into skills.** The walk-through copies `.claude/commands/` as it is. Make each `.claude/commands/<name>.md` a `skills/<name>/SKILL.md` instead, keeping `disable-model-invocation: true` where the command has it. Positional arguments count from zero (`$0` is the first, `$1` the second), so prefer `$ARGUMENTS` where one argument is expected.
+2. **Rewrite script paths** in the moved hooks to `${CLAUDE_PLUGIN_ROOT}/...`. Move any agent frontmatter hooks into `hooks/hooks.json` too, since a plugin's agents ignore them.
+3. **Check what loaded** before you start a session. `claude plugin validate ./my-methodology` checks the manifest, and `claude --plugin-dir ./my-methodology plugin details my-methodology` lists the skills, agents and hooks it found. Run each component once in a scratch project before you trust it.
+4. **Publish through a marketplace** when you want others to install it: a `.claude-plugin/marketplace.json` that lists the plugin and points at its source ([Publish through your own marketplace](https://code.claude.com/docs/en/plugins/publish#publish-through-your-own-marketplace)). The plugin can sit in a subdirectory of the repository, as this one does in `./plugin`. Installers then run `claude plugin install my-methodology@your-marketplace`.
 
 ---
 
