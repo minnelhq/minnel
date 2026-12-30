@@ -96,29 +96,26 @@ every item is verified. This check only reports: fix what it finds as a separate
 
 ## Appendix L — `/retro` skill
 
-The plugin ships the same file as `/minnel:retro` (`plugin/skills/retro/SKILL.md`). Its pruning
-step runs the plugin's `scripts/config-audit.sh`, which lists each configuration and memory file's
-line count,
-each memory note over 5 KB and every path they name that no longer exists. It writes nothing and
-runs only when the retro asks, so it costs no context in other sessions. Given the folder of Claude
-Code's auto memory ([field notes](../field-notes.md#where-auto-memory-lives)), which the retro
-passes when Claude's context names one, it audits that folder's notes too when it holds a
-`MEMORY.md`, and flags its `MEMORY.md` once what Claude Code measures
-of it passes the 200 lines or 25,000 characters that load at session start. The script follows
-the counting rules in the
-[field notes](../field-notes.md#auto-memorys-limit-and-claude-codes-own-checks), which also say
-where it can still differ. Without the plugin, copy `plugin/scripts/config-audit.sh` from this
-repository into the skill's folder, `.claude/skills/retro/`, keep it executable, and replace
+The plugin ships the same file as `/minnel:retro` (`plugin/skills/retro/SKILL.md`). Its pruning step
+runs the plugin's `scripts/config-audit.sh`, which lists each configuration and memory file's line
+count, each memory note over 5 KB and every path they name that no longer exists. It writes nothing
+and runs only when the retro asks, so it costs no context in other sessions. Given the folder of
+Claude Code's auto memory ([field notes](../field-notes.md#where-auto-memory-lives)), which the
+retro passes when Claude's context names one, it audits that folder's notes too when it holds a
+`MEMORY.md`, and flags its `MEMORY.md` once what Claude Code measures of it passes the 200 lines or
+25,000 characters that load at session start. The script follows the counting rules in the [field
+notes](../field-notes.md#auto-memorys-limit-and-claude-codes-own-checks), which also say where it
+can still differ. Without the plugin, copy `plugin/scripts/config-audit.sh` from this repository
+into the skill's folder, `.claude/skills/retro/`, keep it executable, and replace
 `${CLAUDE_PLUGIN_ROOT}/scripts/` with `${CLAUDE_SKILL_DIR}/` in both places below. Claude Code's
-`/doctor prompt-audit` (v2.1.283 or later) audits `CLAUDE.md`, rules, skills, commands and
-subagents without the retro, and from v2.1.354 the saved memories that read as instructions. The
-retro's sweep adds agent memory, the rest of auto memory, entries that repeat one another and what
-the finished plan made obsolete. It reads the project's skills, commands and subagents itself,
-since the script doesn't list them. Only you can start the prompt audit: Claude Code refuses it
-to Claude, so the retro can't call it. The
-[field notes](../field-notes.md#the-prompt-audit-beside-the-retros-sweep) compare the two on one
-seeded project. The retro also reads the review findings that `/premerge` (Appendix R) records in
-the plan, one line each under a run's `review:` line.
+`/doctor prompt-audit` (v2.1.283 or later) audits `CLAUDE.md`, rules, skills, commands and subagents
+without the retro, and from v2.1.354 the saved memories that read as instructions. The retro's sweep
+adds agent memory, the rest of auto memory, entries that repeat one another and what the finished
+plan made obsolete. It reads the project's skills, commands and subagents itself, since the script
+doesn't list them. Only you can start the prompt audit: Claude Code refuses it to Claude, so the
+retro can't call it. The [field notes](../field-notes.md#the-prompt-audit-beside-the-retros-sweep)
+compare the two on one seeded project. The retro also reads the review findings that `/premerge`
+(Appendix R) records in the plan, one line each under a run's `review:` line.
 
 `.claude/skills/retro/SKILL.md`
 
@@ -432,7 +429,7 @@ approve.
 
 ## Appendix R — `/premerge` skill
 
-The plugin ships the same file as `/minnel:premerge` (`plugin/skills/premerge/SKILL.md`). It starts the Appendix A reviewer, so the re-run rules live here rather than in the agent's description. Claude may run it unasked: it changes no file except the record of the run in the active plan, and the working agreement asks for the review before every merge. That record is a dated `review:` line with one line under it for each finding, which the retro (Appendix L) reads. With no plan the lines go in the PR description, which the retro does not read. The name keeps clear of `/review`, which Claude Code uses as an alias of its bundled `/code-review` skill. It takes an optional depth and range (`/premerge thorough`), which its `argument-hint` declares.
+The plugin ships the same file as `/minnel:premerge` (`plugin/skills/premerge/SKILL.md`). It starts the Appendix A reviewer, so the re-run rules live here rather than in the agent's description. Claude may run it unasked: it changes no file except the record of the run in the active plan, and the working agreement asks for the review before every merge. That record is a dated `review:` line with one line under it for each finding, which the retro (Appendix L) reads. With no plan the lines go in the PR description, which the retro does not read. The name keeps clear of `/review`, which Claude Code uses as an alias of its bundled `/code-review` skill. `/premerge` takes an optional depth and range (`/premerge thorough`), which its `argument-hint` declares.
 
 `.claude/skills/premerge/SKILL.md`
 

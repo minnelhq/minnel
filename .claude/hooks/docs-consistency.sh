@@ -222,11 +222,11 @@ fi
 #   drop_hooks       B's frontmatter hooks: block (plugin agents ignore it)
 #   drop_plugin_settings  the guards' plugin settings blocks
 #   head_unreleased  Appendix H up to [Unreleased] (the template drops the examples)
-# The skills of Appendices J to R have none: each appendix copy is the plugin's SKILL.md,
-# frontmatter included. Blank-line runs are squeezed on both sides. Every pair is compared on each
-# relevant edit, so a change to either side surfaces the drift. Each plugin skill
-# must also keep disable-model-invocation: true, which the docs promise, except the
-# ones Claude may run (accept per §10, doctor and premerge per docs/plugin.md), named in
+# The rituals (Appendices J to N, P and R) have none: each appendix copy is the plugin's
+# SKILL.md, frontmatter included. Blank-line runs are squeezed on both sides. Every pair is
+# compared on each relevant edit, so a change to either side surfaces the drift. Each plugin
+# skill must also keep disable-model-invocation: true, which the docs promise, except the ones
+# Claude may run (accept per §10, doctor and premerge per docs/plugin.md), named in
 # CLAUDE_RUN_SKILLS.
 CLAUDE_RUN_SKILLS=" accept doctor premerge "
 fence_part() { # file marker

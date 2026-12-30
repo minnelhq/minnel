@@ -108,14 +108,16 @@ d=$tmp/drift; new_repo "$d"
 (cd "$SRC" && git ls-files -z plugin templates docs | tar -cf - --null -T -) | tar -xf - || exit 1
 commit start; git checkout -q -b topic
 hook "$d" "$d/plugin/skills/plan/SKILL.md"; silent 'A drift: the copied pairs match'
-# The appendix copy lacks a frontmatter key the plugin's file has; each key on its own.
-for line in 'name: plan' 'argument-hint: "<task>"'; do
-  key=${line%%:*}
+# An appendix copy lacks a frontmatter key the plugin's file has: each ritual's row on its
+# own, and for Appendix J each key on its own.
+for row in 'J|name: plan' 'J|argument-hint: "<task>"' 'K|name: accept' 'L|name: retro' \
+  'M|name: release' 'N|name: wrap' 'P|name: triage' 'R|name: premerge'; do
+  letter=${row%%|*}; line=${row#*|}; key=${line%%:*}
   grep -vxF -- "$line" "$d/docs/appendices/skills.md" > "$tmp/skills.md" &&
     mv "$tmp/skills.md" "$d/docs/appendices/skills.md" || exit 1
   hook "$d" "$d/docs/appendices/skills.md"
-  is "A drift: an appendix copy without $key: is a finding" 2
-  has "A drift: the missing $key: finding names the pair" "$ERR" 'drift: Appendix J'
+  is "A drift: Appendix $letter's copy without $key: is a finding" 2
+  has "A drift: the missing $key: finding names Appendix $letter" "$ERR" "drift: Appendix $letter"
   git -C "$d" checkout -q -- docs/appendices/skills.md || exit 1
 done
 echo 'An extra line.' >> "$d/plugin/skills/plan/SKILL.md"
