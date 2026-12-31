@@ -184,6 +184,7 @@ class Scanner:
         # statement around its program a container
         self.edges: list[int] = []  # where what takes several lines starts and ends
         self.awk_edges: list[int] = []
+        self.awk_programs: list[tuple[int, int]] = []  # where each program given to awk sits
         self.heredocs: list[tuple[str, bool]] = []  # delimiter, tabs stripped
         self.last = self.after = 0  # where the last blanks() that moved began, and where it ended
         self.quiet = 0  # above 0 inside a condition or $(...), whose commands aren't deleted
@@ -552,6 +553,7 @@ class Scanner:
                 self.edits += inner.edits
                 self.awk_statements += inner.statements
                 self.awk_edges += inner.edges
+                self.awk_programs.append((a + 1, inner.stop_at))
                 return
             previous = text
 
@@ -688,14 +690,24 @@ class AwkScanner(Scanner):
         self.i = m.end()
 
 
+def scan(text: str, awk: bool) -> Scanner:
+    if awk:
+        inner = AwkScanner(text, 0, len(text))
+        inner.program()
+        return inner
+    scanner = Scanner(text)
+    scanner.commands(())
+    return scanner
+
+
+def awk_programs(text: str) -> list[tuple[int, int]]:
+    """Where each quoted program that TEXT, a shell script, gives to awk starts and ends."""
+    return scan(text, awk=False).awk_programs
+
+
 def edits(text: str, awk: bool = False) -> list[Edit]:
     """Every change to TEXT, a shell script or an awk one, in the order of the text."""
-    if awk:
-        scanner: Scanner = AwkScanner(text, 0, len(text))
-        scanner.program()
-    else:
-        scanner = Scanner(text)
-        scanner.commands(())
+    scanner = scan(text, awk)
 
     def line(i: int) -> int:
         return text.count("\n", 0, i)

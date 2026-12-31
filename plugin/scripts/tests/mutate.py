@@ -37,10 +37,11 @@ parse, ":" takes the line's place if that parses, as it does for a block's only 
 mutant is marked "(as :)". A loop whose only statement goes this way may never end, and then times
 out. Otherwise the deletion runs as it is, marked "(no longer parses)": a shell runs a script as it
 reads it, so that mutant survives when no case reads as far as the line, and a catch shows only
-that one does. A change inside a line that leaves the script unparseable is marked the same way. A
-catch of any deleted line may be a script that no longer runs, so the sweep's result is its
-survivors: it doesn't replace mutants chosen by hand, such as a changed comparison or a moved
-condition.
+that one does. A change inside a line that leaves the script unparseable is marked the same way, and
+so is a deletion or a change after which the awk on the PATH can't parse an awk program, whether
+FILE is one or quotes it. A catch of any deleted line may still be a script that no longer works, so
+the sweep's result is its survivors: it doesn't replace mutants chosen by hand, such as a changed
+comparison or a moved condition.
 
 Usage: plugin/scripts/tests/mutate.sh FILE OLD NEW [OLD NEW]...
        plugin/scripts/tests/mutate.sh --added BASE FILE
@@ -95,7 +96,7 @@ class Mutant:
     n: int
     label: str
     text: str | None  # FILE's text with the change made; None when the change can't be made
-    parses: bool = True  # False for a mutant its shell can't parse
+    parses: bool = True  # False for a mutant its shell, or awk, can't parse
 
 
 def fail(message: str, code: int = 2) -> NoReturn:
@@ -229,6 +230,14 @@ def parses(shell: str, text: str) -> bool:
                           text=True).returncode == 0
 
 
+def awk_parses(program: str) -> bool:
+    """Whether the awk the suites run can parse PROGRAM. Its first rules exit, so none of its own
+    run: awk has no option that only checks syntax, as a shell's -n does."""
+    return subprocess.run(["awk", "BEGIN { exit } END { exit }\n" + program],
+                          stdin=subprocess.DEVNULL, capture_output=True,
+                          env=os.environ | {"LC_ALL": "C"}).returncode == 0
+
+
 def edits_by_line(text: str, awk: bool) -> dict[int, list[mutations.Edit]]:
     """The changes inside TEXT's lines, by line number."""
     by_line: dict[int, list[mutations.Edit]] = {}
@@ -244,19 +253,28 @@ def added_mutants(text: str, numbers: list[int], awk: bool = False) -> tuple[lis
     with ":" in its place where only that parses; the changes inside it follow."""
     lines = lines_of(text)
     shell = shell_of(text)
+    programs = [(0, len(text))] if awk else []
     try:
         inside, unread = edits_by_line(text, awk) if awk or shell else {}, ""
+        programs = programs or (mutations.awk_programs(text) if shell else [])
     except mutations.ScanError as e:
         inside, unread = {}, str(e)
+    programs = [(a, b) for a, b in programs if awk_parses(text[a:b])]
     if shell and not parses(shell, text):
         shell = None  # no deletion would parse either, so the check says nothing
     picked = [n for n in numbers
               if lines[n - 1].strip() and not lines[n - 1].lstrip().startswith("#")]
 
+    def breaks_awk(start: int, end: int, new: str) -> bool:
+        return any(not awk_parses(text[a:start] + new + text[end:b])
+                   for a, b in programs if a <= start and end <= b)
+
     def deletion(n: int) -> Mutant:
-        line = lines[n - 1]
+        line, start = lines[n - 1], len("".join(lines[:n - 1]))
         shown = f"line {n}: {line.strip()}"[:80]
         without = "".join(lines[:n - 1] + lines[n:])
+        if breaks_awk(start, start + len(line), ""):
+            return Mutant(0, f"{shown} (no longer parses)", without, parses=False)
         if not shell or parses(shell, without):
             return Mutant(0, shown, without)
         end = "\n" if line.endswith("\n") else ""
@@ -267,7 +285,7 @@ def added_mutants(text: str, numbers: list[int], awk: bool = False) -> tuple[lis
 
     def change(n: int, e: mutations.Edit) -> Mutant:
         label, changed = f"line {n}: {e.label}", text[:e.start] + e.new + text[e.end:]
-        if not shell or parses(shell, changed):
+        if (not shell or parses(shell, changed)) and not breaks_awk(e.start, e.end, e.new):
             return Mutant(0, label, changed)
         return Mutant(0, f"{label} (no longer parses)", changed, parses=False)
 

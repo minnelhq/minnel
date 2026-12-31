@@ -1996,6 +1996,28 @@ mutants 'an alternative on a continued line belongs to that line' sh '4' \
   $'#!/bin/bash\ncase $1 in\n  a | \\\n  b) ;;\nesac\n' \
   '1! #!/bin/bash/case $1 in/  a | \/esac/' '2 #!/bin/bash/case $1 in/  a) ;;/esac/' \
   '3 #!/bin/bash/case $1 in/  a | \/  *b) ;;/esac/' '4 #!/bin/bash/case $1 in/  a | \/  b*) ;;/esac/' read
+mutants 'a deletion that leaves an awk script unparseable is marked' awk '2' \
+  $'{\nif (a) b\nelse c\n}\n' \
+  '1! {/else c/}/' '2 {/if (a) length()/else c/}/' read
+mutants 'so is one inside an awk program a shell script quotes' sh '3' \
+  $'#!/bin/bash\nawk \'{\nif (a) b\nelse c\n}\'\n' \
+  "1! #!/bin/bash/awk '{/else c/}'/" "2 #!/bin/bash/awk '{/if (a) length()/else c/}'/" read
+# /^?x/ parses under each awk and /?x/ under none.
+mutants 'and a change inside a line that leaves awk unable to parse it' awk '1' $'/^?x/\n' \
+  '1 ' '2! /?x//' read
+mutants 'no mark for an awk program that does not parse unchanged' awk '3' \
+  $'{\na = = 1\nb = 2\n}\n' '1 {/a = = 1/}/' read
+aw_dir=$(scratch)
+got=$(python3 -B -c 'import sys; sys.path.insert(0, "tests"); import mutate
+found, _ = mutate.added_mutants(sys.argv[1], [1, 2], True)
+if not found or not all(m.parses for m in found):
+    print(f"got {found}")' "BEGIN { printf \"\" > \"$aw_dir/ran\" }
+END { printf \"\" > \"$aw_dir/ran\" }
+" 2>&1) || got=${got:-python3 failed}
+[ -e "$aw_dir/ran" ] && got="$got the program ran"
+if [ -z "$got" ]; then echo "ok   mutate.py  added_mutants: checking an awk program does not run it"
+else echo "FAIL mutate.py  added_mutants: checking an awk program does not run it: $got"; fail=1; fi
+rm -rf "$aw_dir"
 
 # With GIT_DIR and GIT_INDEX_FILE exported, as git does for a hook or an alias in a linked
 # worktree, the copy's git commands and the suites must still leave that repository alone.
