@@ -31,7 +31,7 @@ versions follow SemVer.
   it about as long as it was. The subagent roster's table and frontmatter notes moved beside
   Appendices A and B, and tips on naming a session beside the wrap skill (Appendix N).
 - More of the methodology moved to where it is looked up: release, roadmap and changelog detail
-  beside Appendices F, H and M.
+  beside Appendices F, H and M; who starts a skill to the plugin guide.
 
 ### Fixed
 - The methodology allows for `auto` as the mode a session starts in, a hook that fails letting the

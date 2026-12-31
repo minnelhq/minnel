@@ -231,6 +231,8 @@ The `skillOverrides` setting, which changes whether Claude sees a skill, doesn't
 
 The plugin keeps the key on seven of its ten skills: the methodology's skills and rituals section (§10) asks it of every ritual except `/minnel:accept`, the scaffold writes project files, and `/minnel:vacuum` moves notes between projects' memory folders. `/minnel:doctor`, like `/minnel:accept`, only reports, and `/minnel:premerge` changes no file except the record of the run in the active plan, and the working agreement asks Claude to run it before a merge. A project copy can loosen a skill but can't tighten one, because the plugin's version still loads beside it.
 
+For a skill of your own, the test for who drives is side effects and timing. By default Claude can start a skill when its description matches the task, as well as you by name. Set `disable-model-invocation: true` on one that writes, commits or publishes, or that you run at a moment of your choosing. Leave it off for a check that only reports and whose due point the plan shows, for a skill whose only write is its own record and that the working agreement asks Claude to run, and for Claude's own capabilities, such as the importer skill (Appendix I). A file in `.claude/commands/` is the [older format and still works](https://code.claude.com/docs/en/skills), and the same key decides who drives it. Move a ritual you copied there to `.claude/skills/<name>/SKILL.md` when you next edit it.
+
 ---
 
 ## A project with its own layout

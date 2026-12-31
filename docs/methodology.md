@@ -327,9 +327,7 @@ One more primitive completes the picture, in two uses: a skill extends what Clau
 
 Skip any of them for work too small to plan (§2): the rituals codify the discipline but do not mandate it.
 
-**Who drives a skill.** By default Claude can start a skill when its description matches the task, as well as you by name. The test for who drives is side effects and timing. Set `disable-model-invocation: true` on a ritual that writes, commits or publishes, or that you run at a moment of your choosing (plan, retro, wrap, triage, release). Leave it off for a check that only reports and whose due point the plan shows, as accept is; for a skill whose only write is its own record and that the working agreement asks Claude to run, as `/premerge` is; and for Claude's own capabilities, such as the importer skill (Appendix I). Minnel's plugin sets the key on its six rituals except `/minnel:accept`.
-
-A file in `.claude/commands/` is the [older format and still works](https://code.claude.com/docs/en/skills), and the same key decides who drives it. Move a ritual you copied there to `.claude/skills/<name>/SKILL.md` when you next edit it.
+**Who drives a skill.** You start a ritual by name. Claude starts only `/accept` and `/premerge` itself: one only reports, the other writes nothing but the record of its run, and the plan or the working agreement shows when each is due. The rest write, commit or publish, or run at a moment you choose, so each sets `disable-model-invocation: true`. The [plugin guide](plugin.md#let-claude-start-a-ritual) gives the test for a skill of your own, and how to loosen one of Minnel's.
 
 **A skill is not a subagent.** Unless it sets `context: fork`, a skill runs in your *current* context, and it hands work to a subagent only if its body delegates explicitly. So Claude Code's bundled `/code-review` skill (alias `/review`) does not dispatch your `code-reviewer` subagent (§4), and doesn't satisfy the working agreement's review-before-merge rule. `/premerge` (Appendix R) delegates explicitly. `/accept` only gates on it: it checks a Definition of Done that requires the subagent run before merge.
 
