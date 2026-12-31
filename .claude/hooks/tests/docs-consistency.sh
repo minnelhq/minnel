@@ -77,6 +77,8 @@ finds 'A cross-reference: a section that does not exist' docs/xref.md \
 finds 'A spelling: a US spelling' docs/spelling.md "US spelling 'color'" 'The color.'
 finds 'A repo-link: a link to a missing file' docs/link.md \
   "broken link 'missing.md'" '[x](missing.md)'
+finds 'A repo-link: a fenced block is skipped and its lines still count' docs/link.md \
+  "broken link 'missing.md' — no such file (line 5)" '```' '[x](sample.md)' 'text' '```' '[x](missing.md)'
 finds 'A date-format: a slashed date' docs/date.md "non-ISO date '25/11/2026'" 'On 25/11/2026.'
 finds 'A last-updated: an old date on an edited doc' docs/stale.md \
   "stale 'Last updated 2020-01-01'" 'Last updated 2020-01-01'
