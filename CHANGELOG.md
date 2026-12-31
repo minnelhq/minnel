@@ -24,6 +24,8 @@ versions follow SemVer.
   diagrams that repeated their prose are gone.
 - Review and commit discipline (§7) says what to read yourself before a merge, with what the review
   misses, and hooks (§6) name a `Stop` hook as the deterministic half of Accept.
+- The methodology says it isn't written for teams yet, what one review costs on a long branch, and
+  that the check hook wants a check of the edited file, not a whole build.
 - The methodology no longer retells what Claude Code's docs, the appendices and the field notes
   hold (the built-in agents, frontmatter fields, a skills primer), so the additions above leave
   it about as long as it was. The subagent roster's table and frontmatter notes moved beside
