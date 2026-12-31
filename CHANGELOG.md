@@ -10,6 +10,7 @@ versions follow SemVer.
   a committed one holds a secret or personal data. It splits or corrects a note itself, and ends its
   report with a line naming the notes it changed. `/minnel:premerge` (Appendix R) passes that line
   on, and says that those notes are still to be committed.
+- The methodology says what use Minnel has had: one developer, on this and eleven other projects.
 
 ### Fixed
 - The methodology, the field notes and Appendix Q match Claude Code's docs on six points: which

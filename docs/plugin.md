@@ -1,6 +1,6 @@
 # Plugin guide
 
-*How to install, set up, configure, update and remove Minnel's Claude Code plugin. Last updated 2026-12-30.*
+*How to install, set up, configure, update and remove Minnel's Claude Code plugin. Last updated 2026-12-31.*
 
 Minnel ships as a Claude Code plugin. This guide is for someone using it: installing it, setting up a project, changing what it does, updating it and taking it out. The [methodology](methodology.md) says what each piece is for. To package a setup of your own, see Anthropic's [Create a plugin](https://code.claude.com/docs/en/plugins/create).
 
@@ -331,4 +331,4 @@ What the commands remove and leave was tested on Claude Code 2.1.358 (2026-12-30
 
 ## How much use each piece has had
 
-The reviewer, the Definition of Done and the rituals have run on this repository across its releases, `/triage` several times. The bash and git guards have run here since 0.4.0, when this repository began running the plugin. `test-writer`, its test-directory guard and the scaffold ship as the appendices give them and have had less use. `/minnel:doctor` is new in 0.13.0, and the check hook and the update notice in 0.14.0. Treat `test-writer` and its guard, the scaffold, the doctor, the check hook and the update notice as starting points.
+The reviewer, the Definition of Done and the rituals have run on this repository across its releases, `/triage` several times. The reviewer has also run on eleven of the author's other projects, and most of them keep a Definition of Done, a backlog and plans; the methodology's [operating principle](methodology.md#operating-principle) names the public ones. The bash and git guards have run here since 0.4.0, when this repository began running the plugin. `test-writer`, its test-directory guard and the scaffold ship as the appendices give them and have had less use. `/minnel:doctor` is new in 0.13.0, and the check hook and the update notice in 0.14.0. Treat `test-writer` and its guard, the scaffold, the doctor, the check hook and the update notice as starting points.
