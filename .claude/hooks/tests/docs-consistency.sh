@@ -13,6 +13,9 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'exit 130' INT; trap 'exit 143' TERM
 # The physical path: git reports it, and the hook compares it with the path it is given.
 tmp=$(CDPATH= cd -- "$tmp" && pwd -P) || exit 1
+# git exports GIT_DIR to a hook or an alias, and it would win over the cd into each throwaway
+# repository: the cases would then change the real one.
+unset $(git rev-parse --local-env-vars)
 GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1; export GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM
 GIT_CEILING_DIRECTORIES=$tmp; export GIT_CEILING_DIRECTORIES
 unset CLAUDE_PROJECT_DIR

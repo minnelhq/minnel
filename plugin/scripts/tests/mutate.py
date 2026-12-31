@@ -95,7 +95,7 @@ class Mutant:
     n: int
     label: str
     text: str | None  # FILE's text with the change made; None when the change can't be made
-    parses: bool = True  # False for a deletion that leaves a script its shell can't parse
+    parses: bool = True  # False for a mutant its shell can't parse
 
 
 def fail(message: str, code: int = 2) -> NoReturn:

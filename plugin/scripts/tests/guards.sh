@@ -16,6 +16,9 @@ if { [ -z "${BASH_VERSION:-}" ] || [ -n "$posix" ]; } && [ -z "${MINNEL_GUARDS_R
 fi
 CDPATH= cd -- "$(dirname -- "$0")/.." || exit 1
 export CLAUDE_PROJECT_DIR=/proj
+# git exports GIT_DIR to a hook or an alias, and it would win over the cd into each throwaway
+# repository: the cases would then change the real one.
+unset $(git rev-parse --local-env-vars)
 # Test the defaults, not this project's settings.
 unset MINNEL_GIT_GUARD_STAGING MINNEL_GIT_GUARD_COMMITS MINNEL_GIT_GUARD_PUSHES MINNEL_BASH_GUARD
 unset MINNEL_PLAN_RECOVERY MINNEL_PLAN_POINTER MINNEL_CHECK_COMMAND
@@ -1853,15 +1856,15 @@ changes 'sed: each s command and address of a script' sh \
   "sed 's/ /, /g; s/,//' f" "sed -n '2,/z/p; \\|y\$|d' f" "sed -n '2,/^z/p; \\|y|d' f" \
   "sed 'y/^/x/; s/[/]a/^/' f"
 changes 'sed: a label or a branch ends at a ; and text at its line' sh \
-  $'sed \':a;s/^b//;ta\' f\nsed \'/c/b;s/^d//\' f\nsed \'i\\\\ e;s/^f//\' f' \
+  $'sed \':a;s/^b//;ta\' f\nsed \'/c/b;s/^d//\' f\nsed \'i e;s/^f//\' f' \
   "sed ':a;s/b//;ta' f" "sed '/c/b;s/d//' f"
 changes 'grep and sed: the pattern of each -e' sh \
   $'sed -e \'s/^a//\' -e \'s/b$//\' f\ngrep -e \'^a\' -qe "^b" f' \
   "sed -e 's/a//' -e 's/b\$//' f" "sed -e 's/^a//' -e 's/b//' f" \
   $'grep -e \'a\' -qe "^b" f' $'grep -e \'^a\' -qe "b" f'
 changes "grep and sed: an option's quoted value is not the pattern" sh \
-  $'grep -m "$n" \'^a\' f\nsed -i \'\' \'s/^b//\' f' \
-  $'grep -m "$n" \'a\' f' $'sed -i \'\' \'s/b//\' f'
+  $'grep -m "$n" \'^a\' f\nsed -i \'\' \'s/^b//\' f\ngrep --include \'*.md\' \'^c\' .' \
+  $'grep -m "$n" \'a\' f' $'sed -i \'\' \'s/b//\' f' $'grep --include \'*.md\' \'c\' .'
 
 changes 'statement: three on a line give three' sh 'a=0; b=0; c=0' \
   ':; b=0; c=0' 'a=0; :; c=0' 'a=0; b=0; :'
@@ -1884,6 +1887,10 @@ changes 'statement: on the first and last line of a case arm that takes several'
   $'case $x in\n  "") b=1\n    c\n    d ;;\nesac' '*) b=1' '"") :' ': ;;'
 changes 'statement: in awk, on the first and last line of a block that takes several' awk \
   $'{ a = 1\n  b = 1\n  c = 1 }' '{ length()' 'length() }'
+changes 'statement: in awk, where an else on the next line needs its if' awk \
+  $'{\n  if (a) b++\n  else c++\n  if (a) { b++ }\n  else c++\n}' 'if (a) length()'
+changes 'statement: in awk inside a shell script, after one that takes several lines' sh \
+  $'awk \'{ a = f(1,\n  2); b = 3 }\' f' '2); length() }'"'"' f'
 changes 'statement: in awk, after the end of a block that began on an earlier line' awk \
   $'{ if (a) {\n  b = 1\n} c = 1 }' '} length() }'
 changes 'statement: in an awk program on one line' sh "awk '{ a = 1; b = 2 }' f" \

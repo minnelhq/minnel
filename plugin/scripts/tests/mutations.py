@@ -11,7 +11,8 @@ each change:
                                [...] it ends with, with [:space:] narrowed to a space, and with a
                                "+" dropped
     a statement                put out of action, where its line holds another one of its language,
-                               or the start or end of something that takes several lines
+                               or the start or end of something that takes several lines, or where
+                               an awk "else" follows it
 
 Regular expressions are those between slashes in awk, and in the quoted patterns and scripts given
 to grep and sed. One built in a variable, or in an awk string, isn't read. Nor is a condition: a
@@ -561,7 +562,8 @@ class Scanner:
         extended = name == "egrep" or "E" in options or name == "sed" and "r" in options
         if name == "grep" and "F" in options:
             return
-        takes_value = re.compile(r"-[A-Za-z]*[fl]" if name == "sed" else r"-[A-Za-z]*[ABCDdfm]")
+        takes_value = re.compile(r"-[A-Za-z]*f" if name == "sed" else
+                                 r"-[A-Za-z]*[ABCDdfm]|--(?:include|exclude|exclude-dir)")
         previous = ["", *(t for _, t in args)]
         quoted = [(span, before) for (span, t), before in zip(args, previous)
                   if t[0] in "'\"" and t.find(t[0], 1) == len(t) - 1 > 1]
@@ -623,6 +625,11 @@ class AwkScanner(Scanner):
                 continue
             if begun is None and opened and not parens:
                 if m := AWK_CONTROL.match(text, self.i, self.stop_at):
+                    if m[0] == "else" and self.statements:
+                        # Its line can't be deleted alone: the else would lose its if.
+                        last = self.statements[-1]
+                        if "}" not in text[last.end:self.i]:
+                            self.edges.append(last.start)
                     self.i = m.end()
                     if self.at("(") and m[0][0] != "e":
                         self.parenthesis()
