@@ -5,7 +5,13 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-31
+
 ### Added
+- The plugin guide has a "Remove Minnel" section: how to turn Minnel off in one repository, move
+  from a trial to user scope, or take it out, and what stays behind.
+- An "I tried Minnel" issue form, linked from the README and the plugin guide, asks how a trial
+  went.
 - `docs-consistency.sh --changed <base>`, in this repository's consistency hook, checks every file
   a branch changed and names the checks each one got. Run by hand with no input, the hook now says
   that nothing was checked.
@@ -13,39 +19,33 @@ versions follow SemVer.
   parentheses, such as `§10 says`, in the docs (the backlog and a live plan included),
   `README.md`, `CONTRIBUTING.md`, the templates and the changelog's Unreleased section. ADRs,
   released entries and archived plans are left alone.
-- The plugin guide has a "Remove Minnel" section: how to turn Minnel off in one repository, move
-  from a trial to user scope, or take it out, and what stays behind.
-- An "I tried Minnel" issue form, linked from the README and the plugin guide, asks how a trial
-  went.
 
 ### Changed
-- `docs/plugin.md` is now the plugin guide, for installing, configuring, updating and removing
-  Minnel. Its sections follow a user's tasks, starting with "Install", and a new "Settings"
-  section tabulates what a project can change. How its claims were tested, and the review
-  trials' figures, are in the field notes. Its advice on packaging your own setup is gone: the
-  methodology links Anthropic's plugin docs and example plugin instead. The table of what the
-  plugin ships is in the appendix index, `docs/appendices/README.md`.
 - The quick start installs Minnel in one repository first, with `--scope local`, and says what a
   user-scope install reaches: every repository on the machine, guards included.
+- `docs/plugin.md` is now the plugin guide, for installing, configuring, updating and removing
+  Minnel. Its sections follow a user's tasks, and a new "Settings" section tabulates what a
+  project can change. How its claims were tested, and the review trials' figures, are in the field
+  notes, and the table of what the plugin ships is in the appendix index,
+  `docs/appendices/README.md`. Its advice on packaging your own setup is gone: the methodology
+  links Anthropic's plugin docs and example plugin instead.
 - The methodology treats rituals as skills, since Claude Code has merged custom commands into
-  skills. Its skills section (§10) is now titled "Skills and rituals" and no longer teaches
-  command files as a second primitive. A ritual copied into `.claude/commands/` from an earlier
-  version keeps working, and the section says when to move it. The appendix file that holds the
-  example skill and the rituals (Appendices I to N, P and R) is `docs/appendices/skills.md`, and
-  the site redirects its old address.
+  skills. Its skills section (§10) is now titled "Skills and rituals", and says when to move a
+  ritual copied into `.claude/commands/`, which keeps working. The appendix file for the example
+  skill and the rituals (Appendices I to N, P and R) is `docs/appendices/skills.md`, and the site
+  redirects its old address.
 - Appendices J to N, P and R show each ritual as `.claude/skills/<name>/SKILL.md`, the file the
   plugin ships, where they showed a `.claude/commands/` file. Appendix L's retro keeps
   `config-audit.sh` in the skill's own folder, and Appendix J says what a project skill named
   `plan` does to Claude Code's built-in `/plan`.
-- The docs, the `code-reviewer` agent and the `premerge` skill call Claude Code's
-  `/code-review` a bundled skill, as its commands reference does. They said "built-in".
+- The docs, the `code-reviewer` agent and the `premerge` skill call Claude Code's `/code-review`
+  a bundled skill, as its commands reference does. They said "built-in".
 - This repository's consistency hook compares the appendix copy of each ritual (Appendices J to
-  N, P and R) with the plugin's whole `SKILL.md`. It no longer ignores the `name` and
-  `argument-hint` keys.
+  N, P and R) with the plugin's whole `SKILL.md`, the `name` and `argument-hint` keys included.
 
 ### Fixed
-- `/minnel:doctor` checks the install entry that sets the version for the repository: the first one
-  listed, at any scope. Its update command clears its own warning.
+- `/minnel:doctor` checks the install entry that sets the version for the repository: the first
+  one listed, at any scope. Its update command clears its own warning.
 - `/minnel:doctor` and the plugin guide no longer advise a reinstall when another project-scope
   entry is listed first. The reinstall left the older version loading. If you ran it, run the
   doctor again.
