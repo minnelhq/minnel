@@ -16,6 +16,8 @@ versions follow SemVer.
   misses, and hooks (§6) name a `Stop` hook as the deterministic half of Accept.
 
 ### Fixed
+- The methodology allows for `auto` as the mode a session starts in, a hook that fails letting the
+  call through, and a subagent's worktree branching from the default branch.
 - Solo product discipline (§8) no longer gives its own footprint as the whole methodology's.
 - The methodology, the field notes and Appendix Q match Claude Code's docs on six points: which
   worktree sessions run the main checkout's hooks, what rewind leaves untracked, that a `/ship` or

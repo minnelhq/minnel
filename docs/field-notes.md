@@ -119,9 +119,17 @@ Recorded 2026-12-31, from this repository's retros between 2026-12-15 and 2026-1
 
 Recorded 2026-06-19, updated 2026-12-21. The model aliases are `opus`, `sonnet`, `haiku` and `fable`. You can also pass a full ID such as `claude-opus-5-6` or `claude-sonnet-5-6`; both need Claude Code 2.1.354 or later. Effort runs `low → medium → high → xhigh → max`. Opus 5.6 and Sonnet 5.6 start at `medium`, and a level you saved for the 5.5 models doesn't carry over. Each model has its own scale, so the same level can mean a different amount of thinking after an upgrade. The permission modes are `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions` and `plan`.
 
+### The starting permission mode
+
+Recorded 2026-12-31, from the [permission modes docs](https://code.claude.com/docs/en/permission-modes). With Claude Code 2.1.283 or later, an interactive terminal or VS Code session starts in `auto`. `claude -p` and the Agent SDK start in Manual mode, whose config value is `default`. In `auto` a classifier model reviews actions before they run. Read-only actions and edits in the working directory run without a prompt. By default it allows a push to any branch of the repository you're working in, and blocks a force push, `curl | bash` and the merge of a pull request no human has approved. After three blocks in a row or 20 in all, it goes back to prompting. Deny rules block in every mode. `permissions.defaultMode` in your user settings picks the starting mode, and a project's settings file can't select `auto` or `bypassPermissions`.
+
 ## Hooks
 
 These support hooks (§6).
+
+### A hook that fails
+
+Recorded 2026-12-31, from the [hooks docs](https://code.claude.com/docs/en/hooks). On most events, when a hook fails or times out, Claude Code still carries out the action. A command hook that sets `onFailure: "block"` stops the action instead (Claude Code 2.1.295 or later); the field has no effect on a `Stop` hook. A guard can also let a call through by its own choice: run by hand that day with a failing `jq` first in `PATH` and a force push as its input, Minnel's bash guard (0.28.0) exited 0, where with `jq` it exits 2.
 
 ### Hooks in a worktree
 
