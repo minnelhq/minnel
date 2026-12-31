@@ -141,7 +141,7 @@ review, not the light one it was asked for, and read what a standard one would h
 
 ## What it cost
 
-The change is about 300 inserted lines in 15 files, and the suite grew from 129 tests to 140.
+The change is about 300 inserted lines in 15 files, and the suite grew from 124 tests to 140.
 From the first request to the close took 73 minutes.
 
 | Part | Time | Main conversation | Beside it |
