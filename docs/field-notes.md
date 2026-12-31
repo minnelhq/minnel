@@ -111,6 +111,10 @@ Observed 2026-12-15 on Claude Code 2.1.346 and 2.1.347, and 2026-12-22 on 2.1.35
 
 So `/minnel:premerge` runs `/code-review high` before a thorough review and nothing before a standard one ([plugin guide](plugin.md#the-reviewer-and-test-writer)).
 
+### What the review lets through
+
+Recorded 2026-12-31, from this repository's retros between 2026-12-15 and 2026-12-31. A retro counts the `fix` commits since its plan began, and how many of them repaired a defect that was on the main branch before the fix's own branch started (Appendix L). Across eleven plans, 12 of 51 fixes did. A single plan's count ran from 0 of 1 to 3 of 20. The count leaves out a defect nobody has fixed yet, so it is a floor. In the last replay above, the reviewer alone took nine of twelve chances at a defect that was later fixed.
+
 ### Aliases and IDs
 
 Recorded 2026-06-19, updated 2026-12-21. The model aliases are `opus`, `sonnet`, `haiku` and `fable`. You can also pass a full ID such as `claude-opus-5-6` or `claude-sonnet-5-6`; both need Claude Code 2.1.354 or later. Effort runs `low → medium → high → xhigh → max`. Opus 5.6 and Sonnet 5.6 start at `medium`, and a level you saved for the 5.5 models doesn't carry over. Each model has its own scale, so the same level can mean a different amount of thinking after an upgrade. The permission modes are `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions` and `plan`.
