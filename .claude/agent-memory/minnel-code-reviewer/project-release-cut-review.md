@@ -12,7 +12,8 @@ wrong commit) reach every installer.
 
 **How to apply:**
 - **Shape.** The release commit touches only `CHANGELOG.md`, `plugin.json`'s `version` and any
-  backlog line the release skill's backlog step deletes, moves or rewords (0.28.0 reworded one).
+  backlog line the release skill's backlog step deletes, moves or re-tags, or that named the
+  version's removed heading (0.28.0 reworded one, which the step doesn't mention).
   For a reordered cut, diff the `sort`ed lines. Release step 2 has the cut keep each shortened
   entry's category and clauses and check them against the doc; check it did. Diff each entry
   from the one its feat or fix commit wrote, not from the cut's parent: a shortening merged
