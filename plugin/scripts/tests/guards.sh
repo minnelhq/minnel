@@ -1851,6 +1851,9 @@ changes 'sed: each s command and address of a script' sh \
   $'sed \'s/ /, /g; s/^,//\' f\nsed -n \'2,/^z/p; \\|y$|d\' f\nsed \'y/^/x/; s/[/]a$/^/\' f' \
   "sed 's/ /, /g; s/,//' f" "sed -n '2,/z/p; \\|y\$|d' f" "sed -n '2,/^z/p; \\|y|d' f" \
   "sed 'y/^/x/; s/[/]a/^/' f"
+changes 'sed: a label or a branch ends at a ; and text at its line' sh \
+  $'sed \':a;s/^b//;ta\' f\nsed \'/c/b;s/^d//\' f\nsed \'i\\\\ e;s/^f//\' f' \
+  "sed ':a;s/b//;ta' f" "sed '/c/b;s/d//' f"
 changes 'grep and sed: the pattern of each -e' sh \
   $'sed -e \'s/^a//\' -e \'s/b$//\' f\ngrep -e \'^a\' -qe "^b" f' \
   "sed -e 's/a//' -e 's/b\$//' f" "sed -e 's/^a//' -e 's/b//' f" \
@@ -1874,6 +1877,12 @@ changes 'statement: a $(...) in it does not hide it' sh 'x=$(cat f; echo y); z=1
   ':; z=1' 'x=$(cat f; echo y); :'
 changes 'statement: after the end of one that began on an earlier line' sh \
   $'while a; do\n  b\ndone; n=0\nx=$(c \\\n  d); m=0' 'done; :' 'd); :'
+changes 'statement: after the start of one that goes on to a later line' sh \
+  $'if a; then b=1\nelse\n  c\nfi\nf() { d=2\n  e\n}' 'if a; then :' 'f() { :'
+changes 'statement: on the first and last line of a case arm that takes several' sh \
+  $'case $x in\n  "") b=1\n    c\n    d ;;\nesac' '*) b=1' '"") :' ': ;;'
+changes 'statement: in awk, on the first and last line of a block that takes several' awk \
+  $'{ a = 1\n  b = 1\n  c = 1 }' '{ length()' 'length() }'
 changes 'statement: in awk, after the end of a block that began on an earlier line' awk \
   $'{ if (a) {\n  b = 1\n} c = 1 }' '} length() }'
 changes 'statement: in an awk program on one line' sh "awk '{ a = 1; b = 2 }' f" \
