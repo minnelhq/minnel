@@ -58,9 +58,8 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       each installed awk; CI covers mawk and gawk, so install them to check before a push, and
       report a `skip` line as unchecked, not as a pass), and `claude plugin validate plugin` and
       `claude plugin validate .` pass. Warnings are allowed only where `main` gives them too.
-      CI also runs the suites under the older mawk of Ubuntu 24.04 (1.3.4 20240123). To
-      reproduce a failure there, run `all-awks.sh` in an `ubuntu:24.04` container with git and
-      jq installed: its `mawk` is that version, and is `awk` unless gawk is installed too.
+      CI also runs the suites under the older mawk of Ubuntu 24.04; `CONTRIBUTING.md` says how to
+      reproduce a failure there.
       A new hook, guard or other plugin script gets a paragraph in its appendix saying how to
       copy and wire it without the plugin, unless it acts only on the plugin's own install or
       releases, as `doctor.sh` and `update-check.sh` do, or only on Claude Code's own folders
@@ -94,8 +93,10 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       new CHANGELOG version (ADR 0004). Installs stay on the cached copy until it changes, so a
       release that leaves it alone ships no plugin change. Raise it in the release commit, not
       before: once the marketplace is refreshed, `claude plugin update` would move installs to
-      unreleased work. After the merge, an annotated tag `vX.Y.Z` sits on the merge commit and a
-      GitHub Release published from it carries the version's changelog section as its notes.
+      unreleased work. Before the cut, check what `docs/methodology.md`, `docs/field-notes.md` and
+      `docs/plugin.md` say about Claude Code against its changelog since the last release.
+      After the merge, an annotated tag `vX.Y.Z` sits on the merge commit and a GitHub Release
+      published from it carries the version's changelog section as its notes.
       Report this part as *pending* until the merge. Once the tag is pushed, run
       `/minnel:doctor` and give the maintainer each WARN about the plugin's version with the fix
       it names (an update command with its `--scope` and the folder it names, or a refresh of the

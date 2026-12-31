@@ -42,18 +42,17 @@ the Markdown; see `docs/design/0002-publish-as-doc-site.md` and ADR 0003.)
   trivial infra. A fix for a review finding on the same branch is `fix` too: the retro counts it as
   caught. Types mirror the backlog's feat/fix/debt/chore (§8) and pre-sort into
   CHANGELOG categories at `/minnel:release`.
-- Changelog: Keep a Changelog, SemVer, ISO dates. The docs are the product, so changed guidance,
-  new appendices, renumbering or re-lettering, template changes and `refactor` restructuring a
-  reader would notice are all user-facing, as are changes to the repository's consistency hook.
+- Changelog: Keep a Changelog, SemVer, ISO dates. Changed guidance, new appendices, renumbering or
+  re-lettering, template changes and `refactor` restructuring a reader would notice are all
+  user-facing, as are changes to the repository's consistency hook. Keep Unreleased short: widen an
+  entry the branch already has before adding one, and leave the detail to the commits.
   A release that changes a scaffold template (`plugin/skills/scaffold/templates/`) opens its entry,
   above the categories, with `**Project files to change:**`: each file by its path in a project, and
-  the edit to make there. An update leaves those files alone. Leave out a change that an existing
-  project has no use for.
+  the edit to make there. Leave out a change that an existing project has no use for.
 - Internal/private material lives in a gitignored local-notes folder; never name it, describe its
   contents or cite it as evidence in tracked files or commit messages. Refer to it only in
   neutral "local" terminology, and state the evidence itself.
-- Prose follows the house voice in `.claude/rules/house-voice.md` (its scope line says where),
-  which loads when a Markdown file is read or edited.
+- Prose follows the house voice in `.claude/rules/house-voice.md` (its scope line says where).
 - Hand the tests for a new script or hook, or a new behaviour of one, to the
   `minnel:test-writer` subagent. Write in the main conversation only a case that pins a
   surviving mutant, or one whose expected result a probe has already shown.

@@ -70,6 +70,10 @@ plugin/scripts/tests/all-awks.sh
 `all-awks.sh` runs the suites with SIGPIPE ignored, as every step on a GitHub Actions runner does.
 A script that writes to a pipe whose reader has left then prints an error here, as it would on CI.
 
+CI also runs the suites under the older mawk of Ubuntu 24.04 (1.3.4 20240123). To reproduce a
+failure there, run `all-awks.sh` in an `ubuntu:24.04` container with git and jq installed. Its
+`mawk` is that version, and is `awk` unless gawk is installed too.
+
 ```sh
 claude plugin validate plugin
 ```

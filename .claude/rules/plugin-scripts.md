@@ -25,8 +25,7 @@ found the first three missing twice, in `plan-recovery.sh` (0.12.0) and `doctor.
 Where SIGPIPE is ignored, as in every step on a GitHub Actions runner, a writer whose reader has
 left prints an error on standard error (dash's `printf: I/O error`, GNU find's `'standard
 output': Broken pipe`) where it would otherwise die quietly. It is a race, so the suites can pass
-on a pull request and fail on the push to main. `memory-folders.sh` did on 2026-12-25, and
-`config-audit.sh` had held the same fault for a month.
+on a pull request and fail on the push to main.
 
 - After a writer that can print such an error, use a reader that reads everything: `sed -n 1p`
   in place of `head -1` or in front of `grep -q`, and an awk with no `exit`.
