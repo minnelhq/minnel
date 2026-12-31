@@ -18,7 +18,11 @@ versions follow SemVer.
 - The methodology says what Claude Code already covers (`CLAUDE.md` and a plan-mode plan reloaded
   after a compaction, `# Compact instructions`, `/doctor prompt-audit`) and opens with the four
   things Minnel adds. The README no longer says a compaction drops the plan.
-- Solo-developer discipline (§7) says what to read yourself before a merge, with what the review
+- The methodology is easier to look things up in: a "Where to find it" table near the top, a
+  "Review before merge" heading, and compaction, plan mode, worktree and ADR defined on first
+  use. "Solo-developer discipline" (§7) is now "Review and commit discipline", and the two
+  diagrams that repeated their prose are gone.
+- Review and commit discipline (§7) says what to read yourself before a merge, with what the review
   misses, and hooks (§6) name a `Stop` hook as the deterministic half of Accept.
 
 ### Fixed

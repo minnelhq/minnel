@@ -10,19 +10,40 @@ This is an **operating model**: a file-first way of working you keep running, no
 
 The job is to engineer a repeatable environment around the model. The scarce resource is the model's **attention**. Its **context window** rarely runs out now, but every line in it takes a little of that attention and is paid for again on each request. A good methodology is therefore mostly a set of decisions about two things:
 
-1. **What you persist to files** — so intent survives compaction, session restarts, and your own forgetfulness.
+1. **What you persist to files** — so intent survives compaction (Claude Code summarising a long conversation to free context), session restarts, and your own forgetfulness.
 2. **What you enforce deterministically** — so correctness does not depend on the model remembering a rule.
 
 Everything below follows from that. The second point matters most when nothing else checks the work. Without a CI pipeline or a second reviewer, hooks and a review subagent are the checks you have. With CI, hooks move some of those checks to the moment of the edit, where the agent can still act on them.
 
-**What Claude Code already does, and what Minnel adds.** Claude Code covers part of this itself. After a compaction it reloads the project's `CLAUDE.md`, its rules without `paths` and the plan written in plan mode from disk ([what survives compaction](https://code.claude.com/docs/en/context-window#what-survives-compaction)). Its [best practices](https://code.claude.com/docs/en/best-practices) recommend much of the rest: a short `CLAUDE.md`, a check Claude can run, a reviewer with a fresh context, hooks for rules with no exceptions, and a line in `CLAUDE.md` for anything corrected twice. Where the two overlap, use what Claude Code ships; the sections below say where. Minnel adds four things:
+**What Claude Code already does, and what Minnel adds.** Claude Code covers part of this itself. After a compaction it reloads from disk the project's `CLAUDE.md`, its rules without `paths` and the plan written in plan mode, where Claude researches and proposes before it edits ([what survives compaction](https://code.claude.com/docs/en/context-window#what-survives-compaction)). Its [best practices](https://code.claude.com/docs/en/best-practices) recommend much of the rest: a short `CLAUDE.md`, a check Claude can run, a reviewer with a fresh context, hooks for rules with no exceptions, and a line in `CLAUDE.md` for anything corrected twice. Where the two overlap, use what Claude Code ships; the sections below say where. Minnel adds four things:
 
 1. **A plan file in the repository** (§3). A plan-mode plan holds what was proposed and sits under `~/.claude/plans` by default. Minnel's holds the stages with their acceptance criteria, which one is current, what changed on the way and what was decided, versioned beside the code.
 2. **A Definition of Done, loaded as a rule and checked at Accept** (§8, §2). Done is a written list, and each item is reported with its evidence.
 3. **Corrections recorded each session and read at a retro** (§8), with a count of the defects the review let through.
 4. **Dated field notes** ([field notes](field-notes.md)). Each says what was tried, on which version and in how many runs.
 
-**How the sections fit.** Context architecture (§1) and plans (§3) say what lives in which file. The core loop (§2) is the working rhythm. The subagent roster (§4), the model and mode matrix (§5), hooks (§6) and solo-developer discipline (§7) supply its tools and checks, and skills and rituals (§10) turn its steps into one-keystroke habits. Solo product discipline (§8) and sessions and git hygiene (§9) cover the work around the code, from the backlog to parallel sessions. The trust boundary (§11) is the security stance. To watch the loop run once before reading the parts, start with [the worked example](worked-example.md).
+**How the sections fit.** Context architecture (§1) and plans (§3) say what lives in which file. The core loop (§2) is the working rhythm. The subagent roster (§4), the model and mode matrix (§5), hooks (§6) and review and commit discipline (§7) supply its tools and checks, and skills and rituals (§10) turn its steps into one-keystroke habits. Solo product discipline (§8) and sessions and git hygiene (§9) cover the work around the code, from the backlog to parallel sessions. The trust boundary (§11) is the security stance. To watch the loop run once before reading the parts, start with [the worked example](worked-example.md).
+
+**Where to find it.** The questions that come up mid-task, and where each is answered:
+
+| Question | Where |
+|---|---|
+| What goes in `CLAUDE.md`, a rule or a doc? | Context architecture (§1) |
+| Does this task need a plan? | The core loop (§2), under "Plan only when the task merits it" |
+| What does a plan file hold, and where does its pointer live? | Plans (§3); the skeleton is Appendix D |
+| Build a subagent, or use a built-in? | The subagent roster (§4) |
+| Which model and permission mode? | The model and mode matrix (§5) |
+| What can a hook enforce, and what do the guards block? | Hooks (§6); the scripts are Appendix C |
+| When does the review run, and when again? | [Review before merge](#review-before-merge) (§7); the premerge skill (Appendix R) |
+| What do I read myself before a merge? | [Review before merge](#review-before-merge) (§7) |
+| What counts as done, and what does Accept check? | [Definition of Done and Accept](#definition-of-done-and-accept) (§8); Appendices E and K |
+| How is the backlog ordered, and what goes in the changelog? | [Backlog, changelog and releases](#backlog-changelog-and-releases) (§8) |
+| When do I run a retro, and what comes out of it? | [Retro](#retro) (§8); Appendix L |
+| How do I end a session, or run two at once? | Sessions, concurrency and git hygiene (§9) |
+| Skill, rule or subagent? Who starts a ritual? | Skills and rituals (§10) |
+| What may untrusted content do? | The trust boundary (§11) |
+| Which Claude Code version does a mechanic need? | The [field notes](field-notes.md) |
+| How do I install, configure or remove the plugin? | The [plugin guide](plugin.md) |
 
 **Where to start.** Taken whole, this is a lot to keep: a `CLAUDE.md` with a working agreement, a Definition of Done, plan files, a backlog, a changelog, design decisions and the reviewer's memory, with seven skills, two custom subagents, five hook scripts and a git hook beside them. Don't adopt it whole. Six pieces are the minimum, each added when the work first asks for it:
 
@@ -51,7 +72,7 @@ The governing distinction is **always-loaded vs loaded-on-demand**. `CLAUDE.md` 
 | Project rules + invariants | `./CLAUDE.md` (+ any in parent directories, and nested `./module/CLAUDE.md`) | At launch; a nested file once Claude reads, writes or edits a file in its subdirectory | Hard constraints/invariants, build/test commands, where the active-plan pointer lives (§3), links into `docs/`. The files are concatenated, and none overrides another; parent files run from the root down, so the one nearest the working directory is read last. Keep it lean |
 | Path-specific / conditional rules | `.claude/rules/*.md` | With `paths` frontmatter, when Claude reads, writes or edits a matching file; without it, at launch | With `paths`, anything that applies to *some* of the tree, not all of it. Without, a standing checklist such as the Definition of Done, which then costs the same as `CLAUDE.md` because it loads every session |
 | Architecture (explanatory) | `docs/architecture.md` | On demand (linked; read when relevant) | Component breakdown, diagrams, data model, rationale: everything that is *not* a must-obey constraint |
-| Design decisions | `docs/design/*.md` (ADRs) | On demand | Architecturally significant, costly-to-reverse decisions and their reasoning |
+| Design decisions | `docs/design/*.md` (architecture decision records, ADRs) | On demand | Architecturally significant, costly-to-reverse decisions and their reasoning |
 | Plans (status folded in) | `docs/plans/<name>.md` | On demand, stage-granular | Detailed, multi-stage plan; its status lives in the same file (see §3) |
 | Skills (procedural) | `.claude/skills/<name>/SKILL.md` | On demand (model- or `/`-invoked) | A reusable *procedure*: how to do a recurring task; the body loads only when invoked (see §10) |
 | Agent / persistent memory | `.claude/agent-memory/<agent>/` for `project` scope (or the `user`/`local` equivalent set by the subagent `memory:` field) | Recalled when relevant | Durable, hard-won learnings to carry across sessions, *not* facts the repo, git history, or `CLAUDE.md` already record |
@@ -65,7 +86,7 @@ The governing distinction is **always-loaded vs loaded-on-demand**. `CLAUDE.md` 
 
 **Split the architecture document out, but not the invariants with it.** The explanatory bulk (components, diagrams, rationale) belongs in `docs/architecture.md`, referenced from `CLAUDE.md`. But a linked doc is read only if Claude opens it, while `CLAUDE.md` is always in context. So the *hard constraints*, the rules that must hold on every change, stay as a short "Invariants" block in `CLAUDE.md`: a constraint that lives only behind a link will eventually be broken. Reference the doc by path, not with an `@` import, which pulls its full content into every turn. A project with nothing to explain yet needs no such file, and its `CLAUDE.md` should carry no pointer to one. When there is something to explain, start from [the skeleton](https://github.com/minnelhq/minnel/blob/main/templates/architecture.template.md): components, data model, boundaries and rationale. `/plan` (Appendix J) reads the document for a structural task.
 
-**Keep a Working agreement in `CLAUDE.md` or a rules file.** Beside the invariants, a project keeps a short *Working agreement*: the how-we-work rules (plan discipline, review-before-merge, verify-don't-assume) that the sections below justify. It can sit in `CLAUDE.md`, or in `.claude/rules/working-agreement.md` with no `paths` frontmatter so it loads at launch too; keep one copy. The reviewer and the Definition of Done (Appendices A and E) accept either place. Rules that hold in every repository (worktree hygiene, verify-before-asserting) go in `~/.claude/CLAUDE.md` or `~/.claude/rules/`; rules that name the project's commands, branches or subagents stay in the project. The canonical text is in [the template](https://github.com/minnelhq/minnel/blob/main/templates/CLAUDE.template.md), and this document explains its rules rather than reproducing them.
+**Keep a Working agreement in `CLAUDE.md` or a rules file.** Beside the invariants, a project keeps a short *Working agreement*: the how-we-work rules (plan discipline, review-before-merge, verify-don't-assume) that the sections below justify. It can sit in `CLAUDE.md`, or in `.claude/rules/working-agreement.md` with no `paths` frontmatter so it loads at launch too; keep one copy. The reviewer and the Definition of Done (Appendices A and E) accept either place. Rules that hold in every repository (hygiene for worktrees, the extra checkouts git makes of one repository, and verify-before-asserting) go in `~/.claude/CLAUDE.md` or `~/.claude/rules/`; rules that name the project's commands, branches or subagents stay in the project. The canonical text is in [the template](https://github.com/minnelhq/minnel/blob/main/templates/CLAUDE.template.md), and this document explains its rules rather than reproducing them.
 
 **Treat the memory directory like `CLAUDE.md`, not a journal.** Agent memory (the `memory:` scope, §4) earns the same discipline as every layer above: only the non-obvious, one fact per entry, and nothing the repo, git history or `CLAUDE.md` already records. A *stale* memory is worse than `CLAUDE.md` drift, because it surfaces as authoritative background you may not think to question. Prune one that a correction contradicts, and re-verify one that names a file, flag or version before acting on it. Recall also costs context, so a speculative pile of memories taxes every session that triggers them. Claude Code's [auto memory](https://code.claude.com/docs/en/memory) earns the same: its notes live in a folder outside the checkout, one per repository, and the first 200 lines or 25 KB of its `MEMORY.md` load in every session ([field notes](field-notes.md#auto-memorys-limit-and-claude-codes-own-checks) on how that is counted). No clone or collaborator gets that folder, so a fact the project depends on goes in `CLAUDE.md` or a rule. The retro prunes both kinds of memory along with the rule files (§8), and a reviewer that keeps memory prunes its own as it goes (Appendix A). Commit a reviewer's `project`-scope notes on the branch whose review wrote them: in a worktree, uncommitted notes go when the worktree does ([field notes](field-notes.md#agent-memory-in-a-worktree)).
 
@@ -152,7 +173,7 @@ Don't count on the `description` to send work its way. In headless runs on one s
 
 | Subagent | Tools | Model | Why it earns its place |
 |---|---|---|---|
-| `code-reviewer` | `Read, Grep, Glob, Bash`, plus the Write and Edit that `memory` turns on | `inherit` (Sonnet for a light review that `/premerge` starts), at `effort: low` | Told to report and not fix, so it doesn't "helpfully" rewrite while reviewing. Only the prompt holds it to that: `memory` lets it write its notes, and `Bash` can write any file. A light review by default, deeper when the change warrants it. When to run it: see solo-developer discipline (§7). On model and effort, see the note below |
+| `code-reviewer` | `Read, Grep, Glob, Bash`, plus the Write and Edit that `memory` turns on | `inherit` (Sonnet for a light review that `/premerge` starts), at `effort: low` | Told to report and not fix, so it doesn't "helpfully" rewrite while reviewing. Only the prompt holds it to that: `memory` lets it write its notes, and `Bash` can write any file. A light review by default, deeper when the change warrants it. When to run it: see [review before merge](#review-before-merge) (§7). On model and effort, see the note below |
 | `test-writer` | `Read, Edit, Write, Bash, Grep, Glob` | `sonnet` | Runs the project's own test command and follows its existing tests. Keeps tests offline and deterministic, and reports a failure rather than weakening the assertion. Needs write access; scope it to test files with a `PreToolUse` guard if you want belt-and-braces |
 | `db-reader` *(optional)* | `Bash` + `PreToolUse` validator | `haiku` | Only if you have a recurring need to run guarded read-only queries |
 
@@ -234,16 +255,24 @@ A Claude Code hook sees only Claude's tool calls. A convention that people follo
 
 ---
 
-## 7. Solo-developer discipline
+## 7. Review and commit discipline
 
 A few things that matter more when few people, or none, check your work:
 
 - **One concern per branch or worktree.** `isolation: worktree` gives a subagent an isolated checkout that is auto-discarded if it makes no changes. Use it to try an approach without polluting your working tree. By default the checkout branches from your default branch, not from the session's `HEAD` ([sub-agents docs](https://code.claude.com/docs/en/sub-agents)), so it doesn't hold work that is only on your feature branch.
 - **Commit at every green checkpoint.** The `PostToolUse` check (§6) says when it passes again after a failure. Your undo granularity is your safety net: rewind covers in-session mistakes, and commits cover the rest (§9).
 - **Treat `CLAUDE.md` and the memory directory as a living spec, not an archive.** A contradicted instruction is worse than a missing one. Prune as context architecture (§1) says; the retro proposes the prunings (§8).
-- **Run the review subagent on every branch that isn't trivial.** Without a PR reviewer it is your only second reader. With one, it runs first, so the person reads a diff already checked against the project's invariants and Definition of Done. Run it once on the branch's final diff before every merge to your main branch, except on branches your working agreement names as trivial in advance, such as typo fixes in prose. If you commit straight to your main branch, the push is your merge: run the review on the commits you haven't pushed, naming that range to `/premerge`, and push after it. Running it after every edit costs more and reads nothing the last run won't, since the final diff holds every edit. Nothing unread should merge by itself after that run. GitHub's auto-merge (the desktop app's "Merge when ready") merges once the required checks pass, so a commit pushed after the review by something that works without you, such as Claude Code's Auto-fix or a `/ship` or `/steward` watch, goes in unread. Keep auto-merge off while anything of that kind can push to the pull request; [Claude Code's docs](https://code.claude.com/docs/en/ship-command) say the same of a watch. The premerge skill (Appendix R) says when to re-run the review and what to check yourself after its last run, and the Definition of Done (Appendix E) has you record the checks you ran, so the reviewer cites them rather than run them again.
-- **Check the review ran, and read part of the diff yourself.** Nothing enforces the review: it is a rule in your working agreement, so it depends on the model following it, and no hook stops a merge without one. `/premerge` leaves a dated `review:` line in the plan, or gives you one for the pull request's description (Appendix R). Check that its range ends at the head commit before you merge. The reviewer also misses things, and it usually runs on the model that wrote the change, so it shares the author's blind spots (§4). In this repository's retros, 12 of 51 `fix` commits repaired a defect that had already merged ([field notes](field-notes.md#what-the-review-lets-through)). So read the review's findings and what became of each, then the list of changed files against the plan's stage. Read in full what a thorough review is for: a change to an invariant, to a hook, guard or script, or to security or data handling. Read the tests' assertions too, since a passing test shows only what it asserts.
 - **Give Claude something to verify against.** A failing test, a type checker, a build command in `CLAUDE.md`. Verification loops are what turn "looks right" into "is right".
+
+### Review before merge
+
+**Run the review subagent on every branch that isn't trivial.** Without a PR reviewer it is your only second reader. With one, it runs first, so the person reads a diff already checked against the project's invariants and Definition of Done.
+
+**Once, on the final diff.** Run it on the branch's final diff before every merge to your main branch, except on branches your working agreement names as trivial in advance, such as typo fixes in prose. If you commit straight to your main branch, the push is your merge: run the review on the commits you haven't pushed, naming that range to `/premerge`, and push after it. Running it after every edit costs more and reads nothing the last run won't, since the final diff holds every edit. The premerge skill (Appendix R) says when to re-run the review and what to check yourself after its last run, and the Definition of Done (Appendix E) has you record the checks you ran, so the reviewer cites them rather than run them again.
+
+**Nothing unread should merge by itself after that run.** GitHub's auto-merge (the desktop app's "Merge when ready") merges once the required checks pass, so a commit pushed after the review by something that works without you, such as Claude Code's Auto-fix or a `/ship` or `/steward` watch, goes in unread. Keep auto-merge off while anything of that kind can push to the pull request; [Claude Code's docs](https://code.claude.com/docs/en/ship-command) say the same of a watch.
+
+**Check the review ran, and read part of the diff yourself.** Nothing enforces the review: it is a rule in your working agreement, so it depends on the model following it, and no hook stops a merge without one. `/premerge` leaves a dated `review:` line in the plan, or gives you one for the pull request's description (Appendix R). Check that its range ends at the head commit before you merge. The reviewer also misses things, and it usually runs on the model that wrote the change, so it shares the author's blind spots (§4). In this repository's retros, 12 of 51 `fix` commits repaired a defect that had already merged ([field notes](field-notes.md#what-the-review-lets-through)). So read the review's findings and what became of each, then the list of changed files against the plan's stage. Read in full what a thorough review is for: a change to an invariant, to a hook, guard or script, or to security or data handling. Read the tests' assertions too, since a passing test shows only what it asserts.
 
 ---
 
@@ -255,9 +284,9 @@ Four things are worth folding in. Everything else (standups on a cadence, story 
 
 Those four add little to keep: two files (`docs/backlog.md` and a root `CHANGELOG.md`), one rules file (the Definition of Done), and two habits the core loop (§2) already has, Challenge and the retro. That counts this section only. [Where to start](#operating-principle) counts the whole methodology and names the six pieces to begin with. Anything heavier rebuilds the ceremony you were right to leave behind.
 
-### Definition of Done
+### Definition of Done and Accept
 
-**The highest-value import, and it matters *more* with an agent.** Claude declares victory the instant something builds unless the bar is pinned down. Keep a project-wide DoD in `.claude/rules/` (Appendix E) and per-stage acceptance criteria in the plan file, so the **Accept** stage checks against an explicit list rather than a vibe.
+**The highest-value import, and it matters *more* with an agent.** Claude declares victory the instant something builds unless the bar is pinned down. Keep a project-wide DoD in `.claude/rules/` (Appendix E) and per-stage acceptance criteria in the plan file, so the **Accept** stage checks against an explicit list rather than a vibe. Before a stage or a non-trivial change is called done, Accept reports each item with the command or evidence that confirms it, as PASS or FAIL; an item due only before merge, such as the review, is pending until then (Appendix K). Nothing checks that Accept ran or that its list was complete, and the [worked example](worked-example.md#accept-prompted-by-a-hook-and-incomplete) has one that wasn't. So read the list when it matters, and put what a command can check behind a `Stop` hook (§6).
 
 ### Backlog, changelog and releases
 
@@ -268,20 +297,6 @@ Those four add little to keep: two files (`docs/backlog.md` and a root `CHANGELO
 **Order the backlog Now, Next, Later, and promise releases only for Next.** The sections follow the Now–Next–Later roadmap [Janna Bastow devised at ProdPad](https://www.prodpad.com/blog/invented-now-next-later-roadmap/). Now is the active plan. Next is ordered and expected, and may group its items under a heading for the release they are meant for (Appendix F). Later is deliberately undated, because the far end of a backlog can't keep promises. Grouped that way, the backlog is the roadmap anyone reading the repository sees, and the only record of which release each item is meant for. `/triage` (Appendix P) keeps it current: it flags items that have shipped or gone stale, drafts a new order and grouping for Next, and shows the roadmap. `/release` (Appendix M) checks the items still under the version being cut.
 
 **Backlog, plan, and changelog are one lifecycle.** The same unit of work moves through three views: a backlog item (a candidate: *what might happen*), pulled into a plan (committed: *what's happening*, §3), and on completion recorded in the changelog (shipped: *what happened*, user-facing). Tag backlog items by type (`feat`/`fix`/`debt`/`chore`) so they pre-sort into changelog categories; when an item ships, its user-facing outcome lands in the changelog and the backlog line is removed. Future, present and past work then each have a record.
-
-```mermaid
----
-config:
-  layout: dagre
----
-flowchart TB
-  later[Later] --> next[Next] -- picked up --> now[Now: the plan]
-  now -- ships --> unreleased[Unreleased] -- cut --> version[Release]
-  triage(["/triage"]) -. order, releases .-> next
-  next -. still open .-> version
-```
-
-The dotted edges are the rituals that read the backlog.
 
 **The changelog is a curated human artefact, not a generated one.** Name its format, and the commit style its entries are drafted from, in your conventions (§1); the default is Keep a Changelog with SemVer and ISO dates (Appendix H). Keep `CHANGELOG.md` at the repo root, the one deliberate exception to the `docs/` rule, because tools and readers expect it there. Don't auto-generate it from `git log`: `/release` (Appendix M) drafts Unreleased entries from the finished plan and its commits, and you curate them. The `commit-msg` hook (Appendix Q) can make each `feat` or `fix` commit carry its own line, so nothing waits for the release. Keep it distinct from its neighbours: the changelog says *what changed, user-facing*; the plan's decision log says *why, internally*; an ADR says *which architectural choice, and its consequences*. The rule of thumb: if a user or installer would care, it's a changelog line; if only a future maintainer would, it isn't.
 
@@ -345,20 +360,6 @@ The six rituals, with the review skill beside them, map onto the loop (§2) and 
 | `/retro` | a plan has finished, or the same correction has recurred | at a plan or phase boundary | Appendix L |
 | `/triage` | Next no longer matches what you'd pick up | between plans, and before a release | Appendix P |
 | `/release` | cutting a version, and again once the release merges | event-driven, off the per-task loop | Appendix M |
-
-```mermaid
----
-config:
-  layout: dagre
----
-flowchart TB
-  plan["/plan"] --> execute[Execute] --> accept["/accept, run by Claude"]
-  execute -- last stage --> premerge["/premerge"] --> accept
-  accept -. next stage .-> execute
-  accept -- session ends --> wrap["/wrap records corrections"]
-  wrap -- plan ends --> retro["/retro reads them"]
-  retro -- release due --> triage["/triage"] --> release["/release"]
-```
 
 Skip any of them for trivial work: the rituals codify the discipline but do not mandate it.
 
