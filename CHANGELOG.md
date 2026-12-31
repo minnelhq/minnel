@@ -10,47 +10,20 @@ versions follow SemVer.
   a committed one holds a secret or personal data. It splits or corrects a note itself, and ends its
   report with a line naming the notes it changed. `/minnel:premerge` (Appendix R) passes that line
   on, and says that those notes are still to be committed.
-- The methodology says what use Minnel has had: one developer, on this and eleven other projects.
-- The methodology says where to start: six pieces, when to add each, and what waits for releases.
+- The methodology says what use Minnel has had, where to start, what Claude Code already covers
+  and what to read yourself before a merge. It has a "Where to find it" table near the top.
+- Detail that the appendices, the plugin guide or the field notes hold has moved there, so the
+  methodology is about as long as it was.
+- "Solo-developer discipline" (§7) is now "Review and commit discipline", and "Model / mode
+  decision matrix" (§5) is "Models and permission modes".
 - The worked example now traces a feature in another project, with its cost and what was skipped.
-- The methodology and the plugin guide say a guard's ask still reaches you in `auto` mode, and that
-  a push set to allow goes through there.
-- The methodology says what Claude Code already covers (`CLAUDE.md` and a plan-mode plan reloaded
-  after a compaction, `# Compact instructions`, `/doctor prompt-audit`) and opens with the four
-  things Minnel adds. The README no longer says a compaction drops the plan.
-- The methodology is easier to look things up in: a "Where to find it" table near the top, a
-  "Review before merge" heading, and compaction, plan mode, worktree and ADR defined on first
-  use. "Solo-developer discipline" (§7) is now "Review and commit discipline", and the two
-  diagrams that repeated their prose are gone.
-- Review and commit discipline (§7) says what to read yourself before a merge, with what the review
-  misses, and hooks (§6) name a `Stop` hook as the deterministic half of Accept.
-- The methodology says it isn't written for teams yet, what one review costs on a long branch, and
-  that the check hook wants a check of the edited file, not a whole build.
-- The methodology no longer retells what Claude Code's docs, the appendices and the field notes
-  hold (the built-in agents, frontmatter fields, a skills primer), so the additions above leave
-  it about as long as it was. The subagent roster's table and frontmatter notes moved beside
-  Appendices A and B, and tips on naming a session beside the wrap skill (Appendix N).
-- More of the methodology moved to where it is looked up: release, roadmap and changelog detail
-  beside Appendices F, H and M; who starts a skill to the plugin guide; the model and mode table to
-  the field notes; the list of projects to the plugin guide. "Model / mode decision matrix" (§5) is
-  now "Models and permission modes".
 
 ### Fixed
-- The methodology allows for `auto` as the mode a session starts in, a hook that fails letting the
-  call through, and a subagent's worktree branching from the default branch.
-- Solo product discipline (§8) no longer gives its own footprint as the whole methodology's.
-- The retro (§8) no longer says the process is the product, which holds only in this repository.
-- The methodology agrees with itself and the template on when a plan gets a file (work that must
-  outlive the session), on what a `tools` list limits, and names the four things solo product
-  discipline (§8) keeps.
+- The methodology, the field notes and Appendix Q match Claude Code's docs on `auto` mode, hooks,
+  worktrees, memory loading and credentials.
+- The methodology agrees with itself and the template on when a plan gets a file.
 - Sessions and git hygiene (§9) names the files every branch edits, and says to rebase before the
-  first push or push with `--force-with-lease`, which the bash guard lets through to a prompt.
-- Context architecture (§1) says how a subagent's memory loads, and the field notes say which copy
-  of a project hook runs under `claude --worktree`.
-- The methodology, the field notes and Appendix Q match Claude Code's docs on six points: which
-  worktree sessions run the main checkout's hooks, what rewind leaves untracked, that a `/ship` or
-  `/steward` watch skips git hooks, what `/security-review` checks, where Claude Code keeps its
-  credentials, and that the session recap is on by default.
+  first push.
 
 ## [0.28.0] - 2026-12-31
 
