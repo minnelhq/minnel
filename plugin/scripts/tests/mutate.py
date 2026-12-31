@@ -39,9 +39,10 @@ out. Otherwise the deletion runs as it is, marked "(no longer parses)": a shell 
 reads it, so that mutant survives when no case reads as far as the line, and a catch shows only
 that one does. A change inside a line that leaves the script unparseable is marked the same way, and
 so is a deletion or a change after which the awk on the PATH can't parse an awk program, whether
-FILE is one or quotes it, or that takes one of the program's quotes. A catch of any deleted line may
-still be a script that no longer works, so the sweep's result is its survivors: it doesn't replace
-mutants chosen by hand, such as a changed comparison or a moved condition.
+FILE is one or quotes it, or that takes one of the program's quotes without joining it to another
+program. A catch of any deleted line may still be a script that no longer works, so the sweep's
+result is its survivors: it doesn't replace mutants chosen by hand, such as a changed comparison or
+a moved condition.
 
 Usage: plugin/scripts/tests/mutate.sh FILE OLD NEW [OLD NEW]...
        plugin/scripts/tests/mutate.sh --added BASE FILE
