@@ -39,6 +39,8 @@ versions follow SemVer.
   discipline (§8) keeps.
 - Sessions and git hygiene (§9) names the files every branch edits, and says to rebase before the
   first push or push with `--force-with-lease`, which the bash guard lets through to a prompt.
+- Context architecture (§1) says how a subagent's memory loads, and the field notes say which copy
+  of a project hook runs under `claude --worktree`.
 - The methodology, the field notes and Appendix Q match Claude Code's docs on six points: which
   worktree sessions run the main checkout's hooks, what rewind leaves untracked, that a `/ship` or
   `/steward` watch skips git hooks, what `/security-review` checks, where Claude Code keeps its
