@@ -106,6 +106,8 @@ If any item cannot be met, stop and say so rather than working around it.
 
 The plugin's `/minnel:scaffold` skill writes this to a project's `docs/backlog.md`.
 
+Its sections follow the Now–Next–Later roadmap [Janna Bastow devised at ProdPad](https://www.prodpad.com/blog/invented-now-next-later-roadmap/). Now is the active plan. Next is ordered, and may group its items under the release they are meant for. Later is deliberately undated, because the far end of a backlog can't keep promises, so promise a release only for what is in Next. The backlog is then the roadmap anyone reading the repository sees, and `/triage` (Appendix P) keeps it current.
+
 ```markdown
 # Backlog
 
@@ -166,7 +168,9 @@ The plugin's `/minnel:scaffold` skill writes this skeleton into a project's `doc
 
 The plugin's `/minnel:scaffold` skill writes the header and an empty `[Unreleased]` section to a project's `CHANGELOG.md`.
 
-The default format: Keep a Changelog, with SemVer versions and ISO dates (§8). Curated by hand from drafts.
+The default format: Keep a Changelog, with SemVer versions and ISO dates; name yours, and the commit style its entries are drafted from, in your conventions. Keep `CHANGELOG.md` at the repo root, the one deliberate exception to the `docs/` rule, because tools and readers expect it there.
+
+The changelog is curated by hand from drafts, not generated from `git log`: `/release` (Appendix M) drafts Unreleased entries from the finished plan and its commits, and you curate them, or the `commit-msg` hook (Appendix Q) has each `feat` or `fix` commit carry its own line. The changelog says *what changed, user-facing*; the plan's decision log says *why, internally*; an ADR says *which architectural choice, and its consequences*.
 
 ```markdown
 # Changelog

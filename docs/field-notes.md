@@ -1,6 +1,6 @@
 # Field notes
 
-*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-30.*
+*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-31.*
 
 The [methodology](methodology.md) states the practice. These notes hold the detail that changes with Claude Code's version, and the step-by-step procedures the methodology points to. The Plugins section, and the review-trial note under Models, do the same for the [plugin guide](plugin.md). Claude Code moves quickly, so check a note against your installed version (`claude --version`) and the [Claude Code docs](https://code.claude.com/docs/en/overview) before relying on it.
 
@@ -54,9 +54,13 @@ A retro run cost $0.55 and a prompt-audit run $1.76 to $2.00. The retro's text n
 
 Observed on v2.1.332 (2026-12-02). A session in a worktree writes a subagent's `project`-scope memory to that worktree's `.claude/agent-memory/`. Notes left uncommitted are lost when the worktree is removed.
 
+### What a compaction keeps
+
+Recorded 2026-12-31, from the docs' [what survives compaction](https://code.claude.com/docs/en/context-window#what-survives-compaction) table. Claude Code reloads from disk the project-root `CLAUDE.md`, rules without `paths`, auto memory and the plan Claude wrote in plan mode. It rebuilds the skill descriptions (v2.1.304 or later), and from v2.1.345 gives Claude the paths of up to five recently modified files. A rule with `paths` and a nested `CLAUDE.md` load again on demand. Context a hook added earlier is summarised with the conversation, and a `SessionStart` hook matching `compact` runs again. Plan mode writes its plan under `~/.claude/plans` unless [`plansDirectory`](https://code.claude.com/docs/en/settings-reference#plansdirectory) names a folder in the project. A `# Compact instructions` section in `CLAUDE.md` steers the summary ([cost guidance](https://code.claude.com/docs/en/costs#manage-context-proactively)). The [best practices](https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing) page says most current models have a window of a million tokens, and lists managing the window aggressively among advice to drop.
+
 ## Models
 
-These support the subagent roster (§4) and the model and mode matrix (§5).
+These support the subagent roster (§4) and models and permission modes (§5).
 
 ### A subagent's model and effort
 
@@ -84,7 +88,7 @@ Recorded 2026-12-21, from the [sub-agents docs](https://code.claude.com/docs/en/
 
 ### A reviewer that skips CLAUDE.md
 
-Observed on v2.1.347 (2026-12-15), in a trial of light reviews in this repository. With `omitClaudeMd: true`, the reviewer's start fell from about 25,500 tokens to 14,250, and on two seeded commits it caught every breach the full start caught.
+Observed on v2.1.347 (2026-12-15), in a trial of light reviews in this repository. With `omitClaudeMd: true`, the reviewer's start fell from about 25,500 tokens to 14,250, and on two seeded commits it caught every breach the full start caught. The field needs Claude Code 2.1.271 or later ([sub-agents docs](https://code.claude.com/docs/en/sub-agents)). It leaves out the user, project and local `CLAUDE.md` files and their unconditional rules; managed policy files still load, and a path-scoped rule loads once the subagent reads a matching file.
 
 ### How long a review takes
 
@@ -111,17 +115,45 @@ Observed 2026-12-15 on Claude Code 2.1.346 and 2.1.347, and 2026-12-22 on 2.1.35
 
 So `/minnel:premerge` runs `/code-review high` before a thorough review and nothing before a standard one ([plugin guide](plugin.md#the-reviewer-and-test-writer)).
 
+### What the review lets through
+
+Recorded 2026-12-31, from this repository's retros between 2026-12-15 and 2026-12-31. A retro counts the `fix` commits since its plan began, and how many of them repaired a defect that was on the main branch before the fix's own branch started (Appendix L). Across eleven plans, 12 of 51 fixes did. A single plan's count ran from 0 of 1 to 3 of 20. The count leaves out a defect nobody has fixed yet, so it is a floor. In the last replay above, the reviewer alone took nine of twelve chances at a defect that was later fixed.
+
 ### Aliases and IDs
 
 Recorded 2026-06-19, updated 2026-12-21. The model aliases are `opus`, `sonnet`, `haiku` and `fable`. You can also pass a full ID such as `claude-opus-5-6` or `claude-sonnet-5-6`; both need Claude Code 2.1.354 or later. Effort runs `low → medium → high → xhigh → max`. Opus 5.6 and Sonnet 5.6 start at `medium`, and a level you saved for the 5.5 models doesn't carry over. Each model has its own scale, so the same level can mean a different amount of thinking after an upgrade. The permission modes are `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions` and `plan`.
+
+### Which model and mode for a task
+
+Recorded 2026-12-31: the author's defaults, kept in the methodology until then. Models are named by alias, as above, and `default` is Manual mode.
+
+| Task | Model | Effort | Permission mode | Plan first? |
+|---|---|---|---|---|
+| Architecture / data-model design | `opus` | high–xhigh | `plan` | Yes |
+| Gnarly debugging, root-cause hunt | `opus` | high | `plan` → `default` | Usually |
+| Default feature work (the workhorse) | `sonnet` | medium | `default`, or `acceptEdits` on a branch | Only for a refactor or unclear approach |
+| Mechanical refactor in a known area | `sonnet` | medium | `acceptEdits` (branch/worktree) | No |
+| Codebase exploration / search | `haiku`, set in your own `Explore` ([Explore's model](#explores-model)) | low | `plan` (read-only) | n/a |
+| Test writing | `sonnet` | medium | `default` | No |
+| Docs / comments / renames | `haiku` | low | `acceptEdits` | No |
+
+### The starting permission mode
+
+Recorded 2026-12-31, from the [permission modes docs](https://code.claude.com/docs/en/permission-modes). With Claude Code 2.1.283 or later, an interactive terminal or VS Code session starts in `auto`. `claude -p` and the Agent SDK start in Manual mode, whose config value is `default`. In `auto` a classifier model reviews actions before they run. Read-only actions and edits in the working directory run without a prompt. By default it allows a push to any branch of the repository you're working in, and blocks a force push, `curl | bash` and the merge of a pull request no human has approved. After three blocks in a row or 20 in all, it goes back to prompting. Deny rules block in every mode. `permissions.defaultMode` in your user settings picks the starting mode, and a project's settings file can't select `auto` or `bypassPermissions`.
+
+A hook's ask still goes to you in `auto`. Tried 2026-12-31 on Claude Code 2.1.358 with Minnel 0.28.0 and Haiku 5.5, in a scratch repository with a remote of its own. Each `claude -p` run was told to run one `git push`. Nobody can answer a prompt in a `-p` run, so a refusal there stands for one. In `auto` with the git guard set to allow, the push went through, in two runs of two. In `auto` with the guard asking, Claude Code refused the push and gave Claude the guard's reason. In Manual mode it refused the push both ways: with the guard's reason when the guard asked, and with "This command requires approval" when it didn't. An interactive session started with `--permission-mode auto` showed the prompt itself: "Hook PreToolUse:Bash requires confirmation for this command", the guard's reason, and "Do you want to proceed?". Nothing was pushed while it waited. The [hooks reference](https://code.claude.com/docs/en/hooks#pretooluse-decision-control) says the same: in `auto` a `PreToolUse` hook's ask goes to the permission prompt and "the classifier doesn't decide it". Its one exception is a call Claude Code's own checks flag too, such as a write to a protected path, which the classifier can refuse before any prompt. So a project that sets `MINNEL_GIT_GUARD_PUSHES` to `"allow"` has nothing asking before a push in `auto`.
 
 ## Hooks
 
 These support hooks (§6).
 
+### A hook that fails
+
+Recorded 2026-12-31, from the [hooks docs](https://code.claude.com/docs/en/hooks). On most events, when a hook fails or times out, Claude Code still carries out the action. A command hook that sets `onFailure: "block"` stops the action instead (Claude Code 2.1.295 or later); the field has no effect on a `Stop` hook. A guard can also let a call through by its own choice: run by hand that day with a failing `jq` first in `PATH` and a force push as its input, Minnel's bash guard (0.28.0) exited 0, where with `jq` it exits 2.
+
 ### Hooks in a worktree
 
-Recorded 2026-12-02. In a worktree session (one the desktop app starts, or one that entered a worktree with `EnterWorktree`), `$CLAUDE_PROJECT_DIR` still names the main checkout, and Claude Code runs the main checkout's copy of each project hook. The hook input's `cwd` is the worktree. So a project hook changed on a branch runs its old version until the main checkout has the change. A hook that reads the files Claude edits should take its root from the edited file's own checkout, or from `cwd`, as Minnel's test-directory guard and plan-recovery hook do (Appendices B and C).
+Recorded 2026-12-02, updated 2026-12-31. In a worktree session (one the desktop app starts, or one that entered a worktree with `EnterWorktree`), `$CLAUDE_PROJECT_DIR` still names the main checkout, and Claude Code runs the main checkout's copy of each project hook. The hook input's `cwd` is the worktree. So a project hook changed on a branch runs its old version until the main checkout has the change. A hook that reads the files Claude edits should take its root from the edited file's own checkout, or from `cwd`, as Minnel's test-directory guard and plan-recovery hook do (Appendices B and C). The [worktrees docs](https://code.claude.com/docs/en/worktrees) say the same of both kinds of session. They add that some desktop sessions, such as an SSH session on a subfolder, run hooks in the worktree, and they don't say which copy runs in a session started with `claude --worktree`. In one headless run on v2.1.358 (2026-12-31) it was the worktree's: `$CLAUDE_PROJECT_DIR` named the worktree, and the hook that ran was the committed copy there, not the main checkout's edited one.
 
 ## Worktrees and sessions
 
@@ -152,7 +184,7 @@ Each step needs approval, as the trust boundary (§11) describes.
 
 ### Session recap
 
-Recorded 2026-06-19. The native session recap (`/recap`) is rollout-flagged, depends on the provider, and is skipped in non-interactive modes, which is why `/wrap` (Appendix N) doesn't rely on it. Session naming and resumption (`claude --continue`, `--resume`, `/resume`, `/branch`) are native features you can rely on.
+Recorded 2026-06-19, updated 2026-12-31 from the [interactive mode docs](https://code.claude.com/docs/en/interactive-mode). The native session recap is on by default for every plan and provider. It is one line of at most 400 characters, shown when you come back to a session of three turns or more after at least three minutes away, and `/recap` writes one on demand. The automatic recap never appears in non-interactive mode, and no recap brings a file up to date, which is why `/wrap` (Appendix N) doesn't rely on it. Session naming and resumption (`claude --continue`, `--resume`, `/resume`, `/branch`) are native features you can rely on.
 
 ## Plugins
 
@@ -177,7 +209,7 @@ Observed on v2.1.334 in the CLI and desktop app 18.19841.1 (2026-12-02). The CLI
 - In the CLI, a copy passed with `--plugin-dir` ran in place of the installed one.
 - In the desktop app, with Minnel also synced to the account from claude.ai, the app's log read `exists in both remote and local. Using remote.` and the session ran the synced copy.
 
-The plugin guide says what to do about each ([When the wrong version loads](plugin.md#when-the-wrong-version-loads)), and the [worked example](worked-example.md) traces how the doctor came to report the copy that runs.
+The plugin guide says what to do about each ([When the wrong version loads](plugin.md#when-the-wrong-version-loads)).
 
 ### A plugin cannot ship rules
 

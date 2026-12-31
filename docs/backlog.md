@@ -13,32 +13,17 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### 0.29.0
-- Adopters hear when their project files fall behind — feat · value M · effort M — *why now*: an
-  update moves the plugin but not the files the scaffold wrote, and neither the doctor nor the docs
-  say so (checked 2026-12-29). Twelve releases went out from 2026-12-14 to 2026-12-29, and 11
-  commits touched the templates in that time. Start with a "Project files to change" line in the
-  changelog entry of a release that changes a template, which `/minnel:release` drafts. A check in
-  the doctor can follow if that isn't enough.
-- `mutate.sh --added` loosens patterns and deletes single statements — feat · value M · effort M —
-  *why now*: reviews keep finding mutants the sweep can't make, since it only deletes whole lines.
-  Both reviews of the 0.27.0 branch found some: a `case` pattern loosened at the front or back, and
-  a variable's reset that shares its line with other statements. On 2026-12-30 two reviews of the
-  consistency hook's bare-number check found nine changed patterns alive. Let it take
-  `.claude/hooks/docs-consistency.sh` with that hook's own suite, which it can't run today. The
-  reviewer's memory notes that ask for these by hand can go once it ships.
-
 ### Unscheduled
+- The doctor says when project files fall behind — feat · value M · effort M — *why now*: an update
+  moves the plugin but not the files the scaffold wrote. From 0.29.0 a release that changes a
+  template says so in its changelog entry, which reaches only someone who reads it. Start if an
+  adopter misses an edit that such a line named.
 - `/minnel:scaffold` asks less on a first run — feat · value H · effort M — *why now*: it asks up to
   14 questions in one message, guard modes and the reviewer's model among them, before a newcomer
   has seen a ritual run. Ask the few it can't infer, list the defaults it took, and offer the full
   set on request. End the report with the next step, `/minnel:plan`; it stops at the placeholders
   now. Start once a newcomer's setup has been watched, and choose the questions from that. The last
   stage of `docs/plans/archive/release-0.28.0.md` has a starting list and acceptance criteria.
-- A worked example from an ordinary app — feat · value M · effort M — *why now*: the only one traces
-  a fix to Minnel's own doctor, so a newcomer has to learn the plugin to follow the example. Trace
-  one small feature in a project whose code can be shown, from `/minnel:plan` to the merge. Decide
-  then whether the current example stays.
 - `/minnel:triage` works from a stated goal — feat · value M · effort M — *why now*: triage orders
   Next by value against effort, but nothing says what value is measured against, so each tag is a
   guess, at first writing and at every re-tag (noticed 2026-12-29). Four parts:

@@ -79,34 +79,38 @@ claude plugin validate .
 ```
 
 When a script gains a behaviour, check that a case notices its removal. The mutation runner
-replaces a fixed string in a copy of the plugin and runs the suite on the copy; "survived" means
-no case failed. List the mutants and their results, with a one-line reason for each survivor you
-keep, in the plan's Deviations, or in the PR description when there is no plan:
+replaces a fixed string in a copy of the plugin and runs the suite on the copy; "survived" means no
+case failed. It takes a file under `plugin/`, or `.claude/hooks/docs-consistency.sh`, which it runs
+through that hook's own suite. List the mutants and their results, with a one-line reason for each
+survivor you keep, in the plan's Deviations, or in the PR description when there is no plan:
 
 ```sh
 plugin/scripts/tests/mutate.sh scripts/check-hook.sh 'command -v jq >/dev/null 2>&1 || exit 0' ''
 ```
 
 Before the review, and after each fix to a script, sweep the lines the branch added. With
-`--added` and a commit, the runner deletes each line the script has gained since that commit, one
-at a time, and prints "survived" for a line no case noticed:
+`--added` and a commit, the runner takes each line the script has gained since that commit and
+makes one change at a time: the line deleted, then each change inside it. Those drop or loosen a
+`case` pattern, change a regular expression's anchor, last class, `[:space:]` or `+`, and delete
+a statement that shares its line with others. It prints "survived" for a change no case noticed:
 
 ```sh
 plugin/scripts/tests/mutate.sh --added "$(git merge-base origin/main HEAD)" scripts/check-hook.sh
 ```
 
-Give each survivor a case or a reason, in the same list. A deleted line that is caught may only
-have broken the script, so the sweep adds to the mutants you choose and doesn't replace them.
-Where a deletion leaves a script its shell can't parse, `:` takes the line's place if that
-parses, marked "(as :)". Otherwise the deletion runs marked "(no longer parses)": a catch there
-shows only that a case reads as far as the line.
+Give each survivor a case or a reason, in the same list; one reason may cover several. A deleted
+line that is caught may only have broken the script, and the sweep changes no comparison and moves
+no condition, so it adds to the mutants you choose and doesn't replace them. Where a deletion
+leaves a script its shell can't parse, `:` takes the line's place if that parses, marked "(as :)".
+Otherwise the deletion runs marked "(no longer parses)", as does a change inside the line that
+breaks the script: a catch there shows only that a case reads as far as the line.
 
 The runner needs Python 3.11 or later. A mutant of a `scripts/*.sh` file runs only that script's
-`guards.sh` cases; any other file runs a whole suite. Mutants run in parallel, one per CPU unless
-`MINNEL_MUTATE_JOBS` says otherwise. A mutant whose suite runs past `MINNEL_MUTATE_TIMEOUT`
-seconds is stopped and fails the run: re-run it with `MINNEL_MUTATE_JOBS=1`, and list one that
-still times out as caught (timeout), since it makes a script hang. To run one script's cases by
-hand, name it in `MINNEL_GUARDS_ONLY`:
+`guards.sh` cases; any other file runs a whole suite. A suite stops at its first failure. Mutants
+run in parallel, one per CPU unless `MINNEL_MUTATE_JOBS` says otherwise. A mutant whose suite runs
+past `MINNEL_MUTATE_TIMEOUT` seconds is stopped and fails the run: re-run it with
+`MINNEL_MUTATE_JOBS=1`, and list one that still times out as caught (timeout), since it makes a
+script hang. To run one script's cases by hand, name it in `MINNEL_GUARDS_ONLY`:
 
 ```sh
 MINNEL_GUARDS_ONLY=check-hook.sh plugin/scripts/tests/guards.sh

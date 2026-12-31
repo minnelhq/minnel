@@ -1,117 +1,169 @@
-# A worked example: making the doctor report the copy that runs
+# A worked example: a headline for each session summary
 
-*Companion to "Minnel: a file-first operating model for Claude Code". Last updated 2026-12-30.*
+*Companion to "Minnel: a file-first operating model for Claude Code". Last updated 2026-12-31.*
 
 ---
 
-This is one real task traced through the core loop (§2), with the artefacts it left behind. It
-comes from Minnel's 0.15.0 release, so its subject is Minnel's own plugin, but its shape is
-ordinary: a script reported the wrong thing, someone noticed by accident, and the fix went in with
-tests and a review. Read it as a retrospective, not a tutorial.
+This is one real change traced through the core loop (§2), with what it left behind and what it
+cost. It comes from [gleanings](https://github.com/tcrossland/gleanings), a small Python
+command-line tool by Minnel's author that archives Claude Code sessions, searches them and
+summarises them on request. The change ran on 2026-12-29, on Claude Code 2.1.358 with Opus 5.6.
+Read it as a retrospective, not a tutorial: parts of the loop were skipped, and this page says
+which.
+
+The [plan file](https://github.com/tcrossland/gleanings/blob/main/docs/plans/archive/headline.md)
+is in the repository as the work left it. What Claude and the developer said to each other comes
+from the session's transcript.
 
 ## The task
 
-`/minnel:doctor` checks how the plugin is installed: the version at each install scope, stale
-entries, and whether the project's files are wired up. It reported every install at the latest
-version while the session ran an older one.
+`gleanings summarise` sends a session to a model and keeps a summary: the goal, what was done and
+what was left undone. Sessions were listed by title, and the titles were poor. Of 655 sessions
+where something was said, 195 had none and 55 shared theirs with another. The backlog item was a
+headline of a few words for each summary, shown wherever a session is listed. It had to come
+before the 610 sessions without a summary were paid for, since adding it later meant paying
+again.
 
-The doctor never looked at the copy that was running. The Claude desktop app can install a plugin
-from your claude.ai account, and when that copy and a local install share a name, the app runs the
-account's copy. Updating the local install changes nothing the app runs, so the doctor said all
-was well while the session ran stale code. Claude made the same mistake during the release: asked
-which version the session ran, it read the local installs and answered wrongly.
+## Plan: is one warranted?
 
-## Found on the way
+The developer asked for a plan "if a plan is warranted". Claude read the code and the data, then
+answered:
 
-The bug wasn't on the [backlog](https://github.com/minnelhq/minnel/blob/main/docs/backlog.md) when
-it surfaced. The [0.15.0
-plan](https://github.com/minnelhq/minnel/blob/main/docs/plans/archive/release-0.15.0.md) was
-testing something else, which copy Claude Code loads when two share a name, and its notes record
-the bug as "not in scope, found on the way". The maintainer added it to the backlog under 0.15.0
-and to the active plan as a new stage, and the plan's Deviations say so. Because the plan lives in
-a file (§3), its scope can change mid-flight without anyone losing their place: the next session
-reads the new stage from the file.
+> A short plan is warranted. The code change is small, but it alters a file that costs money to
+> make, and the wording needs a paid trial.
 
-## Explore: test, don't assume
+The draft had two stages. Each named its files, its tests and the model to run it, and each had
+acceptance criteria that could fail. Stage 1's:
 
-The Claude Code docs said a copy synced from claude.ai loses to a local one, and didn't name the
-desktop app's sessions. So the plan tested it: in the CLI with throwaway plugins, each with a
-startup hook that printed a marker, and in the desktop app from its log:
+> Acceptance: all 20 answers are in the right form; at least 18 headlines are true to their
+> session and name its main work; the user accepts them. If not, change the wording and send the
+> 20 once more. If that fails too, stop and ask.
 
-- In the CLI, of two enabled installs with one name, the one listed first in the settings ran.
-- In the CLI, a copy passed with `--plugin-dir` ran in place of the installed one.
-- In the desktop app, the log read `exists in both remote and local. Using remote.`: the synced
-  copy won, the reverse of what the docs led one to expect.
+It also said what was out of scope, with a reason for each item, and what the trial would cost.
 
-Each result went into the plan with the Claude Code and app versions it was seen on. The results
-now sit in [the plugin guide](plugin.md#when-the-wrong-version-loads).
+## Challenge: it came from a change of scope
 
-## Plan: the question that shaped it
+Nobody ran Challenge by name, and the plan records none. A request to widen the plan did its job.
+The developer asked for a third thing: offer to rename the session itself, by writing to Claude
+Code's own transcripts. Claude's first line was that this "reverses the project's first
+invariant", which is never to write to that folder. It then checked the facts, read-only, and
+came back with two findings against the plan it had just drafted:
 
-How can a script tell which copy is running? Nothing Claude Code lists says which copy the desktop
-app chose: the CLI listed the synced copy as disabled while the app ran it. But the doctor's
-script ships inside the plugin, so the copy running it *is* the copy that runs: it can read its
-own manifest. The stage's steps followed from that. Report the running copy's version, warn when
-no install has it, and name the likely cause and its fix. Its acceptance criteria said what done
-would look like: the plugin's test suites pass, and a live run in the CLI and in the desktop app
-is recorded with versions.
+- The desktop app keeps each session's title in a file of its own, so a title written to the
+  transcript might never show. Nearly all the sessions had come from the app.
+- Of the 195 untitled sessions, 161 had run in temporary folders and looked like test runs. That,
+  it said, "makes headlines less valuable than I claimed in the draft".
 
-## Execute
+Both went into the plan. The figures were corrected and the trial's sample changed. Renaming
+became Stage 3, and its first step was a test of the doubt: add a title to one made-up session
+and see whether the app shows it. "If it doesn't, stop and ask."
 
-The change ([b935999](https://github.com/minnelhq/minnel/commit/b935999)) reads the version from
-the plugin's own `plugin.json`:
+The plan was committed as `docs/plans/headline.md`
+([15af0bc](https://github.com/tcrossland/gleanings/commit/15af0bc)) before any code.
 
-```sh
-RUNNING=$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' \
-  "$PLUGIN_ROOT/.claude-plugin/plugin.json" 2>/dev/null | head -n 1)
+## Execute: a trial with a number to beat
+
+Stage 1 ([9026860](https://github.com/tcrossland/gleanings/commit/9026860)) added the headline to
+the request `summarise` already makes, as the last thing asked for:
+
+```text
+headline: a name for the session, to tell it apart in a list of hundreds, in four to ten
+words. Say what was worked on and what was done, such as "Add a CSV export to the tide
+tables". If there were several pieces of work, name the largest, or the largest two. Use
+only what the parts above say. Don't end it with a full stop.
 ```
 
-It compares that with the installs that decide what loads for the project, and a mismatch is a
-warning that says what to do:
+Claude stopped before sending anything, and asked for approval with the cost. Twenty sessions
+went to Haiku 5.5 for $0.04. Claude read each headline against its session and failed two: one
+was too general, and one linked two true facts wrongly. That left 18 of 20, the minimum the plan
+had set. "The trial just passes on my reading", it reported, and added that it had read the ten
+longer sessions only in part. The developer read the 20 beside their titles and accepted them.
 
+Part-way through the stage the conversation ran out of context and was compacted. The summary
+named the plan file, and the work went on from it.
+
+## Accept: prompted by a hook, and incomplete
+
+The developer came back 48 minutes later. The session resumed, and the plan-recovery hook (§3)
+added this to the context:
+
+```text
+Active plan: docs/plans/headline.md, at Stage 1 — Write it, and try the wording [current].
+Read that stage of the plan before continuing its work, and run the accept skill before
+marking the stage done.
 ```
-WARN  running copy: minnel 0.11.0, from …, but the installs above are at 0.12.0. In the
-      desktop app a copy synced from your claude.ai account runs in place of local installs:
-      refresh it in claude.ai's plugin settings, then start a new session. …
-```
 
-Ten test cases pin the behaviour: a match, a mismatch, two installs at different versions, another
-project's install that shouldn't count, and more. This repository's Definition of Done also asks
-that each new behaviour have a test that fails when it is removed. So each new line was broken in
-turn with the repository's mutation script, every one was caught, and the plan lists them. Live
-runs in the CLI and the desktop app showed the output where the user sees it.
+Claude ran `/minnel:accept` six seconds later. It ran the tests and the linter, then went on to
+Stage 2. It never wrote the list the skill asks for: each Definition of Done item with its
+evidence and a PASS or FAIL. The stage's own bar had been met in plain sight, and nobody noticed
+the list was missing. Stage 2 had no Accept run by name. Claude reported its checks and recorded
+them in the plan's Deviations.
 
-## Review and Accept
+## Review
 
-Then the `code-reviewer` subagent (§4) read the branch's final diff (§7). On the whole 0.15.0
-branch it found nothing Critical, four Warnings and four suggestions; two of them touched this
-change. One suggestion was a missing test: no case put a synced copy in the install list, and a
-broken version of the filter that decides which installs count survived the suite. The case was
-added, and it now catches that break. One Warning was about evidence, not code: the plan recorded
-the test runs without the commit they ran on, so the reviewer had to run the suites again before
-trusting them. The plan now names the commit for each run, which lets a reviewer cite the record
-instead.
+Stage 2 ([4a87303](https://github.com/tcrossland/gleanings/commit/4a87303)) put the headline
+first in `list`, `search` and `summarise`. Before the review, the plan recorded the checks with
+their commit: 133 tests passing, the linter clean, and 15 faults put into the new code, each
+caught by a test.
 
-The fixes got one re-run of the reviewer, which confirmed all eight. Each Definition of Done item
-was checked against its evidence before the stage was called done, and the branch merged as
-[#70](https://github.com/minnelhq/minnel/pull/70).
+The `code-reviewer` subagent (§4) read the branch at standard depth. It took 54 seconds and found
+nothing Critical, no Warning and three Suggestions. The first mattered. The plan promised that a
+paid answer without a headline is still kept. The reviewer ran the parser on made-up answers and
+showed that a label in a slightly different form, such as `**HEADLINE:**`, lost the whole answer.
+That hadn't happened in the 20 trial answers, and the 610 were still to be paid for.
 
-## Wrap and retro
+All three were fixed with tests
+([38a1429](https://github.com/tcrossland/gleanings/commit/38a1429),
+[b217480](https://github.com/tcrossland/gleanings/commit/b217480)). Claude checked each fix
+against its finding and ran no second review, since Minnel's rules don't call for one after
+Suggestions. The developer's part in the stage was three decisions: accept the headlines, fix all
+three, merge.
 
-The plan was closed and archived with the release. `/wrap` (Appendix N) then recorded the
-session's corrections in it ([#72](https://github.com/minnelhq/minnel/pull/72)), without proposing
-fixes on the spot. There were two:
+## A stage dropped on evidence
 
-- Asked which version the session ran, Claude read the local installs, not the synced copy.
-- After the release, Claude said a bare `claude plugin update` would update the user-scope
-  install. Inside the project it updated the project-scope one, which cost two extra runs.
+Stage 3 began with its test. Claude added one title line to the transcript of a throwaway
+session. The app still showed the old title, before a restart and after one. The plan said to
+stop and ask, so Claude did, and recommended dropping the command. The developer agreed, and the
+plan's Decisions record it:
 
-The retro (§8) read them and turned each into a fix
-([#73](https://github.com/minnelhq/minnel/pull/73)). The doctor's description says to run it when
-asked which version runs, so the answer comes from the check rather than from memory. The plugin
-doc says which install a bare update picks. And this repository's Definition of Done asks for a
-doctor run once a release is tagged, passing on the fix each version warning names.
+> no `rename` command, so `gleanings` still never writes to `~/.claude/projects`. The desktop app
+> ignores a title added to a transcript, and 667 of the 671 transcripts looked at came from the
+> app.
 
-That is the whole rhythm. Explore by testing, plan from what the tests showed, make the small
-change with tests that fail when it breaks, let the reviewer find what you missed, accept against
-an explicit bar, and fold each correction back into the tools.
+The stage's heading now reads `[dropped 2026-12-29]`, with seven steps unticked beneath it. The
+doubt raised at planning cost one experiment. Building the command first would have cost a
+thorough review and a change to the project's first invariant.
+
+The same branch carried two small fixes that weren't in the plan, which its Deviations name. A
+light review of the branch took 24 seconds. Its one Suggestion was about the plan file: the
+newest Deviations sat above older ones. The reviewer also said the code called for a standard
+review, not the light one it was asked for, and read what a standard one would have added.
+
+## What it cost
+
+The change is about 300 inserted lines in 15 files, and the suite grew from 124 tests to 140.
+From the first request to the close took 73 minutes.
+
+| Part | Time | Main conversation | Beside it |
+|---|---|---|---|
+| The plan and the change of scope | 6 minutes | $1.52 | |
+| Stage 1 and the trial | 51 minutes, 48 of them the developer's reading | $2.46 | $0.04 for the trial |
+| Stage 2, the review and its fixes | 8 minutes | $2.19 | $0.47 for the review |
+| The merge, the Stage 3 test and the close | 8 minutes | $3.53 | $0.15 for the review |
+
+That is about $10.40 in all, at the API's list prices; on a subscription it shows the size of the
+work, not a charge. The main conversation's figures come from the transcript's own usage records,
+and the reviews' are as the session reported them. Over four fifths of the main conversation's
+cost was context: the session had been running since the morning, and each request read nearly
+300,000 tokens of it again. A session started for the plan would have cost less.
+
+## What went wrong, and what this doesn't show
+
+- **Accept's list was never written.** The check ran as a habit and left no record.
+- **Nothing was fed back.** The plan's Corrections section is empty and it has no `retro:` line,
+  so the missing list changed no rule.
+- **Stage 2 ran on Opus 5.6**, though the plan named Sonnet 5.6 for it.
+- **The review caught no bug that had bitten.** Its best finding was a failure nobody had hit
+  yet, and it gave no false positive to show here.
+- **It was one session on one day.** The plan file carried the work through a compaction and a
+  resume, which is less than a week away from the code would ask of it.

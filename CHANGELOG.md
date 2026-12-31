@@ -5,11 +5,23 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- A release that changes a file the scaffold wrote into your project now opens its entry with a
+  "Project files to change" line, since an update leaves those files alone. The plugin guide's
+  "Update" section says how to use it.
+
 ### Changed
 - The `code-reviewer` agent (Appendix A) no longer reports its own memory notes as findings, unless
   a committed one holds a secret or personal data. It splits or corrects a note itself, and ends its
   report with a line naming the notes it changed. `/minnel:premerge` (Appendix R) passes that line
   on, and says that those notes are still to be committed.
+- The methodology says what use Minnel has had, where to start and what Claude Code already
+  covers. Detail the appendices, plugin guide or field notes hold has moved there.
+- The methodology and field notes are corrected against Claude Code's docs, and no longer
+  contradict themselves on when a plan gets a file.
+- "Solo-developer discipline" (§7) is now "Review and commit discipline", and "Model / mode
+  decision matrix" (§5) is "Models and permission modes".
+- The worked example now traces a feature in another project.
 
 ## [0.28.0] - 2026-12-31
 

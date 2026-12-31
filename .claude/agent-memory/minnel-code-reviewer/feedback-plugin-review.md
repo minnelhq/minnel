@@ -18,9 +18,8 @@ scripts. Probes for the guards are in [[feedback-guard-review]], for the other p
   `CLAUDE_PROJECT_DIR` set to the copy; expect exit 2. Cases: an extra frontmatter key on the plugin
   side, a body line on either side, a key added after B's `hooks:` block, a blank line inside that
   block (must stay 0), a skill outside `CLAUDE_RUN_SKILLS` losing `disable-model-invocation: true`.
-  To run the hook's own suite on a mutant, use `git clone --no-hardlinks` into the scratchpad and
-  `MINNEL_HOOK=<mutant>`: the suite copies the paired files with `git ls-files`, so an archive
-  extract has none. On 2026-12-30 its drift cases pinned only the Appendix J row: a normaliser
+  To run the hook's own suite on a mutant, use `mutate.sh .claude/hooks/docs-consistency.sh OLD NEW`
+  (since 2026-12-31). On 2026-12-30 its drift cases pinned only the Appendix J row: a normaliser
   put back on the K to R rows, or a deleted R row, passed all 96 cases. The fix for that
   finding gave each ritual's row a case (108 in all), and both mutants now fail.
 - **Normalisers should be one-sided and deny-list shaped.** One that keeps only allow-listed

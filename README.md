@@ -4,12 +4,13 @@ A file-first way of working with [Claude Code](https://code.claude.com/docs/en/o
 experienced solo developers.
 
 Long Claude Code sessions lose things. Compaction, which summarises a long conversation to free
-context, can drop the plan. A restart forgets what was decided, and a rule in `CLAUDE.md` holds
-only while the model remembers it. Minnel answers with two habits. What must survive goes in
-files: the plan, the decisions, the backlog and the changelog. What must hold is checked by hooks
-and, before merge, by a review subagent. Hooks are scripts Claude Code runs at set points in a
-session, such as before or after a tool call, so they don't depend on the model remembering. The
-subagent is a separate AI assistant with its own context and instructions.
+context, keeps the plan Claude wrote in plan mode but can drop what was decided on the way. A new
+session starts without the conversation, and a rule in `CLAUDE.md` holds only while the model
+follows it. Minnel answers with two habits. What must survive goes in files: the plan, the
+decisions, the backlog and the changelog. What must hold is checked by hooks and, before merge, by a
+review subagent. Hooks are scripts Claude Code runs at set points in a session, such as before or
+after a tool call, so they don't depend on the model remembering. The subagent is a separate AI
+assistant with its own context and instructions.
 
 ## Quick start
 
@@ -32,9 +33,8 @@ claude plugin install minnel --marketplace minnelhq/minnel --scope user
 
 Its guards then check every `Bash` command Claude runs, in every repository, and each `git push`
 waits for your approval until a project changes that.
-[Remove Minnel](docs/plugin.md#remove-minnel) says how to move from a trial to user scope,
-turn Minnel off or take it out. The rest of the [plugin guide](docs/plugin.md) covers older
-versions, install scopes and updates.
+The [plugin guide](docs/plugin.md) covers install scopes, installing on older versions of Claude
+Code, and updating or removing Minnel.
 
 ## What you get
 

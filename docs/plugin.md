@@ -1,6 +1,6 @@
 # Plugin guide
 
-*How to install, set up, configure, update and remove Minnel's Claude Code plugin. Last updated 2026-12-30.*
+*How to install, set up, configure, update and remove Minnel's Claude Code plugin. Last updated 2026-12-31.*
 
 Minnel ships as a Claude Code plugin. This guide is for someone using it: installing it, setting up a project, changing what it does, updating it and taking it out. The [methodology](methodology.md) says what each piece is for. To package a setup of your own, see Anthropic's [Create a plugin](https://code.claude.com/docs/en/plugins/create).
 
@@ -160,7 +160,7 @@ The four guard settings each take `"allow"`, `"ask"` or `"block"`:
 | `MINNEL_GIT_GUARD_COMMITS` | `"allow"` | Other commits |
 | `MINNEL_GIT_GUARD_PUSHES` | `"ask"` | Pushes |
 
-Any other value counts as `"block"`. Claude Code has no switch for one plugin's hooks (checked on 2.1.331), so these settings are how a project relaxes a guard without disabling the plugin. Where nobody can answer the prompt, as in a `-p` run, an "ask" is refused.
+Any other value counts as `"block"`. Claude Code has no switch for one plugin's hooks (checked on 2.1.331), so these settings are how a project relaxes a guard without disabling the plugin. Where nobody can answer the prompt, as in a `-p` run, an "ask" is refused. In `auto` mode an "ask" still prompts you, and an "allow" leaves the call to Claude Code's classifier, which lets a push to the repository's own remote through ([field notes](field-notes.md#the-starting-permission-mode)).
 
 The hooks and the doctor read five more:
 
@@ -190,6 +190,8 @@ claude plugin update minnel@minnel
 ```
 
 The command refreshes the marketplace before it looks for a new version; `claude plugin marketplace update minnel` refreshes only the catalogue and leaves the install where it is. The new version loads in your next session, or after `/reload-plugins`. An install moves only when a release raises the plugin's version. `CHANGELOG.md` says what each release changed.
+
+An update changes the plugin, not the files `/minnel:scaffold` wrote into your project. When a release changes one of their templates in a way an existing project needs, its changelog entry opens with a "Project files to change" line: each file, and the edit to make. Read that line for every release you skipped. Entries up to 0.28.0 have none. The last of those releases to change a template was 0.25.0, so if you ran the scaffold before it, compare your files with [the current templates](https://github.com/minnelhq/minnel/tree/main/plugin/skills/scaffold/templates).
 
 Without `--scope`, the update picks the most specific scope Minnel is installed at for the current project: local, then project, then user (from Claude Code 2.1.281). That may not be the install that loads ([When the wrong version loads](#when-the-wrong-version-loads)), so take the scope from `/minnel:doctor`. Pass `--scope user` to update the user-scope install as well.
 
@@ -230,6 +232,8 @@ The `skillOverrides` setting, which changes whether Claude sees a skill, doesn't
 - Fork the plugin, remove the key from the skills you want, and install the fork in place of Minnel. You then merge each upstream release yourself.
 
 The plugin keeps the key on seven of its ten skills: the methodology's skills and rituals section (§10) asks it of every ritual except `/minnel:accept`, the scaffold writes project files, and `/minnel:vacuum` moves notes between projects' memory folders. `/minnel:doctor`, like `/minnel:accept`, only reports, and `/minnel:premerge` changes no file except the record of the run in the active plan, and the working agreement asks Claude to run it before a merge. A project copy can loosen a skill but can't tighten one, because the plugin's version still loads beside it.
+
+For a skill of your own, the test for who drives is side effects and timing. By default Claude can start a skill when its description matches the task, as well as you by name. Set `disable-model-invocation: true` on one that writes, commits or publishes, or that you run at a moment of your choosing. Leave it off for a check that only reports and whose due point the plan shows, for a skill whose only write is its own record and that the working agreement asks Claude to run, and for Claude's own capabilities, such as the importer skill (Appendix I). A file in `.claude/commands/` is the [older format and still works](https://code.claude.com/docs/en/skills), and the same key decides who drives it. Move a ritual you copied there to `.claude/skills/<name>/SKILL.md` when you next edit it.
 
 ---
 
@@ -331,4 +335,4 @@ What the commands remove and leave was tested on Claude Code 2.1.358 (2026-12-30
 
 ## How much use each piece has had
 
-The reviewer, the Definition of Done and the rituals have run on this repository across its releases, `/triage` several times. The bash and git guards have run here since 0.4.0, when this repository began running the plugin. `test-writer`, its test-directory guard and the scaffold ship as the appendices give them and have had less use. `/minnel:doctor` is new in 0.13.0, and the check hook and the update notice in 0.14.0. Treat `test-writer` and its guard, the scaffold, the doctor, the check hook and the update notice as starting points.
+The reviewer, the Definition of Done and the rituals have run on this repository across its releases, `/triage` several times. The reviewer has also run on eleven of the author's other projects, and most of them keep a Definition of Done, a backlog and plans. The oldest took it up in June 2026, and nine of them in November or December of that year. Eight are public. Six are mainly Python: a mail backup tool ([mailcellar](https://github.com/mailcellar/mailcellar)), a comic-strip renderer ([comic-spec](https://github.com/tcrossland/comic-spec)), a trading backtest ([stat-arb-from-scratch](https://github.com/tcrossland/stat-arb-from-scratch)), a Gmail MCP server ([gmail-mcp](https://github.com/tcrossland/gmail-mcp)), an archive of Claude Code sessions ([gleanings](https://github.com/tcrossland/gleanings)) and a Claude plugin ([github-curator](https://github.com/tcrossland/github-curator)). Two are Rust: an image tracer ([kento](https://github.com/tcrossland/kento)) and a JPEG decoder ([kento-jpeg](https://github.com/tcrossland/kento-jpeg)). The bash and git guards have run here since 0.4.0, when this repository began running the plugin. `test-writer`, its test-directory guard and the scaffold ship as the appendices give them and have had less use. `/minnel:doctor` is new in 0.13.0, and the check hook and the update notice in 0.14.0. Treat `test-writer` and its guard, the scaffold, the doctor, the check hook and the update notice as starting points.

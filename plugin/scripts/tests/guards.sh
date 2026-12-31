@@ -5,7 +5,8 @@
 # config-audit.sh, the read-only script /retro starts from, plan-recovery.sh, the SessionStart
 # and PreCompact hook, doctor.sh, check-hook.sh, the PostToolUse check, and memory-folders.sh,
 # which /minnel:vacuum starts from, against throwaway projects, and then added_in from
-# mutate.py, the mutation runner, against the text of sample diffs.
+# mutate.py, the mutation runner, against the text of sample diffs, and its --added sweep's edits
+# and mutants (mutations.py) against sample scripts and the plugin's own.
 # Run from anywhere: plugin/scripts/tests/guards.sh. Run by another shell, it restarts under bash:
 # dash can't parse the cases' bash quoting, and on macOS bash in POSIX mode (its sh, or
 # POSIXLY_CORRECT set) expands the backslashes in the payloads' echo.
@@ -15,6 +16,9 @@ if { [ -z "${BASH_VERSION:-}" ] || [ -n "$posix" ]; } && [ -z "${MINNEL_GUARDS_R
 fi
 CDPATH= cd -- "$(dirname -- "$0")/.." || exit 1
 export CLAUDE_PROJECT_DIR=/proj
+# git exports GIT_DIR to a hook or an alias, and it would win over the cd into each throwaway
+# repository: the cases would then change the real one.
+unset $(git rev-parse --local-env-vars)
 # Test the defaults, not this project's settings.
 unset MINNEL_GIT_GUARD_STAGING MINNEL_GIT_GUARD_COMMITS MINNEL_GIT_GUARD_PUSHES MINNEL_BASH_GUARD
 unset MINNEL_PLAN_RECOVERY MINNEL_PLAN_POINTER MINNEL_CHECK_COMMAND
@@ -168,6 +172,7 @@ check 2 bash-guard.sh "$(bash_call 'for r in a b; do git push -f "$r"; done')" '
 check 2 bash-guard.sh "$(bash_call '! git push -f')"       'git push -f after !'
 check 2 bash-guard.sh "$(bash_call $'# it\'s a cleanup\ngit push -f')" 'git push -f after a comment with an apostrophe'
 check 2 bash-guard.sh "$(bash_call 'echo "$(git push -f)"')" 'git push -f in "$(...)"'
+check 2 bash-guard.sh "$(bash_call 'echo "$( (cd a); git push -f )"')" 'git push -f after a nested ( ) in "$(...)"'
 check 2 bash-guard.sh "$(bash_call 'x=$((1<<2)); git push -f')" 'git push -f after a shift in $((...))'
 check 2 bash-guard.sh "$(bash_call $'echo $((1<<n))\ngit push -f')" 'git push -f after a shift by a variable'
 check 2 bash-guard.sh "$(bash_call $'(( x <<= n ))\ngit push -f')" 'git push -f after <<='
@@ -1773,8 +1778,250 @@ adds '[2]' 'a carriage return does not end a line' "${head[@]}" \
 adds '[1, 2]' 'a second file header, as for a symlink that became a file' "${head[@]}" \
   '@@ -1 +0,0 @@' '-target' 'diff --git a/f b/f' '--- /dev/null' '+++ b/f' \
   '@@ -0,0 +1,2 @@' '+echo a' '+echo b'
+# mutations.edits: each case gives a script and, for every edit it should get, the line that
+# edit leaves, leading blanks cut. The order of the expected lines doesn't matter; their number does.
+changes() { # label sh|awk script changed-line...
+  local label=$1 got; shift
+  got=$(python3 -B -c 'import re, sys; sys.path.insert(0, "tests"); import mutations
+mode, text, *want = sys.argv[1:]
+try:
+    got = [(text[:e.start] + e.new + text[e.end:]).split("\n")[text.count("\n", 0, e.start)].lstrip()
+           for e in mutations.edits(text, mode == "awk")]
+except mutations.ScanError as e:
+    m = re.match(r"line \d+: ", str(e))
+    got = ["ScanError " + (m[0] if m else str(e))]
+if sorted(got) != sorted(want):
+    print(f"want {sorted(want)}, got {sorted(got)}")' "$@" 2>&1) || got=${got:-python3 failed}
+  if [ -z "$got" ]; then echo "ok   mutate.py  edits: $label"
+  else echo "FAIL mutate.py  edits: $label: $got"; fail=1; fi
+}
+# Code after the text a case expects nothing from: it gets these two edits only if it is read.
+tail_code='a=1; b=2'
+read_on=(':; b=2' 'a=1; :')
+
+changes 'case: two alternatives, each dropped, and loosened at front and back' sh \
+  'case $f in a|b) ;; esac' \
+  'case $f in b) ;; esac' 'case $f in a) ;; esac' \
+  'case $f in *a|b) ;; esac' 'case $f in a*|b) ;; esac' \
+  'case $f in a|*b) ;; esac' 'case $f in a|b*) ;; esac'
+changes 'case: spaced alternatives on an arm of their own line' sh \
+  $'case $1 in\n  -a | -b) shift ;;\nesac' \
+  '-b) shift ;;' '-a) shift ;;' '*-a | -b) shift ;;' '-a* | -b) shift ;;' \
+  '-a | *-b) shift ;;' '-a | -b*) shift ;;'
+changes 'case: the literal beside a removed * goes, and a lone alternative stays' sh \
+  $'case $f in\n  *_test.go) ;;\n  *_test.py) ;;\n  */tests/*) ;;\nesac' \
+  '*test.go) ;;' '*_test.go*) ;;' '*test.py) ;;' '*_test.py*) ;;' '*tests/*) ;;' '*/tests*) ;;'
+changes 'case: each [...] opened to *, one at a time' sh \
+  $'case $f in\n  *.test.[jt]s) ;;\n  [ab]-[cd]) ;;\nesac' \
+  '*test.[jt]s) ;;' '*.test.[jt]s*) ;;' '*.test.*s) ;;' \
+  '*[ab]-[cd]) ;;' '[ab]-[cd]*) ;;' '*-[cd]) ;;' '[ab]-*) ;;'
+changes 'case: a bare * arm gives nothing, and "" becomes *' sh \
+  $'case $f in\n  "") ;;\n  *) ;;\nesac' '*) ;;'
+changes 'case: an optional leading (, and a quoted part of a pattern' sh \
+  $'case $f in\n  (ab) ;;\n  "$ROOT"/*) ;;\nesac' \
+  '(*ab) ;;' '(ab*) ;;' '*"$ROOT"/*) ;;' '"$ROOT"*) ;;'
+changes 'case: inside $(...)' sh \
+  'x=$(case $1 in ab) echo y ;; esac)' \
+  'x=$(case $1 in *ab) echo y ;; esac)' 'x=$(case $1 in ab*) echo y ;; esac)'
+changes 'case: */* gives its one looser form once' sh $'case $f in\n  */*) ;;\nesac' '**) ;;'
+
+changes 'awk regex: ^ and $ each dropped, or the last [...] where there is no $' awk \
+  $'/^ab$/ { next }\n/x[0-9]y[a-z]/ { next }\n/c[0-9]$/ { next }' \
+  '/ab$/ { next }' '/^ab/ { next }' '/x[0-9]y/ { next }' '/c[0-9]/ { next }'
+changes 'awk regex: [:space:] narrowed, alone and in a larger class' awk \
+  $'/a[[:space:]]b/ { next }\n/c[[:space:];]d/ { next }' '/a[ ]b/ { next }' '/c[ ;]d/ { next }'
+changes 'awk regex: a + dropped, each alternative on its own' awk \
+  $'/ab+c/ { next }\n/^d|^e/ { next }' '/abc/ { next }' '/d|^e/ { next }' '/^d|e/ { next }'
+changes 'awk regex: an escaped $ or + and a + in a class are left' awk \
+  $'/a\\$/ { next }\n/b\\+c/ { next }\n/[+]d/ { next }'
+changes 'awk regex: a division is not one' awk '{ x = a / b / c; }'
+changes 'awk regex: ; } and / in a class end nothing' awk \
+  '/[;}/]a+/ { n = 1 }' '/[;}/]a/ { n = 1 }'
+changes 'awk regex: inside an if (...)' awk \
+  '{ if ($0 ~ /^x/) n = 1 }' '{ if ($0 ~ /x/) n = 1 }'
+
+changes 'grep: anchors in either quote, and after a pipe' sh \
+  $'grep -q \'^ab$\' f\necho x | grep "^cd"' \
+  "grep -q 'ab$' f" "grep -q '^ab' f" 'echo x | grep "cd"'
+changes 'grep -F is skipped, and + is plain without -E' sh \
+  $'grep -qF \'^a+$\' f\ngrep \'b+\' f\nsed \'s/c+//\' f'
+changes 'grep -E, egrep and sed -E drop a +' sh \
+  $'grep -E \'a+\' f\negrep \'b+\' f\nsed -E \'s/c+//\' f' \
+  "grep -E 'a' f" "egrep 'b' f" "sed -E 's/c//' f"
+changes 'sed: s with any delimiter, and an address' sh \
+  $'sed \'s|^x||\' f\nsed \'s#y$##\' f\nsed -n \'/^z/d\' f' \
+  "sed 's|x||' f" "sed 's#y##' f" "sed -n '/z/d' f"
+changes 'sed: each s command and address of a script' sh \
+  $'sed \'s/ /, /g; s/^,//\' f\nsed -n \'2,/^z/p; \\|y$|d\' f\nsed \'y/^/x/; s/[/]a$/^/\' f' \
+  "sed 's/ /, /g; s/,//' f" "sed -n '2,/z/p; \\|y\$|d' f" "sed -n '2,/^z/p; \\|y|d' f" \
+  "sed 'y/^/x/; s/[/]a/^/' f"
+changes 'sed: a label or a branch ends at a ; and text at its line' sh \
+  $'sed \':a;s/^b//;ta\' f\nsed \'/c/b;s/^d//\' f\nsed \'i e;s/^f//\' f' \
+  "sed ':a;s/b//;ta' f" "sed '/c/b;s/d//' f"
+changes 'grep and sed: the pattern of each -e' sh \
+  $'sed -e \'s/^a//\' -e \'s/b$//\' f\ngrep -e \'^a\' -qe "^b" f' \
+  "sed -e 's/a//' -e 's/b\$//' f" "sed -e 's/^a//' -e 's/b//' f" \
+  $'grep -e \'a\' -qe "^b" f' $'grep -e \'^a\' -qe "b" f'
+changes "grep and sed: an option's quoted value is not the pattern" sh \
+  $'grep -m "$n" \'^a\' f\nsed -i \'\' \'s/^b//\' f\ngrep --include \'*.md\' \'^c\' .' \
+  $'grep -m "$n" \'a\' f' $'sed -i \'\' \'s/b//\' f' $'grep --include \'*.md\' \'c\' .'
+
+changes 'statement: three on a line give three' sh 'a=0; b=0; c=0' \
+  ':; b=0; c=0' 'a=0; :; c=0' 'a=0; b=0; :'
+changes 'statement: those in a { } group after ||' sh 'x || { first=1; asked=2; }' \
+  'x || { :; asked=2; }' 'x || { first=1; :; }'
+changes 'statement: alone on its line, none' sh $'a=0\n  echo hi\nif x; then\n  b=1\nfi'
+changes 'statement: an if or while condition is not deleted' sh \
+  $'if x; y; then a=1; b=2; fi\nwhile read r; do c=3; d=4; done' \
+  'if x; y; then :; b=2; fi' 'if x; y; then a=1; :; fi' \
+  'while read r; do :; d=4; done' 'while read r; do c=3; :; done'
+changes 'statement: a trailing comment is no part of it' sh 'a=0; b=1 # note; c=2' \
+  ':; b=1 # note; c=2' 'a=0; : # note; c=2'
+changes 'statement: a $(...) in it does not hide it' sh 'x=$(cat f; echo y); z=1' \
+  ':; z=1' 'x=$(cat f; echo y); :'
+changes 'statement: after the end of one that began on an earlier line' sh \
+  $'while a; do\n  b\ndone; n=0\nx=$(c \\\n  d); m=0' 'done; :' 'd); :'
+changes 'statement: after the start of one that goes on to a later line' sh \
+  $'if a; then b=1\nelse\n  c\nfi\nf() { d=2\n  e\n}' 'if a; then :' 'f() { :'
+changes 'statement: on the first and last line of a case arm that takes several' sh \
+  $'case $x in\n  "") b=1\n    c\n    d ;;\nesac' '*) b=1' '"") :' ': ;;'
+changes 'statement: in awk, on the first and last line of a block that takes several' awk \
+  $'{ a = 1\n  b = 1\n  c = 1 }' '{ length()' 'length() }'
+changes 'statement: in awk, where an else on the next line needs its if' awk \
+  $'{\n  if (a) b++\n  else c++\n  if (a) { b++ }\n  else c++\n}' 'if (a) length()'
+changes 'statement: in awk inside a shell script, after one that takes several lines' sh \
+  $'awk \'{ a = f(1,\n  2); b = 3 }\' f' '2); length() }'"'"' f'
+changes 'statement: in awk, after the end of a block that began on an earlier line' awk \
+  $'{ if (a) {\n  b = 1\n} c = 1 }' '} length() }'
+changes 'statement: in an awk program on one line' sh "awk '{ a = 1; b = 2 }' f" \
+  "awk '{ length(); b = 2 }' f" "awk '{ a = 1; length() }' f"
+changes 'statement and regex: in an awk program over several lines' sh \
+  $'awk -v n="$n" \'\n  /^x/ { a = 1; b = 2 }\n\' f' \
+  '/x/ { a = 1; b = 2 }' '/^x/ { length(); b = 2 }' '/^x/ { a = 1; length() }'
+changes 'statement and regex: in an awk program inside $(...)' sh \
+  "out=\$(awk '/^x/ { a = 1; b = 2 }' f)" \
+  "out=\$(awk '/x/ { a = 1; b = 2 }' f)" "out=\$(awk '/^x/ { length(); b = 2 }' f)" \
+  "out=\$(awk '/^x/ { a = 1; length() }' f)"
+changes 'statement: both branches of an awk if and else' awk '{ if (x) a = 1; else b = 2 }' \
+  '{ if (x) length(); else b = 2 }' '{ if (x) a = 1; else length() }'
+
+changes 'reading: here-documents, unquoted, quoted and <<- with a tabbed end' sh \
+  $'cat <<EOF\ncase x in a|b) ;; esac; grep \'^a\' f\nit\'s\nEOF\ncat <<\'END\'\nc=1; d=2 "\nEND\ncat <<-TAB\n\tit\'s; c=1; d=2\n\tTAB\n'"$tail_code" \
+  "${read_on[@]}"
+changes 'reading: comments with apostrophes' sh \
+  $'# don\'t; c=1; d=2\n'"$tail_code # it's; e=3" 'a=1; : # it'\''s; e=3' ':; b=2 # it'\''s; e=3'
+changes "reading: \$'...' with an escaped quote" sh \
+  $'x=$\'it\\\'s; c=1; d=2\'\n'"$tail_code" "${read_on[@]}"
+changes 'reading: a # inside a word or a ${...}' sh 'echo a#b; c=${x#y}; d=${#x}' \
+  ':; c=${x#y}; d=${#x}' 'echo a#b; :; d=${#x}' 'echo a#b; c=${x#y}; :'
+changes 'reading: bash arrays, on one line and several' sh \
+  $'p=(one \'two;\' three)\nq=(\n  x # don\'t\n  y\n)\n'"$tail_code" "${read_on[@]}"
+changes 'reading: function definitions' sh $'f() { c=1; d=2; }\ng() {\n  return 0\n}' \
+  'f() { :; d=2; }' 'f() { c=1; :; }'
+changes 'reading: ;; arms with no command' sh $'case $1 in\n  ab) ;;\n  *) ;;\nesac\n'"$tail_code" \
+  '*ab) ;;' 'ab*) ;;' "${read_on[@]}"
+
+changes 'an unclosed quote raises ScanError with its line' sh $'a=1\nb=\'x\nc=2' \
+  'ScanError line 2: '
+changes 'an unclosed quote in an awk program raises ScanError with its line' awk \
+  $'{ a = 1 }\n{ b = "x }' 'ScanError line 2: '
+changes 'an awk script that ends inside a block raises ScanError' awk '{ if (a) b; else' \
+  'ScanError line 1: '
+
+# What stands in for an awk statement has to run wherever a statement can: awk refuses "{}" before
+# "; else", and macOS's awk stops when it reaches a bare 0.
+got=$(python3 -B -c 'import subprocess, sys; sys.path.insert(0, "tests"); import mutations
+program = "{ if (NR > 1) a = 1; else b = 2; if (NR) c = 3; for (;;) { d = 4; break }; e = 5 }"
+found = [e for e in mutations.edits(program, awk=True) if e.label.endswith(" deleted") and e.label != "break deleted"]
+if len(found) != 5:
+    print(f"want 5 edits, got {[e.label for e in found]}")
+for e in found:
+    text = program[:e.start] + e.new + program[e.end:]
+    ran = subprocess.run(["awk", text], input="1\n2\n", capture_output=True, text=True)
+    if ran.returncode or ran.stderr:
+        print(f"{text}: exit {ran.returncode} {ran.stderr}")' 2>&1) || got=${got:-python3 failed}
+if [ -z "$got" ]; then echo "ok   mutate.py  edits: what replaces an awk statement runs"
+else echo "FAIL mutate.py  edits: what replaces an awk statement runs: $got"; fail=1; fi
+
+got=$(python3 -B -c 'import subprocess, sys; sys.path.insert(0, "tests"); import mutations
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+def parses(text):
+    return subprocess.run(["bash", "-n"], input=text.encode(), capture_output=True).returncode == 0
+jobs = []
+for name in [*sorted(Path(".").glob("*.sh")), Path("../skills/scaffold/templates/commit-msg")]:
+    text = name.read_text()
+    found = mutations.edits(text)
+    if not found or not parses(text):
+        print(f"{name}: {len(found)} edits, original parses: {parses(text)}")
+    jobs += [(f"{name}:{text.count(chr(10), 0, e.start) + 1}: {e.label}",
+              text[:e.start] + e.new + text[e.end:]) for e in found]
+with ThreadPoolExecutor(8) as pool:
+    for (label, _), good in zip(jobs, pool.map(lambda j: parses(j[1]), jobs)):
+        if not good:
+            print(label)' 2>&1) || got=${got:-python3 failed}
+if [ -z "$got" ]; then echo "ok   mutate.py  edits: every edit of every plugin script parses"
+else echo "FAIL mutate.py  edits: every edit of every plugin script parses: $got"; fail=1; fi
+
+# added_mutants: the expected lines are "<n> <mutant's text, / for newline>", in order, then
+# whether it said the script couldn't be read. One that no longer parses has a "!" after its number.
+mutants() { # label sh|awk numbers script expected...
+  local label=$1 got; shift
+  got=$(python3 -B -c 'import sys; sys.path.insert(0, "tests"); import mutate
+mode, numbers, text, *want = sys.argv[1:]
+found, unread = mutate.added_mutants(text, [int(n) for n in numbers.split()], mode == "awk")
+got = [f"{m.n}{str() if m.parses else chr(33)} " + m.text.replace("\n", "/") for m in found] + ["unread" if unread else "read"]
+if got != want:
+    print(f"want {want}, got {got}")' "$@" 2>&1) || got=${got:-python3 failed}
+  if [ -z "$got" ]; then echo "ok   mutate.py  added_mutants: $label"
+  else echo "FAIL mutate.py  added_mutants: $label: $got"; fail=1; fi
+}
+mutants 'the deletion, then the changes inside the line, numbered from 1' sh '2 3' \
+  $'#!/bin/bash\na=1; b=2\nc=3; d=4\n' \
+  '1 #!/bin/bash/c=3; d=4/' '2 #!/bin/bash/:; b=2/c=3; d=4/' '3 #!/bin/bash/a=1; :/c=3; d=4/' \
+  '4 #!/bin/bash/a=1; b=2/' '5 #!/bin/bash/a=1; b=2/:; d=4/' '6 #!/bin/bash/a=1; b=2/c=3; :/' read
+mutants 'nothing for a line not numbered, blank or a comment' sh '1 2 3 5' \
+  $'#!/bin/bash\n  # c=1; d=2\n\na=1; b=2\necho\n' \
+  '1 #!/bin/bash/  # c=1; d=2//a=1; b=2/' read
+mutants 'deletions only, and why, for a script that cannot be read' sh '2' \
+  $'#!/bin/bash\na=1; b=2\nc=\'x\n' \
+  "1 #!/bin/bash/c='x/" unread
+mutants 'an awk script is read as awk' awk '1' $'{ a = 1; b = 2 }\n' \
+  '1 ' '2 { length(); b = 2 }/' '3 { a = 1; length() }/' read
+mutants 'a change that leaves the script unparseable is marked' sh '2' \
+  $'#!/bin/bash\ncat <<A; b=1\nit is (x\nA\n' \
+  '1! #!/bin/bash/it is (x/A/' '2! #!/bin/bash/:; b=1/it is (x/A/' \
+  '3 #!/bin/bash/cat <<A; :/it is (x/A/' read
+mutants 'an alternative on a continued line belongs to that line' sh '4' \
+  $'#!/bin/bash\ncase $1 in\n  a | \\\n  b) ;;\nesac\n' \
+  '1! #!/bin/bash/case $1 in/  a | \/esac/' '2 #!/bin/bash/case $1 in/  a) ;;/esac/' \
+  '3 #!/bin/bash/case $1 in/  a | \/  *b) ;;/esac/' '4 #!/bin/bash/case $1 in/  a | \/  b*) ;;/esac/' read
+
+# With GIT_DIR and GIT_INDEX_FILE exported, as git does for a hook or an alias in a linked
+# worktree, the copy's git commands and the suites must still leave that repository alone.
+mr_dir=$(scratch)
+mkdir -p "$mr_dir/real/plugin"; echo a > "$mr_dir/real/a"
+git -C "$mr_dir/real" init -q && git -C "$mr_dir/real" add a
+mr_state() { git -C "$mr_dir/real" config core.bare; git -C "$mr_dir/real" ls-files -s; }
+mr_before=$(mr_state); echo b > "$mr_dir/real/b"
+got=$(GIT_DIR=$mr_dir/real/.git GIT_INDEX_FILE=$mr_dir/real/.git/index \
+  python3 -B -c 'import sys; sys.path.insert(0, "tests"); import mutate
+from pathlib import Path
+real, copy = Path(sys.argv[1]), Path(sys.argv[2])
+copy.mkdir()
+mutate.PLUGIN = real / "plugin"
+mutate.copy_repository(copy)
+listed = mutate.git(copy, "ls-files").stdout.split()
+if listed != [b"a", b"b"] or not (copy / ".git").is_dir():
+    print(f"the copy lists {listed}")
+print(*(k for k in mutate.env_with(None) if k in ("GIT_DIR", "GIT_INDEX_FILE")), end="")' \
+  "$mr_dir/real" "$mr_dir/copy" 2>&1) || got=${got:-python3 failed}
+[ "$(mr_state)" = "$mr_before" ] || got="$got the repository GIT_DIR names changed"
+if [ -z "$got" ]; then echo "ok   mutate.py  an exported GIT_DIR is not the copy's repository"
+else echo "FAIL mutate.py  an exported GIT_DIR is not the copy's repository: $got"; fail=1; fi
+rm -rf "$mr_dir"
 else
-  echo "skip mutate.py  added_in: needs python3 (3.11 or later)"
+  echo "skip mutate.py  added_in, edits, added_mutants: needs python3 (3.11 or later)"
 fi
 fi
 # hooks.json: the wiring the docs describe. Each compares the whole list of entries, in every

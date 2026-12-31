@@ -9,6 +9,9 @@ HOOK="$PWD/commit-msg"
 tmp=$(t=${TMPDIR:-/tmp}; mktemp -d "${t%/}/minnel-test.XXXXXX") || exit 1
 trap 'rm -r "$tmp"' EXIT
 trap 'exit 130' INT; trap 'exit 143' TERM
+# git exports GIT_DIR to a hook or an alias, and it would win over the cd into each throwaway
+# repository: the cases would then change the real one.
+unset $(git rev-parse --local-env-vars)
 # Ignore the caller's global and system git config (a core.hooksPath, signing or colour
 # setting would change what the cases test); each repository sets what its case needs.
 GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1; export GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM

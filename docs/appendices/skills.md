@@ -214,6 +214,8 @@ first.
 
 The plugin ships the same file as `/minnel:release` (`plugin/skills/release/SKILL.md`).
 
+A release closes with a tag, and a published release where the host has them. Tag the commit that put the release on the main branch once its checks have passed (CI, if you have it), and where the host publishes releases, publish one from the tag with the version's changelog section as its notes. Both change shared state, so one owner confirms them with the user (see sessions and git hygiene, §9). Run `/release <version>` again once the release is merged and it proposes both.
+
 `.claude/skills/release/SKILL.md`
 
 ```markdown
@@ -374,6 +376,11 @@ End-of-session wrap. Work in order; do not edit files until I confirm each write
 Produce all of the above yourself from the session and git history. Do not rely on the
 native /recap — it may be unavailable in this environment.
 ```
+
+Put the date first in a session's name ("2026-06-18 Importer retry on timeout") if you want
+archived sessions to sort by date. Name and archive only sessions worth finding again: for a
+five-minute fix, skip it. Before you close the session, give an item that `Left open` marks "not
+recorded" a home, and commit or discard any uncommitted changes.
 
 ## Appendix P — `/triage` skill
 
