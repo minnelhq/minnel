@@ -37,6 +37,8 @@ versions follow SemVer.
 - The methodology agrees with itself and the template on when a plan gets a file (work that must
   outlive the session), on what a `tools` list limits, and names the four things solo product
   discipline (§8) keeps.
+- Sessions and git hygiene (§9) names the files every branch edits, and says to rebase before the
+  first push or push with `--force-with-lease`, which the bash guard lets through to a prompt.
 - The methodology, the field notes and Appendix Q match Claude Code's docs on six points: which
   worktree sessions run the main checkout's hooks, what rewind leaves untracked, that a `/ship` or
   `/steward` watch skips git hooks, what `/security-review` checks, where Claude Code keeps its

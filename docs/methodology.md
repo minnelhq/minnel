@@ -294,7 +294,9 @@ Isolate with git worktrees. Neither the CLI nor the desktop app creates one by d
 
 Gitignored files (your `.env`, your local notes) won't exist in a fresh worktree. A `.worktreeinclude` at the repository root lists the ones to copy, and Claude Code copies them once, when it creates the worktree ([field notes](field-notes.md#copying-gitignored-files)). Make lasting edits in the main checkout: removing a worktree discards its copies.
 
-Two boundary rules stop parallel work turning into merge conflicts. Scope worktrees by module, not by task, so two sessions cannot edit the same file. And rebase between them rather than merge. Tasks in the same module share one worktree sequentially; only cross-module work goes parallel.
+Two boundary rules stop parallel work turning into merge conflicts. Run sessions in parallel only on work in different modules, so two sessions cannot edit the same source file; work in the same module takes turns. And rebase a branch onto the main branch before its first push, rather than merge. Once a branch is pushed, a rebase needs a force push: the bash guard blocks `--force` and lets `git push --force-with-lease` through to the git guard's prompt (Appendix C).
+
+Module scoping can't cover the files every branch edits: the backlog with its active-plan pointer, the changelog's Unreleased section and the reviewer's memory. Each branch adds or changes its own lines there, so expect a conflict at the rebase and keep both sides. Close a branch's plan with `/wrap` before it merges, so its pointer is already cleared.
 
 **If sessions already share a checkout,** stop before anything is committed: `git status` shows changes you did not make. Do not commit, switch branches or stage in a checkout another session is using. Move one session's work into a worktree of its own, comparing the copies before you discard the originals ([field notes](field-notes.md#moving-work-out-of-a-shared-checkout) give the steps).
 
