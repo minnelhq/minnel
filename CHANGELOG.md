@@ -24,6 +24,9 @@ versions follow SemVer.
   diagrams that repeated their prose are gone.
 - Review and commit discipline (§7) says what to read yourself before a merge, with what the review
   misses, and hooks (§6) name a `Stop` hook as the deterministic half of Accept.
+- The methodology no longer retells what Claude Code's docs, the appendices and the field notes
+  hold (the built-in agents, frontmatter fields, a skills primer), so the additions above leave
+  it about as long as it was. Tips on naming a session moved beside the wrap skill (Appendix N).
 
 ### Fixed
 - The methodology allows for `auto` as the mode a session starts in, a hook that fails letting the
