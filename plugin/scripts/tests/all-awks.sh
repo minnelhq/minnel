@@ -2,8 +2,8 @@
 # Runs guards.sh and commit-msg.sh once with each awk installed here (awk, mawk, gawk), putting
 # each first on PATH as "awk", as the guards CI workflow does for mawk and gawk. The awks run at the
 # same time, and their results print in that order once all have finished. An awk that isn't
-# installed is named and skipped, so a pass covers only the awks it lists. Exits 1 if any run
-# fails.
+# installed is named and skipped, so a pass covers only the awks it lists. A suite's own "skip"
+# lines follow its awk's result: those cases didn't run. Exits 1 if any run fails.
 # The suites run with SIGPIPE ignored, as every step on a GitHub Actions runner does: a script
 # that writes to a pipe whose reader has left then prints an error, where it would otherwise die
 # quietly and the fault would show only on CI.
@@ -45,5 +45,6 @@ for a in awk mawk gawk; do
     grep '^FAIL' "$tmp/$a/out" || tail -n 3 "$tmp/$a/out"
     echo "FAIL $a (${version:-version unknown})"; fail=1
   fi
+  grep '^skip' "$tmp/$a/out"
 done
 exit $fail
