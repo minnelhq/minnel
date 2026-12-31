@@ -117,7 +117,7 @@ So `/minnel:premerge` runs `/code-review high` before a thorough review and noth
 
 ### What the review lets through
 
-Recorded 2026-12-31, from this repository's retros between 2026-12-15 and 2026-12-31. A retro counts the `fix` commits since its plan began, and how many of them repaired a defect that was on the main branch before the fix's own branch started (Appendix L). Across eleven plans, 12 of 51 fixes did. A single plan's count ran from 0 of 1 to 3 of 20. The count leaves out a defect nobody has fixed yet, so it is a floor. In the last replay above, the reviewer alone took nine of twelve chances at a defect that was later fixed.
+Recorded 2026-12-31, from this repository's retros between 2026-12-15 and 2026-12-31. A retro counts the `fix` commits since its plan began, and how many of them repaired a defect that was on the main branch before the fix's own branch started (Appendix L). Across eleven plans, 12 of 51 fixes did, and a single plan's count ran from 0 of 1 to 3 of 20. In the work after 0.28.0, 9 of 14 did, which makes 21 of 65. Six of those nine came from one critical review of the whole methodology. A branch's review looks for faults in what the branch changed, so most older mistakes wait for someone to look for them. The count leaves out a defect nobody has fixed yet, so it is a floor. In the last replay above, the reviewer alone took nine of twelve chances at a defect that was later fixed.
 
 ### Aliases and IDs
 

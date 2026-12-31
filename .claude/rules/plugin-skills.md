@@ -29,5 +29,4 @@ rules, and a note of the same name already in the other folder.
 # A summary says no more than the skill does
 
 After changing a skill's text, read each summary of it against the new text: its `description`, the
-paragraph in `docs/methodology.md` and the changelog entry. Two of those three reviews found a
-summary that claimed more than the skill did, or left out a case it had gained.
+paragraph in `docs/methodology.md` and the changelog entry.

@@ -70,6 +70,10 @@ plugin/scripts/tests/all-awks.sh
 `all-awks.sh` runs the suites with SIGPIPE ignored, as every step on a GitHub Actions runner does.
 A script that writes to a pipe whose reader has left then prints an error here, as it would on CI.
 
+CI also runs the suites under the older mawk of Ubuntu 24.04 (1.3.4 20240123). To reproduce a
+failure there, run `all-awks.sh` in an `ubuntu:24.04` container with git, jq and python3 installed.
+Its `mawk` is that version, and is `awk` unless gawk is installed too.
+
 ```sh
 claude plugin validate plugin
 ```
@@ -103,7 +107,8 @@ line that is caught may only have broken the script, and the sweep changes no co
 no condition, so it adds to the mutants you choose and doesn't replace them. Where a deletion
 leaves a script its shell can't parse, `:` takes the line's place if that parses, marked "(as :)".
 Otherwise the deletion runs marked "(no longer parses)", as does a change inside the line that
-breaks the script: a catch there shows only that a case reads as far as the line.
+breaks the script, or either one that breaks an awk program: a catch there shows only that a case
+reads as far as the line.
 
 The runner needs Python 3.11 or later. A mutant of a `scripts/*.sh` file runs only that script's
 `guards.sh` cases; any other file runs a whole suite. A suite stops at its first failure. Mutants

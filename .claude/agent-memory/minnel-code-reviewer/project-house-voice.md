@@ -16,8 +16,7 @@ The rules themselves are in the file, which loads with any Markdown file; read t
 rather than from this note.
 
 **Why:** the public docs read as AI-generated, which undercut the "human judgement, not vibes"
-positioning. The guide gives future prose edits an acceptance criterion. It is explicitly *not*
-about hiding that the repo is built with Claude.
+positioning. The guide gives future prose edits an acceptance criterion.
 
 **How to apply:**
 - When reviewing prose edits to the narrative docs, check them against these rules, not just

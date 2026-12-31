@@ -5,8 +5,7 @@ paths:
 
 # House voice
 
-How prose in this repo should read. The aim is tighter, more authoritative writing. It is not
-about hiding that the repo is built with Claude.
+How prose in this repo should read.
 
 Applies to the narrative docs: `README.md` and `CONTRIBUTING.md` at the root, `plugin/README.md`,
 and `index.md`, `methodology.md`, `field-notes.md`, `worked-example.md` and `plugin.md` under
@@ -58,5 +57,7 @@ appendix, consistency check or plan stage.
 Before committing prose, scan for: an em-dash a comma would replace, a "not X but Y", a default
 triad, an opening hedge, three same-length sentences in a row, and a spliced line far longer or
 shorter than its neighbours (reflow the paragraph). After inserting or rewording a sentence, read
-the one that follows it: if it opens with "It", "This" or "They", name the noun. Fix what you find.
+the one that follows it: if it opens with "It", "This" or "They", name the noun. Name it too where
+a phrase points at something the page doesn't show ("older versions": of what?), and cut a pointer
+from a page to itself. Fix what you find.
 In the hard-wrapped files, the consistency hook's line-length check flags a line over 100 columns.

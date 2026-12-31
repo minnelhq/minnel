@@ -1996,6 +1996,46 @@ mutants 'an alternative on a continued line belongs to that line' sh '4' \
   $'#!/bin/bash\ncase $1 in\n  a | \\\n  b) ;;\nesac\n' \
   '1! #!/bin/bash/case $1 in/  a | \/esac/' '2 #!/bin/bash/case $1 in/  a) ;;/esac/' \
   '3 #!/bin/bash/case $1 in/  a | \/  *b) ;;/esac/' '4 #!/bin/bash/case $1 in/  a | \/  b*) ;;/esac/' read
+mutants 'a deletion that leaves an awk script unparseable is marked' awk '2' \
+  $'{\nif (a) b\nelse c\n}\n' \
+  '1! {/else c/}/' '2 {/if (a) length()/else c/}/' read
+mutants 'so is one inside an awk program a shell script quotes' sh '3' \
+  $'#!/bin/bash\nawk \'{\nif (a) b\nelse c\n}\'\n' \
+  "1! #!/bin/bash/awk '{/else c/}'/" "2 #!/bin/bash/awk '{/if (a) length()/else c/}'/" read
+# The changes are given here: awks differ on which regexes they refuse, but none parses an open "(".
+got=$(python3 -B -c 'import sys; sys.path.insert(0, "tests"); import mutate, mutations
+mutations.edits = lambda text, awk: [mutations.Edit(2, 3, new, new) for new in ("(", "b")]
+found, _ = mutate.added_mutants("{ a }\n", [1], True)
+got = [(m.text, m.parses) for m in found]
+if got != [("", True), ("{ ( }\n", False), ("{ b }\n", True)]:
+    print(f"got {got}")' 2>&1) || got=${got:-python3 failed}
+if [ -z "$got" ]; then echo "ok   mutate.py  added_mutants: and a change inside a line that leaves awk unable to parse it"
+else echo "FAIL mutate.py  added_mutants: and a change inside a line that leaves awk unable to parse it: $got"; fail=1; fi
+mutants 'no mark for an awk program that does not parse unchanged' awk '3' \
+  $'{\na = = 1\nb = 2\n}\n' '1 {/a = = 1/}/' read
+mutants "no mark for an awk script's first or last line where the rest parses" awk '1 3' \
+  $'a\nb\nc\n' '1 b/c/' '2 a/b/' read
+# The apostrophe in each comment closes the quote a deletion leaves open, so the shell still parses.
+mutants "a deletion that takes one of an awk program's quotes is marked, a line between two isn't" \
+  sh '2 3 5 6 7' $'#!/bin/bash\nawk \'{ a }\n\' f\n# it\'s\nb=1\nawk \'\nc\' f\n# it\'s\n' \
+  "1! #!/bin/bash/' f/# it's/b=1/awk '/c' f/# it's/" "2! #!/bin/bash/awk '{ a }/# it's/b=1/awk '/c' f/# it's/" \
+  "3 #!/bin/bash/awk '{ a }/' f/# it's/awk '/c' f/# it's/" "4! #!/bin/bash/awk '{ a }/' f/# it's/b=1/c' f/# it's/" \
+  "5! #!/bin/bash/awk '{ a }/' f/# it's/b=1/awk '/# it's/" read
+mutants 'one that joins two awk programs is marked only where the result does not parse' sh '3 6' \
+  $'#!/bin/bash\nawk \'{ a\n}\' f | awk \'{\nb }\'\nawk \'{ if (a) {\n} }\' f | awk \'{\nb }\'\n' \
+  "1 #!/bin/bash/awk '{ a/b }'/awk '{ if (a) {/} }' f | awk '{/b }'/" \
+  "2! #!/bin/bash/awk '{ a/}' f | awk '{/b }'/awk '{ if (a) {/b }'/" read
+aw_dir=$(scratch)
+got=$(python3 -B -c 'import sys; sys.path.insert(0, "tests"); import mutate
+found, _ = mutate.added_mutants(sys.argv[1], [1, 2], True)
+if not found or not all(m.parses for m in found):
+    print(f"got {found}")' "BEGIN { printf \"\" > \"$aw_dir/ran\" }
+END { printf \"\" > \"$aw_dir/ran\" }
+" 2>&1) || got=${got:-python3 failed}
+[ -e "$aw_dir/ran" ] && got="$got the program ran"
+if [ -z "$got" ]; then echo "ok   mutate.py  added_mutants: checking an awk program does not run it"
+else echo "FAIL mutate.py  added_mutants: checking an awk program does not run it: $got"; fail=1; fi
+rm -rf "$aw_dir"
 
 # With GIT_DIR and GIT_INDEX_FILE exported, as git does for a hook or an alias in a linked
 # worktree, the copy's git commands and the suites must still leave that repository alone.

@@ -29,8 +29,8 @@ list"), and context architecture's (§1) table row links to it; keep the two in 
   "move it to `.claude/rules/`" to save context (the "Keep `CLAUDE.md` lean" paragraph, §10's
   "`.claude/rules/` is conditional") is only true for path-scoped rules. The Appendix E DoD has
   no `paths`, so it loads every session; check it isn't described as conditional.
-- "Project rules" is ambiguous in context architecture (§1): the table's second row is literally
-  "Project rules + invariants" (`CLAUDE.md`), but prose also uses it for `.claude/rules/`. Flag it
+- "Project rules" is ambiguous in context architecture (§1): the table's second row is
+  "Project rules and invariants" (`CLAUDE.md`), but prose also uses it for `.claude/rules/`. Flag it
   where it matters.
 - The working-agreement wording ("apply alongside these; neither scope automatically overrides the
   other, so keep them consistent") lives in this repo's `.claude/rules/working-agreement.md` (moved
