@@ -55,3 +55,7 @@ the Markdown; see `docs/design/0002-publish-as-doc-site.md` and ADR 0003.)
   surviving mutant, or one whose expected result a probe has already shown.
 - A correction that recurs (`/minnel:retro`, `/minnel:wrap`) may mean the documented guidance is
   unclear: propose a fix to `docs/methodology.md` or the template as well as to the config.
+- Trial, for the next three plans (set 2026-12-31): at `/minnel:plan`'s Challenge step, also give
+  the drafted plan and the task, with nothing else from the conversation, to a fresh read-only
+  subagent, and ask what it misses and why it might not be worth doing. Record in the plan's
+  Decisions what each pass changed. Delete this line after the third plan.
