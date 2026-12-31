@@ -79,7 +79,8 @@ ISO YYYY-MM-DD.
 - Test Minnel against plain Claude Code — chore · value M · effort H — the README says what Minnel
   prevents, but no measurement backs it. Run one multi-session task with and without the plugin,
   several times each, and count lost decisions, escaped defects and tokens. It waits because one
-  run of each would prove little, and the items under 0.28.0 help a newcomer sooner.
+  run of each would prove little, and a shorter first run of `/minnel:scaffold` helps a newcomer
+  sooner.
 
 ## Parked (with reason)
 - `/minnel:wrap` asks whether a session changed what the architecture document describes — feat ·
