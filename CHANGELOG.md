@@ -10,20 +10,13 @@ versions follow SemVer.
   a committed one holds a secret or personal data. It splits or corrects a note itself, and ends its
   report with a line naming the notes it changed. `/minnel:premerge` (Appendix R) passes that line
   on, and says that those notes are still to be committed.
-- The methodology says what use Minnel has had, where to start, what Claude Code already covers
-  and what to read yourself before a merge. It has a "Where to find it" table near the top.
-- Detail that the appendices, the plugin guide or the field notes hold has moved there, so the
-  methodology is about as long as it was.
+- The methodology says what use Minnel has had, where to start and what Claude Code already
+  covers. Detail the appendices, plugin guide or field notes hold has moved there.
+- The methodology and field notes are corrected against Claude Code's docs, and no longer
+  contradict themselves on when a plan gets a file.
 - "Solo-developer discipline" (§7) is now "Review and commit discipline", and "Model / mode
   decision matrix" (§5) is "Models and permission modes".
-- The worked example now traces a feature in another project, with its cost and what was skipped.
-
-### Fixed
-- The methodology, the field notes and Appendix Q match Claude Code's docs on `auto` mode, hooks,
-  worktrees, memory loading and credentials.
-- The methodology agrees with itself and the template on when a plan gets a file.
-- Sessions and git hygiene (§9) names the files every branch edits, and says to rebase before the
-  first push.
+- The worked example now traces a feature in another project.
 
 ## [0.28.0] - 2026-12-31
 
