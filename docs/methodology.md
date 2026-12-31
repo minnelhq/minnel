@@ -30,7 +30,7 @@ Everything below follows from that. The second point matters most when nothing e
 | Does this task need a plan? | The core loop (§2), under "Plan only when the task merits it" |
 | What does a plan file hold, and where does its pointer live? | Plans (§3); the skeleton is Appendix D |
 | Build a subagent, or use a built-in? | The subagent roster (§4) |
-| Which model and permission mode? | The model and mode matrix (§5) |
+| Which model and permission mode? | Models and permission modes (§5); the table is in the [field notes](field-notes.md#which-model-and-mode-for-a-task) |
 | What can a hook enforce, and what do the guards block? | Hooks (§6); the scripts are Appendix C |
 | When does the review run, and when again? | [Review before merge](#review-before-merge) (§7); the premerge skill (Appendix R) |
 | What do I read myself before a merge? | [Review before merge](#review-before-merge) (§7) |
@@ -169,24 +169,13 @@ Don't count on the `description` to send work its way. In headless runs on one s
 
 ---
 
-## 5. Model / mode decision matrix
+## 5. Models and permission modes
 
-The table names models by alias; [field notes](field-notes.md#aliases-and-ids) list the current aliases, effort levels and permission modes.
+**The mode you start in.** An interactive session in the terminal or VS Code starts in `auto`, not `default`. In `auto` a classifier model reviews each action in your place and blocks what it judges risky, and edits in the working directory run without a prompt. In Manual mode (`default`) Claude asks before each edit and command: choose it with `Shift+Tab` or `--permission-mode default`. Where you stay in `auto`, no person reads the commands as they run, so the guards (§6) and your own read before a merge (§7) carry more of the weight. A hook's ask still goes to you, not to the classifier, so the git guard's prompt before a push holds in `auto` ([field notes](field-notes.md#the-starting-permission-mode)).
 
-| Task | Model | Effort | Permission mode | Plan first? |
-|---|---|---|---|---|
-| Architecture / data-model design | `opus` | high–xhigh | `plan` | Yes |
-| Gnarly debugging, root-cause hunt | `opus` | high | `plan` → `default` | Usually |
-| Default feature work (the workhorse) | `sonnet` | medium | `default`, or `acceptEdits` on a branch | Only for a refactor or unclear approach |
-| Mechanical refactor in a known area | `sonnet` | medium | `acceptEdits` (branch/worktree) | No |
-| Codebase exploration / search | `haiku`, set in your own `Explore` (§4) | low | `plan` (read-only) | n/a |
-| Test writing | `sonnet` | medium | `default` | No |
-| Docs / comments / renames | `haiku` | low | `acceptEdits` | No |
+**Three opinions.**
 
-**The mode you start in.** An interactive session in the terminal or VS Code starts in `auto`, not `default`. In `auto` a classifier model reviews each action in your place and blocks what it judges risky, and edits in the working directory run without a prompt. The table's `default` is Manual mode, where Claude asks before each edit and command: choose it with `Shift+Tab` or `--permission-mode default` when a row names it. Where you stay in `auto`, no person reads the commands as they run, so the guards (§6) and your own read before a merge (§7) carry more of the weight. A hook's ask still goes to you, not to the classifier, so the git guard's prompt before a push holds in `auto` ([field notes](field-notes.md#the-starting-permission-mode)).
-
-**Two opinions.**
-
+- Match the model and mode to the task: the expensive model and plan mode for design and root-cause work, the workhorse for features, the cheapest for search, docs and renames. The [field notes](field-notes.md#which-model-and-mode-for-a-task) have the table.
 - Set the **`opusplan`** model option as your default. It plans on the expensive model and executes on the workhorse, with no manual switching.
 - **Avoid `bypassPermissions` as a habit.** It skips prompts and will write to protected paths such as `.git` and `.claude`. Claude Code's docs keep it for isolated containers and VMs ([permission modes](https://code.claude.com/docs/en/permission-modes)). Use `acceptEdits` on a feature branch or in a worktree instead, where a bad run is one `git restore` or one checkpoint rewind away.
 
@@ -341,7 +330,7 @@ An agentic harness executes code and pulls external content into its context, so
 
 **Secret hygiene.** Secrets never live in tracked files, in `CLAUDE.md`, or in anything pasted into context; keys belong in the environment, the OS keychain or a secret manager. `.gitignore` keeps private material out of the repo. The git guard (§9) catches a stray file swept into a commit and asks before a push, `/security-review` checks a branch's changes for vulnerabilities such as data exposure, and the `code-reviewer` (Appendix A) checks each branch's diff and commit messages for secrets and personal data. Claude Code keeps its *own* credentials in the macOS Keychain, or in a file under `~/.claude` on Linux and Windows, but nothing stops you writing a secret into `CLAUDE.md`, so that rule is yours to hold.
 
-**Least privilege.** Give each agent the narrowest capability that does the job. A subagent's `tools` list is a ceiling, apart from the Read, Write and Edit that `memory` turns on (Appendix A), and the model and mode matrix (§5) keeps `bypassPermissions` out of daily use. Allow and deny permission rules in `settings.json` (deny wins) narrow `Bash`, `Read`, `Write` and `WebFetch` further. Beneath all of it, Bash sandboxing (OS-level filesystem and network isolation) confines what a shell command can touch *even if a prompt injection has already defeated Claude's judgement*. Permissions stop Claude from *choosing* a dangerous action; the sandbox stops the action from *reaching* what it shouldn't.
+**Least privilege.** Give each agent the narrowest capability that does the job. A subagent's `tools` list is a ceiling, apart from the Read, Write and Edit that `memory` turns on (Appendix A), and `bypassPermissions` stays out of daily use (see models and permission modes, §5). Allow and deny permission rules in `settings.json` (deny wins) narrow `Bash`, `Read`, `Write` and `WebFetch` further. Beneath all of it, Bash sandboxing (OS-level filesystem and network isolation) confines what a shell command can touch *even if a prompt injection has already defeated Claude's judgement*. Permissions stop Claude from *choosing* a dangerous action; the sandbox stops the action from *reaching* what it shouldn't.
 
 **Deterministic guards, which cut both ways.** The guards (§6, Appendix C) block or ask before a tool call runs. A hook is arbitrary shell that fires automatically on a tool event, so the mechanism is also an attack vector: a malicious hook in a cloned repo's `.claude/` runs the moment you start work there. The folder-trust prompt, shown on first use of a new directory, is the checkpoint against that, so read it rather than accept by reflex.
 

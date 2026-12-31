@@ -60,7 +60,7 @@ Recorded 2026-12-31, from the docs' [what survives compaction](https://code.clau
 
 ## Models
 
-These support the subagent roster (§4) and the model and mode matrix (§5).
+These support the subagent roster (§4) and models and permission modes (§5).
 
 ### A subagent's model and effort
 
@@ -122,6 +122,20 @@ Recorded 2026-12-31, from this repository's retros between 2026-12-15 and 2026-1
 ### Aliases and IDs
 
 Recorded 2026-06-19, updated 2026-12-21. The model aliases are `opus`, `sonnet`, `haiku` and `fable`. You can also pass a full ID such as `claude-opus-5-6` or `claude-sonnet-5-6`; both need Claude Code 2.1.354 or later. Effort runs `low → medium → high → xhigh → max`. Opus 5.6 and Sonnet 5.6 start at `medium`, and a level you saved for the 5.5 models doesn't carry over. Each model has its own scale, so the same level can mean a different amount of thinking after an upgrade. The permission modes are `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions` and `plan`.
+
+### Which model and mode for a task
+
+Recorded 2026-12-31: the author's defaults, kept in the methodology until then. Models are named by alias, as above, and `default` is Manual mode.
+
+| Task | Model | Effort | Permission mode | Plan first? |
+|---|---|---|---|---|
+| Architecture / data-model design | `opus` | high–xhigh | `plan` | Yes |
+| Gnarly debugging, root-cause hunt | `opus` | high | `plan` → `default` | Usually |
+| Default feature work (the workhorse) | `sonnet` | medium | `default`, or `acceptEdits` on a branch | Only for a refactor or unclear approach |
+| Mechanical refactor in a known area | `sonnet` | medium | `acceptEdits` (branch/worktree) | No |
+| Codebase exploration / search | `haiku`, set in your own `Explore` ([Explore's model](#explores-model)) | low | `plan` (read-only) | n/a |
+| Test writing | `sonnet` | medium | `default` | No |
+| Docs / comments / renames | `haiku` | low | `acceptEdits` | No |
 
 ### The starting permission mode
 
