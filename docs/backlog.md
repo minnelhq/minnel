@@ -20,13 +20,6 @@ ISO YYYY-MM-DD.
   commits touched the templates in that time. Start with a "Project files to change" line in the
   changelog entry of a release that changes a template, which `/minnel:release` drafts. A check in
   the doctor can follow if that isn't enough.
-- `mutate.sh --added` loosens patterns and deletes single statements — feat · value M · effort M —
-  *why now*: reviews keep finding mutants the sweep can't make, since it only deletes whole lines.
-  Both reviews of the 0.27.0 branch found some: a `case` pattern loosened at the front or back, and
-  a variable's reset that shares its line with other statements. On 2026-12-30 two reviews of the
-  consistency hook's bare-number check found nine changed patterns alive. Let it take
-  `.claude/hooks/docs-consistency.sh` with that hook's own suite, which it can't run today. The
-  reviewer's memory notes that ask for these by hand can go once it ships.
 
 ### Unscheduled
 - `/minnel:scaffold` asks less on a first run — feat · value H · effort M — *why now*: it asks up to

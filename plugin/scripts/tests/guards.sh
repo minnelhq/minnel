@@ -5,7 +5,8 @@
 # config-audit.sh, the read-only script /retro starts from, plan-recovery.sh, the SessionStart
 # and PreCompact hook, doctor.sh, check-hook.sh, the PostToolUse check, and memory-folders.sh,
 # which /minnel:vacuum starts from, against throwaway projects, and then added_in from
-# mutate.py, the mutation runner, against the text of sample diffs.
+# mutate.py, the mutation runner, against the text of sample diffs, and its --added sweep's edits
+# and mutants (mutations.py) against sample scripts and the plugin's own.
 # Run from anywhere: plugin/scripts/tests/guards.sh. Run by another shell, it restarts under bash:
 # dash can't parse the cases' bash quoting, and on macOS bash in POSIX mode (its sh, or
 # POSIXLY_CORRECT set) expands the backslashes in the payloads' echo.
@@ -1773,8 +1774,173 @@ adds '[2]' 'a carriage return does not end a line' "${head[@]}" \
 adds '[1, 2]' 'a second file header, as for a symlink that became a file' "${head[@]}" \
   '@@ -1 +0,0 @@' '-target' 'diff --git a/f b/f' '--- /dev/null' '+++ b/f' \
   '@@ -0,0 +1,2 @@' '+echo a' '+echo b'
+# mutations.edits: each case gives a script and, for every edit it should get, the line that
+# edit leaves, leading blanks cut. The order of the expected lines doesn't matter; their number does.
+changes() { # label sh|awk script changed-line...
+  local label=$1 got; shift
+  got=$(python3 -B -c 'import re, sys; sys.path.insert(0, "tests"); import mutations
+mode, text, *want = sys.argv[1:]
+try:
+    got = [(text[:e.start] + e.new + text[e.end:]).split("\n")[text.count("\n", 0, e.start)].lstrip()
+           for e in mutations.edits(text, mode == "awk")]
+except mutations.ScanError as e:
+    m = re.match(r"line \d+: ", str(e))
+    got = ["ScanError " + (m[0] if m else str(e))]
+if sorted(got) != sorted(want):
+    print(f"want {sorted(want)}, got {sorted(got)}")' "$@" 2>&1) || got=${got:-python3 failed}
+  if [ -z "$got" ]; then echo "ok   mutate.py  edits: $label"
+  else echo "FAIL mutate.py  edits: $label: $got"; fail=1; fi
+}
+# Code after the text a case expects nothing from: it gets these two edits only if it is read.
+tail_code='a=1; b=2'
+read_on=(':; b=2' 'a=1; :')
+
+changes 'case: two alternatives, each dropped, and loosened at front and back' sh \
+  'case $f in a|b) ;; esac' \
+  'case $f in b) ;; esac' 'case $f in a) ;; esac' \
+  'case $f in *a|b) ;; esac' 'case $f in a*|b) ;; esac' \
+  'case $f in a|*b) ;; esac' 'case $f in a|b*) ;; esac'
+changes 'case: spaced alternatives on an arm of their own line' sh \
+  $'case $1 in\n  -a | -b) shift ;;\nesac' \
+  '-b) shift ;;' '-a) shift ;;' '*-a | -b) shift ;;' '-a* | -b) shift ;;' \
+  '-a | *-b) shift ;;' '-a | -b*) shift ;;'
+changes 'case: the literal beside a removed * goes, and a lone alternative stays' sh \
+  $'case $f in\n  *_test.go) ;;\n  *_test.py) ;;\n  */tests/*) ;;\nesac' \
+  '*test.go) ;;' '*_test.go*) ;;' '*test.py) ;;' '*_test.py*) ;;' '*tests/*) ;;' '*/tests*) ;;'
+changes 'case: each [...] opened to *, one at a time' sh \
+  $'case $f in\n  *.test.[jt]s) ;;\n  [ab]-[cd]) ;;\nesac' \
+  '*test.[jt]s) ;;' '*.test.[jt]s*) ;;' '*.test.*s) ;;' \
+  '*[ab]-[cd]) ;;' '[ab]-[cd]*) ;;' '*-[cd]) ;;' '[ab]-*) ;;'
+changes 'case: a bare * arm gives nothing, and "" becomes *' sh \
+  $'case $f in\n  "") ;;\n  *) ;;\nesac' '*) ;;'
+changes 'case: an optional leading (, and a quoted part of a pattern' sh \
+  $'case $f in\n  (ab) ;;\n  "$ROOT"/*) ;;\nesac' \
+  '(*ab) ;;' '(ab*) ;;' '*"$ROOT"/*) ;;' '"$ROOT"*) ;;'
+changes 'case: inside $(...)' sh \
+  'x=$(case $1 in ab) echo y ;; esac)' \
+  'x=$(case $1 in *ab) echo y ;; esac)' 'x=$(case $1 in ab*) echo y ;; esac)'
+changes 'case: */* gives its one looser form once' sh $'case $f in\n  */*) ;;\nesac' '**) ;;'
+
+changes 'awk regex: ^ and $ each dropped, or the last [...] where there is no $' awk \
+  $'/^ab$/ { next }\n/x[0-9]y[a-z]/ { next }\n/c[0-9]$/ { next }' \
+  '/ab$/ { next }' '/^ab/ { next }' '/x[0-9]y/ { next }' '/c[0-9]/ { next }'
+changes 'awk regex: [:space:] narrowed, alone and in a larger class' awk \
+  $'/a[[:space:]]b/ { next }\n/c[[:space:];]d/ { next }' '/a[ ]b/ { next }' '/c[ ;]d/ { next }'
+changes 'awk regex: a + dropped, each alternative on its own' awk \
+  $'/ab+c/ { next }\n/^d|^e/ { next }' '/abc/ { next }' '/d|^e/ { next }' '/^d|e/ { next }'
+changes 'awk regex: an escaped $ or + and a + in a class are left' awk \
+  $'/a\\$/ { next }\n/b\\+c/ { next }\n/[+]d/ { next }'
+changes 'awk regex: a division is not one' awk '{ x = a / b / c; }'
+changes 'awk regex: ; } and / in a class end nothing' awk \
+  '/[;}/]a+/ { n = 1 }' '/[;}/]a/ { n = 1 }'
+changes 'awk regex: inside an if (...)' awk \
+  '{ if ($0 ~ /^x/) n = 1 }' '{ if ($0 ~ /x/) n = 1 }'
+
+changes 'grep: anchors in either quote, and after a pipe' sh \
+  $'grep -q \'^ab$\' f\necho x | grep "^cd"' \
+  "grep -q 'ab$' f" "grep -q '^ab' f" 'echo x | grep "cd"'
+changes 'grep -F is skipped, and + is plain without -E' sh \
+  $'grep -qF \'^a+$\' f\ngrep \'b+\' f\nsed \'s/c+//\' f'
+changes 'grep -E, egrep and sed -E drop a +' sh \
+  $'grep -E \'a+\' f\negrep \'b+\' f\nsed -E \'s/c+//\' f' \
+  "grep -E 'a' f" "egrep 'b' f" "sed -E 's/c//' f"
+changes 'sed: s with any delimiter, and an address' sh \
+  $'sed \'s|^x||\' f\nsed \'s#y$##\' f\nsed -n \'/^z/d\' f' \
+  "sed 's|x||' f" "sed 's#y##' f" "sed -n '/z/d' f"
+
+changes 'statement: three on a line give three' sh 'a=0; b=0; c=0' \
+  ':; b=0; c=0' 'a=0; :; c=0' 'a=0; b=0; :'
+changes 'statement: those in a { } group after ||' sh 'x || { first=1; asked=2; }' \
+  'x || { :; asked=2; }' 'x || { first=1; :; }'
+changes 'statement: alone on its line, none' sh $'a=0\n  echo hi\nif x; then\n  b=1\nfi'
+changes 'statement: an if or while condition is not deleted' sh \
+  $'if x; y; then a=1; b=2; fi\nwhile read r; do c=3; d=4; done' \
+  'if x; y; then :; b=2; fi' 'if x; y; then a=1; :; fi' \
+  'while read r; do :; d=4; done' 'while read r; do c=3; :; done'
+changes 'statement: a trailing comment is no part of it' sh 'a=0; b=1 # note; c=2' \
+  ':; b=1 # note; c=2' 'a=0; : # note; c=2'
+changes 'statement: a $(...) in it does not hide it' sh 'x=$(cat f; echo y); z=1' \
+  ':; z=1' 'x=$(cat f; echo y); :'
+changes 'statement: in an awk program on one line' sh "awk '{ a = 1; b = 2 }' f" \
+  "awk '{ {}; b = 2 }' f" "awk '{ a = 1; {} }' f"
+changes 'statement and regex: in an awk program over several lines' sh \
+  $'awk -v n="$n" \'\n  /^x/ { a = 1; b = 2 }\n\' f' \
+  '/x/ { a = 1; b = 2 }' '/^x/ { {}; b = 2 }' '/^x/ { a = 1; {} }'
+changes 'statement and regex: in an awk program inside $(...)' sh \
+  "out=\$(awk '/^x/ { a = 1; b = 2 }' f)" \
+  "out=\$(awk '/x/ { a = 1; b = 2 }' f)" "out=\$(awk '/^x/ { {}; b = 2 }' f)" \
+  "out=\$(awk '/^x/ { a = 1; {} }' f)"
+changes 'statement: both branches of an awk if and else' awk '{ if (x) a = 1; else b = 2 }' \
+  '{ if (x) {}; else b = 2 }' '{ if (x) a = 1; else {} }'
+
+changes 'reading: here-documents, unquoted, quoted and <<- with a tabbed end' sh \
+  $'cat <<EOF\ncase x in a|b) ;; esac; grep \'^a\' f\nit\'s\nEOF\ncat <<\'END\'\nc=1; d=2 "\nEND\ncat <<-TAB\n\tit\'s; c=1; d=2\n\tTAB\n'"$tail_code" \
+  "${read_on[@]}"
+changes 'reading: comments with apostrophes' sh \
+  $'# don\'t; c=1; d=2\n'"$tail_code # it's; e=3" 'a=1; : # it'\''s; e=3' ':; b=2 # it'\''s; e=3'
+changes "reading: \$'...' with an escaped quote" sh \
+  $'x=$\'it\\\'s; c=1; d=2\'\n'"$tail_code" "${read_on[@]}"
+changes 'reading: a # inside a word or a ${...}' sh 'echo a#b; c=${x#y}; d=${#x}' \
+  ':; c=${x#y}; d=${#x}' 'echo a#b; :; d=${#x}' 'echo a#b; c=${x#y}; :'
+changes 'reading: bash arrays, on one line and several' sh \
+  $'p=(one \'two;\' three)\nq=(\n  x # don\'t\n  y\n)\n'"$tail_code" "${read_on[@]}"
+changes 'reading: function definitions' sh $'f() { c=1; d=2; }\ng() {\n  return 0\n}' \
+  'f() { :; d=2; }' 'f() { c=1; :; }'
+changes 'reading: ;; arms with no command' sh $'case $1 in\n  ab) ;;\n  *) ;;\nesac\n'"$tail_code" \
+  '*ab) ;;' 'ab*) ;;' "${read_on[@]}"
+
+changes 'an unclosed quote raises ScanError with its line' sh $'a=1\nb=\'x\nc=2' \
+  'ScanError line 2: '
+changes 'an unclosed quote in an awk program raises ScanError with its line' awk \
+  $'{ a = 1 }\n{ b = "x }' 'ScanError line 2: '
+
+got=$(python3 -B -c 'import subprocess, sys; sys.path.insert(0, "tests"); import mutations
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+def parses(text):
+    return subprocess.run(["bash", "-n"], input=text.encode(), capture_output=True).returncode == 0
+jobs = []
+for name in [*sorted(Path(".").glob("*.sh")), Path("../skills/scaffold/templates/commit-msg")]:
+    text = name.read_text()
+    found = mutations.edits(text)
+    if not found or not parses(text):
+        print(f"{name}: {len(found)} edits, original parses: {parses(text)}")
+    jobs += [(f"{name}:{text.count(chr(10), 0, e.start) + 1}: {e.label}",
+              text[:e.start] + e.new + text[e.end:]) for e in found]
+with ThreadPoolExecutor(8) as pool:
+    for (label, _), good in zip(jobs, pool.map(lambda j: parses(j[1]), jobs)):
+        if not good:
+            print(label)' 2>&1) || got=${got:-python3 failed}
+if [ -z "$got" ]; then echo "ok   mutate.py  edits: every edit of every plugin script parses"
+else echo "FAIL mutate.py  edits: every edit of every plugin script parses: $got"; fail=1; fi
+
+# added_mutants: the expected lines are "<n> <mutant's text, / for newline>", in order, then
+# whether it said the script couldn't be read.
+mutants() { # label sh|awk numbers script expected...
+  local label=$1 got; shift
+  got=$(python3 -B -c 'import sys; sys.path.insert(0, "tests"); import mutate
+mode, numbers, text, *want = sys.argv[1:]
+found, unread = mutate.added_mutants(text, [int(n) for n in numbers.split()], mode == "awk")
+got = [f"{m.n} " + m.text.replace("\n", "/") for m in found] + ["unread" if unread else "read"]
+if got != want:
+    print(f"want {want}, got {got}")' "$@" 2>&1) || got=${got:-python3 failed}
+  if [ -z "$got" ]; then echo "ok   mutate.py  added_mutants: $label"
+  else echo "FAIL mutate.py  added_mutants: $label: $got"; fail=1; fi
+}
+mutants 'the deletion, then the changes inside the line, numbered from 1' sh '2 3' \
+  $'#!/bin/bash\na=1; b=2\nc=3; d=4\n' \
+  '1 #!/bin/bash/c=3; d=4/' '2 #!/bin/bash/:; b=2/c=3; d=4/' '3 #!/bin/bash/a=1; :/c=3; d=4/' \
+  '4 #!/bin/bash/a=1; b=2/' '5 #!/bin/bash/a=1; b=2/:; d=4/' '6 #!/bin/bash/a=1; b=2/c=3; :/' read
+mutants 'nothing for a line not numbered, blank or a comment' sh '1 2 3 5' \
+  $'#!/bin/bash\n  # c=1; d=2\n\na=1; b=2\necho\n' \
+  '1 #!/bin/bash/  # c=1; d=2//a=1; b=2/' read
+mutants 'deletions only, and why, for a script that cannot be read' sh '2' \
+  $'#!/bin/bash\na=1; b=2\nc=\'x\n' \
+  "1 #!/bin/bash/c='x/" unread
+mutants 'an awk script is read as awk' awk '1' $'{ a = 1; b = 2 }\n' \
+  '1 ' '2 { {}; b = 2 }/' '3 { a = 1; {} }/' read
 else
-  echo "skip mutate.py  added_in: needs python3 (3.11 or later)"
+  echo "skip mutate.py  added_in, edits, added_mutants: needs python3 (3.11 or later)"
 fi
 fi
 # hooks.json: the wiring the docs describe. Each compares the whole list of entries, in every

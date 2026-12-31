@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Mutation check for the plugin's scripts.
+"""Mutation check for the plugin's scripts and this repository's consistency hook.
 
 Shows whether a test case notices when a behaviour is removed, as the Definition of Done's
 Plugin item asks. It copies plugin/ once to a throwaway folder; for each OLD NEW pair it makes
 a copy of that one with OLD replaced by NEW in FILE, then runs the suite that covers FILE on it:
-commit-msg.sh for the scaffold's commit-msg hook, guards.sh for everything else.
+commit-msg.sh for the scaffold's commit-msg hook, guards.sh for everything else. The consistency
+hook has a suite of its own, which copies the repository's docs, so for that FILE the throwaway
+folder holds every file git lists and each mutant is a copy of the hook alone (MINNEL_HOOK).
 
     caught    a case failed, so the suite covers the line
     survived  every case passed: nothing pins what OLD did
@@ -17,26 +19,31 @@ For a mutant of scripts/<name>.sh, guards.sh runs only that script's cases
 MINNEL_MUTATE_JOBS at a time (default: the CPU count), and print in the order given. Each has
 MINNEL_MUTATE_TIMEOUT seconds (default: ten times the unchanged run, at least 30) before its
 suite is stopped, so a mutant that makes a script loop or walk a large tree can't hold the run.
+A suite is also stopped at its first FAIL line, since one is enough for "caught".
 
 Every mutant comes from the first copy, so edits made to the working tree during a run don't
 reach it, and the working tree is never changed. The suite runs once unchanged first; if it
 fails there, every mutant would look caught, so nothing else runs. Every OLD is checked before
 that run, so a typo doesn't wait behind it.
 
-With --added BASE, the mutants are FILE's lines that the commit BASE lacks, each deleted in
-turn: a sweep for lines no case reads, to run before a review and after each fix. Blank lines
-and lines that start with # are left out, such a line of a here-document included. Where a
-deletion leaves a shell script its shell can't parse, ":" takes the line's place if that parses,
+With --added BASE, the mutants come from FILE's lines that the commit BASE lacks: a sweep for what
+no case reads, to run before a review and after each fix. Each line is deleted in turn. In a shell
+or awk script each is also changed inside: a case pattern dropped or loosened, a regular
+expression's anchor, last class, [:space:] or "+" changed, and a statement deleted where it
+shares its line with others (mutations.py, beside this file, says how). A script that file can't
+read gets the deletions only, and the run says so. Blank lines and lines that start with # are
+left out, such a line of a here-document included. Where a line's deletion leaves a shell script its shell can't parse, ":" takes the line's place if that parses,
 as it does for a block's only statement, and the mutant is marked "(as :)". A loop whose only
 statement goes this way may never end, and then times out. Otherwise the deletion runs as it
 is, marked "(no longer parses)": a shell runs a script as it reads it, so that mutant survives
 when no case reads as far as the line, and a catch shows only that one does. A catch of any
 deleted line may be a script that no longer runs, so the sweep's result is its survivors: it
-doesn't replace mutants chosen by hand.
+doesn't replace mutants chosen by hand, such as a changed comparison or a moved condition.
 
 Usage: plugin/scripts/tests/mutate.sh FILE OLD NEW [OLD NEW]...
        plugin/scripts/tests/mutate.sh --added BASE FILE
-  FILE is relative to plugin/ (scripts/check-hook.sh). OLD and NEW are fixed strings, not
+  FILE is relative to plugin/ (scripts/check-hook.sh), or is the consistency hook,
+  .claude/hooks/docs-consistency.sh. OLD and NEW are fixed strings, not
   patterns, and OLD must appear exactly once in FILE. NEW may be empty, to delete OLD. BASE is
   a commit, such as the branch's merge base; FILE is read from the working tree.
 Exits 0 when every mutant is caught, 1 when one survives or times out, 2 on a usage error, an
@@ -56,11 +63,15 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import NoReturn
 
+import mutations
+
 PLUGIN = Path(__file__).resolve().parent.parent.parent
+HOOK = ".claude/hooks/docs-consistency.sh"  # in the repository, beside plugin/
+HOOK_SUITE = ".claude/hooks/tests/docs-consistency.sh"
 COMMIT_MSG_HOOK = "skills/scaffold/templates/commit-msg"
 USAGE = "usage: mutate.sh FILE OLD NEW [OLD NEW]...\n       mutate.sh --added BASE FILE"
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
@@ -86,8 +97,15 @@ def fail(message: str, code: int = 2) -> NoReturn:
     sys.exit(code)
 
 
+def root_of(file: str) -> Path:
+    """The folder FILE's path starts from."""
+    return PLUGIN.parent if file == HOOK else PLUGIN
+
+
 def checked_file(arg: str) -> str:
     file = arg.removeprefix("./")
+    if file == HOOK and (root_of(file) / file).is_file():
+        return file
     if file.startswith(("/", "..")) or "/.." in file:
         fail(f"FILE must be a path inside plugin/: {file}")
     if not (PLUGIN / file).is_file():
@@ -110,6 +128,8 @@ def parse(argv: list[str]) -> Request:
 
 
 def suite_for(file: str) -> str:
+    if file == HOOK:
+        return HOOK_SUITE
     return "scripts/tests/commit-msg.sh" if file == COMMIT_MSG_HOOK else "scripts/tests/guards.sh"
 
 
@@ -143,10 +163,10 @@ def lines_of(text: str) -> list[str]:
     return re.findall(r"[^\n]*\n|[^\n]+", text)
 
 
-def git(*args: str) -> subprocess.CompletedProcess:
-    """git's result, its output as bytes: decoding as text would turn a carriage return into a
-    newline."""
-    return subprocess.run(["git", "-C", str(PLUGIN), *args], capture_output=True)
+def git(root: Path, *args: str) -> subprocess.CompletedProcess:
+    """git's result in ROOT, its output as bytes: decoding as text would turn a carriage return
+    into a newline."""
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True)
 
 
 def added_in(diff: str) -> list[int]:
@@ -171,12 +191,13 @@ def added_in(diff: str) -> list[int]:
 
 def added_lines(base: str, file: str, total: int) -> list[int]:
     """The numbers, from 1, of the lines of the working tree's FILE that the commit BASE lacks."""
-    if git("rev-parse", "--verify", "--quiet", f"{base}^{{commit}}").returncode:
+    root = root_of(file)
+    if git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}").returncode:
         fail(f"not a commit git can read: {base}")
-    if git("cat-file", "-e", f"{base}:./{file}").returncode:
+    if git(root, "cat-file", "-e", f"{base}:./{file}").returncode:
         return list(range(1, total + 1))  # BASE has no such file, so every line is new
     # --text: a file git takes for binary would otherwise show no hunk and no added line.
-    diff = git("diff", "--no-ext-diff", "--no-textconv", "--no-color", "--text", "-U0",
+    diff = git(root, "diff", "--no-ext-diff", "--no-textconv", "--no-color", "--text", "-U0",
                "--inter-hunk-context=0", base, "--", file)
     if diff.returncode:
         fail(f"git diff {base} failed: {diff.stderr.decode(errors='replace').strip()}")
@@ -197,33 +218,68 @@ def parses(shell: str, text: str) -> bool:
                           text=True).returncode == 0
 
 
-def added_mutants(text: str, numbers: list[int]) -> list[Mutant]:
-    """One mutant for each numbered line that isn't blank and doesn't start with #: TEXT without
-    it, or with ":" in its place where only that parses."""
+def edits_by_line(text: str, awk: bool) -> dict[int, list[mutations.Edit]]:
+    """The changes inside TEXT's lines, by line number."""
+    by_line: dict[int, list[mutations.Edit]] = {}
+    for edit in mutations.edits(text, awk):
+        by_line.setdefault(text.count("\n", 0, edit.start) + 1, []).append(edit)
+    return by_line
+
+
+def added_mutants(text: str, numbers: list[int], awk: bool = False) -> tuple[list[Mutant], str]:
+    """The mutants of each numbered line that isn't blank and doesn't start with #, and why the
+    changes inside lines are missing, if they are. A line's first mutant is TEXT without it, or
+    with ":" in its place where only that parses; the changes inside it follow."""
     lines = lines_of(text)
     shell = shell_of(text)
+    try:
+        inside, unread = edits_by_line(text, awk) if awk or shell else {}, ""
+    except mutations.ScanError as e:
+        inside, unread = {}, str(e)
     if shell and not parses(shell, text):
         shell = None  # no deletion would parse either, so the check says nothing
     picked = [n for n in numbers
               if lines[n - 1].strip() and not lines[n - 1].lstrip().startswith("#")]
 
-    def one(i: int, n: int) -> Mutant:
+    def deletion(n: int) -> Mutant:
         line = lines[n - 1]
         shown = f"line {n}: {line.strip()}"[:80]
         without = "".join(lines[:n - 1] + lines[n:])
         if not shell or parses(shell, without):
-            return Mutant(i, shown, without)
+            return Mutant(0, shown, without)
         end = "\n" if line.endswith("\n") else ""
         colon = "".join(lines[:n - 1] + [":" + end] + lines[n:])
         if parses(shell, colon):
-            return Mutant(i, f"{shown} (as :)", colon)
-        return Mutant(i, f"{shown} (no longer parses)", without, parses=False)
+            return Mutant(0, f"{shown} (as :)", colon)
+        return Mutant(0, f"{shown} (no longer parses)", without, parses=False)
 
-    return [one(i, n) for i, n in enumerate(picked, 1)]
+    def changes(n: int) -> list[Mutant]:
+        return [Mutant(0, f"line {n}: {e.label}", text[:e.start] + e.new + text[e.end:])
+                for e in inside.get(n, [])]
+
+    found = [m for n in picked for m in (deletion(n), *changes(n))]
+    return [replace(m, n=i) for i, m in enumerate(found, 1)], unread
+
+
+def copy_repository(dest: Path) -> None:
+    """The files git lists in the repository, edits included, as a repository of its own: the
+    hook's suite asks git for them."""
+    listed = git(PLUGIN.parent, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    if listed.returncode:
+        fail(f"git ls-files failed: {listed.stderr.decode(errors='replace').strip()}")
+    for name in filter(None, listed.stdout.decode(errors="surrogateescape").split("\0")):
+        source = PLUGIN.parent / name
+        if source.is_symlink() or source.is_file():  # not one deleted, nor a nested repository
+            (dest / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, dest / name, follow_symlinks=False)
+    for args in (("init", "-q"), ("add", "-A")):
+        done = git(dest, "-c", "core.hooksPath=/dev/null", *args)
+        if done.returncode:
+            fail(f"git {args[0]} failed: {done.stderr.decode(errors='replace').strip()}")
 
 
 def env_with(only: str | None) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if k != "MINNEL_GUARDS_ONLY"}
+    env = {k: v for k, v in os.environ.items() if k not in ("MINNEL_GUARDS_ONLY", "MINNEL_HOOK")}
     return env | ({"MINNEL_GUARDS_ONLY": only} if only else {})
 
 
@@ -244,26 +300,36 @@ class Runner:
         self._lock = threading.Lock()
         self.stopping = False
 
-    def run(self, copy: Path, suite: str, env: dict[str, str], timeout: float | None) -> str:
-        """'pass', 'fail' or 'timeout' for SUITE run in COPY."""
-        # The suite's own mktemp folders go beside the copy, so a suite stopped before it
-        # cleans up leaves nothing outside the run's folder.
-        scratch = copy.parent / "tmp"
+    def run(self, folder: Path, suite: Path, env: dict[str, str], timeout: float | None) -> str:
+        """'pass', 'fail' or 'timeout' for SUITE, with FOLDER for what the run writes."""
+        # The suite's own mktemp folders go there too, so a suite stopped before it cleans up
+        # leaves nothing outside the run's folder.
+        scratch = folder / "tmp"
         scratch.mkdir()
         env = env | {"TMPDIR": str(scratch)}
         with self._lock:
             if self.stopping:
                 return "fail"
-            proc = subprocess.Popen([str(copy / suite)], cwd=copy, env=env,
-                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                    start_new_session=True)
+            # A file, not a pipe: a process a script leaves behind would hold a pipe open.
+            with (scratch.parent / "out").open("wb") as out:
+                proc = subprocess.Popen([str(suite)], cwd=suite.parents[2], env=env,
+                                        stdout=out, stderr=subprocess.DEVNULL,
+                                        start_new_session=True)
             self._procs.add(proc)
+        deadline = None if timeout is None else time.monotonic() + timeout
         try:
-            rc = proc.wait(timeout=timeout)
-            return "pass" if rc == 0 else "fail"
-        except subprocess.TimeoutExpired:
-            self._kill(proc)
-            return "timeout"
+            with (scratch.parent / "out").open("rb") as out:
+                last = b"\n"  # what the suite last printed, from a line's start
+                while proc.poll() is None:
+                    if deadline and time.monotonic() > deadline:
+                        self._kill(proc)
+                        return "timeout"
+                    last = last[last.rfind(b"\n"):] + out.read()
+                    if b"\nFAIL" in last:
+                        self._kill(proc)
+                        return "fail"
+                    time.sleep(0.05)
+            return "pass" if proc.returncode == 0 else "fail"
         except BaseException:  # an interrupt while waiting here, before stop_all sees the suite
             self._kill(proc)
             raise
@@ -294,7 +360,7 @@ def on_term(_signum: int, _frame: object) -> NoReturn:
 def main(argv: list[str]) -> int:
     request = parse(argv)
     file = request.file
-    base_text = read(PLUGIN / file)
+    base_text = read(root_of(file) / file)
     if request.base is None:
         mutants = pair_mutants(base_text, request.pairs)
         for m in mutants:
@@ -303,7 +369,10 @@ def main(argv: list[str]) -> int:
                 return 2
     else:
         numbers = added_lines(request.base, file, len(lines_of(base_text)))
-        mutants = added_mutants(base_text, numbers)
+        mutants, unread = added_mutants(base_text, numbers, file.endswith(".awk"))
+        if unread:
+            print(f"only whole lines are deleted: can't read the patterns and statements of"
+                  f" {file} ({unread})", flush=True)
         if not mutants:
             print(f"no line of {file} to delete: none is new since {request.base}, apart from"
                   " blank lines and comments")
@@ -317,27 +386,38 @@ def main(argv: list[str]) -> int:
     started = time.monotonic()
     try:
         base = tmp / "base" / "plugin"
-        shutil.copytree(PLUGIN, base, symlinks=True)
+        if file == HOOK:
+            copy_repository(base.parent)
+        else:
+            shutil.copytree(PLUGIN, base, symlinks=True)
 
-        def copy_of(name: str, text: str | None = None) -> Path:
-            dest = tmp / name / "plugin"
-            shutil.copytree(base, dest, symlinks=True)
-            if text is not None:
-                with (dest / file).open("w", newline="") as f:
-                    f.write(text)
-            return dest
+        def run(name: str, text: str, filtered: str | None, limit: float | None) -> str:
+            """One suite's run on FILE holding TEXT, in a folder of its own."""
+            folder = tmp / name
+            if file == HOOK:  # its suite only reads the copy, so one copy serves every run
+                mutant, suite_path = folder / Path(file).name, base.parent / suite
+                folder.mkdir()
+                shutil.copy2(base.parent / file, mutant)
+                env = env_with(None) | {"MINNEL_HOOK": str(mutant)}
+            else:
+                shutil.copytree(base, folder / "plugin", symlinks=True)
+                mutant, suite_path = folder / "plugin" / file, folder / "plugin" / suite
+                env = env_with(filtered)
+            with mutant.open("w", newline="") as f:
+                f.write(text)
+            return runner.run(folder, suite_path, env, limit)
 
         # The unchanged run gets a copy of its own, so nothing a suite leaves behind reaches a
         # mutant. A filter that names a script with no cases fails there; the whole suite runs.
         t0 = time.monotonic()
-        if only and runner.run(copy_of("0"), suite, env_with(only), None) != "pass":
+        if only and run("0", base_text, only, None) != "pass":
             only = None
-        if not only and runner.run(copy_of("0-all"), suite, env_with(None), None) != "pass":
+        if not only and run("0-all", base_text, None, None) != "pass":
             fail(f"{suite.rpartition('/')[2]} fails with no mutation; fix that first")
         timeout = timeout_set or max(30, round(10 * (time.monotonic() - t0)))
 
         def one(m: Mutant) -> str:
-            return runner.run(copy_of(str(m.n), m.text), suite, env_with(only), timeout)
+            return run(str(m.n), m.text, only, timeout)
 
         counts = {"caught": 0, "survived": 0, "timeout": 0}
         unparsed = 0  # caught, but the mutant didn't parse: a case reads that far, no more

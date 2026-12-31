@@ -4,4 +4,4 @@
 # Usage: plugin/scripts/tests/mutate.sh FILE OLD NEW [OLD NEW]...
 #        plugin/scripts/tests/mutate.sh --added BASE FILE
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null || { echo "mutate.sh: needs python3 (3.11 or later)" >&2; exit 2; }
-exec python3 "$(dirname -- "$0")/mutate.py" "$@"
+exec python3 -B "$(dirname -- "$0")/mutate.py" "$@"
