@@ -49,10 +49,12 @@ Code's bundled `/code-review` skill is a separate tool, and a run of it is not t
    nothing else: it reads the diff and the Definition of Done itself.
 8. **Report** its findings as it grouped them (Critical, Warning, Suggestion), with each
    `/code-review` finding once, as the reviewer rated it, then the durations and tokens of
-   both runs as their results give them. In the desktop app, `/code-review` also lists its
-   own findings at its own severities: say that the ratings in the report are the
-   reviewer's. Record the run in the active plan's Deviations as a dated `review:` line
-   (depth, range, duration, tokens, outcome), so a re-run can start from its head, such as
+   both runs as their results give them. Give the reviewer's closing line on its memory
+   notes too, and say that any it changed are still to be committed on this branch. In the
+   desktop app, `/code-review` also lists its own findings at its own severities: say that
+   the ratings in the report are the reviewer's. Record the run in the active plan's
+   Deviations as a dated `review:` line (depth, range, duration, tokens, outcome), so a
+   re-run can start from its head, such as
    `- 2026-12-23 — review: light, a7cbbe0..6f95930, 21 s, 37,842 tokens, 1 Warning`. Under
    it add one line for each finding: its severity, its file where it has one, and what it
    found, in a dozen words or fewer, such as
