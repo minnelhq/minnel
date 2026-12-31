@@ -11,8 +11,10 @@ versions follow SemVer.
   report with a line naming the notes it changed. `/minnel:premerge` (Appendix R) passes that line
   on, and says that those notes are still to be committed.
 - The methodology says what use Minnel has had: one developer, on this and eleven other projects.
+- The methodology says where to start: six pieces, when to add each, and what waits for releases.
 
 ### Fixed
+- Solo product discipline (§8) no longer gives its own footprint as the whole methodology's.
 - The methodology, the field notes and Appendix Q match Claude Code's docs on six points: which
   worktree sessions run the main checkout's hooks, what rewind leaves untracked, that a `/ship` or
   `/steward` watch skips git hooks, what `/security-review` checks, where Claude Code keeps its
