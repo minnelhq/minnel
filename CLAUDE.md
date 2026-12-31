@@ -45,6 +45,10 @@ the Markdown; see `docs/design/0002-publish-as-doc-site.md` and ADR 0003.)
 - Changelog: Keep a Changelog, SemVer, ISO dates. The docs are the product, so changed guidance,
   new appendices, renumbering or re-lettering, template changes and `refactor` restructuring a
   reader would notice are all user-facing, as are changes to the repository's consistency hook.
+  A release that changes a scaffold template (`plugin/skills/scaffold/templates/`) opens its entry,
+  above the categories, with `**Project files to change:**`: each file by its path in a project, and
+  the edit to make there. An update leaves those files alone. Leave out a change that an existing
+  project has no use for.
 - Internal/private material lives in a gitignored local-notes folder; never name it, describe its
   contents or cite it as evidence in tracked files or commit messages. Refer to it only in
   neutral "local" terminology, and state the evidence itself.

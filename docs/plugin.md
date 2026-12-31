@@ -191,6 +191,8 @@ claude plugin update minnel@minnel
 
 The command refreshes the marketplace before it looks for a new version; `claude plugin marketplace update minnel` refreshes only the catalogue and leaves the install where it is. The new version loads in your next session, or after `/reload-plugins`. An install moves only when a release raises the plugin's version. `CHANGELOG.md` says what each release changed.
 
+An update changes the plugin, not the files `/minnel:scaffold` wrote into your project. When a release changes one of their templates in a way an existing project needs, its changelog entry opens with a "Project files to change" line: each file, and the edit to make. Read that line for every release you skipped. Entries up to 0.28.0 have none. The last of those releases to change a template was 0.25.0, so if you ran the scaffold before it, compare your files with [the current templates](https://github.com/minnelhq/minnel/tree/main/plugin/skills/scaffold/templates).
+
 Without `--scope`, the update picks the most specific scope Minnel is installed at for the current project: local, then project, then user (from Claude Code 2.1.281). That may not be the install that loads ([When the wrong version loads](#when-the-wrong-version-loads)), so take the scope from `/minnel:doctor`. Pass `--scope user` to update the user-scope install as well.
 
 Installs don't move by themselves, because auto-update is off by default for a third-party marketplace. You can turn it on in `/plugin`'s Marketplaces tab. Either way, Minnel says at startup when a newer release is out ([The update notice](#the-update-notice)).

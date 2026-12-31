@@ -5,6 +5,11 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- A release that changes a file the scaffold wrote into your project now opens its entry with a
+  "Project files to change" line, since an update leaves those files alone. The plugin guide's
+  "Update" section says how to use it.
+
 ### Changed
 - The `code-reviewer` agent (Appendix A) no longer reports its own memory notes as findings, unless
   a committed one holds a secret or personal data. It splits or corrects a note itself, and ends its

@@ -13,15 +13,11 @@ ISO YYYY-MM-DD.
 
 ## Next
 
-### 0.29.0
-- Adopters hear when their project files fall behind — feat · value M · effort M — *why now*: an
-  update moves the plugin but not the files the scaffold wrote, and neither the doctor nor the docs
-  say so (checked 2026-12-29). Twelve releases went out from 2026-12-14 to 2026-12-29, and 11
-  commits touched the templates in that time. Start with a "Project files to change" line in the
-  changelog entry of a release that changes a template, which `/minnel:release` drafts. A check in
-  the doctor can follow if that isn't enough.
-
 ### Unscheduled
+- The doctor says when project files fall behind — feat · value M · effort M — *why now*: an update
+  moves the plugin but not the files the scaffold wrote. From 0.29.0 a release that changes a
+  template says so in its changelog entry, which reaches only someone who reads it. Start if an
+  adopter misses an edit that such a line named.
 - `/minnel:scaffold` asks less on a first run — feat · value H · effort M — *why now*: it asks up to
   14 questions in one message, guard modes and the reviewer's model among them, before a newcomer
   has seen a ritual run. Ask the few it can't infer, list the defaults it took, and offer the full
