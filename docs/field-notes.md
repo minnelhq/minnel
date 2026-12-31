@@ -88,7 +88,7 @@ Recorded 2026-12-21, from the [sub-agents docs](https://code.claude.com/docs/en/
 
 ### A reviewer that skips CLAUDE.md
 
-Observed on v2.1.347 (2026-12-15), in a trial of light reviews in this repository. With `omitClaudeMd: true`, the reviewer's start fell from about 25,500 tokens to 14,250, and on two seeded commits it caught every breach the full start caught.
+Observed on v2.1.347 (2026-12-15), in a trial of light reviews in this repository. With `omitClaudeMd: true`, the reviewer's start fell from about 25,500 tokens to 14,250, and on two seeded commits it caught every breach the full start caught. The field needs Claude Code 2.1.271 or later ([sub-agents docs](https://code.claude.com/docs/en/sub-agents)). It leaves out the user, project and local `CLAUDE.md` files and their unconditional rules; managed policy files still load, and a path-scoped rule loads once the subagent reads a matching file.
 
 ### How long a review takes
 
