@@ -375,6 +375,11 @@ Produce all of the above yourself from the session and git history. Do not rely 
 native /recap — it may be unavailable in this environment.
 ```
 
+Put the date first in a session's name ("2026-06-18 Importer retry on timeout") if you want
+archived sessions to sort by date. Name and archive only sessions worth finding again: for a
+five-minute fix, skip it. Before you close the session, give an item that `Left open` marks "not
+recorded" a home, and commit or discard any uncommitted changes.
+
 ## Appendix P — `/triage` skill
 
 The plugin ships the same file as `/minnel:triage` (`plugin/skills/triage/SKILL.md`).
