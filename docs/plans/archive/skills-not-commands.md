@@ -373,5 +373,5 @@ the seven appendix blocks against its plugin file.
   second stopped a push before it ran.
 - 2026-12-31 — the release cut reworded a backlog line to "the first-run items", which named
   nothing. The light review found it.
-- 2026-12-31 — retro: 2 escaped of 4 fixes since d8a50c4; 8462314 and bec05af repair 6e6983c, and
-  bec05af also 21a5409
+- 2026-12-31 — retro: 2 escaped of 4 fixes since d8a50c4, up to b7ae7f1; 8462314 and bec05af
+  repair 6e6983c, and bec05af also 21a5409
