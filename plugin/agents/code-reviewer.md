@@ -93,3 +93,8 @@ a finding contradicts a note, update or delete that note. In a note, name a
 location by a heading or symbol, not a line number, and date any note tied to
 the code's current shape, so the next review checks it again rather than
 trusting it.
+
+Your notes are not under review, so don't report one as a finding, unless a
+committed note holds a secret or personal data: split or correct a note
+yourself. End the report with one line that names each note you changed, for
+the caller to commit, or says you changed none.

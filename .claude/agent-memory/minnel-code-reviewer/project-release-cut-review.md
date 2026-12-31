@@ -1,6 +1,6 @@
 ---
 name: project-release-cut-review
-description: What to check when reviewing a release cut (0.5.0 to 0.16.0) — the release commit's shape, bump choice, changelog coverage, tags and GitHub Release notes
+description: What to check when reviewing a release cut — the release commit's shape, bump choice, changelog coverage, tags and GitHub Release notes
 metadata:
   type: project
 ---
@@ -11,8 +11,10 @@ Split from [[project-plugin-minnel]] on 2026-12-02.
 wrong commit) reach every installer.
 
 **How to apply:**
-- **Shape.** The release commit touches only `CHANGELOG.md` and `plugin.json`'s `version`
-  (a reordered cut: diff the `sort`ed lines). Release step 2 has the cut keep each shortened
+- **Shape.** The release commit touches only `CHANGELOG.md`, `plugin.json`'s `version` and any
+  backlog line the release skill's backlog step deletes, moves or re-tags, or that named the
+  version's removed heading (0.28.0 reworded one, which the step doesn't mention).
+  For a reordered cut, diff the `sort`ed lines. Release step 2 has the cut keep each shortened
   entry's category and clauses and check them against the doc; check it did. Diff each entry
   from the one its feat or fix commit wrote, not from the cut's parent: a shortening merged
   before the cut is invisible from there. After any rewrite, `grep -n '^## ' CHANGELOG.md` and

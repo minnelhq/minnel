@@ -20,6 +20,13 @@ ISO YYYY-MM-DD.
   commits touched the templates in that time. Start with a "Project files to change" line in the
   changelog entry of a release that changes a template, which `/minnel:release` drafts. A check in
   the doctor can follow if that isn't enough.
+- `mutate.sh --added` loosens patterns and deletes single statements — feat · value M · effort M —
+  *why now*: reviews keep finding mutants the sweep can't make, since it only deletes whole lines.
+  Both reviews of the 0.27.0 branch found some: a `case` pattern loosened at the front or back, and
+  a variable's reset that shares its line with other statements. On 2026-12-30 two reviews of the
+  consistency hook's bare-number check found nine changed patterns alive. Let it take
+  `.claude/hooks/docs-consistency.sh` with that hook's own suite, which it can't run today. The
+  reviewer's memory notes that ask for these by hand can go once it ships.
 
 ### Unscheduled
 - `/minnel:scaffold` asks less on a first run — feat · value H · effort M — *why now*: it asks up to
@@ -47,11 +54,6 @@ ISO YYYY-MM-DD.
   It touches the backlog section (§8), the backlog template (Appendix F) with the scaffold's copy,
   and the triage skill (Appendix P) with the plugin's copy. Try it on a product with users before
   releasing it: Minnel has none yet to test a goal against.
-- `mutate.sh --added` loosens patterns and deletes single statements — feat · value M · effort M —
-  *why now*: both reviews of the 0.27.0 branch found mutants the sweep can't make, since it only
-  deletes whole lines: a `case` pattern loosened at the front or back, and a variable's reset that
-  shares its line with other statements. The reviewer's memory notes that ask for these by hand can
-  go once it ships.
 - The `test-writer` guard keeps a subfolder project's agent inside that project — fix · value L ·
   effort L — *why now*: with the project in `app/`, a test in `lib/` of the same repository is
   allowed (seen 2026-12-29), and no case pins it. `check-hook.sh` already skips edits outside the
@@ -69,6 +71,12 @@ ISO YYYY-MM-DD.
   prose, and the consistency hook's bare-number check follows GitHub. No tracked file has either
   shape today. A line-start check in the hard-wrapped published docs would catch one; a sentence
   in the house voice's self-test is the cheaper start.
+- The methodology says where a retro's fixes go once the pull request has had its review — feat ·
+  value L · effort L — *why now*: this repository's retro pushed a new hook check to a reviewed
+  pull request, which merged before the re-run that was due, and two defects reached main
+  (2026-12-30). Its working agreement now sends such fixes to a new branch, but an adopter who runs
+  `/minnel:retro` after `/minnel:premerge` gets no such rule. It has happened once: do it if it
+  recurs, here or for an adopter.
 
 ## Later / maybe
 - `/minnel:triage` can read open GitHub issues and propose items that link to them — feat ·

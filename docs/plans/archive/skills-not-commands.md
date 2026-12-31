@@ -359,3 +359,19 @@ the seven appendix blocks against its plugin file.
   the edit hook doesn't run, and `--changed` caught it before the commit.
 - 2026-12-30 — retro: 0 escaped of 0 fixes since d8a50c4; the branch had not merged, and its one
   fix, f4de2b5, repairs its own review's findings
+- 2026-12-30 — the first retro's commits, a new hook check among them, were pushed to the pull
+  request after its review, and it merged before the re-run that was due. The review ran on main
+  and found a Warning: a list item's wrapped line starting "2026." gave a false finding.
+- 2026-12-30 — the bare-number check's changelog entry and rule listed fewer files than the check
+  reads. Both were written from the design, not from the hook. The review on main found it.
+- 2026-12-30 — three reviews in a row found hook behaviours that no case pinned, each after the
+  author's own mutants had passed: the drift rows, then three mutants of the bare-number check,
+  then six. The last nine were changed patterns, which a deleted line can't make.
+- 2026-12-30 — a thorough review was estimated at 10 to 13 minutes and $3 to $4, and took 21
+  minutes and about $4.15. The one before it was estimated at 10 minutes and took 13.
+- 2026-12-30 — `git rev-parse --short` was given two revisions twice and failed both times. The
+  second stopped a push before it ran.
+- 2026-12-31 — the release cut reworded a backlog line to "the first-run items", which named
+  nothing. The light review found it.
+- 2026-12-31 — retro: 2 escaped of 4 fixes since d8a50c4, up to b7ae7f1; 8462314 and bec05af
+  repair 6e6983c, and bec05af also 21a5409
