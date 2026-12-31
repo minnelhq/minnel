@@ -189,7 +189,7 @@ Observed on v2.1.334 in the CLI and desktop app 18.19841.1 (2026-12-02). The CLI
 - In the CLI, a copy passed with `--plugin-dir` ran in place of the installed one.
 - In the desktop app, with Minnel also synced to the account from claude.ai, the app's log read `exists in both remote and local. Using remote.` and the session ran the synced copy.
 
-The plugin guide says what to do about each ([When the wrong version loads](plugin.md#when-the-wrong-version-loads)), and the [worked example](worked-example.md) traces how the doctor came to report the copy that runs.
+The plugin guide says what to do about each ([When the wrong version loads](plugin.md#when-the-wrong-version-loads)).
 
 ### A plugin cannot ship rules
 

@@ -35,10 +35,6 @@ ISO YYYY-MM-DD.
   set on request. End the report with the next step, `/minnel:plan`; it stops at the placeholders
   now. Start once a newcomer's setup has been watched, and choose the questions from that. The last
   stage of `docs/plans/archive/release-0.28.0.md` has a starting list and acceptance criteria.
-- A worked example from an ordinary app — feat · value M · effort M — *why now*: the only one traces
-  a fix to Minnel's own doctor, so a newcomer has to learn the plugin to follow the example. Trace
-  one small feature in a project whose code can be shown, from `/minnel:plan` to the merge. Decide
-  then whether the current example stays.
 - `/minnel:triage` works from a stated goal — feat · value M · effort M — *why now*: triage orders
   Next by value against effort, but nothing says what value is measured against, so each tag is a
   guess, at first writing and at every re-tag (noticed 2026-12-29). Four parts:

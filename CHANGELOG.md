@@ -12,6 +12,7 @@ versions follow SemVer.
   on, and says that those notes are still to be committed.
 - The methodology says what use Minnel has had: one developer, on this and eleven other projects.
 - The methodology says where to start: six pieces, when to add each, and what waits for releases.
+- The worked example now traces a feature in another project, with its cost and what was skipped.
 - Solo-developer discipline (§7) says what to read yourself before a merge, with what the review
   misses, and hooks (§6) name a `Stop` hook as the deterministic half of Accept.
 
