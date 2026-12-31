@@ -10,9 +10,11 @@ each change:
     a regular expression       each top-level alternative without its "^", without its "$" or a
                                [...] it ends with, with [:space:] narrowed to a space, and with a
                                "+" dropped
-    a statement                put out of action, where its line holds another one of its language
+    a statement                put out of action, where its line holds another one of its language,
+                               or the end of one that began on an earlier line
 
-Regular expressions are those between slashes in awk, and a quoted pattern given to grep or sed.
+Regular expressions are those between slashes in awk, and in the quoted patterns and scripts given
+to grep and sed.
 One built in a variable, or in an awk string, isn't read. Nor is a condition: a changed
 comparison or a moved test is still a mutant to choose by hand.
 
@@ -35,13 +37,18 @@ class Edit:
     end: int
     new: str
     label: str
+    at: int | None = None  # where the text it is about starts, when that isn't start
 
 
 @dataclass(frozen=True)
 class Statement:
     start: int
     end: int
-    noop: str  # what stands in for it: ":" in shell, "{}" in awk
+    noop: str  # what stands in for it
+
+
+# An awk "{}" is a syntax error before "; else", and macOS's awk stops at a bare constant.
+SHELL_NOOP, AWK_NOOP = ":", "length()"
 
 
 META = " \t\n;&|()<>"
@@ -130,6 +137,37 @@ def changed_regexes(regex: str, extended: bool) -> list[str]:
     return out
 
 
+def sed_regexes(script: str) -> list[tuple[int, int]]:
+    """The spans of the regular expressions in a sed script: its addresses and s commands."""
+    def closing(i: int, delimiter: str, regex: bool = True) -> int:
+        while i < len(script) and script[i] != delimiter:
+            m = BRACKET.match(script, i) if regex and script[i] == "[" else None
+            i = m.end() if m else i + (2 if script[i] == "\\" else 1)
+        return i
+
+    spans, i = [], 0
+    while i < len(script):
+        c = script[i]
+        if c == "/" or c == "\\":  # an address: /re/, or \cre with any character for c
+            start = i + (1 if c == "/" else 2)
+            end = closing(start, script[start - 1:start])
+            spans.append((start, end))
+        elif c in "sy" and i + 1 < len(script):
+            start, delimiter = i + 2, script[i + 1]
+            end = closing(start, delimiter, c == "s")
+            if c == "s":
+                spans.append((start, end))
+            end = closing(end + 1, delimiter, False)
+            while script[end + 1:end + 2].isalnum():  # its flags
+                end += 1
+        elif c in "aicrRwW:btT":  # text, a file name or a label
+            end = closing(i, "\n", False)
+        else:
+            end = i
+        i = end + 1
+    return [s for s in spans if s[1] < len(script)]  # one with no end was misread
+
+
 # --- Reading a script ---
 
 class Scanner:
@@ -142,6 +180,8 @@ class Scanner:
         self.statements: list[Statement] = []
         self.awk_statements: list[Statement] = []  # kept apart: one doesn't make the shell
         # statement around its program a container
+        self.ends: list[int] = []  # where what began on an earlier line ends
+        self.awk_ends: list[int] = []
         self.heredocs: list[tuple[str, bool]] = []  # delimiter, tabs stripped
         self.last = self.after = 0  # where the last blanks() that moved began, and where it ended
         self.quiet = 0  # above 0 inside a condition or $(...), whose commands aren't deleted
@@ -314,8 +354,10 @@ class Scanner:
             if self.i == start:
                 raise self.error(f"can't read {self.text[start:start + 10]!r}")
             end = self.last if self.i == self.after else self.i  # without a comment after it
+            if "\n" in self.text[start:end]:
+                self.ends.append(end)
             if not self.quiet and len(self.statements) == before:  # one that holds no other
-                self.statements.append(Statement(start, end, ":"))
+                self.statements.append(Statement(start, end, SHELL_NOOP))
 
     def stop(self, stops: tuple[str, ...]) -> str | None:
         for s in stops:
@@ -451,7 +493,7 @@ class Scanner:
             glob = self.text[a:b]
             if len(spans) > 1:
                 cut = (a, spans[k + 1][0]) if k + 1 < len(spans) else (spans[k - 1][1], b)
-                self.edits.append(Edit(*cut, "", f"{glob} dropped from its case arm"))
+                self.edits.append(Edit(*cut, "", f"{glob} dropped from its case arm", a))
             for new in looser_globs(glob):
                 self.replace(a, b, new)
 
@@ -501,28 +543,27 @@ class Scanner:
                 inner.program()
                 self.edits += inner.edits
                 self.awk_statements += inner.statements
+                self.awk_ends += inner.ends
                 return
             previous = text
 
     def pattern_argument(self, name: str, args: list[tuple[tuple[int, int], str]]) -> None:
-        """The pattern of a grep or sed command: its first word in one pair of quotes."""
+        """The patterns of a grep or sed command: each -e's word, else the first word that is no
+        option's value. One is read where a single pair of quotes holds it."""
         options = "".join(t[1:] for _, t in args if re.fullmatch(r"-[A-Za-z]+", t))
         extended = name == "egrep" or "E" in options or name == "sed" and "r" in options
         if name == "grep" and "F" in options:
             return
-        for (a, b), text in args:
-            if text[0] not in "'\"" or text.find(text[0], 1) != len(text) - 1:
-                continue
-            start, end = a + 1, b - 1
-            if name == "sed":
-                m = re.compile(r"s(?P<d>[^\w\s])|(?P<e>/)").match(self.text, start, end)
-                if not m:
-                    return
-                start, d = m.end(), m["d"] or m["e"]
-                end = next((k for k in range(start, end)
-                            if self.text[k] == d and self.text[k - 1] != "\\"), start)
-            self.regex(start, end, extended, (a, b))
-            return
+        takes_value = re.compile(r"-[A-Za-z]*[fl]" if name == "sed" else r"-[A-Za-z]*[ABCDdfm]")
+        previous = ["", *(t for _, t in args)]
+        quoted = [(span, before) for (span, t), before in zip(args, previous)
+                  if t[0] in "'\"" and t.find(t[0], 1) == len(t) - 1 > 1]
+        given = [span for span, before in quoted if re.fullmatch(r"-[A-Za-z]*e", before)]
+        first = [span for span, before in quoted if not takes_value.fullmatch(before)][:1]
+        for a, b in given or first:
+            inside = self.text[a + 1:b - 1]
+            for start, end in sed_regexes(inside) if name == "sed" else [(0, len(inside))]:
+                self.regex(a + 1 + start, a + 1 + end, extended, (a, b))
 
 
 class AwkScanner(Scanner):
@@ -534,7 +575,8 @@ class AwkScanner(Scanner):
         self.stop_at = stop
 
     def program(self) -> None:
-        depth = parens = 0
+        opened: list[int] = []  # where each "{" still open sits
+        parens = 0
         operand = True  # a "/" here starts a regular expression, not a division
         begun = None  # where the statement being read starts, inside braces
         used = 0  # the statements found inside the one being read
@@ -545,7 +587,9 @@ class AwkScanner(Scanner):
             if begun is not None and len(self.statements) == used:
                 stripped = text[begun:end].rstrip()
                 if stripped:
-                    self.statements.append(Statement(begun, begun + len(stripped), "{}"))
+                    self.statements.append(Statement(begun, begun + len(stripped), AWK_NOOP))
+                if "\n" in stripped:
+                    self.ends.append(begun + len(stripped))
             begun = None
 
         while self.i < self.stop_at:
@@ -562,14 +606,20 @@ class AwkScanner(Scanner):
                 goes_on = c == "\n" and re.search(r"(?:&&|\|\||,)\s*$", text[:self.i][-20:])
                 if not goes_on:
                     close(self.i)
-                depth += {"{": 1, "}": -1}.get(c, 0)
+                if c == "{":
+                    opened.append(self.i)
+                elif c == "}":
+                    if not opened:
+                        raise self.error("an awk } with no {")
+                    if "\n" in text[opened.pop():self.i]:
+                        self.ends.append(self.i)
                 operand = True
                 self.i += 1
                 continue
-            if begun is None and depth and not parens:
+            if begun is None and opened and not parens:
                 if m := AWK_CONTROL.match(text, self.i, self.stop_at):
                     self.i = m.end()
-                    if text[self.i] == "(" and m[0][0] != "e":
+                    if self.at("(") and m[0][0] != "e":
                         self.parenthesis()
                     operand = True
                     continue
@@ -588,7 +638,7 @@ class AwkScanner(Scanner):
                 operand = c not in ")]" and not (c in "+-" and text[self.i - 1] == c)
                 self.i += 1
         close(self.stop_at)
-        if depth or parens:
+        if opened or parens:
             raise self.error("an awk program with an unclosed { or (")
 
     def parenthesis(self) -> None:
@@ -638,14 +688,15 @@ def edits(text: str, awk: bool = False) -> list[Edit]:
     def line(i: int) -> int:
         return text.count("\n", 0, i)
 
-    def gone(statements: list[Statement]) -> list[Edit]:
+    def gone(statements: list[Statement], ends: list[int]) -> list[Edit]:
         # A statement alone on its line goes with the line, which the sweep deletes already.
-        on_line = Counter(line(s.start) for s in statements)
+        on_line = Counter([*(line(s.start) for s in statements), *map(line, ends)])
         return [Edit(s.start, s.end, s.noop, f"{text[s.start:s.end]} deleted")
                 for s in statements
                 if on_line[line(s.start)] > 1 and "\n" not in text[s.start:s.end]]
 
     # Counted apart, since the shell command around a one-line awk program is alone on its line.
-    deletions = [*gone(scanner.statements), *gone(scanner.awk_statements)]
+    deletions = [*gone(scanner.statements, scanner.ends),
+                 *gone(scanner.awk_statements, scanner.awk_ends)]
     different = {(e.start, e.end, e.new): e for e in [*scanner.edits, *deletions]}
     return sorted(different.values(), key=lambda e: e.start)

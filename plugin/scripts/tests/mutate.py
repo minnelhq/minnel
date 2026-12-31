@@ -29,23 +29,25 @@ that run, so a typo doesn't wait behind it.
 With --added BASE, the mutants come from FILE's lines that the commit BASE lacks: a sweep for what
 no case reads, to run before a review and after each fix. Each line is deleted in turn. In a shell
 or awk script each is also changed inside: a case pattern dropped or loosened, a regular
-expression's anchor, last class, [:space:] or "+" changed, and a statement deleted where it
-shares its line with others (mutations.py, beside this file, says how). A script that file can't
-read gets the deletions only, and the run says so. Blank lines and lines that start with # are
-left out, such a line of a here-document included. Where a line's deletion leaves a shell script its shell can't parse, ":" takes the line's place if that parses,
-as it does for a block's only statement, and the mutant is marked "(as :)". A loop whose only
-statement goes this way may never end, and then times out. Otherwise the deletion runs as it
-is, marked "(no longer parses)": a shell runs a script as it reads it, so that mutant survives
-when no case reads as far as the line, and a catch shows only that one does. A catch of any
-deleted line may be a script that no longer runs, so the sweep's result is its survivors: it
-doesn't replace mutants chosen by hand, such as a changed comparison or a moved condition.
+expression's anchor, last class, [:space:] or "+" changed, and a statement deleted where it shares
+its line with others (mutations.py, beside this file, says how). A script that file can't read gets
+the deletions only, and the run says so. Blank lines and lines that start with # are left out, such
+a line of a here-document included. Where a line's deletion leaves a shell script its shell can't
+parse, ":" takes the line's place if that parses, as it does for a block's only statement, and the
+mutant is marked "(as :)". A loop whose only statement goes this way may never end, and then times
+out. Otherwise the deletion runs as it is, marked "(no longer parses)": a shell runs a script as it
+reads it, so that mutant survives when no case reads as far as the line, and a catch shows only
+that one does. A change inside a line that leaves the script unparseable is marked the same way. A
+catch of any deleted line may be a script that no longer runs, so the sweep's result is its
+survivors: it doesn't replace mutants chosen by hand, such as a changed comparison or a moved
+condition.
 
 Usage: plugin/scripts/tests/mutate.sh FILE OLD NEW [OLD NEW]...
        plugin/scripts/tests/mutate.sh --added BASE FILE
   FILE is relative to plugin/ (scripts/check-hook.sh), or is the consistency hook,
-  .claude/hooks/docs-consistency.sh. OLD and NEW are fixed strings, not
-  patterns, and OLD must appear exactly once in FILE. NEW may be empty, to delete OLD. BASE is
-  a commit, such as the branch's merge base; FILE is read from the working tree.
+  .claude/hooks/docs-consistency.sh. OLD and NEW are fixed strings, not patterns, and OLD must
+  appear exactly once in FILE. NEW may be empty, to delete OLD. BASE is a commit, such as the
+  branch's merge base; FILE is read from the working tree.
 Exits 0 when every mutant is caught, 1 when one survives or times out, 2 on a usage error, an
 OLD that doesn't appear exactly once, a BASE git can't read, or a suite that fails unchanged;
 130 when interrupted.
@@ -74,6 +76,10 @@ HOOK = ".claude/hooks/docs-consistency.sh"  # in the repository, beside plugin/
 HOOK_SUITE = ".claude/hooks/tests/docs-consistency.sh"
 COMMIT_MSG_HOOK = "skills/scaffold/templates/commit-msg"
 USAGE = "usage: mutate.sh FILE OLD NEW [OLD NEW]...\n       mutate.sh --added BASE FILE"
+# What git exports to a hook or an alias to name its repository. They win over -C and over a
+# suite's cd, so with them set the copies' git commands would change the real repository.
+REPOSITORY_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX",
+                   "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE")
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
 
@@ -163,10 +169,15 @@ def lines_of(text: str) -> list[str]:
     return re.findall(r"[^\n]*\n|[^\n]+", text)
 
 
+def env_without(*names: str) -> dict[str, str]:
+    return {k: v for k, v in os.environ.items() if k not in names}
+
+
 def git(root: Path, *args: str) -> subprocess.CompletedProcess:
     """git's result in ROOT, its output as bytes: decoding as text would turn a carriage return
     into a newline."""
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True)
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True,
+                          env=env_without(*REPOSITORY_VARS))
 
 
 def added_in(diff: str) -> list[int]:
@@ -222,7 +233,8 @@ def edits_by_line(text: str, awk: bool) -> dict[int, list[mutations.Edit]]:
     """The changes inside TEXT's lines, by line number."""
     by_line: dict[int, list[mutations.Edit]] = {}
     for edit in mutations.edits(text, awk):
-        by_line.setdefault(text.count("\n", 0, edit.start) + 1, []).append(edit)
+        at = edit.start if edit.at is None else edit.at
+        by_line.setdefault(text.count("\n", 0, at) + 1, []).append(edit)
     return by_line
 
 
@@ -253,11 +265,13 @@ def added_mutants(text: str, numbers: list[int], awk: bool = False) -> tuple[lis
             return Mutant(0, f"{shown} (as :)", colon)
         return Mutant(0, f"{shown} (no longer parses)", without, parses=False)
 
-    def changes(n: int) -> list[Mutant]:
-        return [Mutant(0, f"line {n}: {e.label}", text[:e.start] + e.new + text[e.end:])
-                for e in inside.get(n, [])]
+    def change(n: int, e: mutations.Edit) -> Mutant:
+        label, changed = f"line {n}: {e.label}", text[:e.start] + e.new + text[e.end:]
+        if not shell or parses(shell, changed):
+            return Mutant(0, label, changed)
+        return Mutant(0, f"{label} (no longer parses)", changed, parses=False)
 
-    found = [m for n in picked for m in (deletion(n), *changes(n))]
+    found = [m for n in picked for m in (deletion(n), *(change(n, e) for e in inside.get(n, [])))]
     return [replace(m, n=i) for i, m in enumerate(found, 1)], unread
 
 
@@ -279,7 +293,7 @@ def copy_repository(dest: Path) -> None:
 
 
 def env_with(only: str | None) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if k not in ("MINNEL_GUARDS_ONLY", "MINNEL_HOOK")}
+    env = env_without("MINNEL_GUARDS_ONLY", "MINNEL_HOOK", *REPOSITORY_VARS)
     return env | ({"MINNEL_GUARDS_ONLY": only} if only else {})
 
 
