@@ -39,8 +39,8 @@ and sessions and git hygiene (§9) and context architecture (§1) keep a sentenc
 
 - **Agent memory in worktrees (2026-12-01, v2.1.332).** A worktree session's `project`-scope memory
   resolves to that worktree's `.claude/agent-memory/` (this reviewer's own memory path showed it),
-  so uncommitted notes go with the worktree. Guidance in context architecture's (§1) "Treat the
-  memory directory" paragraph (the detail in the field notes) and the template pair's "Review before
+  so uncommitted notes go with the worktree. Guidance in context architecture's (§1) "Treat agent
+  memory" paragraph (the detail in the field notes) and the template pair's "Review before
   merge" bullet (after the `<Keep one>` placeholder). `local` scope (`.claude/agent-memory-local/`,
   per the sub-agents docs) is also in the checkout and can't be committed. Declined deliberately on
   2026-12-01: mentioning `local` scope, and adding the rule to this repo's own `CLAUDE.md`. Re-raise

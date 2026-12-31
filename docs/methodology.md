@@ -56,7 +56,7 @@ Everything else waits for its own trigger. A backlog earns its place when the ca
 
 **Evidence and its limits.** The use behind this document is one developer's. Minnel has run on this repository, which is Markdown and shell, and on eleven of the author's other projects. The oldest took it up in June 2026, and nine of them in November or December of that year. Eight are public. Six are mainly Python: a mail backup tool ([mailcellar](https://github.com/mailcellar/mailcellar)), a comic-strip renderer ([comic-spec](https://github.com/tcrossland/comic-spec)), a trading backtest ([stat-arb-from-scratch](https://github.com/tcrossland/stat-arb-from-scratch)), a Gmail MCP server ([gmail-mcp](https://github.com/tcrossland/gmail-mcp)), an archive of Claude Code sessions ([gleanings](https://github.com/tcrossland/gleanings)) and a Claude plugin ([github-curator](https://github.com/tcrossland/github-curator)). Two are Rust: an image tracer ([kento](https://github.com/tcrossland/kento)) and a JPEG decoder ([kento-jpeg](https://github.com/tcrossland/kento-jpeg)). Most keep their plans, backlog and Definition of Done in the repository, so you can read how the method was applied. The trials cited below are small, and each says how many runs it had and on what. Nothing here compares work done with Minnel against the same work done without it.
 
-> **Versioning note.** Claude Code's surface moves quickly and several features below are version-gated (forks, nested subagents, the `opusplan` setting, `.claude/rules/`). Confirm against your installed version with `claude --version` and the `/help` and `/hooks` menus before relying on any specific mechanic. The [field notes](field-notes.md) record the version-dependent detail, with when it was seen.
+> **Versioning note.** Claude Code's surface moves quickly and several features below are version-gated (`auto` as the starting mode, `omitClaudeMd`, what a compaction reloads). Confirm against your installed version with `claude --version` and the `/help` and `/hooks` menus before relying on any specific mechanic. The [field notes](field-notes.md) record the version-dependent detail, with when it was seen.
 
 ---
 
@@ -76,7 +76,7 @@ The governing distinction is **always-loaded vs loaded-on-demand**. `CLAUDE.md` 
 | Agent memory | `.claude/agent-memory/<agent>/` for `project` scope | Recalled when relevant | Hard-won learnings to carry across sessions, *not* facts the repo, git history or `CLAUDE.md` already record |
 | Auto memory | `~/.claude/projects/<project>/memory/` ([field notes](field-notes.md#where-auto-memory-lives)) | The index's first 200 lines or 25 KB at session start; notes on demand | What Claude saves for itself: your preferences, your corrections, ongoing work. Nothing the project depends on, since the folder is outside the repository |
 
-**No automatic precedence between scopes.** Claude Code concatenates the memory files it loads, broadest first: managed policy, user, project, local ([memory docs](https://code.claude.com/docs/en/memory)). Conflicts are *not* resolved by scope: if a user rule and a project rule contradict, the model may follow either. So keep them consistent, and where a project must override a personal default, such as tone or commit style, say so in the project file. Path-scoped `.claude/rules/` carry no precedence over `CLAUDE.md` either.
+**No automatic precedence between scopes.** Claude Code concatenates the instruction files it loads (`CLAUDE.md` and rules), broadest first: managed policy, user, project, local ([memory docs](https://code.claude.com/docs/en/memory)). Conflicts are *not* resolved by scope: if a user rule and a project rule contradict, the model may follow either. So keep them consistent, and where a project must override a personal default, such as tone or commit style, say so in the project file. Path-scoped `.claude/rules/` carry no precedence over `CLAUDE.md` either.
 
 **Keep `CLAUDE.md` lean and stable.** Left alone, it accretes into a several-hundred-line dumping ground. Then you pay context tax every turn for rules that rarely fire, and a line in a long file gets lost ([best practices](https://code.claude.com/docs/en/best-practices#keep-claude-md-short)). The test: *if a rule would not apply to most turns, it does not belong in `CLAUDE.md`*. Move it to a path-scoped `.claude/rules/` file, a doc under `docs/` or a skill.
 
@@ -86,7 +86,7 @@ The governing distinction is **always-loaded vs loaded-on-demand**. `CLAUDE.md` 
 
 **Keep a Working agreement in `CLAUDE.md` or a rules file.** Beside the invariants, a project keeps a short *Working agreement*: the how-we-work rules (plan discipline, review-before-merge, verify-don't-assume) that the sections below justify. It sits in `CLAUDE.md`, or in `.claude/rules/working-agreement.md` with no `paths` frontmatter so it loads at launch too; keep one copy. Rules that hold in every repository (hygiene for worktrees, the extra checkouts git makes of one repository, and verify-before-asserting) go in `~/.claude/CLAUDE.md` or `~/.claude/rules/`; rules that name the project's commands, branches or subagents stay in the project. The canonical text is in [the template](https://github.com/minnelhq/minnel/blob/main/templates/CLAUDE.template.md).
 
-**Treat the memory directory like `CLAUDE.md`, not a journal.** Agent memory (a subagent's `memory:` field, Appendix A) earns the same discipline as every layer above: only the non-obvious, one fact per entry, and nothing the repo, git history or `CLAUDE.md` already records. A *stale* memory is worse than `CLAUDE.md` drift, because it surfaces as authoritative background you may not think to question. Prune one that a correction contradicts, and re-verify one that names a file, flag or version before acting on it. Commit a reviewer's `project`-scope notes on the branch whose review wrote them: in a worktree, uncommitted notes go when the worktree does ([field notes](field-notes.md#agent-memory-in-a-worktree)).
+**Treat agent memory like `CLAUDE.md`, not a journal.** A subagent's memory directory (its `memory:` field, Appendix A) earns the same discipline as every layer above: only the non-obvious, one fact per entry, and nothing the repo, git history or `CLAUDE.md` already records. A *stale* memory is worse than `CLAUDE.md` drift, because it surfaces as authoritative background you may not think to question. Prune one that a correction contradicts, and re-verify one that names a file, flag or version before acting on it. Commit a reviewer's `project`-scope notes on the branch whose review wrote them: in a worktree, uncommitted notes go when the worktree does ([field notes](field-notes.md#agent-memory-in-a-worktree)).
 
 Claude Code's [auto memory](https://code.claude.com/docs/en/memory) earns the same. Its folder sits outside the checkout, so no clone or collaborator gets it, and a fact the project depends on goes in `CLAUDE.md` or a rule ([field notes](field-notes.md#auto-memorys-limit-and-claude-codes-own-checks) on what loads and how it is counted). The retro prunes both kinds of memory along with the rule files (§8).
 
@@ -118,20 +118,20 @@ flowchart TB
   status -. plan end .-> retro[Retro: config changes]
 ```
 
-| Stage | Mechanism |
+| Step | Mechanism |
 |---|---|
 | Explore | Plan mode (read-only), or let Claude delegate to the read-only **Explore** agent (§4) |
 | Plan | Still in plan mode; research via the **Plan** subagent; plan presented through the exit-plan tool. Nothing is written until you approve. Codify as `/plan` (Appendix J) |
 | Challenge | Adversarial pass *before* you commit to the plan: cast Claude as a sceptic ("what's this missing? why might it not be worth doing?"). The cheap synthesis of the role tension you lose solo (see §8) |
-| Persist | Write the approved plan to `docs/plans/<name>.md` *before* execution (see §3) |
+| Persist | For work that must outlive the session, write the approved plan to `docs/plans/<name>.md` *before* execution (see §3) |
 | Execute | Drop to an edit-capable mode on a feature branch or worktree |
 | Review | Your `code-reviewer` subagent (§4) on the branch's final diff, before the last stage's Accept and the merge (§7). Start it with `/premerge` (Appendix R) |
 | Accept | Deliberately check the increment against the Definition of Done (see §8) before calling it done. Codify as `/accept` (Appendix K), which Claude runs before it reports a stage done (§10). A `Stop` hook can hold the part a command checks (§6) |
 | Update status | Advance the current stage and record outcome/decisions in the same plan file |
 
-**Plan only when the task merits it.** A one-line fix does not need a plan-mode round trip; that is ceremony. Plan first when the approach isn't obvious: a refactor, an architectural choice, or anything touching an invariant you cannot afford to get wrong. Mechanically clear work across a few files doesn't need one. You can make plan mode the session default and step out of it deliberately, or use it ad hoc. **Challenge** and **Accept** scale the same way: skip them for trivial work, apply them whenever scope or quality is in question. **Review** runs once per branch, on the final diff (§7), so Accept on a branch's earlier tasks reports it as pending, and the review runs before the last task's Accept.
+**Plan only when the task merits it.** A one-line fix does not need a plan-mode round trip; that is ceremony. Plan first when the approach isn't obvious: a refactor, an architectural choice, or anything touching an invariant you cannot afford to get wrong. Mechanically clear work across a few files doesn't need one. You can make plan mode the session default and step out of it deliberately, or use it ad hoc. **Challenge** and **Accept** scale the same way: skip them for work too small to plan, and apply them whenever scope or quality is in question. **Review** runs once per branch, on the final diff (§7), so Accept on a branch's earlier stages reports it as pending, and the review runs before the last stage's Accept.
 
-When a plan is finished, run a **retro** (§8). It is the one cadence worth keeping, and events set it, not the calendar.
+When a plan is finished, run a **retro** (§8). A finished plan sets it off, not the calendar.
 
 *See [a worked example](worked-example.md) for this loop traced end to end through one real change.*
 
@@ -141,7 +141,7 @@ When a plan is finished, run a **retro** (§8). It is the one cadence worth keep
 
 This is the highest-leverage habit and the one most people skip. Claude Code keeps part of it for you: a plan written in plan mode goes to a file, under `~/.claude/plans` unless `plansDirectory` names a folder in the project, and is reloaded after a compaction ([what survives compaction](https://code.claude.com/docs/en/context-window#what-survives-compaction)). That file holds what was proposed. Which stage is current, what changed on the way and what was decided stay in the conversation, where a compaction can summarise them away and a new session never sees them.
 
-Each non-trivial task gets one file under `docs/plans/`: a sequence of **Stages** worked through in order. Its status lives in the same file, not a separate `STATUS.md`: the current-stage marker, step checkboxes, deviations, the decision log and the session corrections the retro reads. With one file, no status file can drift out of step with the plan.
+A task that must outlive the session gets one file under `docs/plans/`: work in several stages, or work that won't finish before the context compacts or you stop. Anything smaller needs the thinking and not the file. The file is a sequence of **Stages** worked through in order. Its status lives in the same file, not a separate `STATUS.md`: the current-stage marker, step checkboxes, deviations, the decision log and the session corrections the retro reads. With one file, no status file can drift out of step with the plan.
 
 Three things keep this working at scale:
 
@@ -194,13 +194,13 @@ The table names models by alias; [field notes](field-notes.md#aliases-and-ids) l
 
 ## 6. Hooks: checks at the moment of the edit
 
-Hooks are where determinism lives inside the session. The model can forget; an exit-code-2 hook cannot. A hook that fails to run is another matter: when one crashes or times out, Claude Code still carries out the action unless the hook sets `onFailure: "block"`, and Minnel's guards let a call through when `jq` is missing ([field notes](field-notes.md#a-hook-that-fails)). Without a pipeline, they are your only automatic gate. With one, they catch some of the same failures earlier, and CI stays the authority: it runs on every push, including changes made outside Claude Code or in a session without the hooks. Three tiers:
+Hooks are where determinism lives inside the session. The model can forget; an exit-code-2 hook cannot. A hook that fails to run is another matter: when one crashes or times out, Claude Code still carries out the action unless the hook sets `onFailure: "block"`, and Minnel's guards let a call through when `jq` is missing ([field notes](field-notes.md#a-hook-that-fails)). Without a pipeline, they are your only automatic gate. With one, they catch some of the same failures earlier, and CI stays the authority: it runs on every push, including changes made outside Claude Code or in a session without the hooks. Three kinds:
 
 - **`PreToolUse` guards** — the hook reads the tool input as JSON on stdin and exits `2` to block, feeding its stderr back to Claude. For a step you want to approve rather than forbid, it returns a `permissionDecision` of `"ask"`, and you get a permission prompt showing its reason ([hooks docs](https://code.claude.com/docs/en/hooks)). Natural matchers: `Bash` (block destructive commands) and `Edit|Write` (protect paths outside the working area). Catching the slips that matter is what makes `acceptEdits` reasonable. A guard that reads a command as text is a tripwire, not a sandbox: it stops an agent's slip, not a command built to get past it.
 - **`PostToolUse`** — matcher `Edit|Write`: run the formatter or linter, and a quick build or targeted test, so breakage shows at the edit rather than three steps later. Minnel's check hook (Appendix C) runs a command the project names and shows Claude a failure beside the edit. Run the check synchronously and keep it quick: an `async` hook's output arrives a turn later.
 - **Session/lifecycle hooks** — `SessionStart` for environment setup, and to name the active plan and its stage after a compaction (§3); `PreCompact` to ask the compaction summary to keep them, since its output can't add context; `SubagentStop` if you want an audit log of delegated work.
 
-One tool call meets the first two tiers in turn:
+One tool call meets the first two in turn:
 
 ```mermaid
 ---
@@ -232,7 +232,7 @@ A Claude Code hook sees only Claude's tool calls. A convention that people follo
 
 A few things that matter more when few people, or none, check your work:
 
-- **One concern per branch or worktree.** `isolation: worktree` gives a subagent a checkout of its own, branched from your default branch and discarded if it makes no changes: use it to try an approach without polluting your working tree.
+- **One concern per branch.** `isolation: worktree` gives a subagent a checkout of its own, branched from your default branch and discarded if it makes no changes: use it to try an approach without polluting your working tree.
 - **Commit at every green checkpoint.** The `PostToolUse` check (§6) says when it passes again after a failure. Your undo granularity is your safety net: rewind covers in-session mistakes, and commits cover the rest (§9).
 - **Give Claude something to verify against.** A failing test, a type checker, a build command in `CLAUDE.md`. Verification loops are what turn "looks right" into "is right".
 
@@ -252,7 +252,7 @@ A few things that matter more when few people, or none, check your work:
 
 The product-owner and scrum-master roles don't vanish when you work alone; they relocate. The test for any scrum activity: does it coordinate *multiple humans* (drop it) or *manage scope, uncertainty and quality* (keep it)? Product-owner work becomes persisted decision artefacts. Scrum-master work becomes tuning your human-agent operating system, and the "team" whose blockers you clear is partly **Claude**.
 
-Four things are worth folding in. Everything else (standups on a cadence, story points, velocity, burndown) is coordination machinery you no longer need, and re-adding it as solo ritual is busywork.
+Four things are worth folding in: a Definition of Done, a backlog with its changelog, the retro, and a sceptic's challenge to the plan. Everything else (standups on a cadence, story points, velocity, burndown) is coordination machinery you no longer need, and re-adding it as solo ritual is busywork.
 
 Those four add little to keep: two files (`docs/backlog.md` and a root `CHANGELOG.md`), one rules file (the Definition of Done), and two habits the core loop (§2) already has, Challenge and the retro. That counts this section only; [where to start](#operating-principle) counts the whole methodology and names the six pieces to begin with.
 
@@ -272,7 +272,7 @@ Those four add little to keep: two files (`docs/backlog.md` and a root `CHANGELO
 
 **The changelog is a curated human artefact, not a generated one.** The default format is Keep a Changelog with SemVer and ISO dates (Appendix H); name yours in your conventions (§1). Keep `CHANGELOG.md` at the repo root, the one deliberate exception to the `docs/` rule, because tools and readers expect it there. Don't generate it from `git log`: `/release` (Appendix M) drafts Unreleased entries from the finished plan and its commits, and you curate them, or the `commit-msg` hook (Appendix Q) has each `feat` or `fix` commit carry its own line. The changelog says *what changed, user-facing*; the plan's decision log says *why, internally*; an ADR says *which architectural choice, and its consequences*.
 
-**Close a release with a tag, and a published release where the host has them.** Tag the commit that put the release on the main branch once CI has passed on it, and where the host publishes releases, publish one from the tag with the version's changelog section as its notes. Both change shared state, so one owner confirms them with the user (§9). Run `/release <version>` again once the release is merged and it proposes both (Appendix M).
+**Close a release with a tag, and a published release where the host has them.** Tag the commit that put the release on the main branch once its checks have passed (CI, if you have it), and where the host publishes releases, publish one from the tag with the version's changelog section as its notes. Both change shared state, so one owner confirms them with the user (§9). Run `/release <version>` again once the release is merged and it proposes both (Appendix M).
 
 ### Retro
 
@@ -282,7 +282,7 @@ Configuration that only grows turns into the dumping ground that context archite
 
 ### Impediments and the lost role tension
 
-**Impediment removal becomes context engineering, and the lost role tension can be bought back.** An agent's blockers are removable: missing context (→ the plan, an architecture doc, a `CLAUDE.md` gap), missing tools (→ an MCP server or permission rule), ambiguous spec (→ tighter acceptance criteria). The genuine *loss* solo is independence: you're both judge and advocate. That's when the magpie problem bites, the interesting refactor over the valuable feature. Buy the missing seat back by casting Claude as sceptic at the **Challenge** stage: "argue this isn't worth building", "find the holes in these criteria".
+**Impediment removal becomes context engineering, and the lost role tension can be bought back.** An agent's blockers are removable: missing context (→ the plan, an architecture doc, a `CLAUDE.md` gap), missing tools (→ an MCP server or permission rule), ambiguous spec (→ tighter acceptance criteria). The genuine *loss* solo is independence: you're both judge and advocate. That's when the magpie problem bites, the interesting refactor over the valuable feature. Buy the missing seat back by casting Claude as sceptic at the **Challenge** step: "argue this isn't worth building", "find the holes in these criteria".
 
 ---
 
@@ -303,7 +303,7 @@ Two boundary rules stop parallel work turning into merge conflicts. Scope worktr
 Two safeguards, both reusing machinery already in the methodology:
 
 - A **`git` `PreToolUse` guard** (§6, Appendix C) that blocks blanket staging (`git add -A`, `git add .`, `git add -u`) and `git commit -a`, and asks you to approve each `git push`. It lets an explicit `git commit` through, since a commit stays local until it is pushed. A project can set staging, commits and pushes each to allow, ask or block ([plugin guide](plugin.md#settings)).
-- **Real commits, not checkpoints, as the source of truth.** Claude's rewind doesn't track a file that only Bash commands changed, and a restore can discard what you or another session did since to a file Claude edited ([docs](https://code.claude.com/docs/en/checkpointing)). Commit at each green checkpoint (§7) and treat rewind as in-session only.
+- **Real commits, not checkpoints, as the source of truth.** Claude's rewind doesn't track a file that only Bash commands changed, and a restore can discard what you or another session did since to a file Claude edited ([docs](https://code.claude.com/docs/en/checkpointing)). Commit each time the checks go green (§7) and treat rewind as in-session only.
 
 **Session close-out.** A session is ephemeral scratch; the files are the source of truth (§3). So `/wrap` (Appendix N) first makes sure the files are current: plan status advanced, user-facing changes drafted into the changelog's Unreleased section, decisions logged. It closes a plan whose last stage has passed the Definition of Done, and records the session's corrections for the retro (§8). Then it ends with three lines: a session name, a *pointer* to where things landed, and what is left open, each item with the file, issue or branch that holds it. Keep them pointer-shaped: a verbose summary becomes a fourth record, and one that drifts from the plan, changelog and decision log is worse than none.
 
@@ -329,7 +329,7 @@ One more primitive completes the picture, in two uses: a skill extends what Clau
 | `/triage` | Next no longer matches what you'd pick up | between plans, and before a release | Appendix P |
 | `/release` | cutting a version, and again once the release merges | event-driven, off the per-task loop | Appendix M |
 
-Skip any of them for trivial work: the rituals codify the discipline but do not mandate it.
+Skip any of them for work too small to plan (§2): the rituals codify the discipline but do not mandate it.
 
 **Who drives a skill.** By default Claude can start a skill when its description matches the task, as well as you by name. The test for who drives is side effects and timing. Set `disable-model-invocation: true` on a ritual that writes, commits or publishes, or that you run at a moment of your choosing (plan, retro, wrap, triage, release). Leave it off for a check that only reports and whose due point the plan shows, as accept is; for a skill whose only write is its own record and that the working agreement asks Claude to run, as `/premerge` is; and for Claude's own capabilities, such as the importer skill (Appendix I). Minnel's plugin sets the key on its six rituals except `/minnel:accept`.
 
@@ -347,7 +347,7 @@ An agentic harness executes code and pulls external content into its context, so
 
 **Secret hygiene.** Secrets never live in tracked files, in `CLAUDE.md`, or in anything pasted into context; keys belong in the environment, the OS keychain or a secret manager. `.gitignore` keeps private material out of the repo. The git guard (§9) catches a stray file swept into a commit and asks before a push, `/security-review` checks a branch's changes for vulnerabilities such as data exposure, and the `code-reviewer` (Appendix A) checks each branch's diff and commit messages for secrets and personal data. Claude Code keeps its *own* credentials in the macOS Keychain, or in a file under `~/.claude` on Linux and Windows, but nothing stops you writing a secret into `CLAUDE.md`, so that rule is yours to hold.
 
-**Least privilege.** Give each agent the narrowest capability that does the job. A subagent's `tools` list is a ceiling (Appendices A and B), and the model and mode matrix (§5) keeps `bypassPermissions` out of daily use. Allow and deny permission rules in `settings.json` (deny wins) narrow `Bash`, `Read`, `Write` and `WebFetch` further. Beneath all of it, Bash sandboxing (OS-level filesystem and network isolation) confines what a shell command can touch *even if a prompt injection has already defeated Claude's judgement*. Permissions stop Claude from *choosing* a dangerous action; the sandbox stops the action from *reaching* what it shouldn't.
+**Least privilege.** Give each agent the narrowest capability that does the job. A subagent's `tools` list is a ceiling, apart from the Read, Write and Edit that `memory` turns on (Appendix A), and the model and mode matrix (§5) keeps `bypassPermissions` out of daily use. Allow and deny permission rules in `settings.json` (deny wins) narrow `Bash`, `Read`, `Write` and `WebFetch` further. Beneath all of it, Bash sandboxing (OS-level filesystem and network isolation) confines what a shell command can touch *even if a prompt injection has already defeated Claude's judgement*. Permissions stop Claude from *choosing* a dangerous action; the sandbox stops the action from *reaching* what it shouldn't.
 
 **Deterministic guards, which cut both ways.** The guards (§6, Appendix C) block or ask before a tool call runs. A hook is arbitrary shell that fires automatically on a tool event, so the mechanism is also an attack vector: a malicious hook in a cloned repo's `.claude/` runs the moment you start work there. The folder-trust prompt, shown on first use of a new directory, is the checkpoint against that, so read it rather than accept by reflex.
 

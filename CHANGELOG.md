@@ -34,6 +34,9 @@ versions follow SemVer.
   call through, and a subagent's worktree branching from the default branch.
 - Solo product discipline (§8) no longer gives its own footprint as the whole methodology's.
 - The retro (§8) no longer says the process is the product, which holds only in this repository.
+- The methodology agrees with itself and the template on when a plan gets a file (work that must
+  outlive the session), on what a `tools` list limits, and names the four things solo product
+  discipline (§8) keeps.
 - The methodology, the field notes and Appendix Q match Claude Code's docs on six points: which
   worktree sessions run the main checkout's hooks, what rewind leaves untracked, that a `/ship` or
   `/steward` watch skips git hooks, what `/security-review` checks, where Claude Code keeps its
