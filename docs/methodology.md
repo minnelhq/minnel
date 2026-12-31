@@ -35,7 +35,7 @@ Everything below follows from that. The second point matters most when nothing e
 | When does the review run, and when again? | [Review before merge](#review-before-merge) (§7); the premerge skill (Appendix R) |
 | What do I read myself before a merge? | [Review before merge](#review-before-merge) (§7) |
 | What counts as done, and what does Accept check? | [Definition of Done and Accept](#definition-of-done-and-accept) (§8); Appendices E and K |
-| How is the backlog ordered, and what goes in the changelog? | [Backlog, changelog and releases](#backlog-changelog-and-releases) (§8) |
+| How is the backlog ordered, and what goes in the changelog? | [Backlog, changelog and releases](#backlog-changelog-and-releases) (§8); Appendices F and H |
 | When do I run a retro, and what comes out of it? | [Retro](#retro) (§8); Appendix L |
 | How do I end a session, or run two at once? | Sessions, concurrency and git hygiene (§9) |
 | Skill, rule or subagent? Who starts a ritual? | Skills and rituals (§10) |
@@ -262,17 +262,11 @@ Those four add little to keep: two files (`docs/backlog.md` and a root `CHANGELO
 
 ### Backlog, changelog and releases
 
-**A backlog as a persisted, ordered file.** The value is the externalised queue, not the ceremony: priorities out of your head, and a place to point the agent at "the next thing". Keep `docs/backlog.md` (Appendix F): each item tagged type/value/effort with a one-line *why now*. Keep the prioritisation *thinking*; drop the estimation theatre.
+**A backlog as a persisted, ordered file.** The value is the externalised queue, not the ceremony: priorities out of your head, and a place to point the agent at "the next thing". Keep `docs/backlog.md` (Appendix F): three sections, Now (the active plan), Next and Later, with each item tagged type/value/effort and given a one-line *why now*. Keep the prioritisation *thinking*; drop the estimation theatre.
 
-**Add the release pieces only if you publish releases.** The release headings under Next, the roadmap `/triage` shows, `/release`, tags and the `commit-msg` hook (Appendix Q) serve a project whose versions other people install. A project only you run can stop at an ordered backlog, with a changelog if you want the record.
+**Backlog, plan, and changelog are one lifecycle.** The same unit of work moves through three views: a backlog item (a candidate: *what might happen*), pulled into a plan (committed: *what's happening*, §3), and on completion recorded in the changelog (shipped: *what happened*, user-facing). Tag backlog items by type (`feat`/`fix`/`debt`/`chore`) so they pre-sort into changelog categories; when an item ships, its user-facing outcome lands in the changelog and the backlog line is removed. The changelog is curated, not generated from `git log`: Keep a Changelog by default (Appendix H), with each `feat` or `fix` commit carrying its own line where the `commit-msg` hook checks for it (Appendix Q).
 
-**Order the backlog Now, Next, Later, and promise releases only for Next.** The sections follow the Now–Next–Later roadmap [Janna Bastow devised at ProdPad](https://www.prodpad.com/blog/invented-now-next-later-roadmap/). Now is the active plan. Next is ordered, and may group its items under the release they are meant for (Appendix F). Later is deliberately undated, because the far end of a backlog can't keep promises. The backlog is then the roadmap anyone reading the repository sees, and `/triage` (Appendix P) keeps it current.
-
-**Backlog, plan, and changelog are one lifecycle.** The same unit of work moves through three views: a backlog item (a candidate: *what might happen*), pulled into a plan (committed: *what's happening*, §3), and on completion recorded in the changelog (shipped: *what happened*, user-facing). Tag backlog items by type (`feat`/`fix`/`debt`/`chore`) so they pre-sort into changelog categories; when an item ships, its user-facing outcome lands in the changelog and the backlog line is removed.
-
-**The changelog is a curated human artefact, not a generated one.** The default format is Keep a Changelog with SemVer and ISO dates (Appendix H); name yours in your conventions (§1). Keep `CHANGELOG.md` at the repo root, the one deliberate exception to the `docs/` rule, because tools and readers expect it there. Don't generate it from `git log`: `/release` (Appendix M) drafts Unreleased entries from the finished plan and its commits, and you curate them, or the `commit-msg` hook (Appendix Q) has each `feat` or `fix` commit carry its own line. The changelog says *what changed, user-facing*; the plan's decision log says *why, internally*; an ADR says *which architectural choice, and its consequences*.
-
-**Close a release with a tag, and a published release where the host has them.** Tag the commit that put the release on the main branch once its checks have passed (CI, if you have it), and where the host publishes releases, publish one from the tag with the version's changelog section as its notes. Both change shared state, so one owner confirms them with the user (§9). Run `/release <version>` again once the release is merged and it proposes both (Appendix M).
+**Add the release pieces only if you publish releases.** The release headings under Next, the roadmap `/triage` shows, `/release`, tags and the `commit-msg` hook (Appendix Q) serve a project whose versions other people install. A project only you run can stop at an ordered backlog, with a changelog if you want the record. The appendices carry the detail: how the backlog doubles as a roadmap (Appendix F), how the changelog is curated (Appendix H) and how a release closes with a tag (Appendix M).
 
 ### Retro
 

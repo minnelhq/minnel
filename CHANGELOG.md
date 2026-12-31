@@ -30,6 +30,8 @@ versions follow SemVer.
   hold (the built-in agents, frontmatter fields, a skills primer), so the additions above leave
   it about as long as it was. The subagent roster's table and frontmatter notes moved beside
   Appendices A and B, and tips on naming a session beside the wrap skill (Appendix N).
+- More of the methodology moved to where it is looked up: release, roadmap and changelog detail
+  beside Appendices F, H and M.
 
 ### Fixed
 - The methodology allows for `auto` as the mode a session starts in, a hook that fails letting the
