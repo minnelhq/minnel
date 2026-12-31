@@ -39,11 +39,13 @@ and [[feedback-plugin-scripts-review]] for which lines to mutate.
   (`<= at + 1`), a moved or dropped condition, a regex built in a variable or an awk string, a
   narrowed `case` pattern. `mutations.edits` prints nothing for text in a here-document.
 - **A catch must come from a mutant that runs (2026-12-31).** The sweep marks "(no longer parses)"
-  for awk too, against the awk on the PATH only. A stand-in can parse and still stop at run time:
-  a bare `0` does in macOS awk 20200816, and `length()` runs in all three. For a line marked so,
-  check that its statement has an edit of its own.
+  for awk too, against the awk on the PATH only, and since 2026-12-31 for a deleted line that takes
+  one of a program's quotes. To check that, list each line that crosses an `awk_programs` edge and
+  whose deletion passes `sh -n`. A stand-in can parse and still stop at run time, as a bare `0`
+  does in macOS awk 20200816. For a marked line, check that its statement has an edit of its own.
+- **Older mawk without Docker:** build mawk-1.3.4-20240123 from its source; link it as `awk`.
 - **Never probe the sweep or a suite with GIT_DIR exported outside a clone,** though both drop
-  git's variables since 4df79ae.
+  git's variables.
 - **Probing the sweep:** import `mutate.py` with `importlib`, set `mutate.PLUGIN`. Fuzz
   `added_in`: random old and new files from an alphabet of awkward lines (blank, lone CR, text
   shaped like a hunk or file header, `\ No newline`, invalid UTF-8), each diff algorithm, with
@@ -52,7 +54,7 @@ and [[feedback-plugin-scripts-review]] for which lines to mutate.
   `added_in` to see the fuzz fail. For the run itself, build a scratch plugin (`scripts/x.sh`
   and a two-line `scripts/tests/guards.sh`) in a scratch repository and call `mutate.main`: a
   block no case reaches must print three survivors. A counter loop's only statement "(as :)"
-  times out, so set `MINNEL_MUTATE_TIMEOUT`. In zsh an unquoted `$spec` isn't split or globbed.
+  times out, so set `MINNEL_MUTATE_TIMEOUT`.
 - Running scripts from the scratchpad: [[feedback-review-from-archive]].
 
 **Why:** the rule only saves reviewer time if the list is complete and readable; mutate.sh's own
