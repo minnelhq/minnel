@@ -2007,6 +2007,18 @@ mutants 'and a change inside a line that leaves awk unable to parse it' awk '1' 
   '1 ' '2! /?x//' read
 mutants 'no mark for an awk program that does not parse unchanged' awk '3' \
   $'{\na = = 1\nb = 2\n}\n' '1 {/a = = 1/}/' read
+mutants "no mark for an awk script's first or last line where the rest parses" awk '1 3' \
+  $'a\nb\nc\n' '1 b/c/' '2 a/b/' read
+# The apostrophe in each comment closes the quote a deletion leaves open, so the shell still parses.
+mutants "a deletion that takes one of an awk program's quotes is marked, a line between two isn't" \
+  sh '2 3 5 6 7' $'#!/bin/bash\nawk \'{ a }\n\' f\n# it\'s\nb=1\nawk \'\nc\' f\n# it\'s\n' \
+  "1! #!/bin/bash/' f/# it's/b=1/awk '/c' f/# it's/" "2! #!/bin/bash/awk '{ a }/# it's/b=1/awk '/c' f/# it's/" \
+  "3 #!/bin/bash/awk '{ a }/' f/# it's/awk '/c' f/# it's/" "4! #!/bin/bash/awk '{ a }/' f/# it's/b=1/c' f/# it's/" \
+  "5! #!/bin/bash/awk '{ a }/' f/# it's/b=1/awk '/# it's/" read
+mutants 'one that joins two awk programs is marked only where the result does not parse' sh '3 6' \
+  $'#!/bin/bash\nawk \'{ a\n}\' f | awk \'{\nb }\'\nawk \'{ if (a) {\n} }\' f | awk \'{\nb }\'\n' \
+  "1 #!/bin/bash/awk '{ a/b }'/awk '{ if (a) {/} }' f | awk '{/b }'/" \
+  "2! #!/bin/bash/awk '{ a/}' f | awk '{/b }'/awk '{ if (a) {/b }'/" read
 aw_dir=$(scratch)
 got=$(python3 -B -c 'import sys; sys.path.insert(0, "tests"); import mutate
 found, _ = mutate.added_mutants(sys.argv[1], [1, 2], True)

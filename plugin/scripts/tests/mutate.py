@@ -39,9 +39,9 @@ out. Otherwise the deletion runs as it is, marked "(no longer parses)": a shell 
 reads it, so that mutant survives when no case reads as far as the line, and a catch shows only
 that one does. A change inside a line that leaves the script unparseable is marked the same way, and
 so is a deletion or a change after which the awk on the PATH can't parse an awk program, whether
-FILE is one or quotes it. A catch of any deleted line may still be a script that no longer works, so
-the sweep's result is its survivors: it doesn't replace mutants chosen by hand, such as a changed
-comparison or a moved condition.
+FILE is one or quotes it, or that takes one of the program's quotes. A catch of any deleted line may
+still be a script that no longer works, so the sweep's result is its survivors: it doesn't replace
+mutants chosen by hand, such as a changed comparison or a moved condition.
 
 Usage: plugin/scripts/tests/mutate.sh FILE OLD NEW [OLD NEW]...
        plugin/scripts/tests/mutate.sh --added BASE FILE
@@ -232,7 +232,7 @@ def parses(shell: str, text: str) -> bool:
 
 def awk_parses(program: str) -> bool:
     """Whether the awk the suites run can parse PROGRAM. Its first rules exit, so none of its own
-    run: awk has no option that only checks syntax, as a shell's -n does."""
+    run: no option that every awk has only checks syntax, as a shell's -n does."""
     return subprocess.run(["awk", "BEGIN { exit } END { exit }\n" + program],
                           stdin=subprocess.DEVNULL, capture_output=True,
                           env=os.environ | {"LC_ALL": "C"}).returncode == 0
@@ -266,8 +266,14 @@ def added_mutants(text: str, numbers: list[int], awk: bool = False) -> tuple[lis
               if lines[n - 1].strip() and not lines[n - 1].lstrip().startswith("#")]
 
     def breaks_awk(start: int, end: int, new: str) -> bool:
-        return any(not awk_parses(text[a:start] + new + text[end:b])
-                   for a, b in programs if a <= start and end <= b)
+        """Whether NEW in place of text[start:end] breaks an awk program. Where the change starts in
+        one program and ends in another, it joins them. Where only one end is in a program, one of
+        that program's quotes goes with it."""
+        before = [a for a, b in programs if a <= start <= b]
+        after = [b for a, b in programs if a <= end <= b]
+        if before and after:
+            return not awk_parses(text[before[0]:start] + new + text[end:after[0]])
+        return bool(before or after)
 
     def deletion(n: int) -> Mutant:
         line, start = lines[n - 1], len("".join(lines[:n - 1]))
