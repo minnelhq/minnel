@@ -50,9 +50,8 @@ Ubuntu 24.04's mawk 20240123).**
 
 **How to apply:** probe through the hook, not the awk alone: a throwaway repository whose
 `docs/methodology.md` has `## N.` headings, the edit's JSON on stdin and `CLAUDE_PROJECT_DIR`
-set. The suite needs its tree to be a git checkout (`git clone` into scratch, not `git archive`)
-and takes about 20 seconds; run mutants in parallel with `MINNEL_HOOK=<mutant>` through a small
-runner script (BSD `xargs -I` caps the command at 255 bytes). Two cheap wide checks: print
+set. The suite takes about 20 seconds; `mutate.sh` runs mutants of the hook through it in parallel
+(since 2026-12-31). Two cheap wide checks: print
 `depth:code:item` for each line under the old and new awk programs over every tracked `*.md`
 and diff (no line differed on 2026-12-30), and `cksum` the findings on a few thousand random
 documents under each awk. Ubuntu 24.04's mawk needs no CI: `podman machine start`, then the

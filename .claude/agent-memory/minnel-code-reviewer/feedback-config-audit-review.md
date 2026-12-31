@@ -42,6 +42,5 @@ Split from [[feedback-plugin-scripts-review]] on 2026-12-12, when that note pass
 **Why:** the audit is a heuristic over arbitrary paths, and its defects showed only under
 mutation or an odd root, never by reading.
 **How to apply:** any diff touching `plugin/scripts/config-audit.sh` or its guards.sh fixture.
-For a `case` pattern with alternatives, or a check meant for both project and user scope, mutate
-each alternative and each scope, not just the one the author tested. Run `mutate.sh` from a
-`git archive` copy; three mutants took about 90 s on 2026-12-12.
+For a check meant for both project and user scope, mutate each scope, not just the one the author
+tested. The sweep (`mutate.sh --added`) drops and loosens each `case` alternative of an added line.

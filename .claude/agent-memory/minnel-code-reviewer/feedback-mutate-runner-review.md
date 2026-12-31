@@ -44,7 +44,13 @@ and [[feedback-plugin-scripts-review]] for which lines to mutate.
   same day, after the re-run, and checked only by the author: `--text`, since a file git calls
   binary (`-diff`, a NUL byte) reported "none is new"; a reset at `diff --git`, since a symlink
   at BASE gives two diffs and the second's `+++` line counted as line 1; and the "+N,0" branch,
-  which changed no result, dropped. Still open: `added_in` has no test.
+  which changed no result, dropped. `added_in` has cases in `guards.sh`'s `mutate.py` block.
+- **Changes inside a line (2026-12-31, `mutations.py`).** The sweep also drops and loosens `case`
+  alternatives, changes a regex's anchor, trailing class, `[:space:]` or `+`, and deletes a
+  statement that shares its line. It takes `.claude/hooks/docs-consistency.sh` too, with that
+  hook's suite. So the mutants to add by hand are what it can't make: a changed comparison
+  (`<= at + 1`), a moved or dropped condition, a regex built in a variable or an awk string, a
+  narrowed `case` pattern. `mutations.edits` prints nothing for text in a here-document.
 - **Probing the sweep:** import `mutate.py` with `importlib`, set `mutate.PLUGIN`. Fuzz
   `added_in`: random old and new files from an alphabet of awkward lines (blank, lone CR, text
   shaped like a hunk or file header, `\ No newline`, invalid UTF-8), each diff algorithm, with

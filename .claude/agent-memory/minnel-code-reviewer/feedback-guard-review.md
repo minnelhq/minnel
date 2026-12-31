@@ -15,9 +15,8 @@ the rule says it holds. Stance prose that a guard change leaves behind:
   `plugin/scripts/tests/guards.sh`. Each allowed directory has a pass case. Since the 0.27.0
   branch (2026-12-29) a folder ending in `Tests` and a file named as a Go, Python, JS or TS test
   pass too, and `TESTS/` is the block case. The name is matched on `${REL##*/}`, since `*` crosses
-  `/`. Prose saying `*.test.*` is wider than the glob: `a.test.helper.ts` is blocked. Loosen every
-  arm, front and back, not a sample: at 9c666c8 eight such mutants survived (`*test_*.py`, which
-  lets `contest_a.py` in, `conftest.py*`, `*.test.*[jt]sx`). The suite drops the block message, so
+  `/`. Prose saying `*.test.*` is wider than the glob: `a.test.helper.ts` is blocked. The
+  sweep (`mutate.sh --added`) loosens each arm of an added line, front and back. The suite drops the block message, so
   a reworded one needs a new live run. Five cases cover a project in a subfolder (812e68d); a test
   elsewhere in its repository passes, which no case pins and the backlog lists. Worktree shape
   (0.12.0, 2026-12-02): it walks up to the nearest existing dir, compares `--git-common-dir` with
