@@ -2002,9 +2002,15 @@ mutants 'a deletion that leaves an awk script unparseable is marked' awk '2' \
 mutants 'so is one inside an awk program a shell script quotes' sh '3' \
   $'#!/bin/bash\nawk \'{\nif (a) b\nelse c\n}\'\n' \
   "1! #!/bin/bash/awk '{/else c/}'/" "2 #!/bin/bash/awk '{/if (a) length()/else c/}'/" read
-# /^?x/ parses under each awk and /?x/ under none.
-mutants 'and a change inside a line that leaves awk unable to parse it' awk '1' $'/^?x/\n' \
-  '1 ' '2! /?x//' read
+# The changes are given here: awks differ on which regexes they refuse, but none parses an open "(".
+got=$(python3 -B -c 'import sys; sys.path.insert(0, "tests"); import mutate, mutations
+mutations.edits = lambda text, awk: [mutations.Edit(2, 3, new, new) for new in ("(", "b")]
+found, _ = mutate.added_mutants("{ a }\n", [1], True)
+got = [(m.text, m.parses) for m in found]
+if got != [("", True), ("{ ( }\n", False), ("{ b }\n", True)]:
+    print(f"got {got}")' 2>&1) || got=${got:-python3 failed}
+if [ -z "$got" ]; then echo "ok   mutate.py  added_mutants: and a change inside a line that leaves awk unable to parse it"
+else echo "FAIL mutate.py  added_mutants: and a change inside a line that leaves awk unable to parse it: $got"; fail=1; fi
 mutants 'no mark for an awk program that does not parse unchanged' awk '3' \
   $'{\na = = 1\nb = 2\n}\n' '1 {/a = = 1/}/' read
 mutants "no mark for an awk script's first or last line where the rest parses" awk '1 3' \
