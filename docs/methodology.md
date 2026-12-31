@@ -86,13 +86,13 @@ The governing distinction is **always-loaded vs loaded-on-demand**. `CLAUDE.md` 
 
 **Keep a Working agreement in `CLAUDE.md` or a rules file.** Beside the invariants, a project keeps a short *Working agreement*: the how-we-work rules (plan discipline, review-before-merge, verify-don't-assume) that the sections below justify. It sits in `CLAUDE.md`, or in `.claude/rules/working-agreement.md` with no `paths` frontmatter so it loads at launch too; keep one copy. Rules that hold in every repository (hygiene for worktrees, the extra checkouts git makes of one repository, and verify-before-asserting) go in `~/.claude/CLAUDE.md` or `~/.claude/rules/`; rules that name the project's commands, branches or subagents stay in the project. The canonical text is in [the template](https://github.com/minnelhq/minnel/blob/main/templates/CLAUDE.template.md).
 
-**Treat the memory directory like `CLAUDE.md`, not a journal.** Agent memory (the `memory:` scope, §4) earns the same discipline as every layer above: only the non-obvious, one fact per entry, and nothing the repo, git history or `CLAUDE.md` already records. A *stale* memory is worse than `CLAUDE.md` drift, because it surfaces as authoritative background you may not think to question. Prune one that a correction contradicts, and re-verify one that names a file, flag or version before acting on it. Commit a reviewer's `project`-scope notes on the branch whose review wrote them: in a worktree, uncommitted notes go when the worktree does ([field notes](field-notes.md#agent-memory-in-a-worktree)).
+**Treat the memory directory like `CLAUDE.md`, not a journal.** Agent memory (a subagent's `memory:` field, Appendix A) earns the same discipline as every layer above: only the non-obvious, one fact per entry, and nothing the repo, git history or `CLAUDE.md` already records. A *stale* memory is worse than `CLAUDE.md` drift, because it surfaces as authoritative background you may not think to question. Prune one that a correction contradicts, and re-verify one that names a file, flag or version before acting on it. Commit a reviewer's `project`-scope notes on the branch whose review wrote them: in a worktree, uncommitted notes go when the worktree does ([field notes](field-notes.md#agent-memory-in-a-worktree)).
 
 Claude Code's [auto memory](https://code.claude.com/docs/en/memory) earns the same. Its folder sits outside the checkout, so no clone or collaborator gets it, and a fact the project depends on goes in `CLAUDE.md` or a rule ([field notes](field-notes.md#auto-memorys-limit-and-claude-codes-own-checks) on what loads and how it is counted). The retro prunes both kinds of memory along with the rule files (§8).
 
 **The tool surface is context too.** Every connected MCP server puts its tool definitions into the same context as `CLAUDE.md`. Claude Code's **Tool Search** defers them by default, loading only tool *names* until Claude reaches for one ([field notes](field-notes.md#tool-search)). Deferral shrinks the *resting* cost, not the *catalogue*: a server you never use is better disabled (`disabledMcpjsonServers`, or left unconnected) than deferred. That is also least privilege (§11), and `mcp__<server>__<tool>` allow and deny rules in `settings.json` narrow what a connected server can do.
 
-**One subtlety.** The built-in **Explore** and **Plan** subagents deliberately skip your `CLAUDE.md` and git status to stay fast and cheap, as does any subagent that sets `omitClaudeMd` (§4), Minnel's reviewer among them. So a rule that *must* reach exploration ("ignore `vendor/`") has to be restated in the delegating prompt, not merely parked in `CLAUDE.md`.
+**One subtlety.** The built-in **Explore** and **Plan** subagents deliberately skip your `CLAUDE.md` and git status to stay fast and cheap, as does any subagent that sets `omitClaudeMd`, Minnel's reviewer (Appendix A) among them. So a rule that *must* reach exploration ("ignore `vendor/`") has to be restated in the delegating prompt, not merely parked in `CLAUDE.md`.
 
 ---
 
@@ -161,27 +161,11 @@ The temptation is to build a zoo. Resist it. The [built-in agents](https://code.
 
 Don't count on the `description` to send work its way. In headless runs on one small Python project, Claude wrote the tests itself in all eighteen runs that left it to the roster's `test-writer` description, and handed them over in all nine where a `CLAUDE.md` line named the subagent ([field notes](field-notes.md#what-gets-work-delegated)). `/wrap` records the work a session kept that a subagent covers, and the retro proposes that line where it recurs (§8).
 
-### Custom set for a solo workflow
-
-| Subagent | Tools | Model | Why it earns its place |
-|---|---|---|---|
-| `code-reviewer` | `Read, Grep, Glob, Bash`, plus the Write and Edit that `memory` turns on | `inherit`, at `effort: low` | Told to report and not fix. Only the prompt holds it to that: `memory` lets it write its notes, and `Bash` can write any file. When to run it: see [review before merge](#review-before-merge) (§7). On model and effort, see below |
-| `test-writer` | `Read, Edit, Write, Bash, Grep, Glob` | `sonnet` | Runs the project's own test command and follows its existing tests, and reports a failure rather than weakening the assertion. Needs write access; a `PreToolUse` guard keeps it to test files (§6) |
-| `db-reader` *(optional)* | `Bash` + `PreToolUse` validator | `haiku` | Only if you have a recurring need to run guarded read-only queries |
-
-### Frontmatter essentials
-
-Only `name` and `description` are required, and the markdown body is the system prompt, not a user prompt. The [sub-agents docs](https://code.claude.com/docs/en/sub-agents) list every field. Three matter here:
-
-- `memory` — `user`, `project` or `local`: a directory of learnings that persists. `project` versions review patterns with the repo. Setting it turns on Read, Write and Edit, whatever `tools` lists, and with auto memory off it does nothing.
-- `omitClaudeMd: true` — starts the subagent without the `CLAUDE.md` files and their unconditional rules. `code-reviewer` sets it and reads the project's `CLAUDE.md` and Definition of Done itself; at low effort it reliably reads only the Definition of Done, so put what a review must check there. In this repository a light review then started with about 44% fewer tokens and caught the same breaches on two seeded commits ([field notes](field-notes.md#a-reviewer-that-skips-claudemd)).
-- `isolation: worktree` — runs the subagent in an isolated copy of the repo, discarded if it makes no changes. By default the copy branches from your default branch, not from the session's `HEAD`.
+**The custom set is two, with a third only on need.** `code-reviewer` (Appendix A) reports and doesn't fix, and `test-writer` (Appendix B) is kept to test files by a guard (§6). A `db-reader` earns a place only if you keep needing guarded read-only queries. The [appendix page](appendices/subagents.md) sets the three side by side, with the frontmatter fields that matter.
 
 **Default custom agents to `model: inherit`.** Pin a model only where the task has a clear cost and capability shape: Haiku for mechanical search, Sonnet for analysis. For the sole reviewer, `inherit` keeps a standard or thorough review as capable as whatever wrote the diff. `/premerge` (Appendix R) passes `sonnet` for a light one, since Sonnet 5.5 found every Warning that Opus 5.5 had when three of this repository's light reviews were run again on it, and a model your working agreement names wins over both. A same-model reviewer shares the author's blind spots, so pass a stronger or different model for a high-risk diff written on a cheaper one.
 
 **Effort is set the other way.** The reviewer pins `effort: low`, so a light review of prose, config, docs or a release cut stays cheap, and `/premerge` passes `medium` or `high` for a change that warrants more (Appendix R; [field notes](field-notes.md#a-subagents-model-and-effort) give the Claude Code version this needs).
-
-See Appendix A and B for drop-in definitions.
 
 ---
 
@@ -248,7 +232,7 @@ A Claude Code hook sees only Claude's tool calls. A convention that people follo
 
 A few things that matter more when few people, or none, check your work:
 
-- **One concern per branch or worktree.** `isolation: worktree` gives a subagent a checkout of its own, discarded if it makes no changes: use it to try an approach without polluting your working tree (§4).
+- **One concern per branch or worktree.** `isolation: worktree` gives a subagent a checkout of its own, branched from your default branch and discarded if it makes no changes: use it to try an approach without polluting your working tree.
 - **Commit at every green checkpoint.** The `PostToolUse` check (§6) says when it passes again after a failure. Your undo granularity is your safety net: rewind covers in-session mistakes, and commits cover the rest (§9).
 - **Give Claude something to verify against.** A failing test, a type checker, a build command in `CLAUDE.md`. Verification loops are what turn "looks right" into "is right".
 
@@ -363,7 +347,7 @@ An agentic harness executes code and pulls external content into its context, so
 
 **Secret hygiene.** Secrets never live in tracked files, in `CLAUDE.md`, or in anything pasted into context; keys belong in the environment, the OS keychain or a secret manager. `.gitignore` keeps private material out of the repo. The git guard (§9) catches a stray file swept into a commit and asks before a push, `/security-review` checks a branch's changes for vulnerabilities such as data exposure, and the `code-reviewer` (Appendix A) checks each branch's diff and commit messages for secrets and personal data. Claude Code keeps its *own* credentials in the macOS Keychain, or in a file under `~/.claude` on Linux and Windows, but nothing stops you writing a secret into `CLAUDE.md`, so that rule is yours to hold.
 
-**Least privilege.** Give each agent the narrowest capability that does the job. A subagent's `tools` list is a ceiling (§4), and the model and mode matrix (§5) keeps `bypassPermissions` out of daily use. Allow and deny permission rules in `settings.json` (deny wins) narrow `Bash`, `Read`, `Write` and `WebFetch` further. Beneath all of it, Bash sandboxing (OS-level filesystem and network isolation) confines what a shell command can touch *even if a prompt injection has already defeated Claude's judgement*. Permissions stop Claude from *choosing* a dangerous action; the sandbox stops the action from *reaching* what it shouldn't.
+**Least privilege.** Give each agent the narrowest capability that does the job. A subagent's `tools` list is a ceiling (Appendices A and B), and the model and mode matrix (§5) keeps `bypassPermissions` out of daily use. Allow and deny permission rules in `settings.json` (deny wins) narrow `Bash`, `Read`, `Write` and `WebFetch` further. Beneath all of it, Bash sandboxing (OS-level filesystem and network isolation) confines what a shell command can touch *even if a prompt injection has already defeated Claude's judgement*. Permissions stop Claude from *choosing* a dangerous action; the sandbox stops the action from *reaching* what it shouldn't.
 
 **Deterministic guards, which cut both ways.** The guards (§6, Appendix C) block or ask before a tool call runs. A hook is arbitrary shell that fires automatically on a tool event, so the mechanism is also an attack vector: a malicious hook in a cloned repo's `.claude/` runs the moment you start work there. The folder-trust prompt, shown on first use of a new directory, is the checkpoint against that, so read it rather than accept by reflex.
 

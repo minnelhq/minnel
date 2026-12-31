@@ -2,6 +2,20 @@
 
 Drop-in subagent definitions for the methodology. Companion to `../methodology.md`; the full index is in this directory's `README.md`.
 
+**The roster.** Two custom subagents, with a third only on need; the subagent roster (§4) says why so few.
+
+| Subagent | Tools | Model | Why it earns its place |
+|---|---|---|---|
+| `code-reviewer` | `Read, Grep, Glob, Bash`, plus the Write and Edit that `memory` turns on | `inherit`, at `effort: low` | Told to report and not fix. Only the prompt holds it to that: `memory` lets it write its notes, and `Bash` can write any file. When to run it: see [review before merge](../methodology.md#review-before-merge) (§7). On model and effort, see the subagent roster (§4) |
+| `test-writer` | `Read, Edit, Write, Bash, Grep, Glob` | `sonnet` | Runs the project's own test command and follows its existing tests, and reports a failure rather than weakening the assertion. Needs write access; a `PreToolUse` guard keeps it to test files (see hooks, §6) |
+| `db-reader` *(optional)* | `Bash` + `PreToolUse` validator | `haiku` | Only if you have a recurring need to run guarded read-only queries |
+
+**Frontmatter.** Only `name` and `description` are required, and the markdown body is the system prompt, not a user prompt. The [sub-agents docs](https://code.claude.com/docs/en/sub-agents) list every field. Three matter here:
+
+- `memory` — `user`, `project` or `local`: a directory of learnings that persists. `project` versions review patterns with the repo. Setting it turns on Read, Write and Edit, whatever `tools` lists, and with auto memory off it does nothing.
+- `omitClaudeMd: true` — starts the subagent without the `CLAUDE.md` files and their unconditional rules. `code-reviewer` sets it and reads the project's `CLAUDE.md` and Definition of Done itself; at low effort it reliably reads only the Definition of Done, so put what a review must check there. In this repository a light review then started with about 44% fewer tokens and caught the same breaches on two seeded commits ([field notes](../field-notes.md#a-reviewer-that-skips-claudemd)).
+- `isolation: worktree` — runs the subagent in an isolated copy of the repo, discarded if it makes no changes. By default the copy branches from your default branch, not from the session's `HEAD`.
+
 ## Appendix A — `code-reviewer` subagent
 
 The plugin ships this as `plugin/agents/code-reviewer.md`.
