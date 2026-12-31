@@ -71,6 +71,12 @@ ISO YYYY-MM-DD.
   prose, and the consistency hook's bare-number check follows GitHub. No tracked file has either
   shape today. A line-start check in the hard-wrapped published docs would catch one; a sentence
   in the house voice's self-test is the cheaper start.
+- The methodology says where a retro's fixes go once the pull request has had its review — feat ·
+  value L · effort L — *why now*: this repository's retro pushed a new hook check to a reviewed
+  pull request, which merged before the re-run that was due, and two defects reached main
+  (2026-12-30). Its working agreement now sends such fixes to a new branch, but an adopter who runs
+  `/minnel:retro` after `/minnel:premerge` gets no such rule. It has happened once: do it if it
+  recurs, here or for an adopter.
 
 ## Later / maybe
 - `/minnel:triage` can read open GitHub issues and propose items that link to them — feat ·
