@@ -73,8 +73,10 @@ or lint step; the bar is consistency and review, not a green suite. The plugin h
       their results and those reasons in the plan's Deviations (the PR description when there
       is no plan); the reviewer adds only mutants that list leaves out.
       Before the review, and again after each fix to a script, the author also runs
-      `mutate.sh --added <merge base> <script>` on each script the branch changes. It deletes
-      each added line in turn, and every survivor gets a case or a reason in the same list.
+      `mutate.sh --added <merge base> <script>` on each script the branch changes, the consistency
+      hook included. It deletes each added line in turn, and changes the patterns and statements
+      inside it. Every survivor gets a case or a reason in the same list; one reason may cover
+      several survivors.
       A reason that rests on how a tool behaves (what `find` prints, when `grep` stops reading)
       names the probe that showed it and the system the probe ran on.
       A new hook, or a change to what one prints, gets one live run in a Claude Code session,
