@@ -160,7 +160,7 @@ The four guard settings each take `"allow"`, `"ask"` or `"block"`:
 | `MINNEL_GIT_GUARD_COMMITS` | `"allow"` | Other commits |
 | `MINNEL_GIT_GUARD_PUSHES` | `"ask"` | Pushes |
 
-Any other value counts as `"block"`. Claude Code has no switch for one plugin's hooks (checked on 2.1.331), so these settings are how a project relaxes a guard without disabling the plugin. Where nobody can answer the prompt, as in a `-p` run, an "ask" is refused.
+Any other value counts as `"block"`. Claude Code has no switch for one plugin's hooks (checked on 2.1.331), so these settings are how a project relaxes a guard without disabling the plugin. Where nobody can answer the prompt, as in a `-p` run, an "ask" is refused. In `auto` mode an "ask" still prompts you, and an "allow" leaves the call to Claude Code's classifier, which lets a push to the repository's own remote through ([field notes](field-notes.md#the-starting-permission-mode)).
 
 The hooks and the doctor read five more:
 

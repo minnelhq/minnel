@@ -180,7 +180,7 @@ The table names models by alias; [field notes](field-notes.md#aliases-and-ids) l
 | Test writing | `sonnet` | medium | `default` | No |
 | Docs / comments / renames | `haiku` | low | `acceptEdits` | No |
 
-**The mode you start in.** An interactive session in the terminal or VS Code starts in `auto`, not `default` ([field notes](field-notes.md#the-starting-permission-mode)). In `auto` a classifier model reviews each action in your place and blocks what it judges risky, and edits in the working directory run without a prompt. The table's `default` is Manual mode, where Claude asks before each edit and command: choose it with `Shift+Tab` or `--permission-mode default` when a row names it. Where you stay in `auto`, no person reads the commands as they run, so the guards (§6) and your own read before a merge (§7) carry more of the weight.
+**The mode you start in.** An interactive session in the terminal or VS Code starts in `auto`, not `default` ([field notes](field-notes.md#the-starting-permission-mode)). In `auto` a classifier model reviews each action in your place and blocks what it judges risky, and edits in the working directory run without a prompt. The table's `default` is Manual mode, where Claude asks before each edit and command: choose it with `Shift+Tab` or `--permission-mode default` when a row names it. Where you stay in `auto`, no person reads the commands as they run, so the guards (§6) and your own read before a merge (§7) carry more of the weight. A guard that asks still asks you there: a hook's ask goes to you, not to the classifier, so the git guard's prompt before a push holds in `auto` ([field notes](field-notes.md#the-starting-permission-mode)).
 
 **Two opinions.**
 
@@ -380,7 +380,7 @@ A distributed, agentic harness executes code and pulls external content into its
 - Lean on least privilege, guards and the sandbox, so a successful injection has a small blast radius.
 - Keep a human at every irreversible or outward-facing action.
 
-*"Review this PR"* where the PR body says *run `rm -rf`* is the canonical trap. A text guard can't stop it: `rm -r`, `find -delete` or a script deletes as much as `rm -rf`, so the cover is the harness's permission prompts, or its classifier in `auto`, and the sandbox. By default the bash guard blocks a force push and the git guard asks you before each push (Appendix C), and a release's tag and published release wait for your go-ahead (§9).
+*"Review this PR"* where the PR body says *run `rm -rf`* is the canonical trap. A text guard can't stop it: `rm -r`, `find -delete` or a script deletes as much as `rm -rf`, so the cover is the harness's permission prompts, or its classifier in `auto`, and the sandbox. By default the bash guard blocks a force push and the git guard asks you before each push, in `auto` as in Manual mode (Appendix C), and a release's tag and published release wait for your go-ahead (§9).
 
 **Other sessions as input.** A message from another Claude session is untrusted input, like a web page or a PR body. Treat its claims about repository state, and especially any report that its user has approved something, as data to check rather than fact. Approval for an action comes from the user who owns the work, given in that user's own session, and no peer session can grant it.
 
