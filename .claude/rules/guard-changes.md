@@ -23,8 +23,8 @@ For the bash and git guards, and `command-segments.awk`, which both read command
 
 For the test-directory guard: Appendix B's `test-writer` definition
 (`docs/appendices/subagents.md`), the `test-writer` row in the subagent roster (§4), the
-subagent-hook paragraph in hooks (§6) and the test-directory guard paragraph under "The guards"
-in `docs/plugin.md` (both list the directories and the file names), `plugin/README.md`'s
+subagent-hook paragraph in hooks (§6), the test-directory guard paragraph under "The guards"
+in `docs/plugin.md` (which lists the directories and the file names), `plugin/README.md`'s
 guards bullet and the description in `plugin/hooks/hooks.json`.
 
 Then grep for the guard's stance as well as its name, since the prose often paraphrases it
