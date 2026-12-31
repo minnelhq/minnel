@@ -15,6 +15,9 @@ versions follow SemVer.
 - The worked example now traces a feature in another project, with its cost and what was skipped.
 - The methodology and the plugin guide say a guard's ask still reaches you in `auto` mode, and that
   a push set to allow goes through there.
+- The methodology says what Claude Code already covers (`CLAUDE.md` and a plan-mode plan reloaded
+  after a compaction, `# Compact instructions`, `/doctor prompt-audit`) and opens with the four
+  things Minnel adds. The README no longer says a compaction drops the plan.
 - Solo-developer discipline (§7) says what to read yourself before a merge, with what the review
   misses, and hooks (§6) name a `Stop` hook as the deterministic half of Accept.
 

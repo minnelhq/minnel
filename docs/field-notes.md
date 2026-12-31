@@ -54,6 +54,10 @@ A retro run cost $0.55 and a prompt-audit run $1.76 to $2.00. The retro's text n
 
 Observed on v2.1.332 (2026-12-02). A session in a worktree writes a subagent's `project`-scope memory to that worktree's `.claude/agent-memory/`. Notes left uncommitted are lost when the worktree is removed.
 
+### What a compaction keeps
+
+Recorded 2026-12-31, from the docs' [what survives compaction](https://code.claude.com/docs/en/context-window#what-survives-compaction) table. Claude Code reloads from disk the project-root `CLAUDE.md`, rules without `paths`, auto memory and the plan Claude wrote in plan mode. It rebuilds the skill descriptions (v2.1.304 or later), and from v2.1.345 gives Claude the paths of up to five recently modified files. A rule with `paths` and a nested `CLAUDE.md` load again on demand. Context a hook added earlier is summarised with the conversation, and a `SessionStart` hook matching `compact` runs again. Plan mode writes its plan under `~/.claude/plans` unless [`plansDirectory`](https://code.claude.com/docs/en/settings-reference#plansdirectory) names a folder in the project. A `# Compact instructions` section in `CLAUDE.md` steers the summary ([cost guidance](https://code.claude.com/docs/en/costs#manage-context-proactively)). The [best practices](https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing) page says most current models have a window of a million tokens, and lists managing the window aggressively among advice to drop.
+
 ## Models
 
 These support the subagent roster (§4) and the model and mode matrix (§5).
