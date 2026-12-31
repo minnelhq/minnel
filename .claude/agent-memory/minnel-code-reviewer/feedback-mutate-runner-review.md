@@ -38,17 +38,12 @@ and [[feedback-plugin-scripts-review]] for which lines to mutate.
   hook's suite. So the mutants to add by hand are what it can't make: a changed comparison
   (`<= at + 1`), a moved or dropped condition, a regex built in a variable or an awk string, a
   narrowed `case` pattern. `mutations.edits` prints nothing for text in a here-document.
-- **A catch must come from a mutant that runs (2026-12-31).** At 27a6d0b `{}` stood in for an awk
-  statement before `; else`: a syntax error in every awk, so it always read "caught". `0` parses
-  but stops macOS awk 20200816 at run time ("illegal statement"); `length()`, used since, runs in
-  all three. Extract each awk program and run each edit under awk, mawk and gawk. A line deleted
-  from awk isn't parse-checked or marked: at fa94c14 `if (x) y` above an `else` line broke the
-  program and read "caught", while deleting only `pd[sp]++` in `command-segments.awk` survived and
-  let a force push past the bash guard. Both have a case or an edit since. For each line, compare "deletion parses" with "statement
-  has its own edit".
-- **Never probe the hook's sweep with GIT_DIR exported outside a clone.** From a git alias in a
-  linked worktree it set `core.bare true` and the suite committed to `main` (27a6d0b). The runner
-  and, after fa94c14, each suite run by itself drop git's variables since.
+- **A catch must come from a mutant that runs (2026-12-31).** The sweep marks "(no longer parses)"
+  for awk too, against the awk on the PATH only. A stand-in can parse and still stop at run time:
+  a bare `0` does in macOS awk 20200816, and `length()` runs in all three. For a line marked so,
+  check that its statement has an edit of its own.
+- **Never probe the sweep or a suite with GIT_DIR exported outside a clone,** though both drop
+  git's variables since 4df79ae.
 - **Probing the sweep:** import `mutate.py` with `importlib`, set `mutate.PLUGIN`. Fuzz
   `added_in`: random old and new files from an alphabet of awkward lines (blank, lone CR, text
   shaped like a hunk or file header, `\ No newline`, invalid UTF-8), each diff algorithm, with
