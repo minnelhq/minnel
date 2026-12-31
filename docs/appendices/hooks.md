@@ -297,7 +297,7 @@ A Claude Code hook sees only Claude's tool calls. A git hook runs on each `git c
 
 The settings sit at the top of the script: the subject pattern, the changelog's path, its Unreleased heading and `REQUIRE_CHANGELOG`. A project whose commit style has no `feat` or `fix` type changes the pattern and sets `REQUIRE_CHANGELOG=no`. An amend keeps the line the amended commit added, provided it keeps the subject or adds no change. An amend that rewords the subject and adds a change needs a line of its own in the index. A hook can't tell an amend from a new commit, so a new `feat` or `fix` commit that repeats the last commit's subject passes on that commit's line. The plugin ships the script as `plugin/skills/scaffold/templates/commit-msg`, and `plugin/scripts/tests/commit-msg.sh` checks it.
 
-The hook runs after the git guard (Appendix C). The guard decides whether Claude may run `git commit` at all; the hook checks the message git is about to record. `git commit --no-verify` (or `-n`) skips the hook. The bash guard (Appendix C) blocks Claude from using it, while people keep it as an escape hatch. Like the guards, the hook catches slips, not a determined bypass.
+The hook runs after the git guard (Appendix C). The guard decides whether Claude may run `git commit` at all; the hook checks the message git is about to record. `git commit --no-verify` (or `-n`) skips the hook. The bash guard (Appendix C) blocks Claude from using it, while people keep it as an escape hatch. A `/ship` or `/steward` watch skips the hook too, on the turns Claude takes without a message from you. Like the guards, the hook catches slips, not a determined bypass.
 
 `.githooks/commit-msg` — check the subject, and the changelog line for a `feat` or `fix`
 

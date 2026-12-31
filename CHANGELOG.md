@@ -11,6 +11,12 @@ versions follow SemVer.
   report with a line naming the notes it changed. `/minnel:premerge` (Appendix R) passes that line
   on, and says that those notes are still to be committed.
 
+### Fixed
+- The methodology, the field notes and Appendix Q match Claude Code's docs on six points: which
+  worktree sessions run the main checkout's hooks, what rewind leaves untracked, that a `/ship` or
+  `/steward` watch skips git hooks, what `/security-review` checks, where Claude Code keeps its
+  credentials, and that the session recap is on by default.
+
 ## [0.28.0] - 2026-12-31
 
 ### Added

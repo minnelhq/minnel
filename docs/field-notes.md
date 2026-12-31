@@ -1,6 +1,6 @@
 # Field notes
 
-*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-30.*
+*Claude Code detail behind the methodology's guidance, each note dated and, where it was observed rather than read in the docs, with the version. Last updated 2026-12-31.*
 
 The [methodology](methodology.md) states the practice. These notes hold the detail that changes with Claude Code's version, and the step-by-step procedures the methodology points to. The Plugins section, and the review-trial note under Models, do the same for the [plugin guide](plugin.md). Claude Code moves quickly, so check a note against your installed version (`claude --version`) and the [Claude Code docs](https://code.claude.com/docs/en/overview) before relying on it.
 
@@ -121,7 +121,7 @@ These support hooks (§6).
 
 ### Hooks in a worktree
 
-Recorded 2026-12-02. In a worktree session (one the desktop app starts, or one that entered a worktree with `EnterWorktree`), `$CLAUDE_PROJECT_DIR` still names the main checkout, and Claude Code runs the main checkout's copy of each project hook. The hook input's `cwd` is the worktree. So a project hook changed on a branch runs its old version until the main checkout has the change. A hook that reads the files Claude edits should take its root from the edited file's own checkout, or from `cwd`, as Minnel's test-directory guard and plan-recovery hook do (Appendices B and C).
+Recorded 2026-12-02, updated 2026-12-31. In a worktree session (one the desktop app starts, or one that entered a worktree with `EnterWorktree`), `$CLAUDE_PROJECT_DIR` still names the main checkout, and Claude Code runs the main checkout's copy of each project hook. The hook input's `cwd` is the worktree. So a project hook changed on a branch runs its old version until the main checkout has the change. A hook that reads the files Claude edits should take its root from the edited file's own checkout, or from `cwd`, as Minnel's test-directory guard and plan-recovery hook do (Appendices B and C). The [worktrees docs](https://code.claude.com/docs/en/worktrees) say the same of both kinds of session. They add that some desktop sessions, such as an SSH session on a subfolder, run hooks in the worktree, and they don't say which copy runs in a session started with `claude --worktree`.
 
 ## Worktrees and sessions
 
@@ -152,7 +152,7 @@ Each step needs approval, as the trust boundary (§11) describes.
 
 ### Session recap
 
-Recorded 2026-06-19. The native session recap (`/recap`) is rollout-flagged, depends on the provider, and is skipped in non-interactive modes, which is why `/wrap` (Appendix N) doesn't rely on it. Session naming and resumption (`claude --continue`, `--resume`, `/resume`, `/branch`) are native features you can rely on.
+Recorded 2026-06-19, updated 2026-12-31 from the [interactive mode docs](https://code.claude.com/docs/en/interactive-mode). The native session recap is on by default for every plan and provider. It is one line of at most 400 characters, shown when you come back to a session of three turns or more after at least three minutes away, and `/recap` writes one on demand. The automatic recap never appears in non-interactive mode, and no recap brings a file up to date, which is why `/wrap` (Appendix N) doesn't rely on it. Session naming and resumption (`claude --continue`, `--resume`, `/resume`, `/branch`) are native features you can rely on.
 
 ## Plugins
 
