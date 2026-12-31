@@ -5,6 +5,10 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Changed
+- The `code-reviewer` agent (Appendix A) no longer reports its own memory notes as findings. It
+  splits or corrects a note itself, and ends its report with a line naming the notes it changed.
+
 ## [0.28.0] - 2026-12-31
 
 ### Added
