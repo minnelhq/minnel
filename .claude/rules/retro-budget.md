@@ -18,4 +18,4 @@ held, and delete this file.
   `cat .claude/rules/*.md | wc -w` and
   `cat .claude/agent-memory/minnel-code-reviewer/*.md | wc -w`.
 - Baseline on 2026-12-31, this file included: 610, 4,044 and 22,826 words.
-- After the first retro, before 0.29.0: 659, 4,075 and 22,658 words.
+- After the first retro, before 0.29.0: 659, 4,081 and 22,686 words (661, 4,088 and 22,831 before it).
